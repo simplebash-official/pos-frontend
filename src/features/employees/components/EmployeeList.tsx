@@ -59,6 +59,7 @@ import { PermissionGuard } from '@/shared/components/PermissionGuard';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { EMPLOYEE_SEARCH_FIELDS } from '@/shared/lib/searchFields';
+import type { ApiError } from '@/shared/types/common';
 
 export const EmployeeList = () => {
   const queryClient = useQueryClient();
@@ -121,7 +122,16 @@ export const EmployeeList = () => {
 
   const handleConfirmDelete = async () => {
     if (employeeToDelete) {
-      await deleteMutation.mutateAsync({ employeeKey: employeeToDelete.id });
+      try {
+        await deleteMutation.mutateAsync({ employeeKey: employeeToDelete.id });
+      } catch (error) {
+        // The server says why (a staff login is still linked, say); the question stays open.
+        notify.error({
+          title: t('Could not delete the employee'),
+          message: (error as ApiError).message,
+        });
+        return;
+      }
       notify.info({
         title: 'Employee Deleted',
         message: 'Employee record removed successfully',
@@ -575,6 +585,7 @@ export const EmployeeList = () => {
         title={t('Delete Employee')}
         confirmLabel={t('Delete Employee')}
         confirmColor="red"
+        loading={deleteMutation.isPending}
       >
         {t('Are you sure you want to delete')} <strong>{employeeToDelete?.name}</strong>?
       </ConfirmDialog>

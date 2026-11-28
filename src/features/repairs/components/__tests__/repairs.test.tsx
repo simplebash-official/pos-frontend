@@ -352,6 +352,8 @@ describe('repair jobs as items', () => {
     });
     await vi.waitFor(() => expect(text()).toContain('Enter the device model.'));
     expect(text()).toContain('Describe the problem.');
+    // A new ticket needs someone to do it; an older ticket saved without anyone still saves.
+    expect(text()).toContain('Choose who does this repair.');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

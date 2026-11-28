@@ -1,0 +1,159 @@
+import type { ReactNode } from 'react';
+import { ActionIcon, Box, Group, Modal, Stack, Text } from '@mantine/core';
+import { IconX } from '@tabler/icons-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { t } from '@/shared/i18n/t';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { DURATION, EASE, StepSwitch, useMotionPresets } from '@/shared/motion';
+import { SpotlightSteps } from './SpotlightParts';
+
+export interface SpotlightModalProps {
+  opened: boolean;
+  onClose: () => void;
+  /** The illustration, usually a `SpotlightStage`. */
+  stage: ReactNode;
+  /** A short pill above the title ("One-time setup", "New"). */
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  /** Anything under the description: a feature list, a form, a picture. */
+  children?: ReactNode;
+  /** The footer buttons, usually a soft "back" button on the left and `SpotlightNextButton`. */
+  actions: ReactNode;
+  /** For a window of several steps: dots show where the person is and the content slides. */
+  steps?: { current: number; count: number };
+  /** `stacked` puts the stage on top; `split` puts it on the left (on a phone it is stacked). */
+  layout: 'stacked' | 'split';
+  /** Above the window it is opened from, when that window sits above the usual layer. */
+  zIndex?: number;
+  /** Off while a window opened from this one is open, so Escape closes only that one. */
+  closeOnEscape?: boolean;
+}
+
+/**
+ * A big illustrated window to introduce something: a first-time setup, a new feature, a tour.
+ * Built from parts so each use decides its own picture, words, body and buttons.
+ */
+export const SpotlightModal = ({
+  opened,
+  onClose,
+  stage,
+  eyebrow,
+  title,
+  description,
+  children,
+  actions,
+  steps,
+  layout,
+  zIndex,
+  closeOnEscape,
+}: SpotlightModalProps) => {
+  const isMobile = useIsMobile();
+  const { reduced } = useMotionPresets();
+  const split = layout === 'split' && !isMobile;
+  const stepKey = steps === undefined ? 0 : steps.current;
+
+  const stageSwap = (
+    <Box pos="relative" style={{ overflow: 'hidden' }}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.div
+          key={stepKey}
+          initial={reduced ? false : { opacity: 0, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.35, ease: EASE }}
+        >
+          {stage}
+        </motion.div>
+      </AnimatePresence>
+    </Box>
+  );
+
+  const content = (
+    <Stack
+      gap="lg"
+      px={isMobile ? 'lg' : 'xl'}
+      pb={isMobile ? 'lg' : 'xl'}
+      pt={split ? 'xl' : 'xs'}
+      style={{ flex: 1, minHeight: 0 }}
+    >
+      {steps !== undefined && steps.count > 1 && (
+        <Group justify={split ? 'flex-start' : 'center'}>
+          <SpotlightSteps step={steps.current} count={steps.count} />
+        </Group>
+      )}
+      <StepSwitch step={stepKey}>
+        <Stack gap="lg" align={split ? 'flex-start' : 'center'}>
+          <Stack gap={8} align={split ? 'flex-start' : 'center'} ta={split ? 'left' : 'center'}>
+            {eyebrow !== undefined && <span className="spotlight-eyebrow">{eyebrow}</span>}
+            <Modal.Title
+              fz={isMobile ? 22 : 26}
+              fw={800}
+              lh={1.2}
+              c="var(--text-primary)"
+              style={{ letterSpacing: '-0.01em' }}
+            >
+              {title}
+            </Modal.Title>
+            {description !== undefined && (
+              <Text size="sm" c="var(--text-secondary)" maw={400} lh={1.55}>
+                {description}
+              </Text>
+            )}
+          </Stack>
+          {children}
+        </Stack>
+      </StepSwitch>
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={reduced ? { duration: 0 } : { duration: DURATION.base, ease: EASE, delay: 0.2 }}
+        style={{ marginTop: 'auto' }}
+      >
+        {actions}
+      </motion.div>
+    </Stack>
+  );
+
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      withCloseButton={false}
+      centered
+      fullScreen={isMobile}
+      size={split ? 860 : 480}
+      padding={0}
+      // The picture fades into the card colour, so the window is that colour too.
+      styles={{ content: { background: 'var(--bg-card)' } }}
+      zIndex={zIndex}
+      closeOnEscape={closeOnEscape}
+    >
+      <Box
+        pos="relative"
+        style={
+          split
+            ? { display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: 440 }
+            : {
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: isMobile ? '100dvh' : undefined,
+              }
+        }
+      >
+        <ActionIcon
+          className="spotlight-close"
+          variant="default"
+          radius="xl"
+          size={isMobile ? 44 : 34}
+          onClick={onClose}
+          aria-label={t('Close')}
+        >
+          <IconX size={16} />
+        </ActionIcon>
+        {stageSwap}
+        {content}
+      </Box>
+    </Modal>
+  );
+};

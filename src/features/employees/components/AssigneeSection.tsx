@@ -1,6 +1,17 @@
 import { useState } from 'react';
-import { Alert, Badge, Group, NumberInput, Paper, Select, Stack, Text } from '@mantine/core';
-import { IconAlertTriangle, IconCoin, IconPercentage } from '@tabler/icons-react';
+import {
+  Alert,
+  Badge,
+  Button,
+  Group,
+  NumberInput,
+  Paper,
+  Select,
+  Stack,
+  Text,
+  ThemeIcon,
+} from '@mantine/core';
+import { IconAlertTriangle, IconCoin, IconPercentage, IconUserPlus } from '@tabler/icons-react';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { t } from '@/shared/i18n/t';
 import { formatMoney, toCents } from '@/shared/lib/money';
@@ -40,6 +51,8 @@ export interface AssigneeSectionProps {
   figures: AssigneeFigures;
   /** A window opened from here is open (the window around it must not close on Escape). */
   onNestedWindowChange: (open: boolean) => void;
+  /** Why the form refuses what is picked (nobody picked on a new job). */
+  error: string | undefined;
 }
 
 /** The list's own entry for an admin without an employee profile yet; never a real key. */
@@ -74,6 +87,7 @@ export const AssigneeSection = ({
   onChange,
   figures,
   onNestedWindowChange,
+  error,
 }: AssigneeSectionProps) => {
   const { data: employees } = useAllEmployees();
   const user = useAppSelector(selectAuthUser);
@@ -108,7 +122,6 @@ export const AssigneeSection = ({
   };
 
   const options = [
-    { value: '', label: t('Unassigned (No Employee)') },
     ...(canAddMe ? [{ value: ADD_ME, label: t('Add me as a technician') }] : []),
     ...(mine === undefined ? [] : [{ value: mine.key, label: `${t('Me')} (${mine.name})` }]),
     ...employees
@@ -128,7 +141,12 @@ export const AssigneeSection = ({
           key={listKey}
           label={
             <Group justify="space-between" wrap="nowrap" gap="xs" component="span">
-              <span>{label}</span>
+              <span>
+                {label} {/* Mantine's own mark would wrap under this full-width label. */}
+                <span aria-hidden style={{ color: 'var(--mantine-color-error)' }}>
+                  *
+                </span>
+              </span>
               {!chosenIsOwner && (
                 <Badge color="blue" variant="light" size="xs">
                   {t('Commission Payout')}
@@ -139,9 +157,55 @@ export const AssigneeSection = ({
           styles={{ label: { display: 'block', width: '100%' } }}
           placeholder={placeholder}
           data={options}
-          value={values.assignedEmployeeId}
+          value={hasSplit ? values.assignedEmployeeId : null}
           onChange={handleChange}
+          allowDeselect={false}
+          required
+          withAsterisk={false}
+          error={error}
+          // The form finds the field by this to scroll to it when nobody is picked.
+          data-path="assignedEmployeeId"
+          renderOption={({ option }) =>
+            option.value === ADD_ME ? (
+              <Group gap="sm" wrap="nowrap">
+                <ThemeIcon variant="light" size={28}>
+                  <IconUserPlus size={16} />
+                </ThemeIcon>
+                <div>
+                  <Text size="sm" fw={600}>
+                    {option.label}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {t('If you do repairs yourself')}
+                  </Text>
+                </div>
+              </Group>
+            ) : (
+              option.label
+            )
+          }
         />
+
+        {employees.length === 0 &&
+          (canAddMe ? (
+            <Group gap="xs" wrap="wrap">
+              <Text size="sm" c="dimmed">
+                {t('No technicians yet.')}
+              </Text>
+              <Button
+                variant="light"
+                size="xs"
+                leftSection={<IconUserPlus size={14} />}
+                onClick={() => setWindowOpen(true)}
+              >
+                {t('Add me as a technician')}
+              </Button>
+            </Group>
+          ) : (
+            <Text size="sm" c="dimmed">
+              {t('No staff yet. Ask the owner to add a staff member first.')}
+            </Text>
+          ))}
 
         {chosenIsOwner && (
           <Text size="sm" c="dimmed">
@@ -231,10 +295,7 @@ export const AssigneeSection = ({
       <OwnerProfileModal
         opened={adding}
         onClose={() => setWindowOpen(false)}
-        onCreated={(employee) => {
-          onChange(selection(employee));
-          setWindowOpen(false);
-        }}
+        onCreated={(employee) => onChange(selection(employee))}
       />
     </div>
   );

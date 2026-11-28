@@ -301,9 +301,13 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
               placeholder={t('Select an employee for this print job...')}
               profitNoun="job"
               values={form.values}
-              onChange={(changes) => form.setValues(changes)}
+              onChange={(changes) => {
+                form.setValues(changes);
+                form.clearFieldError('assignedEmployeeId');
+              }}
               figures={{ priced, hint: priceHint, profitCents, payoutCents, capped }}
               onNestedWindowChange={setNestedOpen}
+              error={form.errors.assignedEmployeeId as string | undefined}
             />
           </DrawerCard>
         </Stack>

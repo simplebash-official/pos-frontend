@@ -1985,3 +1985,130 @@ th.mantine-Table-th {
   padding: 0 !important;
   overflow: hidden !important;
 }
+
+/* ── Spotlight windows (shared/components/spotlight) ─────────────────────────
+   An illustrated stage tinted with the primary colour, fading into the card, so it reads the
+   same in light and dark. Only opacity and transform ever animate. */
+.spotlight-stage {
+  --spotlight-tone: var(--mantine-primary-color-filled);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    90% 120% at 50% 0%,
+    color-mix(in srgb, var(--spotlight-tone) 26%, var(--bg-card)) 0%,
+    color-mix(in srgb, var(--spotlight-tone) 10%, var(--bg-card)) 45%,
+    var(--bg-card) 100%
+  );
+}
+
+.spotlight-stage[data-variant='inset'] {
+  margin: var(--mantine-spacing-2xs);
+  border-radius: var(--mantine-radius-default);
+  background: radial-gradient(
+    120% 120% at 30% 0%,
+    color-mix(in srgb, var(--spotlight-tone) 30%, var(--bg-card)) 0%,
+    color-mix(in srgb, var(--spotlight-tone) 12%, var(--bg-card)) 70%
+  );
+}
+
+/* Faint graph-paper lines that melt away towards the edges. */
+.spotlight-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.spotlight-glow {
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: var(--spotlight-tone);
+  opacity: 0.16;
+  filter: blur(64px);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.spotlight-sparkle {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--spotlight-tone);
+  pointer-events: none;
+}
+
+/* A little "app card" drawn inside a stage. */
+.spotlight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-default);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 12px 32px -8px color-mix(in srgb, var(--spotlight-tone) 28%, transparent);
+}
+
+.spotlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-xl);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+}
+
+.spotlight-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-xl);
+}
+
+.spotlight-close {
+  position: absolute;
+  top: var(--mantine-spacing-sm);
+  right: var(--mantine-spacing-sm);
+  z-index: 5;
+  backdrop-filter: blur(6px);
+}
+
+.spotlight-next-arrow {
+  display: inline-flex;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-next:hover .spotlight-next-arrow,
+.spotlight-next:focus-visible .spotlight-next-arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-next-arrow {
+    transition: none;
+  }
+}

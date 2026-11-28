@@ -35,6 +35,11 @@ const nextForSameCustomer = (saved: RepairFormValues): RepairFormValues => ({
   customerKey: saved.customerKey,
   customerName: saved.customerName,
   customerPhone: saved.customerPhone,
+  // Usually the same person does the next job too.
+  assignedEmployeeId: saved.assignedEmployeeId,
+  assignedEmployeeName: saved.assignedEmployeeName,
+  splitType: saved.splitType,
+  splitValueRupeesOrPercent: saved.splitValueRupeesOrPercent,
 });
 
 /**
@@ -47,6 +52,11 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
   const form = useForm<RepairFormValues>({
     initialValues: fromRepairJob(null),
     validate: {
+      // Required on a new job only, so an older job saved without anyone can still be edited.
+      assignedEmployeeId: (val) =>
+        job === null && (val === undefined || val === '')
+          ? t('Choose who does this repair.')
+          : null,
       customerKey: (val) => (val === '' ? t('Choose the customer for this repair.') : null),
       deviceModel: (val) => (val.trim() ? null : t('Enter the device model.')),
       issueDescription: (val) => (val.trim() ? null : t('Describe the problem.')),

@@ -20,9 +20,25 @@ if (!('fonts' in document)) {
   });
 }
 
-// The assignment block has its own tests; this file is about the order, its items and the note.
+// The assignment block has its own tests; here it shows the form's error and picks one person.
 vi.mock('@/features/employees/components/AssigneeSection', () => ({
-  AssigneeSection: () => null,
+  AssigneeSection: ({
+    onChange,
+    error,
+  }: {
+    onChange: (changes: Record<string, unknown>) => void;
+    error: string | undefined;
+  }) => (
+    <>
+      <button
+        type="button"
+        onClick={() => onChange({ assignedEmployeeId: 'emp_1', assignedEmployeeName: 'Kamal' })}
+      >
+        pick Kamal
+      </button>
+      {error !== undefined && <span>{error}</span>}
+    </>
+  ),
 }));
 
 // The real picker has its own tests; here it just hands back one customer.
@@ -204,6 +220,33 @@ describe('the print job panel form', () => {
     expect(document.body.textContent).toContain('Sunil Silva');
     expect(document.body.textContent).toContain('0777654321');
     expect(document.body.textContent).toContain('Change customer');
+  });
+
+  it('will not save a new order until someone is chosen to do it', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderModal({ onSubmit });
+    await act(async () => button('Choose customer')?.click());
+    await act(async () => button('pick Sunil')?.click());
+
+    await submitForm();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Choose who does this job.');
+
+    await act(async () => button('pick Kamal')?.click());
+    expect(document.body.textContent).not.toContain('Choose who does this job.');
+    await submitForm();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect((onSubmit.mock.calls[0][0] as PrintJobInput).assignment).toMatchObject({
+      assignedEmployeeId: 'emp_1',
+    });
+  });
+
+  it('still saves an older order that nobody was chosen for', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderModal({ onSubmit, jobToEdit: makeJob() });
+    await submitForm();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(document.body.textContent).not.toContain('Choose who does this job.');
   });
 
   it('offers only the print job steps, with in production in place of in repair', async () => {
