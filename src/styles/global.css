@@ -1791,6 +1791,20 @@ th.mantine-Table-th {
   transform-origin: 50% 12%;
 }
 
+/* Header icon buttons (HeaderIcon): the motion layer fills the ActionIcon so a hover anywhere on
+   the button plays the icon's gesture; a swapped icon is laid over the old one while it pops in. */
+.header-icon-motion,
+.header-icon-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-icon-motion[data-move='swing'] {
+  transform-origin: 50% 20%;
+}
+
 .ntf-badge {
   position: absolute;
   top: -3px;

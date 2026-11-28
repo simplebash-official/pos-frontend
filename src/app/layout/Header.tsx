@@ -38,6 +38,7 @@ import { ModernClock } from '@/shared/components/ModernClock';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { SyncBadge } from '@/features/sync-status';
 import { HeaderUpdateIndicator } from './HeaderUpdateIndicator';
+import { HeaderIcon } from '@/shared/components/HeaderIcon';
 import { useCloudState } from '@/features/account';
 import { RegisterSessionBadge } from '@/features/billing/components/sessions';
 
@@ -166,7 +167,9 @@ export const Header = ({
               size="sm"
               onClick={toggleSoundFeedback}
             >
-              {soundEnabled ? <IconVolume size={16} /> : <IconVolumeOff size={16} />}
+              <HeaderIcon move="wiggle" swapKey={soundEnabled ? 'on' : 'off'}>
+                {soundEnabled ? <IconVolume size={16} /> : <IconVolumeOff size={16} />}
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -186,7 +189,9 @@ export const Header = ({
               visibleFrom="sm"
               onClick={onToggleFocusMode}
             >
-              {focusMode ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+              <HeaderIcon move="pulse" swapKey={focusMode ? 'on' : 'off'}>
+                {focusMode ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -198,7 +203,9 @@ export const Header = ({
               visibleFrom="sm"
               onClick={onOpenShortcuts}
             >
-              <IconHelpCircle size={16} />
+              <HeaderIcon move="tilt">
+                <IconHelpCircle size={16} />
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -210,7 +217,9 @@ export const Header = ({
               onClick={onOpenCalculator}
               aria-label={t('Calculator')}
             >
-              <IconCalculator size={isMobile ? 20 : 16} />
+              <HeaderIcon move="hop">
+                <IconCalculator size={isMobile ? 20 : 16} />
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 

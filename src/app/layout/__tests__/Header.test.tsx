@@ -246,3 +246,20 @@ describe('Header theme button', () => {
     }
   });
 });
+
+describe('Header icon animations', () => {
+  it('gives each Billing header icon its own hover gesture', () => {
+    mockPathname = '/billing';
+    mockIsMobile = false;
+    const html = renderToString(
+      <Provider store={createMockStore()}>
+        <MantineProvider>
+          <Header opened={false} toggle={vi.fn()} />
+        </MantineProvider>
+      </Provider>
+    );
+    for (const move of ['wiggle', 'pulse', 'tilt', 'hop']) {
+      expect(html).toContain(`class="header-icon-motion" data-move="${move}"`);
+    }
+  });
+});
