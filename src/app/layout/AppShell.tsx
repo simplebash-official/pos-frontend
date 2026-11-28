@@ -25,6 +25,7 @@ import { setShopProfile } from '@/store/slices/settingsSlice';
 import { updateShopProfileApi, useShopProfile } from '@/features/settings';
 import { useCloudState } from '@/features/account';
 import { GlobalQuickSearchModal } from '@/shared/components/GlobalQuickSearchModal';
+import { UpdateSpotlight } from '@/app/update/UpdateSpotlight';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { useLayoutTier } from '@/shared/hooks/useResponsive';
@@ -285,6 +286,7 @@ export const AppShell = () => {
       </MantineAppShell.Main>
 
       <GlobalQuickSearchModal />
+      <UpdateSpotlight />
 
       <Suspense fallback={null}>
         <LabelPrintOfferHost />

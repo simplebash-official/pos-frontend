@@ -233,7 +233,7 @@ export const Header = ({
             </ActionIcon>
           </Tooltip>
 
-          <HeaderUpdateIndicator cartItemsCount={cartItemsCount} />
+          <HeaderUpdateIndicator />
           <SyncBadge />
           <NotificationCenter />
 
@@ -319,7 +319,7 @@ export const Header = ({
           </ActionIcon>
         </Tooltip>
 
-        <HeaderUpdateIndicator cartItemsCount={cartItemsCount} />
+        <HeaderUpdateIndicator />
         <SyncBadge />
         <NotificationCenter />
 

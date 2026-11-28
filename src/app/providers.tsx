@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { initializeAuth } from '@/store/slices/authSlice';
 import { selectAppLanguage } from '@/store/slices/settingsSlice';
 import { PwaUpdateProvider } from '@/app/pwa/PwaUpdateContext';
+import { AppUpdateProvider } from '@/app/update/AppUpdateContext';
 import { HeldCartCatchupNotifier } from '@/app/components/HeldCartCatchupNotifier';
 import { BillReminderNotifier } from '@/features/expenses/components/BillReminderNotifier';
 import { NotificationStream } from '@/features/notifications';
@@ -92,13 +93,15 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
               <Notifications position="top-right" zIndex={1000} limit={4} />
               <LayoutTierProvider>
                 <PwaUpdateProvider>
-                  <HeldCartCatchupNotifier />
-                  <LiveRefresh />
-                  <NotificationStream />
-                  <BillReminderNotifier />
-                  <ModalsProvider>
-                    <CalculatorProvider>{children}</CalculatorProvider>
-                  </ModalsProvider>
+                  <AppUpdateProvider>
+                    <HeldCartCatchupNotifier />
+                    <LiveRefresh />
+                    <NotificationStream />
+                    <BillReminderNotifier />
+                    <ModalsProvider>
+                      <CalculatorProvider>{children}</CalculatorProvider>
+                    </ModalsProvider>
+                  </AppUpdateProvider>
                 </PwaUpdateProvider>
               </LayoutTierProvider>
             </MantineProvider>

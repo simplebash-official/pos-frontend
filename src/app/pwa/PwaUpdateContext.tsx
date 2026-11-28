@@ -58,6 +58,8 @@ interface PwaUpdateContextValue {
    * can be applied.
    */
   update: { phase: UpdatePhase; percent: number | null };
+  /** The new build's version from the server, once a check has read it. */
+  nextVersion: string | null;
   /** Epoch ms of the last completed check, or null if none yet this session. */
   lastCheckedAt: number | null;
   /** Ask the browser to re-check for a new service worker right now. */
@@ -81,6 +83,15 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
   const [installing, setInstalling] = useState(false);
   const [hasWaitingWorker, setHasWaitingWorker] = useState(false);
   const [percent, setPercent] = useState<number | null>(null);
+  const [nextVersion, setNextVersion] = useState<string | null>(null);
+
+  // The browser can find a new worker by itself; ask the server which version that is.
+  const readNextVersion = useCallback(async () => {
+    const serverVersion = await fetchServerVersion();
+    if (serverVersion !== null && isServerVersionNewer(serverVersion, clientBuildIdentity)) {
+      setNextVersion(serverVersion.version);
+    }
+  }, []);
 
   const {
     needRefresh: [needRefresh],
@@ -94,6 +105,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
       // An update may already be waiting if downloaded previously or during a previous session
       if (registration.waiting && navigator.serviceWorker.controller) {
         setHasWaitingWorker(true);
+        void readNextVersion();
       }
 
       const trackInstall = (worker: ServiceWorker | null) => {
@@ -101,6 +113,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
         if (!worker || !navigator.serviceWorker.controller) return;
         setPercent(null);
         setInstalling(true);
+        void readNextVersion();
         worker.addEventListener('statechange', () => {
           if (worker.state === 'redundant' || worker.state === 'activated') {
             setInstalling(false);
@@ -143,6 +156,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
         serverVersion !== null ? isServerVersionNewer(serverVersion, clientBuildIdentity) : true;
 
       if (hasUpdate) {
+        if (serverVersion !== null) setNextVersion(serverVersion.version);
         await registration.update();
         if (registration.waiting && navigator.serviceWorker.controller) {
           setHasWaitingWorker(true);
@@ -254,6 +268,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
       offlineReady,
       checking,
       update: { phase: currentPhase, percent },
+      nextVersion,
       lastCheckedAt,
       checkForUpdate,
       applyUpdate,
@@ -264,6 +279,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
       checking,
       currentPhase,
       percent,
+      nextVersion,
       lastCheckedAt,
       checkForUpdate,
       applyUpdate,

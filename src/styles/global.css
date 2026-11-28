@@ -1518,7 +1518,7 @@ th.mantine-Table-th {
   z-index: 1;
 }
 
-/* Web update indicator in the header (src/app/layout/HeaderUpdateIndicator.tsx). Only transform and
+/* Update indicator in the header (src/app/layout/HeaderUpdateIndicator.tsx). Only transform and
    opacity animate. The progress line sits on the header's bottom edge (the header is positioned). */
 .update-pill {
   flex-shrink: 0;

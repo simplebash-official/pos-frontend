@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Badge,
   Box,
@@ -7,7 +7,6 @@ import {
   Divider,
   Group,
   Paper,
-  Progress,
   SimpleGrid,
   Stack,
   Text,
@@ -16,24 +15,18 @@ import {
 import {
   IconCircleCheck,
   IconClock,
-  IconDownload,
   IconGitBranch,
   IconInfoCircle,
   IconRefresh,
   IconServer,
+  IconSparkles,
   IconWorld,
 } from '@tabler/icons-react';
-import { notify } from '@/shared/notify';
-import type { Update } from '@tauri-apps/plugin-updater';
 import { env } from '@/config/env';
 import { formatDateTime } from '@/shared/lib/date';
 import { isTauri, platformInfo } from '@/shared/lib/runtime';
-import { logger } from '@/shared/logging';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
-import { usePwaUpdate } from '@/app/pwa/PwaUpdateContext';
+import { useAppUpdate, useDesktopUpdateCheck } from '@/app/update/AppUpdateContext';
 import { useSetupStatus } from '@/features/onboarding';
-import { cloudPing } from '@/features/account';
-import { downloadPercent } from '../../lib/updateView';
 import type { SectionProps } from './ShopProfileSection';
 
 // ============================================================================
@@ -142,21 +135,8 @@ const InfoCard = ({
 // ============================================================================
 
 const WebAbout = () => {
-  const pwa = usePwaUpdate();
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [applying, setApplying] = useState(false);
+  const { update, spotlight } = useAppUpdate();
   const { data: setupStatus } = useSetupStatus();
-
-  const handleRestart = async () => {
-    if (!pwa) return;
-    setApplying(true);
-    try {
-      await pwa.applyUpdate();
-    } catch {
-      setApplying(false);
-      setConfirmOpen(false);
-    }
-  };
 
   return (
     <AboutShell description={t('Application version, build information, and system details.')}>
@@ -222,7 +202,7 @@ const WebAbout = () => {
         </Group>
       )}
 
-      {pwa?.updateAvailable && (
+      {update.phase === 'ready' && (
         <>
           <Divider my="sm" />
           <Paper withBorder p="md" style={{ backgroundColor: 'var(--mantine-color-blue-light)' }}>
@@ -239,7 +219,7 @@ const WebAbout = () => {
                 color="blue"
                 size="xs"
                 leftSection={<IconRefresh size={14} />}
-                onClick={() => setConfirmOpen(true)}
+                onClick={spotlight.open}
               >
                 {t('Reload to update')}
               </Button>
@@ -247,45 +227,19 @@ const WebAbout = () => {
           </Paper>
         </>
       )}
-
-      <ConfirmDialog
-        opened={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={handleRestart}
-        title={t('Restart to update?')}
-        confirmLabel={t('Restart now')}
-        cancelLabel={t('Not yet')}
-        confirmColor="blue"
-        loading={applying}
-      >
-        {t(
-          'This restarts the app to finish updating. Any sale you have started but not completed will be cleared.'
-        )}
-      </ConfirmDialog>
     </AboutShell>
   );
 };
 
 // ============================================================================
-// Desktop (Tauri) — check GitHub, download the installer, swap the app,
-// relaunch. Local data (sales, settings) lives outside the app and is untouched.
+// Desktop (Tauri) — the update itself (GitHub check, download, restart) lives in
+// `src/app/update/desktopUpdater.ts`; this page checks on request and opens the window.
 // ============================================================================
-
-type DesktopStatus =
-  | { kind: 'idle' }
-  | { kind: 'checking' }
-  | { kind: 'uptodate' }
-  | { kind: 'available'; version: string; notes: string }
-  | { kind: 'downloading'; version: string; percent: number | null }
-  | { kind: 'ready'; version: string }
-  | { kind: 'error'; message: string };
 
 const DesktopAbout = () => {
   const [currentVersion, setCurrentVersion] = useState('');
-  const [status, setStatus] = useState<DesktopStatus>({ kind: 'idle' });
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [applying, setApplying] = useState(false);
-  const updateRef = useRef<Update | null>(null);
+  const { update, spotlight } = useAppUpdate();
+  const { check, checking, lastResult } = useDesktopUpdateCheck();
   const { data: setupStatus } = useSetupStatus();
 
   useEffect(() => {
@@ -301,121 +255,6 @@ const DesktopAbout = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const check = useCallback(async () => {
-    setStatus({ kind: 'checking' });
-    logger.info('updater', 'check.start');
-    try {
-      const { check: runCheck } = await import('@tauri-apps/plugin-updater');
-      const update = await runCheck();
-      void cloudPing(); // opt-out usage ping; silent on any failure
-      if (!update) {
-        logger.info('updater', 'check.up_to_date', undefined, 'No update available');
-        setStatus({ kind: 'uptodate' });
-        return;
-      }
-      logger.info(
-        'updater',
-        'check.available',
-        { version: update.version, currentVersion: update.currentVersion, notes: update.body },
-        `Update ${update.version} available`
-      );
-      updateRef.current = update;
-      setStatus({
-        kind: 'available',
-        version: update.version,
-        notes: update.body ?? '',
-      });
-    } catch (err) {
-      logger.error('updater', 'check.error', err);
-      const message = err instanceof Error ? err.message : String(err);
-      setStatus({ kind: 'error', message });
-      notify.error({
-        title: t('Could not check for updates'),
-        message: t('Please check your internet connection and try again.'),
-      });
-    }
-  }, []);
-
-  const downloadAndInstall = useCallback(async () => {
-    const update = updateRef.current;
-    if (!update) return;
-    const version = update.version;
-    let downloaded = 0;
-    let total = 0;
-    let lastLoggedDecile = -1;
-    setStatus({ kind: 'downloading', version, percent: null });
-    logger.info('updater', 'download.start', { version });
-    try {
-      await update.download((event) => {
-        if (event.event === 'Started') {
-          total = event.data.contentLength ?? 0;
-          logger.info('updater', 'download.started', { version, contentLength: total });
-        } else if (event.event === 'Progress') {
-          downloaded += event.data.chunkLength;
-          const percent = downloadPercent(downloaded, total);
-          const decile = percent === null ? -1 : Math.floor(percent / 10);
-          if (decile > lastLoggedDecile) {
-            lastLoggedDecile = decile;
-            logger.info('updater', 'download.progress', { version, percent, downloaded, total });
-          }
-          setStatus({
-            kind: 'downloading',
-            version,
-            percent: downloadPercent(downloaded, total),
-          });
-        } else if (event.event === 'Finished') {
-          setStatus({ kind: 'ready', version });
-        }
-      });
-      logger.info(
-        'updater',
-        'download.finished',
-        { version, downloaded },
-        `Update ${version} downloaded`
-      );
-      setStatus({ kind: 'ready', version });
-    } catch (err) {
-      logger.error('updater', 'download.error', err, { version, downloaded, total });
-      const message = err instanceof Error ? err.message : String(err);
-      setStatus({ kind: 'error', message });
-      notify.error({
-        title: t('The update could not be installed'),
-        message: t('Nothing on this computer was changed. Please try again later.'),
-      });
-    }
-  }, []);
-
-  const restart = useCallback(async () => {
-    setApplying(true);
-    const version = updateRef.current?.version;
-    logger.info('updater', 'install.start', { version }, `Installing update ${version}`);
-    try {
-      const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('prepare_for_update').catch((err: unknown) => {
-        logger.error('updater', 'prepare_for_update.error', err, { version });
-      });
-      await logger.flush();
-
-      const update = updateRef.current;
-      if (update) {
-        await update.install();
-        logger.info('updater', 'install.done', { version });
-      }
-
-      logger.info('updater', 'relaunch', { version }, 'Restarting to finish the update');
-      await logger.flush();
-
-      const { relaunch } = await import('@tauri-apps/plugin-process');
-      await relaunch();
-    } catch (err) {
-      logger.error('updater', 'install.error', err, { version });
-      const message = err instanceof Error ? err.message : String(err);
-      setStatus({ kind: 'error', message });
-      setApplying(false);
-      setConfirmOpen(false);
-    }
   }, []);
 
   const effectiveVersion = currentVersion || env.appVersion;
@@ -490,118 +329,37 @@ const DesktopAbout = () => {
 
       <Divider label={t('Software Updates')} labelPosition="left" mt="xs" />
 
-      {(status.kind === 'idle' || status.kind === 'checking') && (
-        <Group>
+      {update.phase === 'idle' ? (
+        <Stack gap="xs" align="flex-start">
+          {lastResult === 'uptodate' && (
+            <Group gap={6} c="green">
+              <IconCircleCheck size={18} />
+              <Text size="sm">{t('You are on the latest version.')}</Text>
+            </Group>
+          )}
           <Button
             variant="default"
             leftSection={<IconRefresh size={16} />}
-            loading={status.kind === 'checking'}
+            loading={checking}
             onClick={() => void check()}
           >
-            {t('Check for updates')}
+            {lastResult === 'uptodate' ? t('Check again') : t('Check for updates')}
+          </Button>
+        </Stack>
+      ) : (
+        <Group justify="space-between" wrap="wrap" gap="sm">
+          <Text size="sm">
+            {update.phase === 'available'
+              ? `${t('New version')} ${update.version}`
+              : update.phase === 'downloading'
+                ? t('Downloading the update…')
+                : t('The update is ready to install.')}
+          </Text>
+          <Button color="blue" leftSection={<IconSparkles size={16} />} onClick={spotlight.open}>
+            {t('See the update')}
           </Button>
         </Group>
       )}
-
-      {status.kind === 'uptodate' && (
-        <Stack gap="xs" align="flex-start">
-          <Group gap={6} c="green">
-            <IconCircleCheck size={18} />
-            <Text size="sm">{t('You are on the latest version.')}</Text>
-          </Group>
-          <Button
-            variant="default"
-            leftSection={<IconRefresh size={16} />}
-            onClick={() => void check()}
-          >
-            {t('Check again')}
-          </Button>
-        </Stack>
-      )}
-
-      {status.kind === 'available' && (
-        <Stack gap="xs" align="flex-start">
-          <Badge color="blue" variant="light" size="lg">
-            {t('New version')} {status.version}
-          </Badge>
-          {status.notes && (
-            <Paper withBorder p="sm" style={{ backgroundColor: 'var(--bg-app)', width: '100%' }}>
-              <Text size="xs" c="dimmed" style={{ whiteSpace: 'pre-wrap' }}>
-                {status.notes}
-              </Text>
-            </Paper>
-          )}
-          <Text size="sm" c="dimmed">
-            {t('Finish any sale you have started before installing — the app restarts at the end.')}
-          </Text>
-          <Button
-            color="blue"
-            leftSection={<IconDownload size={16} />}
-            onClick={() => void downloadAndInstall()}
-          >
-            {t('Download and install')}
-          </Button>
-        </Stack>
-      )}
-
-      {status.kind === 'downloading' && (
-        <Stack gap="xs">
-          <Text size="sm">{t('Downloading the update…')}</Text>
-          <Progress
-            value={status.percent ?? 100}
-            animated={status.percent == null}
-            striped={status.percent == null}
-          />
-        </Stack>
-      )}
-
-      {status.kind === 'ready' && (
-        <Stack gap="xs" align="flex-start">
-          <Group gap={6} c="green">
-            <IconCircleCheck size={18} />
-            <Text size="sm">{t('The update is installed.')}</Text>
-          </Group>
-          <Button
-            color="blue"
-            leftSection={<IconRefresh size={16} />}
-            onClick={() => setConfirmOpen(true)}
-          >
-            {t('Restart now')}
-          </Button>
-        </Stack>
-      )}
-
-      {status.kind === 'error' && (
-        <Stack gap="xs" align="flex-start">
-          <Text size="sm" c="red">
-            {t('Something went wrong. Nothing on this computer was changed.')}
-          </Text>
-          <Button
-            variant="default"
-            leftSection={<IconRefresh size={16} />}
-            onClick={() => void check()}
-          >
-            {t('Try again')}
-          </Button>
-        </Stack>
-      )}
-
-      <ConfirmDialog
-        opened={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          void restart();
-        }}
-        title={t('Restart to update?')}
-        confirmLabel={t('Restart now')}
-        cancelLabel={t('Not yet')}
-        confirmColor="blue"
-        loading={applying}
-      >
-        {t(
-          'This closes and reopens the app to finish updating. Any sale you have started but not completed will be cleared.'
-        )}
-      </ConfirmDialog>
     </AboutShell>
   );
 };

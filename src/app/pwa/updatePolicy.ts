@@ -35,8 +35,30 @@ export interface BuildIdentity {
   commit: string;
 }
 
+/** The desktop app first looks for a new version this long after it starts (its services are up). */
+export const DESKTOP_FIRST_CHECK_MS = 20 * 1000;
+
+/** ...and again this often while it stays open. */
+export const DESKTOP_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
 /** Where a new version is on its way to the cashier. */
 export type UpdatePhase = 'idle' | 'downloading' | 'ready';
+
+/** The same, for both apps: only the desktop has `available` (found, not downloaded yet). */
+export type AppUpdatePhase = 'available' | 'downloading' | 'ready';
+
+const DESKTOP_STEPS: readonly AppUpdatePhase[] = ['available', 'downloading', 'ready'];
+// The web downloads by itself, so its window starts at "downloading".
+const WEB_STEPS: readonly AppUpdatePhase[] = ['downloading', 'ready'];
+
+/** Which dot of the update window a phase is, and how many dots there are. */
+export const updateSteps = (
+  phase: AppUpdatePhase,
+  desktop: boolean
+): { current: number; count: number } => {
+  const steps = desktop ? DESKTOP_STEPS : WEB_STEPS;
+  return { current: steps.indexOf(phase), count: steps.length };
+};
 
 /**
  * Whether the "update available" prompt should be on screen right now.

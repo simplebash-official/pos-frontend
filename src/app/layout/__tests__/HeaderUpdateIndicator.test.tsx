@@ -1,22 +1,22 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderToString } from 'react-dom/server';
+/**
+ * @vitest-environment jsdom
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
+import type { AppUpdate } from '@/app/update/AppUpdateContext';
 import { HeaderUpdateIndicator } from '../HeaderUpdateIndicator';
 
-let mockUpdate: { phase: 'idle' | 'downloading' | 'ready'; percent: number | null } = {
-  phase: 'idle',
-  percent: null,
-};
-let mockHasProvider = true;
-let mockIsTauri = false;
+let mockUpdate: AppUpdate = { phase: 'idle' };
 let mockIsMobile = false;
+const open = vi.fn();
 
-vi.mock('@/app/pwa/PwaUpdateContext', () => ({
-  usePwaUpdate: () => (mockHasProvider ? { update: mockUpdate, applyUpdate: vi.fn() } : null),
-}));
-
-vi.mock('@/shared/lib/runtime', () => ({
-  isTauri: () => mockIsTauri,
+vi.mock('@/app/update/AppUpdateContext', () => ({
+  useAppUpdate: () => ({
+    update: mockUpdate,
+    spotlight: { opened: false, open, close: vi.fn() },
+  }),
 }));
 
 vi.mock('@/shared/hooks/useResponsive', () => ({
@@ -27,75 +27,83 @@ vi.mock('@/store', () => ({
   store: { getState: () => ({ settings: { appLanguage: 'en' } }) },
 }));
 
-// MantineProvider prepends its own <style> tags; only the indicator's markup matters here.
-const render = (cartItemsCount = 0) =>
-  renderToString(
-    <MantineProvider>
-      <HeaderUpdateIndicator cartItemsCount={cartItemsCount} />
-    </MantineProvider>
-  ).replace(/<style[\s\S]*?<\/style>/g, '');
-
 describe('HeaderUpdateIndicator', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  const render = () =>
+    act(() =>
+      root.render(
+        <MantineProvider>
+          <HeaderUpdateIndicator />
+        </MantineProvider>
+      )
+    );
+  // MantineProvider adds its own <style> tags; only the indicator's markup matters here.
+  const html = () => container.innerHTML.replace(/<style[\s\S]*?<\/style>/g, '');
+  const button = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name || b.getAttribute('aria-label') === name
+    );
+
   beforeEach(() => {
-    mockUpdate = { phase: 'idle', percent: null };
-    mockHasProvider = true;
-    mockIsTauri = false;
+    mockUpdate = { phase: 'idle' };
     mockIsMobile = false;
+    open.mockReset();
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
   });
 
   it('renders nothing when no update is on its way', () => {
-    expect(render()).toBe('');
+    render();
+    expect(html()).toBe('');
   });
 
-  it('renders nothing without a provider', () => {
-    mockHasProvider = false;
-    mockUpdate = { phase: 'ready', percent: null };
-    expect(render()).toBe('');
+  it('shows a found desktop version, and a click opens the update window', () => {
+    mockUpdate = { phase: 'available', version: '1.39.0', notes: '', download: vi.fn() };
+    render();
+    expect(html()).toContain('New version');
+    act(() => button("See what's new")?.click());
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
-  it('renders nothing in the desktop app, which updates from Settings', () => {
-    mockIsTauri = true;
-    mockUpdate = { phase: 'ready', percent: null };
-    expect(render()).toBe('');
-  });
-
-  it('shows the download percentage and a determinate bar', () => {
-    mockUpdate = { phase: 'downloading', percent: 42 };
-    const html = render();
-    expect(html).toContain('Downloading the update…');
-    expect(html).toContain('42%');
-    expect(html).toContain('update-pill-percent');
-    expect(html).toContain('scaleX(0.42)');
-    expect(html).not.toContain('update-progress-indeterminate');
+  it('shows the download percentage and a determinate bar, and opens the window on a click', () => {
+    mockUpdate = { phase: 'downloading', version: null, percent: 42 };
+    render();
+    expect(html()).toContain('Downloading the update…');
+    expect(html()).toContain('42%');
+    expect(html()).toContain('scaleX(0.42)');
+    expect(html()).not.toContain('update-progress-indeterminate');
+    act(() => button('Downloading the update…')?.click());
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('shows an indeterminate bar until the size is known', () => {
-    mockUpdate = { phase: 'downloading', percent: null };
-    const html = render();
-    expect(html).toContain('update-progress-indeterminate');
-    expect(html).toContain('update-pill-percent');
-    expect(html).toContain('visibility:hidden');
-    expect(html).not.toContain('%');
+    mockUpdate = { phase: 'downloading', version: null, percent: null };
+    render();
+    expect(html()).toContain('update-progress-indeterminate');
+    expect(html()).toContain('visibility: hidden');
+    expect(html()).not.toContain('%');
   });
 
-  it('offers Update now once the update is ready', () => {
-    mockUpdate = { phase: 'ready', percent: 100 };
-    const html = render();
-    expect(html).toContain('Update ready');
-    expect(html).toContain('Update now');
-    expect(html).not.toContain('data-disabled');
-  });
-
-  it('disables Update now while a sale is on the till', () => {
-    mockUpdate = { phase: 'ready', percent: 100 };
-    expect(render(2)).toContain('data-disabled');
+  it('offers Update now once the update is ready, which opens the window', () => {
+    mockUpdate = { phase: 'ready', version: '1.16.0', restart: vi.fn() };
+    render();
+    expect(html()).toContain('Update ready');
+    act(() => button('Update now')?.click());
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('uses an icon-only control on a phone', () => {
     mockIsMobile = true;
-    mockUpdate = { phase: 'ready', percent: 100 };
-    const html = render();
-    expect(html).toContain('aria-label="Update now"');
-    expect(html).not.toContain('Update ready');
+    mockUpdate = { phase: 'ready', version: null, restart: vi.fn() };
+    render();
+    expect(html()).toContain('aria-label="Update now"');
+    expect(html()).not.toContain('Update ready');
   });
 });
