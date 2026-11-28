@@ -16,13 +16,19 @@ describe('SpotlightModal', () => {
   let container: HTMLDivElement;
   let root: Root;
   const onClose = vi.fn();
+  const onClosed = vi.fn();
 
   const Host = () => {
     const [step, setStep] = useState(0);
+    const [opened, setOpened] = useState(true);
     return (
       <SpotlightModal
-        opened
-        onClose={onClose}
+        opened={opened}
+        onClose={() => {
+          onClose();
+          setOpened(false);
+        }}
+        onClosed={onClosed}
         layout="stacked"
         steps={{ current: step, count: 2 }}
         stage={
@@ -48,6 +54,7 @@ describe('SpotlightModal', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     onClose.mockReset();
+    onClosed.mockReset();
     await act(async () =>
       root.render(
         <TestHarness role="admin">
@@ -83,7 +90,7 @@ describe('SpotlightModal', () => {
     expect(dots().map((dot) => dot.hasAttribute('data-active'))).toEqual([false, true]);
   });
 
-  it('closes from its round close button', async () => {
+  it('closes from its round close button, staying on screen while it leaves', async () => {
     const close = await vi.waitFor(() => {
       const button = document.querySelector<HTMLButtonElement>('button[aria-label="Close"]');
       expect(button).not.toBeNull();
@@ -91,5 +98,9 @@ describe('SpotlightModal', () => {
     });
     await act(async () => close.click());
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(onClosed).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(onClosed).toHaveBeenCalledTimes(1));
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 });

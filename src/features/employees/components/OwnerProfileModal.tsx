@@ -70,14 +70,9 @@ export const OwnerProfileModal = ({ opened, onClose, onCreated }: OwnerProfileMo
     },
   });
 
-  const close = () => {
-    form.reset();
-    onClose();
-  };
-
   // The window around this one re-renders often (and hands a new `onClose` each time); the
   // timer must not restart with it.
-  const closeWhenDone = useEffectEvent(close);
+  const closeWhenDone = useEffectEvent(onClose);
   useEffect(() => {
     if (!opened || step !== 2) return undefined;
     const timer = setTimeout(closeWhenDone, DONE_MS);
@@ -141,7 +136,7 @@ export const OwnerProfileModal = ({ opened, onClose, onCreated }: OwnerProfileMo
       ),
       actions: (
         <Group justify="space-between" wrap="nowrap" gap="sm">
-          <Button variant="default" size="md" h={buttonHeight} onClick={close}>
+          <Button variant="default" size="md" h={buttonHeight} onClick={onClose}>
             {t('Not now')}
           </Button>
           <SpotlightNextButton h={buttonHeight} onClick={() => setStep(1)}>
@@ -219,7 +214,7 @@ export const OwnerProfileModal = ({ opened, onClose, onCreated }: OwnerProfileMo
       body: undefined,
       actions: (
         <Group justify="flex-end">
-          <Button size="md" h={buttonHeight} onClick={close}>
+          <Button size="md" h={buttonHeight} onClick={onClose}>
             {t('Done')}
           </Button>
         </Group>
@@ -230,7 +225,9 @@ export const OwnerProfileModal = ({ opened, onClose, onCreated }: OwnerProfileMo
   return (
     <SpotlightModal
       opened={opened}
-      onClose={close}
+      onClose={onClose}
+      // Cleared once it is gone, so the typed number does not vanish while the window leaves.
+      onClosed={form.reset}
       layout="stacked"
       zIndex={400}
       steps={{ current: step, count: STEP_COUNT }}

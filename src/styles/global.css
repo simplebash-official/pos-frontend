@@ -1989,6 +1989,22 @@ th.mantine-Table-th {
 /* ── Spotlight windows (shared/components/spotlight) ─────────────────────────
    An illustrated stage tinted with the primary colour, fading into the card, so it reads the
    same in light and dark. Only opacity and transform ever animate. */
+/* The window itself. framer-motion moves this box, so it carries the card's look and scrolls. */
+.spotlight-window {
+  max-height: inherit;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--modal-radius, var(--mantine-radius-default));
+  box-shadow: var(--mantine-shadow-xl);
+}
+
+.spotlight-window[data-sheet] {
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
 .spotlight-stage {
   --spotlight-tone: var(--mantine-primary-color-filled);
   position: relative;
