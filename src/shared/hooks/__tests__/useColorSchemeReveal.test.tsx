@@ -97,7 +97,7 @@ describe('useColorSchemeReveal', () => {
     await flush();
     const [keyframes, options] = animate.mock.calls[0];
     expect(options).toEqual({
-      duration: 720,
+      duration: 1000,
       easing: 'linear',
       pseudoElement: '::view-transition-new(root)',
     });

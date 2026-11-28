@@ -2,9 +2,9 @@ import { flushSync } from 'react-dom';
 import { useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
 import { useReducedMotion } from 'framer-motion';
 
-const REVEAL_MS = 720;
+const REVEAL_MS = 1000;
 /** Mask steps between "nothing shown" and "all shown"; each holds ~40 ms, which reads as pixels. */
-export const REVEAL_FRAMES = 18;
+export const REVEAL_FRAMES = 24;
 /** Share of a cell's reveal time that is random, so the wipe edge breaks up into squares. */
 const JITTER = 0.18;
 
