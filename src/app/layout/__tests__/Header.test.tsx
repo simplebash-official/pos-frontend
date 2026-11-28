@@ -230,25 +230,19 @@ describe('Header component shop name rendering', () => {
 });
 
 describe('Header theme button', () => {
-  beforeEach(() => {
+  // The theme is changed from the sidebar only; the Billing header has no theme button.
+  it('is not on the Billing header', () => {
     mockPathname = '/billing';
     mockIsMobile = false;
-  });
-
-  // Same icon and label as the sidebar's theme button: the mode in force, not the next one.
-  it.each([
-    ['light', 'Light Mode', 'tabler-icon-sun'],
-    ['dark', 'Dark Mode', 'tabler-icon-moon'],
-    ['auto', 'System', 'tabler-icon-device-desktop'],
-  ] as const)('shows the %s mode as the sidebar does', (scheme, label, iconClass) => {
     const html = renderToString(
       <Provider store={createMockStore()}>
-        <MantineProvider defaultColorScheme={scheme}>
+        <MantineProvider defaultColorScheme="dark">
           <Header opened={false} toggle={vi.fn()} />
         </MantineProvider>
       </Provider>
     );
-    const button = html.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>.*?</button>`));
-    expect(button?.[0]).toContain(iconClass);
+    for (const label of ['Light Mode', 'Dark Mode', 'System']) {
+      expect(html).not.toContain(`aria-label="${label}"`);
+    }
   });
 });

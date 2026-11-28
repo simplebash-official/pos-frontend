@@ -1681,6 +1681,54 @@ th.mantine-Table-th {
   mask-repeat: no-repeat;
 }
 
+/* The sidebar's theme toggle (SidebarFooter) is its own view-transition layer, above the pixel
+   wipe, so the wipe never chops it. Only the live toggle is shown (no cross-fade): its colours fade
+   by themselves, the framer-motion pill glides and the chosen icon springs in. Only one element may
+   carry this name, or the browser skips the whole transition. */
+.theme-scheme-toggle {
+  view-transition-name: theme-scheme-toggle;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+::view-transition-group(theme-scheme-toggle),
+::view-transition-new(theme-scheme-toggle) {
+  animation: none;
+}
+::view-transition-old(theme-scheme-toggle) {
+  animation: none;
+  opacity: 0;
+}
+/* Mantine's indicator is replaced by the pill; its options stop clipping and stacking, so the pill
+   can slide across them and every icon stays above it. */
+.theme-scheme-native-indicator {
+  display: none;
+}
+.theme-scheme-control {
+  z-index: auto;
+}
+.theme-scheme-toggle .segmented-toggle-label {
+  position: relative;
+  overflow: visible;
+}
+.theme-scheme-inner {
+  position: static;
+}
+.theme-scheme-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+.theme-scheme-icon {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
+}
+
 /* Warranty lookup: a warranty line inside a device card. */
 .warranty-line {
   transition:

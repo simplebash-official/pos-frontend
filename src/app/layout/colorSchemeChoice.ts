@@ -1,8 +1,8 @@
 import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
 
 /**
- * The one definition of the theme controls, shared by the Billing header button and the
- * sidebar (rail button and segmented control) so they always show the same mode: the icon
+ * The one definition of the theme controls, shared by the sidebar's rail button and segmented
+ * control so they always show the same mode: the icon
  * and label name the mode in force, and a click moves to the next one.
  */
 export type SchemeChoice = 'light' | 'dark' | 'auto';
