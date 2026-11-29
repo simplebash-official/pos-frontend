@@ -2,18 +2,30 @@
  * @vitest-environment jsdom
  * @jest-environment jsdom
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router-dom';
+import { MotionGlobalConfig } from 'framer-motion';
 
 import { SidebarFooter } from '../SidebarFooter';
 import { USER_ROLES, type UserRole } from '@/constants/roles';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+MotionGlobalConfig.skipAnimations = true;
+
+const mockReveal = vi.fn();
+let mockReduceMotion = false;
+vi.mock('@/shared/hooks/useColorSchemeReveal', () => ({
+  useColorSchemeReveal: () => mockReveal,
+}));
+vi.mock('framer-motion', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('framer-motion')>()),
+  useReducedMotion: () => mockReduceMotion,
+}));
 // MantineProvider reads the colour scheme through matchMedia, which jsdom lacks.
 window.matchMedia = (query: string) =>
   ({
@@ -32,6 +44,8 @@ let activeRoot: ReturnType<typeof createRoot> | null = null;
 let activeContainer: HTMLDivElement | null = null;
 
 afterEach(() => {
+  mockReveal.mockReset();
+  mockReduceMotion = false;
   if (activeRoot) {
     act(() => {
       activeRoot?.unmount();
@@ -136,5 +150,40 @@ describe('SidebarFooter card settings button and user profile menu', () => {
       '.sidebar-footer-popover-dropdown a[href="/settings"]'
     );
     expect(popoverSettings).toBeNull();
+  });
+});
+
+describe('SidebarFooter theme toggle', () => {
+  const toggleOf = (c: HTMLElement) => c.querySelector('.theme-scheme-toggle') as HTMLElement;
+
+  /** The label of one option (Mantine renders each as a radio input plus its label). */
+  const optionOf = (toggle: HTMLElement, value: string) =>
+    toggle.querySelector(`input[value="${value}"]`)!.parentElement as HTMLElement;
+
+  it('is its own view-transition layer with one pill, under the chosen option', () => {
+    const toggle = toggleOf(renderFooter(USER_ROLES.ADMIN));
+    expect(toggle).not.toBeNull();
+    expect(toggle.classList.contains('segmented-toggle-root')).toBe(true);
+    // The test provider starts in light mode, so the pill sits under the sun.
+    expect(toggle.querySelectorAll('.theme-scheme-pill')).toHaveLength(1);
+    expect(optionOf(toggle, 'light').querySelector('.theme-scheme-pill')).not.toBeNull();
+    // Mantine's own indicator is swapped out for the pill.
+    expect(toggle.querySelector('.theme-scheme-native-indicator')).not.toBeNull();
+    expect(toggle.querySelector('.segmented-toggle-indicator:not(.theme-scheme-pill)')).toBeNull();
+  });
+
+  it('keeps every icon above the pill', () => {
+    const toggle = toggleOf(renderFooter(USER_ROLES.ADMIN));
+    for (const value of ['light', 'dark', 'auto']) {
+      expect(optionOf(toggle, value).querySelector('.theme-scheme-icon svg')).not.toBeNull();
+    }
+  });
+
+  it('switches through the pixel reveal from the toggle', () => {
+    const toggle = toggleOf(renderFooter(USER_ROLES.ADMIN));
+    act(() => {
+      (toggle.querySelector('input[value="dark"]') as HTMLInputElement).click();
+    });
+    expect(mockReveal).toHaveBeenCalledWith('dark', toggle);
   });
 });

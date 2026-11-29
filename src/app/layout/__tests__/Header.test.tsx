@@ -63,6 +63,10 @@ vi.mock('@/features/sync-status', () => ({
   SyncBadge: () => <div data-testid="sync-badge" />,
 }));
 
+vi.mock('../HeaderUpdateIndicator', () => ({
+  HeaderUpdateIndicator: () => <div data-testid="update-indicator" />,
+}));
+
 vi.mock('@/features/billing/components/sessions', () => ({
   RegisterSessionBadge: () => <div data-testid="register-session-badge" />,
 }));
@@ -226,25 +230,36 @@ describe('Header component shop name rendering', () => {
 });
 
 describe('Header theme button', () => {
-  beforeEach(() => {
+  // The theme is changed from the sidebar only; the Billing header has no theme button.
+  it('is not on the Billing header', () => {
     mockPathname = '/billing';
     mockIsMobile = false;
-  });
-
-  // Same icon and label as the sidebar's theme button: the mode in force, not the next one.
-  it.each([
-    ['light', 'Light Mode', 'tabler-icon-sun'],
-    ['dark', 'Dark Mode', 'tabler-icon-moon'],
-    ['auto', 'System', 'tabler-icon-device-desktop'],
-  ] as const)('shows the %s mode as the sidebar does', (scheme, label, iconClass) => {
     const html = renderToString(
       <Provider store={createMockStore()}>
-        <MantineProvider defaultColorScheme={scheme}>
+        <MantineProvider defaultColorScheme="dark">
           <Header opened={false} toggle={vi.fn()} />
         </MantineProvider>
       </Provider>
     );
-    const button = html.match(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>.*?</button>`));
-    expect(button?.[0]).toContain(iconClass);
+    for (const label of ['Light Mode', 'Dark Mode', 'System']) {
+      expect(html).not.toContain(`aria-label="${label}"`);
+    }
+  });
+});
+
+describe('Header icon animations', () => {
+  it('gives each Billing header icon its own hover gesture', () => {
+    mockPathname = '/billing';
+    mockIsMobile = false;
+    const html = renderToString(
+      <Provider store={createMockStore()}>
+        <MantineProvider>
+          <Header opened={false} toggle={vi.fn()} />
+        </MantineProvider>
+      </Provider>
+    );
+    for (const move of ['wiggle', 'pulse', 'tilt', 'hop']) {
+      expect(html).toContain(`class="header-icon-motion" data-move="${move}"`);
+    }
   });
 });

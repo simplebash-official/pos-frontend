@@ -81,6 +81,8 @@ vi.mock('../PrintJobEditForm', () => ({
             customerPhone: '0771234567',
             jobType: 'mug',
             quantity: '2',
+            assignedEmployeeId: 'emp_1',
+            assignedEmployeeName: 'Kamal',
           })
         }
       >
@@ -278,8 +280,9 @@ describe('the receipt on the print job list', () => {
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain('Saved this visit: PRN-000009')
     );
-    // The form stays open, empty but for the customer, and no slip interrupts.
+    // The form stays open, empty but for the customer and who does the work; no slip interrupts.
     expect(typed().customerKey).toBe('cus_nimal');
+    expect(typed().assignedEmployeeId).toBe('emp_1');
     expect(typed().quantity).toBe(1);
     expect(receipt()).toBeUndefined();
     expect(button('Done')).toBeDefined();

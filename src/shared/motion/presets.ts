@@ -7,6 +7,10 @@ export const DURATION = { fast: 0.15, base: 0.2 } as const;
 export const SPRING: Transition = { type: 'spring', stiffness: 500, damping: 38 };
 /** Where a scroll-driven bar settles once the reader stops: critically damped, so no wobble. */
 export const SPRING_SETTLE: Transition = { type: 'spring', stiffness: 380, damping: 36, mass: 0.9 };
+/** How a big window pops up: quick, with a slight bounce. */
+export const WINDOW_SPRING: Transition = { type: 'spring', stiffness: 380, damping: 28 };
+/** How long a big window takes to leave. */
+export const WINDOW_EXIT_SECONDS = 0.2;
 /** A later item in a list enters a touch later, capped so a long list still settles at once. */
 export const STAGGER_STEP = 0.03;
 export const STAGGER_CAP = 8;

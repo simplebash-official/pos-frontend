@@ -292,7 +292,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                   }
                 }}
                 placeholder={placeholder}
-                autoComplete="nope"
+                autoComplete="off"
                 name="search-history-query"
                 data-lpignore="true"
                 data-1p-ignore

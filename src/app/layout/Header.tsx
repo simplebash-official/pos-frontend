@@ -24,7 +24,6 @@ import {
   IconCalculator,
 } from '@tabler/icons-react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useMantineColorScheme } from '@mantine/core';
 
 import { useCartItems, useHeldCarts, useCartSound } from '@/features/billing/hooks/useCart';
 import { NotificationCenter } from '@/features/notifications';
@@ -34,13 +33,12 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { selectShopProfile } from '@/store/slices/settingsSlice';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import { useColorSchemeReveal } from '@/shared/hooks/useColorSchemeReveal';
-import { NEXT_SCHEME, SCHEME_ICON, SCHEME_LABEL, type SchemeChoice } from './colorSchemeChoice';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { ModernClock } from '@/shared/components/ModernClock';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { SyncBadge } from '@/features/sync-status';
 import { HeaderUpdateIndicator } from './HeaderUpdateIndicator';
+import { HeaderIcon } from '@/shared/components/HeaderIcon';
 import { useCloudState } from '@/features/account';
 import { RegisterSessionBadge } from '@/features/billing/components/sessions';
 
@@ -90,10 +88,6 @@ export const Header = ({
   const { itemCount: cartItemsCount } = useCartItems();
   const { heldCarts } = useHeldCarts();
   const { soundEnabled, toggleSoundFeedback } = useCartSound();
-  const { colorScheme } = useMantineColorScheme();
-  const revealColorScheme = useColorSchemeReveal();
-  const scheme = colorScheme as SchemeChoice;
-  const SchemeIcon = SCHEME_ICON[scheme];
 
   if (isBillingPage) {
     return (
@@ -173,7 +167,9 @@ export const Header = ({
               size="sm"
               onClick={toggleSoundFeedback}
             >
-              {soundEnabled ? <IconVolume size={16} /> : <IconVolumeOff size={16} />}
+              <HeaderIcon move="wiggle" swapKey={soundEnabled ? 'on' : 'off'}>
+                {soundEnabled ? <IconVolume size={16} /> : <IconVolumeOff size={16} />}
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -193,7 +189,9 @@ export const Header = ({
               visibleFrom="sm"
               onClick={onToggleFocusMode}
             >
-              {focusMode ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+              <HeaderIcon move="pulse" swapKey={focusMode ? 'on' : 'off'}>
+                {focusMode ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -205,7 +203,9 @@ export const Header = ({
               visibleFrom="sm"
               onClick={onOpenShortcuts}
             >
-              <IconHelpCircle size={16} />
+              <HeaderIcon move="tilt">
+                <IconHelpCircle size={16} />
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
@@ -217,23 +217,13 @@ export const Header = ({
               onClick={onOpenCalculator}
               aria-label={t('Calculator')}
             >
-              <IconCalculator size={isMobile ? 20 : 16} />
+              <HeaderIcon move="hop">
+                <IconCalculator size={isMobile ? 20 : 16} />
+              </HeaderIcon>
             </ActionIcon>
           </Tooltip>
 
-          <Tooltip label={t(SCHEME_LABEL[scheme])}>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="sm"
-              aria-label={t(SCHEME_LABEL[scheme])}
-              onClick={(event) => revealColorScheme(NEXT_SCHEME[scheme], event.currentTarget)}
-            >
-              <SchemeIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
-
-          <HeaderUpdateIndicator cartItemsCount={cartItemsCount} />
+          <HeaderUpdateIndicator />
           <SyncBadge />
           <NotificationCenter />
 
@@ -319,7 +309,7 @@ export const Header = ({
           </ActionIcon>
         </Tooltip>
 
-        <HeaderUpdateIndicator cartItemsCount={cartItemsCount} />
+        <HeaderUpdateIndicator />
         <SyncBadge />
         <NotificationCenter />
 

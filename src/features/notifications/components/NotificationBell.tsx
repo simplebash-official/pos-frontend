@@ -4,6 +4,7 @@ import { ActionIcon, Box } from '@mantine/core';
 import { IconBell, IconBellRinging } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { SPRING, useMotionPresets } from '@/shared/motion';
+import { HeaderIcon } from '@/shared/components/HeaderIcon';
 
 interface NotificationBellProps {
   unread: number;
@@ -33,9 +34,11 @@ export const NotificationBell = forwardRef<HTMLButtonElement, NotificationBellPr
           aria-expanded={opened}
           onClick={onClick}
         >
-          <motion.span animate={ring} className="ntf-bell-icon">
-            <Icon size={size >= 44 ? 22 : 18} stroke={1.8} />
-          </motion.span>
+          <HeaderIcon move="swing">
+            <motion.span animate={ring} className="ntf-bell-icon">
+              <Icon size={size >= 44 ? 22 : 18} stroke={1.8} />
+            </motion.span>
+          </HeaderIcon>
         </ActionIcon>
         <AnimatePresence>
           {unread > 0 && (

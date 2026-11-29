@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { useColorSchemeReveal } from '../useColorSchemeReveal';
+import { pixelWipeFrames, REVEAL_FRAMES, useColorSchemeReveal } from '../useColorSchemeReveal';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -28,11 +28,26 @@ const Probe = () => {
   return null;
 };
 
-/** A button whose box is `rect`; the circle must grow from its centre. */
+/** A button whose box is `rect`; the wipe must start from its centre. */
 const buttonAt = (rect: { left: number; top: number; width: number; height: number }) => {
   const el = document.createElement('button');
   el.getBoundingClientRect = () => ({ ...rect }) as DOMRect;
   return el;
+};
+
+const PREFIX = 'url("data:image/svg+xml,';
+const svgOf = (frame: string) => decodeURIComponent(frame.slice(PREFIX.length, -2));
+const rectsIn = (svg: string) =>
+  [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"\/>/g)].map(
+    (m) => m.slice(1).map(Number)
+  );
+/** How much of the new view a frame shows at (px, py): 0, 0.5 (frontier) or 1. */
+const shownAt = (frame: string, px: number, py: number) => {
+  if (frame === 'none') return 1;
+  const [solid, soft = ''] = svgOf(frame).split('<g fill-opacity=".5">');
+  const hit = (svg: string) =>
+    rectsIn(svg).some(([x, y, w, h]) => px >= x && px < x + w && py >= y && py < y + h);
+  return hit(solid) ? 1 : hit(soft) ? 0.5 : 0;
 };
 
 let root: Root;
@@ -63,6 +78,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   act(() => root.unmount());
 });
 
@@ -76,26 +92,52 @@ describe('useColorSchemeReveal', () => {
     expect(mockSetColorScheme).toHaveBeenCalledWith('dark');
   });
 
-  it('grows the new view as a circle from the control centre to the farthest corner', async () => {
-    // Centre (110, 70): the farthest corner is the bottom right (1000, 800).
-    reveal('light', buttonAt({ left: 100, top: 60, width: 20, height: 20 }));
+  it('steps the new view from an empty mask to fully shown', async () => {
+    reveal('dark', buttonAt({ left: 100, top: 60, width: 20, height: 20 }));
     await flush();
-    const radius = Math.hypot(890, 730);
-    expect(animate).toHaveBeenCalledWith(
-      { clipPath: ['circle(0px at 110px 70px)', `circle(${radius}px at 110px 70px)`] },
-      {
-        duration: 800,
-        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        pseudoElement: '::view-transition-new(root)',
-      }
-    );
+    const [keyframes, options] = animate.mock.calls[0];
+    expect(options).toEqual({
+      duration: 1000,
+      easing: 'linear',
+      pseudoElement: '::view-transition-new(root)',
+    });
+    expect(keyframes.maskImage).toHaveLength(REVEAL_FRAMES + 2);
+    expect(rectsIn(svgOf(keyframes.maskImage[0]))).toEqual([]);
+    expect(keyframes.maskImage.at(-1)).toBe('none');
   });
 
-  it('reaches every corner when started from the middle of the screen', async () => {
-    reveal('auto', buttonAt({ left: 490, top: 390, width: 20, height: 20 }));
+  it('starts under the control, half shown first, and reaches the far corner last', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    reveal('light', buttonAt({ left: 100, top: 60, width: 20, height: 20 }));
     await flush();
-    const [keyframes] = animate.mock.calls[0];
-    expect(keyframes.clipPath[1]).toBe(`circle(${Math.hypot(500, 400)}px at 500px 400px)`);
+    const frames: string[] = animate.mock.calls[0][0].maskImage;
+    const origin = frames.map((f) => shownAt(f, 110, 70));
+    const corner = frames.map((f) => shownAt(f, 999, 799));
+    expect(origin.slice(0, 3)).toEqual([0, 0.5, 1]);
+    expect(corner.indexOf(0.5)).toBeGreaterThan(origin.indexOf(0.5));
+    // Once shown, a spot never goes back; the last mask frame shows every cell at least half.
+    for (const seen of [origin, corner]) {
+      seen.forEach((v, i) => i > 0 && expect(v).toBeGreaterThanOrEqual(seen[i - 1]));
+    }
+    expect(corner[REVEAL_FRAMES]).toBeGreaterThan(0);
+  });
+
+  it('merges a row of shown cells into one rect', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const frames = pixelWipeFrames(0, 0, 1000, 800);
+    const cell = Math.round(800 / 22);
+    const rows = Math.ceil(800 / cell);
+    // Second-to-last frame: nearly everything is shown, in at most a couple of runs per row.
+    expect(rectsIn(svgOf(frames[REVEAL_FRAMES])).length).toBeLessThanOrEqual(rows * 2);
+  });
+
+  it('breaks the wipe edge up with random timing', () => {
+    const random = vi.spyOn(Math, 'random');
+    random.mockReturnValue(0);
+    const even = pixelWipeFrames(500, 400, 1000, 800);
+    random.mockImplementation(() => (random.mock.calls.length % 2 ? 0.99 : 0));
+    const jittered = pixelWipeFrames(500, 400, 1000, 800);
+    expect(jittered.slice(1, -1)).not.toEqual(even.slice(1, -1));
   });
 
   it('swaps at once without the circle when the person asks for less motion', async () => {

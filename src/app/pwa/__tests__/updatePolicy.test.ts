@@ -3,6 +3,8 @@ import { describe, it, expect } from 'vitest';
 import {
   ACTIVE_POLL_INTERVAL_MS,
   BACKGROUND_POLL_INTERVAL_MS,
+  DESKTOP_CHECK_INTERVAL_MS,
+  DESKTOP_FIRST_CHECK_MS,
   MIN_CHECK_THROTTLE_MS,
   UPDATE_CHECK_INTERVAL_MS,
   isServerVersionNewer,
@@ -11,6 +13,7 @@ import {
   shouldOfferUpdate,
   shouldPollForUpdate,
   updatePhase,
+  updateSteps,
 } from '../updatePolicy';
 
 describe('shouldOfferUpdate', () => {
@@ -195,5 +198,25 @@ describe('parseUpdateProgress', () => {
     expect(parseUpdateProgress({ done: '3', total: 12 })).toBeNull();
     expect(parseUpdateProgress({ done: 3 })).toBeNull();
     expect(parseUpdateProgress({ done: NaN, total: 12 })).toBeNull();
+  });
+});
+
+describe('updateSteps', () => {
+  it('gives the desktop three steps, starting at "new version"', () => {
+    expect(updateSteps('available', true)).toEqual({ current: 0, count: 3 });
+    expect(updateSteps('downloading', true)).toEqual({ current: 1, count: 3 });
+    expect(updateSteps('ready', true)).toEqual({ current: 2, count: 3 });
+  });
+
+  it('gives the web two steps, because it downloads by itself', () => {
+    expect(updateSteps('downloading', false)).toEqual({ current: 0, count: 2 });
+    expect(updateSteps('ready', false)).toEqual({ current: 1, count: 2 });
+  });
+});
+
+describe('desktop check timing', () => {
+  it('looks soon after start, then a few times a day', () => {
+    expect(DESKTOP_FIRST_CHECK_MS).toBe(20_000);
+    expect(DESKTOP_CHECK_INTERVAL_MS).toBe(6 * 60 * 60 * 1000);
   });
 });

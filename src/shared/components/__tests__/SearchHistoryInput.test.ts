@@ -1,6 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { MantineProvider } from '@mantine/core';
 import { SearchHistoryInput } from '../SearchHistoryInput';
 import { STORAGE_KEYS } from '@/constants/storage';
+
+vi.mock('@/shared/hooks/useResponsive', () => ({
+  useIsMobile: () => false,
+}));
 
 describe('SearchHistoryInput Component & Logic', () => {
   beforeEach(() => {
@@ -11,6 +18,15 @@ describe('SearchHistoryInput Component & Logic', () => {
   it('exports SearchHistoryInput as a forwardRef component', () => {
     expect(typeof SearchHistoryInput).toBe('object');
     expect(SearchHistoryInput.displayName).toBe('SearchHistoryInput');
+  });
+
+  it("turns off the browser's own saved-entry suggestions", () => {
+    const html = renderToString(
+      createElement(MantineProvider, {
+        children: createElement(SearchHistoryInput, { namespace: 'billing' }),
+      })
+    );
+    expect(html).toContain('autoComplete="off"');
   });
 
   describe('Search history storage & namespace isolation', () => {

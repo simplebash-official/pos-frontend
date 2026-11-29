@@ -50,6 +50,11 @@ const nextForSameCustomer = (saved: PrintJobFormValues): PrintJobFormValues => (
   customerKey: saved.customerKey,
   customerName: saved.customerName,
   customerPhone: saved.customerPhone,
+  // Usually the same person does the next job too.
+  assignedEmployeeId: saved.assignedEmployeeId,
+  assignedEmployeeName: saved.assignedEmployeeName,
+  splitType: saved.splitType,
+  splitValueRupeesOrPercent: saved.splitValueRupeesOrPercent,
 });
 
 /** The rows without their on-screen ids, to tell whether anything was changed. */
@@ -75,6 +80,9 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const form = useForm<PrintJobFormValues>({
     initialValues: fromPrintJob(null),
     validate: {
+      // Required on a new job only, so an older job saved without anyone can still be edited.
+      assignedEmployeeId: (val) =>
+        job === null && (val === undefined || val === '') ? t('Choose who does this job.') : null,
       customerKey: (val) => (val === '' ? t('Choose the customer for this print order.') : null),
       quantity: (val) =>
         Number.isInteger(Number(val)) && Number(val) >= 1 ? null : t('Quantity must be at least 1'),

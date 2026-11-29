@@ -1518,7 +1518,7 @@ th.mantine-Table-th {
   z-index: 1;
 }
 
-/* Web update indicator in the header (src/app/layout/HeaderUpdateIndicator.tsx). Only transform and
+/* Update indicator in the header (src/app/layout/HeaderUpdateIndicator.tsx). Only transform and
    opacity animate. The progress line sits on the header's bottom edge (the header is positioned). */
 .update-pill {
   flex-shrink: 0;
@@ -1669,12 +1669,64 @@ th.mantine-Table-th {
   color: rgba(255, 255, 255, 0.85) !important;
 }
 
-/* Circular reveal theme switch (useColorSchemeReveal): the hook animates the new view's
-   clip-path itself, so the default cross-fade is switched off. */
+/* Pixel grid theme switch (useColorSchemeReveal): the hook steps the new view's mask itself,
+   so the default cross-fade is switched off. Each mask frame is drawn in viewport pixels. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+/* The sidebar's theme toggle (SidebarFooter) is its own view-transition layer, above the pixel
+   wipe, so the wipe never chops it. Only the live toggle is shown (no cross-fade): its colours fade
+   by themselves, the framer-motion pill glides and the chosen icon springs in. Only one element may
+   carry this name, or the browser skips the whole transition. */
+.theme-scheme-toggle {
+  view-transition-name: theme-scheme-toggle;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+::view-transition-group(theme-scheme-toggle),
+::view-transition-new(theme-scheme-toggle) {
+  animation: none;
+}
+::view-transition-old(theme-scheme-toggle) {
+  animation: none;
+  opacity: 0;
+}
+/* Mantine's indicator is replaced by the pill; its options stop clipping and stacking, so the pill
+   can slide across them and every icon stays above it. */
+.theme-scheme-native-indicator {
+  display: none;
+}
+.theme-scheme-control {
+  z-index: auto;
+}
+.theme-scheme-toggle .segmented-toggle-label {
+  position: relative;
+  overflow: visible;
+}
+.theme-scheme-inner {
+  position: static;
+}
+.theme-scheme-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transition:
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+.theme-scheme-icon {
+  display: inline-flex;
+  position: relative;
+  z-index: 1;
 }
 
 /* Warranty lookup: a warranty line inside a device card. */
@@ -1737,6 +1789,20 @@ th.mantine-Table-th {
 .ntf-bell-icon {
   display: inline-flex;
   transform-origin: 50% 12%;
+}
+
+/* Header icon buttons (HeaderIcon): the motion layer fills the ActionIcon so a hover anywhere on
+   the button plays the icon's gesture; a swapped icon is laid over the old one while it pops in. */
+.header-icon-motion,
+.header-icon-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-icon-motion[data-move='swing'] {
+  transform-origin: 50% 20%;
 }
 
 .ntf-badge {
@@ -1984,4 +2050,147 @@ th.mantine-Table-th {
 .mantine-Drawer-body.ntf-drawer-body {
   padding: 0 !important;
   overflow: hidden !important;
+}
+
+/* ── Spotlight windows (shared/components/spotlight) ─────────────────────────
+   An illustrated stage tinted with the primary colour, fading into the card, so it reads the
+   same in light and dark. Only opacity and transform ever animate. */
+/* The window itself. framer-motion moves this box, so it carries the card's look and scrolls. */
+.spotlight-window {
+  max-height: inherit;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--modal-radius, var(--mantine-radius-default));
+  box-shadow: var(--mantine-shadow-xl);
+}
+
+.spotlight-window[data-sheet] {
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+}
+
+.spotlight-stage {
+  --spotlight-tone: var(--mantine-primary-color-filled);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    90% 120% at 50% 0%,
+    color-mix(in srgb, var(--spotlight-tone) 26%, var(--bg-card)) 0%,
+    color-mix(in srgb, var(--spotlight-tone) 10%, var(--bg-card)) 45%,
+    var(--bg-card) 100%
+  );
+}
+
+.spotlight-stage[data-variant='inset'] {
+  margin: var(--mantine-spacing-2xs);
+  border-radius: var(--mantine-radius-default);
+  background: radial-gradient(
+    120% 120% at 30% 0%,
+    color-mix(in srgb, var(--spotlight-tone) 30%, var(--bg-card)) 0%,
+    color-mix(in srgb, var(--spotlight-tone) 12%, var(--bg-card)) 70%
+  );
+}
+
+/* Faint graph-paper lines that melt away towards the edges. */
+.spotlight-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  opacity: 0.7;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.spotlight-glow {
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: var(--spotlight-tone);
+  opacity: 0.16;
+  filter: blur(64px);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.spotlight-sparkle {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--spotlight-tone);
+  pointer-events: none;
+}
+
+/* A little "app card" drawn inside a stage. */
+.spotlight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-default);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 12px 32px -8px color-mix(in srgb, var(--spotlight-tone) 28%, transparent);
+}
+
+.spotlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-xl);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+}
+
+.spotlight-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-xl);
+}
+
+.spotlight-close {
+  position: absolute;
+  top: var(--mantine-spacing-sm);
+  right: var(--mantine-spacing-sm);
+  z-index: 5;
+  backdrop-filter: blur(6px);
+}
+
+.spotlight-next-arrow {
+  display: inline-flex;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-next:hover .spotlight-next-arrow,
+.spotlight-next:focus-visible .spotlight-next-arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-next-arrow {
+    transition: none;
+  }
 }

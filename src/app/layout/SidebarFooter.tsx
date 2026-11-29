@@ -27,6 +27,7 @@ import {
   IconShieldCheck,
   IconUser,
 } from '@tabler/icons-react';
+import { motion, useReducedMotion, type TargetAndTransition, type Transition } from 'framer-motion';
 
 import { ROUTES } from '@/constants/routes';
 import { USER_ROLES, formatUserRole, type UserRole } from '@/constants/roles';
@@ -44,6 +45,18 @@ const ROLE_LOOK: Record<UserRole, { color: string; Icon: typeof IconUser }> = {
   [USER_ROLES.MANAGER]: { color: 'violet', Icon: IconBriefcase },
   [USER_ROLES.STAFF]: { color: 'gray', Icon: IconUser },
 };
+
+/** How each theme icon arrives when its option is chosen: the sun spins, the moon swings, the
+ *  screen pops up. Transform only. */
+const SCHEME_ICON_ENTER: Record<SchemeChoice, TargetAndTransition> = {
+  light: { rotate: -120, scale: 0.55 },
+  dark: { rotate: -50, scale: 0.7 },
+  auto: { y: 5, scale: 0.75 },
+};
+/** Livelier than the kit's SPRING, so the icon lands with a small bounce in about 0.4 s. */
+const ICON_SPRING: Transition = { type: 'spring', stiffness: 320, damping: 16 };
+/** The pill's glide to the chosen option: a slight overshoot, then it settles. */
+const PILL_SPRING: Transition = { type: 'spring', stiffness: 420, damping: 30 };
 
 export interface SidebarFooterProps {
   isRail: boolean;
@@ -75,6 +88,7 @@ export const SidebarFooter = ({
   const { colorScheme } = useMantineColorScheme();
   const scheme = colorScheme as SchemeChoice;
   const revealColorScheme = useColorSchemeReveal();
+  const reduceMotion = useReducedMotion();
   const schemeToggleRef = useRef<HTMLDivElement>(null);
   const user = useAppSelector(selectAuthUser);
   const role = useAppSelector(selectUserRole);
@@ -267,15 +281,40 @@ export const SidebarFooter = ({
           style={{ flex: 1 }}
           size={isMobile ? 'md' : 'xs'}
           ref={schemeToggleRef}
+          className="theme-scheme-toggle"
+          // Mantine's own indicator snaps during the theme's view transition, so a framer-motion
+          // pill glides instead (`.theme-scheme-*` in global.css).
+          classNames={{
+            indicator: 'theme-scheme-native-indicator',
+            control: 'theme-scheme-control',
+            innerLabel: 'theme-scheme-inner',
+          }}
           value={scheme}
           onChange={(value) => revealColorScheme(value as SchemeChoice, schemeToggleRef.current!)}
           data={(Object.keys(SCHEME_ICON) as SchemeChoice[]).map((value) => {
             const Icon = SCHEME_ICON[value];
+            const chosen = value === scheme;
             return {
               value,
               label: (
                 <Center aria-label={t(SCHEME_LABEL[value])} title={t(SCHEME_LABEL[value])}>
-                  <Icon size={16} stroke={1.5} />
+                  {chosen && (
+                    <motion.span
+                      layoutId="theme-scheme-pill"
+                      className="segmented-toggle-indicator theme-scheme-pill"
+                      transition={reduceMotion ? { duration: 0 } : PILL_SPRING}
+                    />
+                  )}
+                  {/* Keyed on being chosen, so the icon replays its entrance each time it is picked. */}
+                  <motion.span
+                    key={chosen ? `${value}-on` : value}
+                    className="theme-scheme-icon"
+                    initial={chosen && !reduceMotion ? SCHEME_ICON_ENTER[value] : false}
+                    animate={{ rotate: 0, scale: 1, y: 0 }}
+                    transition={ICON_SPRING}
+                  >
+                    <Icon size={16} stroke={1.5} />
+                  </motion.span>
                 </Center>
               ),
             };
