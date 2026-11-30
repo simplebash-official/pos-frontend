@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DISABLED_SYNC_STATUS, type SyncStatus } from '@/features/sync-status/types';
-import { isFirstSyncDone, joinOutcome, shouldJoinFromStart } from '../lib/joinCloudShop';
+import {
+  blockedReason,
+  isFirstSyncDone,
+  joinOutcome,
+  shouldJoinFromStart,
+} from '../lib/joinCloudShop';
 
 const linked = (over: Partial<SyncStatus> = {}): SyncStatus => ({
   ...DISABLED_SYNC_STATUS,
@@ -15,6 +20,7 @@ const input = (over: Partial<Parameters<typeof joinOutcome>[0]> = {}) => ({
   sync: linked({ state: 'syncing' }),
   setupCheckedAfterSync: false,
   timedOut: false,
+  wasBlocked: false,
   ...over,
 });
 
@@ -70,10 +76,20 @@ describe('joinOutcome', () => {
     ).toBe('joined');
   });
 
-  it('falls back when the shop cannot be reached or needs a decision', () => {
-    for (const state of ['offline', 'error', 'paused'] as const) {
-      expect(joinOutcome(input({ sync: linked({ state }) }))).toBe('form');
+  it('stays and says why when the shop cannot be downloaded, even past the timeout', () => {
+    for (const state of ['offline', 'error', 'paused', 'suspended'] as const) {
+      expect(joinOutcome(input({ sync: linked({ state }) }))).toBe('blocked');
+      expect(joinOutcome(input({ sync: linked({ state }), timedOut: true }))).toBe('blocked');
     }
+  });
+
+  it('does not time out into the setup form while retrying after a failure', () => {
+    expect(joinOutcome(input({ timedOut: true, wasBlocked: true }))).toBe('waiting');
+    // A retry that works is still followed through.
+    expect(joinOutcome(input({ wasBlocked: true, setupCompleted: true }))).toBe('joined');
+  });
+
+  it('falls back when the shop needs a decision or never answers', () => {
     expect(joinOutcome(input({ sync: linked({ bootstrapRequired: true }) }))).toBe('form');
     expect(joinOutcome(input({ timedOut: true }))).toBe('form');
   });
@@ -90,6 +106,31 @@ describe('joinOutcome', () => {
     expect(
       joinOutcome(input({ timedOut: true, sync: { ...downloading, bootstrapRequired: true } }))
     ).toBe('form');
+  });
+});
+
+describe('blockedReason', () => {
+  it('names a refused old version, so the screen can ask for an update', () => {
+    const lastError = 'APP_UPDATE_REQUIRED: This SimpleBash app is too old to sync.';
+    expect(blockedReason({ state: 'error', lastError })).toEqual({ kind: 'update' });
+  });
+
+  it('shows other failures without their error code', () => {
+    expect(blockedReason({ state: 'error', lastError: 'CLOUD_ERROR: The server failed.' })).toEqual(
+      { kind: 'error', detail: 'The server failed.' }
+    );
+    expect(blockedReason({ state: 'error', lastError: 'Sync is paused.' })).toEqual({
+      kind: 'error',
+      detail: 'Sync is paused.',
+    });
+    expect(blockedReason({ state: 'error', lastError: null })).toEqual({
+      kind: 'error',
+      detail: null,
+    });
+  });
+
+  it('tells being offline apart', () => {
+    expect(blockedReason({ state: 'offline', lastError: null })).toEqual({ kind: 'offline' });
   });
 });
 

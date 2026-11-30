@@ -30,7 +30,12 @@ export type JoinOutcome =
    * existing admin's password.
    */
   | 'cloud-admin'
-  /** Nothing to download (new or empty cloud shop) or it cannot be reached: ask for an admin. */
+  /**
+   * The cloud refused or cannot be reached: stay and say why. Setting up here instead would make
+   * a second, different shop, so only the person may choose that.
+   */
+  | 'blocked'
+  /** Nothing to download (new or empty cloud shop) or no answer in time: ask for an admin. */
   | 'form';
 
 export interface JoinInput {
@@ -42,7 +47,27 @@ export interface JoinInput {
   /** Setup status was re-read after the first sync finished (so `setupCompleted` is current). */
   setupCheckedAfterSync: boolean;
   timedOut: boolean;
+  /** A sync attempt has failed while waiting: a retry may be running, so no timeout applies. */
+  wasBlocked: boolean;
 }
+
+export const isBlocked = (sync: SyncStatus): boolean =>
+  sync.state === 'offline' ||
+  sync.state === 'error' ||
+  sync.state === 'paused' ||
+  sync.state === 'suspended';
+
+export type BlockedReason =
+  | { kind: 'offline' }
+  | { kind: 'update' }
+  /** `detail` is the server's or the shell's own sentence, without its error code. */
+  | { kind: 'error'; detail: string | null };
+
+export const blockedReason = (sync: Pick<SyncStatus, 'state' | 'lastError'>): BlockedReason => {
+  if (sync.state === 'offline') return { kind: 'offline' };
+  if (sync.lastError?.startsWith('APP_UPDATE_REQUIRED')) return { kind: 'update' };
+  return { kind: 'error', detail: sync.lastError?.replace(/^[A-Z][A-Z0-9_]+: /, '') ?? null };
+};
 
 export const joinOutcome = ({
   setupCompleted,
@@ -50,13 +75,15 @@ export const joinOutcome = ({
   sync,
   setupCheckedAfterSync,
   timedOut,
+  wasBlocked,
 }: JoinInput): JoinOutcome => {
   if (setupCompleted) return 'joined';
   // A big shop on a slow link can take longer than the timeout; while pages are still
   // arriving, offering a second admin form would be wrong.
   const downloading = sync.state === 'syncing' && sync.step === 'downloading';
-  if (sync.bootstrapRequired || (timedOut && !downloading)) return 'form';
-  if (sync.state === 'offline' || sync.state === 'error' || sync.state === 'paused') return 'form';
+  if (sync.bootstrapRequired) return 'form';
+  if (isBlocked(sync)) return 'blocked';
+  if (timedOut && !downloading && !wasBlocked) return 'form';
   if (isFirstSyncDone(sync) && setupCheckedAfterSync) {
     // Users exist but setup is open: the cloud admin arrived. No users: nothing came down.
     return isFirstRun ? 'form' : 'cloud-admin';
