@@ -85,6 +85,7 @@ export const QuickAddChargeForm = ({
                 label={t('Price each')}
                 placeholder="0.00"
                 min={0.01}
+                allowNegative={false}
                 decimalScale={2}
                 value={draft.unitPrice}
                 onChange={(value) => patch({ unitPrice: asAmount(value) }, ['unitPrice'])}

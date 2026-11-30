@@ -88,6 +88,7 @@ describe('print services in settings', () => {
     await vi.waitFor(() =>
       expect(api.update).toHaveBeenCalledWith(
         'pst_design',
+        1,
         expect.objectContaining({ unitPriceCents: 50_000, unitCostCents: 20_000, active: false })
       )
     );
@@ -105,6 +106,6 @@ describe('print services in settings', () => {
     });
     await act(async () => button('Save Changes')?.click());
     await vi.waitFor(() => expect(api.update).toHaveBeenCalledTimes(1));
-    expect(api.update.mock.calls[0][1].unitCostCents).toBeUndefined();
+    expect(api.update.mock.calls[0][2].unitCostCents).toBeUndefined();
   });
 });

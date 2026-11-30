@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { HEADER_IF_MATCH } from '@/offline/constants';
 import type { ApiResponse } from '@/shared/types/common';
 import type { RepairService, SaveRepairServiceInput } from '../types';
 
@@ -17,13 +18,16 @@ export const createRepairService = async (
   return response.data;
 };
 
+/** Saves over the copy numbered `version`; the server refuses it when a newer one exists. */
 export const updateRepairService = async (
   key: string,
+  version: number,
   input: SaveRepairServiceInput
 ): Promise<RepairService> => {
   const response = await apiClient.put<ApiResponse<RepairService>>(
     `/repair-services/${key}`,
-    input
+    input,
+    { headers: { [HEADER_IF_MATCH]: String(version) } }
   );
   return response.data;
 };

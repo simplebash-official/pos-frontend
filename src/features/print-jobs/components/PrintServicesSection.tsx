@@ -35,7 +35,6 @@ export const PrintServicesSection = () => {
     empty: t('No services yet. Add the work you do most, like design or mug printing.'),
     priceLabel: t('Price for one'),
     priceFieldLabel: t('Usual price for one'),
-    priceBelowZero: t('A price cannot be below zero.'),
     costLabel: t('Cost to shop, each'),
     costFieldLabel: t('Usual cost to shop for one'),
     addTitle: t('Add a print service'),
@@ -54,13 +53,19 @@ export const PrintServicesSection = () => {
         costCents: service.unitCostCents,
         warranty: service.warranty,
         active: service.active,
+        version: service.version,
       }))}
       loading={services.isLoading}
       actions={{
         create: (input) => create.mutateAsync(fromCatalog(input)),
-        update: (key, input) => update.mutateAsync({ key, input: fromCatalog(input) }),
+        update: (key, version, input) =>
+          update.mutateAsync({ key, version, input: fromCatalog(input) }),
         saving: create.isPending || update.isPending,
         failure: create.error === null ? update.error : create.error,
+        reset: () => {
+          create.reset();
+          update.reset();
+        },
       }}
       togglingKey={update.isPending && update.variables !== undefined ? update.variables.key : null}
     />

@@ -13,6 +13,7 @@ import {
   updatePayee,
   getPeriodStatus,
   listCashCategories,
+  listCashCategoryKinds,
   listPayees,
   type CashCategoryListQuery,
   type PayeeListQuery,
@@ -36,12 +37,19 @@ export const useCashCategories = (query: CashCategoryListQuery, enabled: boolean
     enabled,
   });
 
-/** "Did you mean…?" matches for a name being typed; only asked once there is something to match. */
-export const useSimilarCashCategories = (movementType: CashMovementType, name: string) =>
+/** The kinds of payment this person may add a category for. */
+export const useCashCategoryKinds = () =>
+  useQuery({
+    queryKey: queryKeys.billing.cash.categoryKinds(),
+    queryFn: listCashCategoryKinds,
+  });
+
+/** "Did you mean…?" matches for a name being typed, once a kind and something to match exist. */
+export const useSimilarCashCategories = (movementType: CashMovementType | null, name: string) =>
   useQuery({
     queryKey: queryKeys.billing.cash.similarCategories(movementType, name),
-    queryFn: () => findSimilarCashCategories(movementType, name),
-    enabled: name.trim().length >= 2,
+    queryFn: () => findSimilarCashCategories(movementType as CashMovementType, name),
+    enabled: movementType !== null && name.trim().length >= 2,
   });
 
 export const useCreateCashCategory = () => {
@@ -53,9 +61,8 @@ export const useCreateCashCategory = () => {
       successMessage: (category) => category.name,
       failureTitle: t('Could not add the category'),
     }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.billing.cash.all });
-    },
+    // Waited for, so the new category is already listed when the form selects it.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.billing.cash.all }),
   });
 };
 

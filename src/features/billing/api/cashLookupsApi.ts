@@ -6,6 +6,7 @@ import type {
   UpdateCashSettingsInput,
   PeriodStatus,
   CashCategory,
+  CashCategoryKind,
   CashMovementType,
   CreateCashCategoryInput,
   CreatePayeeInput,
@@ -48,6 +49,11 @@ export const findSimilarCashCategories = async (
   const response = await apiClient.get<ApiResponse<CashCategory[]>>('/cash-categories/similar', {
     params: { movementType, name },
   });
+  return response.data;
+};
+
+export const listCashCategoryKinds = async (): Promise<CashCategoryKind[]> => {
+  const response = await apiClient.get<ApiResponse<CashCategoryKind[]>>('/cash-categories/kinds');
   return response.data;
 };
 

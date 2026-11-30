@@ -73,6 +73,17 @@ describe('MoneyInput', () => {
     expect(input().value).toContain('Rs.');
   });
 
+  it('never takes a minus, so what is shown is what is saved', async () => {
+    const spy = vi.fn();
+    await act(async () => root.render(<Harness start={0} spy={spy} />));
+    await type('-100');
+    await act(async () => {
+      input().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    });
+    expect(spy).toHaveBeenLastCalledWith(10000);
+    expect(input().value).toBe('Rs. 100.00');
+  });
+
   it('shows an amount it is given', async () => {
     await act(async () => root.render(<Harness start={12050} spy={vi.fn()} />));
     expect(input().value).toBe('Rs. 120.50');

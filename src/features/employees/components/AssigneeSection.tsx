@@ -255,6 +255,7 @@ export const AssigneeSection = ({
                     : t('Fixed Commission (LKR)')
                 }
                 min={0}
+                allowNegative={false}
                 max={values.splitType === 'percentage' ? 100 : 1000000}
                 value={values.splitValueRupeesOrPercent}
                 onChange={(value) => onChange({ splitValueRupeesOrPercent: value })}

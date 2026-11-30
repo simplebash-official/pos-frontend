@@ -4,6 +4,7 @@ export const lineMoneyProps = (isMobile: boolean) =>
     size: 'sm',
     prefix: 'Rs. ',
     min: 0,
+    allowNegative: false,
     thousandSeparator: ',',
     // Nobody steps an amount of money one rupee at a time.
     hideControls: true,

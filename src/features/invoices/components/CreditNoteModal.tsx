@@ -1026,6 +1026,7 @@ export const CreditNoteModal = ({
                   key={leg.method}
                   label={`${leg.method.toUpperCase()} refund amount (Rs.)`}
                   min={0}
+                  allowNegative={false}
                   value={
                     refundBreakdown[leg.method] !== undefined
                       ? refundBreakdown[leg.method] / 100

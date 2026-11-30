@@ -695,7 +695,7 @@ describe('repair jobs as items', () => {
     expect(hide).not.toBeNull();
     await act(async () => hide?.click());
     await vi.waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith('rst_screen', {
+      expect(api.update).toHaveBeenCalledWith('rst_screen', 1, {
         name: 'Screen replacement',
         laborCents: 250_000,
         warranty: SCREEN_SERVICE.warranty,
@@ -796,6 +796,7 @@ describe('repair jobs as items', () => {
     await vi.waitFor(() =>
       expect(api.update).toHaveBeenCalledWith(
         'rst_screen',
+        1,
         expect.objectContaining({ laborCostCents: 100_000, active: false })
       )
     );
@@ -821,14 +822,14 @@ describe('repair jobs as items', () => {
     await typeInto(labelled('Usual cost to shop'), '1200');
     await act(async () => button('Save Changes')?.click());
     await vi.waitFor(() => expect(api.update).toHaveBeenCalledTimes(1));
-    expect(api.update.mock.calls[0][1].laborCostCents).toBe(120_000);
+    expect(api.update.mock.calls[0][2].laborCostCents).toBe(120_000);
 
     await vi.waitFor(() => expect(labelled('Usual cost to shop')).toBeNull());
     await open();
     await typeInto(labelled('Usual cost to shop'), '');
     await act(async () => button('Save Changes')?.click());
     await vi.waitFor(() => expect(api.update).toHaveBeenCalledTimes(2));
-    expect(api.update.mock.calls[1][1].laborCostCents).toBeUndefined();
+    expect(api.update.mock.calls[1][2].laborCostCents).toBeUndefined();
   });
 
   it('filters products by category chip in the search dropdown', async () => {

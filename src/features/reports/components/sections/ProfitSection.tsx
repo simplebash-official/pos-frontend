@@ -45,7 +45,12 @@ export const ProfitSection = ({
                 color: SERIES.commission,
                 type: 'bar',
               },
-              { name: 'netProfit', label: t('Net profit'), color: SERIES.net, type: 'line' },
+              {
+                name: 'netProfit',
+                label: t('Profit after commission'),
+                color: SERIES.net,
+                type: 'line',
+              },
             ]}
           />
         </ChartCard>
@@ -82,6 +87,12 @@ export const ProfitSection = ({
             csv: (r) => csvRupees(r.revenueCents),
           },
           {
+            header: 'Returns',
+            align: 'right',
+            cell: (r) => formatMoney(r.refundsCents),
+            csv: (r) => csvRupees(r.refundsCents),
+          },
+          {
             header: 'Cost of goods',
             align: 'right',
             cell: (r) => formatMoney(r.cogsCents),
@@ -100,7 +111,7 @@ export const ProfitSection = ({
             csv: (r) => r.grossMarginBps / 100,
           },
           {
-            header: 'Net profit',
+            header: 'Profit after commission',
             align: 'right',
             cell: (r) => formatMoney(r.netProfitCents),
             csv: (r) => csvRupees(r.netProfitCents),
@@ -109,7 +120,7 @@ export const ProfitSection = ({
         footer={
           timeseries?.totals ? (
             <Alert color="teal" variant="light" mt="xs">
-              {t('Total period net profit:')} {formatMoney(timeseries.totals.netProfitCents)}
+              {t('Total profit after commission:')} {formatMoney(timeseries.totals.netProfitCents)}
             </Alert>
           ) : undefined
         }

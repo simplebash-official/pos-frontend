@@ -44,7 +44,8 @@ export const queryKeys = {
       all: ['billing', 'cash'] as const,
       categories: (filters?: Record<string, unknown>) =>
         ['billing', 'cash', 'categories', filters] as const,
-      similarCategories: (movementType: string, name: string) =>
+      categoryKinds: () => ['billing', 'cash', 'categoryKinds'] as const,
+      similarCategories: (movementType: string | null, name: string) =>
         ['billing', 'cash', 'similarCategories', movementType, name] as const,
       payees: (filters?: Record<string, unknown>) =>
         ['billing', 'cash', 'payees', filters] as const,

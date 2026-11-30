@@ -16,6 +16,7 @@ const centsToText = (cents: number): number | string => (cents === 0 ? '' : from
 /**
  * An amount field in integer cents. It is empty while the amount is 0, showing the
  * grey `Rs. 0.00` placeholder; the `Rs.` prefix only appears once something is typed.
+ * A minus cannot be typed: without that, a negative entry would turn into 0 on leaving.
  */
 export const MoneyInput = ({
   valueCents,
@@ -44,6 +45,7 @@ export const MoneyInput = ({
       decimalScale={CURRENCY.decimals}
       fixedDecimalScale={text !== ''}
       min={0}
+      allowNegative={false}
       step={1}
     />
   );

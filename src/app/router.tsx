@@ -7,6 +7,7 @@ import { RequireAdmin } from './components/RequireAdmin';
 import { RequireSettingsAccess } from './components/RequireSettingsAccess';
 import { RequirePermission } from './components/RequirePermission';
 import { GuestOnly } from './components/GuestOnly';
+import { SignedOutUpdate } from './update/SignedOutUpdate';
 import { PageSkeleton } from '@/shared/components/PageSkeleton';
 import { BillingPageSkeleton } from '@/shared/components/BillingPageSkeleton';
 import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
@@ -348,9 +349,11 @@ export const router = createBrowserRouter([
   {
     path: ROUTES.WELCOME,
     element: (
-      <Suspense fallback={<PageSkeleton />}>
-        <WelcomeWizard />
-      </Suspense>
+      <SignedOutUpdate>
+        <Suspense fallback={<PageSkeleton />}>
+          <WelcomeWizard />
+        </Suspense>
+      </SignedOutUpdate>
     ),
     errorElement: <ErrorBoundary />,
   },
@@ -358,9 +361,11 @@ export const router = createBrowserRouter([
     path: ROUTES.LOGIN,
     element: (
       <GuestOnly>
-        <Suspense fallback={<PageSkeleton />}>
-          <EmailLoginScreen />
-        </Suspense>
+        <SignedOutUpdate>
+          <Suspense fallback={<PageSkeleton />}>
+            <EmailLoginScreen />
+          </Suspense>
+        </SignedOutUpdate>
       </GuestOnly>
     ),
     errorElement: <ErrorBoundary />,
