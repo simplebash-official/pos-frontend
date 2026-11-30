@@ -35,15 +35,21 @@ export const useCreateRepairService = () => {
 export const useUpdateRepairService = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ key, input }: { key: string; input: SaveRepairServiceInput }) =>
-      updateRepairService(key, input),
+    mutationFn: ({
+      key,
+      version,
+      input,
+    }: {
+      key: string;
+      version: number;
+      input: SaveRepairServiceInput;
+    }) => updateRepairService(key, version, input),
     meta: feedbackMeta<RepairService>({
       successTitle: t('Repair service saved'),
       successMessage: (service) => service.name,
       failureTitle: t('Could not save the repair service'),
     }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.repairServices.all });
-    },
+    // Also after a refusal, and waited for: the next save needs the version the list now holds.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.repairServices.all }),
   });
 };

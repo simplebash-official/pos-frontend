@@ -86,6 +86,11 @@ export const SalesSection = ({
           loading={isLoading}
           csvName="sales-by-category"
           periodLabel={periodLabel}
+          footer={
+            <Text size="xs" c="dimmed" mt="xs">
+              {t('Products only, after returns, before bill discounts.')}
+            </Text>
+          }
           columns={[
             { header: 'Category', cell: (r) => r.categoryName },
             { header: 'Units', align: 'right', cell: (r) => r.unitsSold },

@@ -87,7 +87,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
         initialValue: value !== '' ? String(value) : undefined,
         onSelectResult: (result) => {
           const num = parseFloat(result);
-          if (!isNaN(num)) {
+          if (!isNaN(num) && num >= 0) {
             if (max !== undefined && num > max) {
               onChange(max);
             } else if (maxAmount !== undefined && !isPercent && num > maxAmount) {

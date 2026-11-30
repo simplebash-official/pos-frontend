@@ -89,6 +89,11 @@ export const StaffSection = ({
         loading={isLoading}
         csvName="cashier-performance"
         periodLabel={periodLabel}
+        footer={
+          <Text size="xs" c="dimmed" mt="xs">
+            {t('Free and rework jobs have no cashier, so their cost is not in this table.')}
+          </Text>
+        }
         columns={[
           { header: 'Cashier', cell: (r) => r.cashierName },
           { header: 'Sales', align: 'right', cell: (r) => r.invoiceCount },
@@ -112,7 +117,7 @@ export const StaffSection = ({
           },
           { header: 'Refunds', align: 'right', cell: (r) => r.refundCount },
           {
-            header: 'Product profit',
+            header: 'Gross profit',
             align: 'right',
             cell: (r) => <Text fw={600}>{formatMoney(r.grossProfitCents)}</Text>,
             csv: (r) => csvRupees(r.grossProfitCents),

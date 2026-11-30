@@ -35,7 +35,6 @@ export const RepairServicesSection = () => {
     empty: t('No services yet. Add the repairs you do most, like a screen or battery replacement.'),
     priceLabel: t('Fee'),
     priceFieldLabel: t('Usual fee'),
-    priceBelowZero: t('Fee cannot be below zero.'),
     costLabel: t('Cost to shop'),
     costFieldLabel: t('Usual cost to shop'),
     addTitle: t('Add a repair service'),
@@ -54,13 +53,19 @@ export const RepairServicesSection = () => {
         costCents: service.laborCostCents,
         warranty: service.warranty,
         active: service.active,
+        version: service.version,
       }))}
       loading={services.isLoading}
       actions={{
         create: (input) => create.mutateAsync(toInput(input)),
-        update: (key, input) => update.mutateAsync({ key, input: toInput(input) }),
+        update: (key, version, input) =>
+          update.mutateAsync({ key, version, input: toInput(input) }),
         saving: create.isPending || update.isPending,
         failure: create.error ?? update.error,
+        reset: () => {
+          create.reset();
+          update.reset();
+        },
       }}
       togglingKey={update.isPending ? (update.variables?.key ?? null) : null}
     />

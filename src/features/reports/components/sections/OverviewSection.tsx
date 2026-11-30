@@ -74,7 +74,7 @@ export const OverviewSection = ({
     },
     {
       key: 'net',
-      label: 'Net profit',
+      label: 'Profit after commission',
       value: withDelta(formatMoney(k?.netProfitCents ?? 0), d?.netProfitBps),
       color: 'teal',
       icon: <IconCoin size={18} />,

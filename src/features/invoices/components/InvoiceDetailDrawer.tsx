@@ -282,10 +282,10 @@ export const InvoiceDetailDrawer = ({
       setVoidReason('');
       onRefresh?.();
       handleClose();
-    } catch {
+    } catch (err) {
       notify.error({
         title: 'Could Not Void Invoice',
-        message: 'Please try again.',
+        message: getErrorMessage(err),
       });
     } finally {
       setIsVoiding(false);

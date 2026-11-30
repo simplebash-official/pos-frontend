@@ -3,7 +3,10 @@ import { Alert, Button, Group, Modal, SimpleGrid, Stack, Text, TextInput } from 
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
+import { PERMISSIONS } from '@/constants/permissions';
+import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
@@ -19,6 +22,7 @@ import {
   type ExpensePaidFrom,
 } from '../lib/expenseForm';
 import { paidFromLabel } from '../lib/expenseView';
+import { NewExpenseCategory } from './NewExpenseCategory';
 
 /** A name typed instead of picked; stands in for a payee in the list until it is saved. */
 const TYPED_PAYEE = '__typed__';
@@ -68,6 +72,9 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
         };
   });
   const [error, setError] = useState<string | null>(null);
+  /** The name of a category being added; `null` while none is. */
+  const [newCategory, setNewCategory] = useState<string | null>(null);
+  const canCreateCategory = useHasPermission(PERMISSIONS.CASH_CATEGORIES_CREATE);
 
   const patch = (changes: Partial<ExpenseFormState>) => {
     setForm((current) => ({ ...current, ...changes }));
@@ -82,6 +89,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
         // Several kinds have an "Other"; the kind tells them apart.
         description: getTypeLabel(c.movementType),
         searchText: c.nameSi,
+        trailing: <ProfitEffectChip reportGroup={c.reportGroup} />,
       })),
     [categories]
   );
@@ -101,12 +109,16 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
   const handleClose = () => {
     setForm(emptyExpenseForm(formatDate(new Date(), 'YYYY-MM-DD')));
     setError(null);
+    setNewCategory(null);
     onClose();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problem = validateExpense(form);
+    const problem =
+      newCategory === null
+        ? validateExpense(form)
+        : t('Finish adding the new category, or cancel it.');
     if (problem) {
       setError(problem);
       return;
@@ -160,16 +172,52 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
             />
           </SimpleGrid>
 
-          <SearchCombobox
-            label={t('What is it for?')}
-            placeholder={t('Type to search')}
-            loading={categoriesLoading}
-            items={categoryItems}
-            value={form.categoryKey}
-            onChange={(key) => patch({ categoryKey: key })}
-            required
-            emptyText={t('No category matches.')}
-          />
+          {newCategory === null ? (
+            <Stack gap={6}>
+              <SearchCombobox
+                label={t('What is it for?')}
+                placeholder={t('Type to search')}
+                loading={categoriesLoading}
+                items={categoryItems}
+                value={form.categoryKey}
+                onChange={(key) => patch({ categoryKey: key })}
+                required
+                create={
+                  canCreateCategory
+                    ? {
+                        labelFor: (typed) => `${t('Create')} "${typed}" ${t('as a new category')}`,
+                        emptyLabel: t('Create a new category'),
+                        requiresName: false,
+                        onCreate: (typed) => {
+                          setNewCategory(typed);
+                          setError(null);
+                        },
+                      }
+                    : undefined
+                }
+                noCreateHint={canCreateCategory ? undefined : t('To add a new one, ask a manager.')}
+                emptyText={
+                  canCreateCategory
+                    ? t('No category matches. You can add it below.')
+                    : t('No category matches.')
+                }
+              />
+              <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
+            </Stack>
+          ) : (
+            <NewExpenseCategory
+              initialName={newCategory}
+              expenseCategories={categories}
+              onPicked={(categoryKey) => {
+                patch({ categoryKey });
+                setNewCategory(null);
+              }}
+              onCancel={() => {
+                setNewCategory(null);
+                setError(null);
+              }}
+            />
+          )}
 
           <SearchCombobox
             label={t('Paid to (optional)')}

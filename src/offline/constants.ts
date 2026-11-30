@@ -6,6 +6,7 @@ export const OFFLINE_DB_NAME = 'simplebash-pos';
 /** Header names agreed with the backend. */
 export const HEADER_IDEMPOTENCY_KEY = 'Idempotency-Key';
 export const HEADER_DEVICE_ID = 'X-Device-Id';
+export const HEADER_IF_MATCH = 'If-Match';
 export const HEADER_SERVER_TIME = 'x-server-time';
 
 /** Request timeout. */

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Combobox,
   Group,
@@ -23,6 +23,8 @@ export interface SearchComboboxItem {
   meta?: string;
   /** Extra words that should also match, e.g. the Sinhala name. */
   searchText?: string;
+  /** A mark under the name, never cut off, e.g. what a category does to profit. */
+  trailing?: ReactNode;
 }
 
 /** What the footer offers when the person can add a new entry from here. */
@@ -208,6 +210,7 @@ export const SearchCombobox = ({
                       {item.description}
                     </Text>
                   )}
+                  {item.trailing && <div>{item.trailing}</div>}
                 </Stack>
                 {item.meta && (
                   <Text

@@ -35,15 +35,21 @@ export const useCreatePrintService = () => {
 export const useUpdatePrintService = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ key, input }: { key: string; input: SavePrintServiceInput }) =>
-      updatePrintService(key, input),
+    mutationFn: ({
+      key,
+      version,
+      input,
+    }: {
+      key: string;
+      version: number;
+      input: SavePrintServiceInput;
+    }) => updatePrintService(key, version, input),
     meta: feedbackMeta<PrintService>({
       successTitle: t('Print service saved'),
       successMessage: (service) => service.name,
       failureTitle: t('Could not save the print service'),
     }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.printServices.all });
-    },
+    // Also after a refusal, and waited for: the next save needs the version the list now holds.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.printServices.all }),
   });
 };

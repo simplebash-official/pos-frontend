@@ -131,7 +131,7 @@ export const CustomersSection = ({
             csv: (r) => csvRupees(r.revenueCents),
           },
           {
-            header: 'Product profit',
+            header: 'Gross profit',
             align: 'right',
             cell: (r) => formatMoney(r.grossProfitCents),
             csv: (r) => csvRupees(r.grossProfitCents),
@@ -152,8 +152,9 @@ export const CustomersSection = ({
           {
             header: 'Last purchase',
             align: 'right',
-            cell: (r) => formatDate(r.lastPurchaseAt, 'D MMM YYYY'),
-            csv: (r) => r.lastPurchaseAt,
+            cell: (r) =>
+              r.lastPurchaseAt === undefined ? '—' : formatDate(r.lastPurchaseAt, 'D MMM YYYY'),
+            csv: (r) => r.lastPurchaseAt ?? '',
           },
         ]}
       />

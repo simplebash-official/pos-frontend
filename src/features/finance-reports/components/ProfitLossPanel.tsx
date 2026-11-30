@@ -99,7 +99,7 @@ export const ProfitLossPanel = ({
             tone="normal"
           />
           <Line
-            label={t('What the items sold had cost')}
+            label={t('What the items and jobs had cost')}
             cents={0 - report.costOfGoodsCents}
             bold={false}
             indent={false}
@@ -192,7 +192,7 @@ export const ProfitLossPanel = ({
 
       <Text size="xs" c="dimmed">
         {t(
-          'A cost counts on the day it was recorded, even if it is not paid yet. Stock you paid a supplier for is not a cost here, because it is already in what the items sold had cost. Money the owner took out and cash moved to the bank are not costs.'
+          'A cost counts on the day it was recorded, even if it is not paid yet. What items and jobs cost you counts on the day they are billed; free and rework jobs count on the day they are handed back, and stock returned to the shelf is taken off again. Stock you paid a supplier for is not a cost until it is sold. Money the owner took out and cash moved to the bank are not costs.'
         )}
       </Text>
     </Stack>

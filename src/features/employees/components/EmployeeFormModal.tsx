@@ -209,6 +209,7 @@ export const EmployeeFormModal = ({
                       form.values.defaultSplitType === 'percentage' ? 'e.g. 25' : 'e.g. 1500'
                     }
                     min={0}
+                    allowNegative={false}
                     max={form.values.defaultSplitType === 'percentage' ? 100 : 1000000}
                     leftSection={
                       form.values.defaultSplitType === 'percentage' ? (

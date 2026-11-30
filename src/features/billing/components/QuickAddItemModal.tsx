@@ -270,6 +270,7 @@ const QuickAddItemContent = ({
                 label={t('Cost price each')}
                 placeholder="0.00"
                 min={0}
+                allowNegative={false}
                 decimalScale={2}
                 value={draft.costPrice}
                 onChange={(value) => patch({ costPrice: asAmount(value) }, ['costPrice'])}
@@ -289,6 +290,7 @@ const QuickAddItemContent = ({
                 label={t('Selling price each')}
                 placeholder="0.00"
                 min={0.01}
+                allowNegative={false}
                 decimalScale={2}
                 value={draft.sellingPrice}
                 onChange={(value) => patch({ sellingPrice: asAmount(value) }, ['sellingPrice'])}

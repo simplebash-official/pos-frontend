@@ -96,6 +96,8 @@ export interface TimeSeriesPoint {
   printRevenueCents: number;
   chargeRevenueCents: number;
   discountCents: number;
+  /** Given back by returns, net of their exchanges. */
+  refundsCents: number;
   cogsCents: number;
   grossProfitCents: number;
   grossMarginBps: number;
@@ -137,7 +139,8 @@ export interface TopCustomerEntry {
   discountCents: number;
   grossProfitCents: number;
   outstandingCents: number;
-  lastPurchaseAt: string;
+  /** Absent for a customer with only a return or an unbilled job in the period. */
+  lastPurchaseAt?: string;
 }
 
 export interface TopCustomersResponse {
@@ -413,6 +416,7 @@ export interface DailySalesReportResponse {
 export interface MonthlyProfitDayEntry {
   date: string;
   revenueCents: number;
+  refundsCents: number;
   cogsCents: number;
   grossProfitCents: number;
   commissionsCents: number;

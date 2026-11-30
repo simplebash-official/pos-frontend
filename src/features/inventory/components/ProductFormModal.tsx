@@ -698,6 +698,7 @@ const ProductFormContent = ({
                               label={t('Unit Cost Price')}
                               placeholder="0.00"
                               min={0}
+                              allowNegative={false}
                               decimalScale={2}
                               value={row.costPrice}
                               onChange={(val) =>
@@ -717,6 +718,7 @@ const ProductFormContent = ({
                               label={t('Selling Price each')}
                               placeholder="0.00"
                               min={0.01}
+                              allowNegative={false}
                               decimalScale={2}
                               value={row.sellingPrice}
                               onChange={(val) =>
@@ -1007,6 +1009,7 @@ const ProductFormContent = ({
                   placeholder="0.00"
                   decimalScale={2}
                   min={0}
+                  allowNegative={false}
                   value={costPrice}
                   onChange={(val) => {
                     setCostPrice(val);
@@ -1034,6 +1037,7 @@ const ProductFormContent = ({
                 placeholder="0.00"
                 decimalScale={2}
                 min={0.01}
+                allowNegative={false}
                 value={sellingPrice}
                 onChange={(val) => {
                   setSellingPrice(val);
