@@ -37,6 +37,7 @@ describe('toTrendData', () => {
     printRevenueCents: 0,
     chargeRevenueCents: 0,
     discountCents: 0,
+    refundsCents: 0,
     cogsCents: 0,
     grossProfitCents: 0,
     grossMarginBps: 0,

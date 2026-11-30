@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Text } from '@mantine/core';
 import { IconCheck, IconLock } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
@@ -59,6 +59,8 @@ export interface ChoiceCardProps {
   onSelect: () => void;
   /** Extra content after the name, such as a "New" badge. */
   trailing?: ReactNode;
+  /** A line under the card's text, read out as its description (what it does to profit). */
+  footer?: ReactNode;
   /** Taller on a phone so a finger can hit it. */
   tall: boolean;
 }
@@ -72,18 +74,22 @@ export const ChoiceCard = ({
   allowed,
   onSelect,
   trailing,
+  footer,
   tall,
 }: ChoiceCardProps) => {
   const { pop, transition } = useMotionPresets();
+  const footerId = useId();
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
       aria-label={label}
+      aria-describedby={footer ? footerId : undefined}
       disabled={!allowed}
       className="choice-card"
-      style={{ minHeight: tall ? 56 : 44 }}
+      // A footer lifts the name to the top of the card, beside the tick, so room is kept for it.
+      style={{ minHeight: tall ? 56 : 44, paddingRight: footer ? 28 : undefined }}
       onClick={onSelect}
     >
       {icon && (
@@ -105,6 +111,11 @@ export const ChoiceCard = ({
           >
             {hint}
           </Text>
+        )}
+        {footer && (
+          <span id={footerId} style={{ display: 'block', marginTop: 4 }}>
+            {footer}
+          </span>
         )}
       </span>
       {!allowed && <IconLock size={16} aria-hidden color="var(--text-muted)" />}

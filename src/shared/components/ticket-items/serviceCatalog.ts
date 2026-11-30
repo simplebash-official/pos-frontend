@@ -1,4 +1,5 @@
 import type { ProductWarranty } from '@/features/warranties';
+import type { ApiError } from '@/shared/types/common';
 
 /** One of the shop's ready-made services, as the shared settings screen shows it. */
 export interface CatalogService {
@@ -11,9 +12,11 @@ export interface CatalogService {
   warranty: ProductWarranty;
   /** A hidden service stays on old jobs but is not offered on new ones. */
   active: boolean;
+  /** Which saved copy this is; a save names it, so a newer change is never overwritten. */
+  version: number;
 }
 
-export type CatalogServiceInput = Omit<CatalogService, 'key'>;
+export type CatalogServiceInput = Omit<CatalogService, 'key' | 'version'>;
 
 /** The words that differ between the shop's service lists. */
 export interface ServiceCatalogCopy {
@@ -24,7 +27,6 @@ export interface ServiceCatalogCopy {
   /** The word before the price on a service's card ("Fee"). */
   priceLabel: string;
   priceFieldLabel: string;
-  priceBelowZero: string;
   /** The word before the cost on a service's card ("Cost to shop"). */
   costLabel: string;
   costFieldLabel: string;
@@ -37,8 +39,11 @@ export interface ServiceCatalogCopy {
 /** Saving to one of the shop's service lists. */
 export interface ServiceCatalogActions {
   create: (input: CatalogServiceInput) => Promise<unknown>;
-  update: (key: string, input: CatalogServiceInput) => Promise<unknown>;
+  /** `version` is the copy the person was looking at. */
+  update: (key: string, version: number, input: CatalogServiceInput) => Promise<unknown>;
   saving: boolean;
   /** Why the last save failed; `null` when it did not. */
-  failure: Error | null;
+  failure: Pick<ApiError, 'message' | 'code'> | null;
+  /** Forgets the last failure. */
+  reset: () => void;
 }

@@ -57,10 +57,29 @@ export const ServiceCatalogSection = ({
     );
   }, [services, search, showHidden]);
 
+  /** A form always opens without the failure of an earlier save. */
+  const open = (target: CatalogService | 'new') => {
+    actions.reset();
+    setEditing(target);
+  };
+
   const toggle = (service: CatalogService) => {
-    const { key, ...rest } = service;
+    const { key, version, ...rest } = service;
     // The mutation's own notification reports a failure.
-    void actions.update(key, { ...rest, active: !service.active }).catch(() => undefined);
+    void actions.update(key, version, { ...rest, active: !service.active }).catch(() => undefined);
+  };
+
+  const loadLatest = (key: string) => {
+    const latest = services?.find((service) => service.key === key);
+    if (latest !== undefined) open(latest);
+  };
+
+  const emptyText = () => {
+    if (services === undefined || services.length === 0) return copy.empty;
+    const allHidden = !showHidden && services.every((service) => !service.active);
+    return allHidden && search.trim() === ''
+      ? t('Every service is hidden. Turn on Show hidden to see them.')
+      : t('No service matches.');
   };
 
   const size = isMobile ? 44 : 32;
@@ -88,7 +107,7 @@ export const ServiceCatalogSection = ({
             />
             <Button
               leftSection={<IconPlus size={16} />}
-              onClick={() => setEditing('new')}
+              onClick={() => open('new')}
               h={isMobile ? 44 : undefined}
               fullWidth={isMobile}
             >
@@ -105,9 +124,7 @@ export const ServiceCatalogSection = ({
             <Skeleton h={160} />
           ) : visible.length === 0 ? (
             <Text size="sm" c="dimmed">
-              {services === undefined || services.length === 0
-                ? copy.empty
-                : t('No service matches.')}
+              {emptyText()}
             </Text>
           ) : (
             <Stack gap="xs">
@@ -143,7 +160,7 @@ export const ServiceCatalogSection = ({
                             color="gray"
                             size={size}
                             aria-label={`${t('Edit')} ${service.name}`}
-                            onClick={() => setEditing(service)}
+                            onClick={() => open(service)}
                           >
                             <IconPencil size={16} />
                           </ActionIcon>
@@ -176,6 +193,7 @@ export const ServiceCatalogSection = ({
           copy={copy}
           actions={actions}
           onClose={() => setEditing(null)}
+          onLoadLatest={loadLatest}
         />
       )}
     </>

@@ -307,6 +307,14 @@ export interface CreateCashCategoryInput {
   reportGroup?: CashReportGroup;
 }
 
+/** A kind of payment this person may add a category for, and where such a category reports. */
+export interface CashCategoryKind {
+  movementType: CashMovementType;
+  reportGroup: CashReportGroup;
+  /** Whether such a category can be picked for an expense. */
+  forExpenses: boolean;
+}
+
 export type PayeeType = 'supplier' | 'staff' | 'vendor' | 'other';
 
 /** One row of the shared payee directory (suppliers, staff, vendors and saved names). */

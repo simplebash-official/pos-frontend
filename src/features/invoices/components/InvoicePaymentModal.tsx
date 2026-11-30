@@ -61,6 +61,7 @@ export const InvoicePaymentModal = ({
           label={t('Payment Amount (Rs.)')}
           prefix="Rs. "
           min={1}
+          allowNegative={false}
           value={amountRupees}
           onChange={(val) => onAmountChange(typeof val === 'number' ? val : '')}
         />

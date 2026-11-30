@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Badge, Button, Checkbox, Group, Paper, Stack, Text, TextInput } from '@mantine/core';
+import { Badge, Checkbox, Group, Stack, Text } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
+import { ProfitEffectChip, StockCategoryNote } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox } from '@/shared/components/SearchCombobox';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -8,11 +9,11 @@ import { t } from '@/shared/i18n/t';
 import { useCreateCashCategory, useSimilarCashCategories } from '../../../hooks/useCashLookups';
 import type { CashCategory, CashMovementType } from '../../../types';
 import { ChoiceCard, ChoiceGroup } from './ChoiceCard';
+import { CATEGORY_NAME_MAX, NewCategoryDraft } from './NewCategoryDraft';
 
 /** How many of the shop's most used categories get a one-tap chip. */
 const CHIP_COUNT = 5;
 const NAME_MIN = 2;
-const NAME_MAX = 40;
 
 export interface CategoryChoice {
   categoryKey: string | null;
@@ -60,12 +61,12 @@ export const CategoryPicker = ({
   const trimmed = (draftName ?? '').trim();
   const similar = useSimilarCashCategories(movementType, draftName === null ? '' : trimmed);
   const other = categories.find((c) => c.isSystem && c.name === 'Other');
+  const chosen = categories.find((c) => c.key === value.categoryKey);
 
   const chips = useMemo(() => {
     const top = categories.slice(0, CHIP_COUNT);
-    const chosen = categories.find((c) => c.key === value.categoryKey);
     return chosen && !top.some((c) => c.key === chosen.key) ? [...top, chosen] : top;
-  }, [categories, value.categoryKey]);
+  }, [categories, chosen]);
 
   const select = (key: string) => {
     onChange({ categoryKey: key, customLabel: '' });
@@ -84,7 +85,7 @@ export const CategoryPicker = ({
   };
 
   const saveDraft = async () => {
-    if (trimmed.length < NAME_MIN || trimmed.length > NAME_MAX) {
+    if (trimmed.length < NAME_MIN || trimmed.length > CATEGORY_NAME_MAX) {
       setDraftError(t('A category name needs 2 to 40 letters.'));
       return;
     }
@@ -121,6 +122,7 @@ export const CategoryPicker = ({
                   allowed
                   tall={isMobile}
                   onSelect={() => select(c.key)}
+                  footer={<ProfitEffectChip reportGroup={c.reportGroup} />}
                   trailing={
                     c.reviewStatus === 'needs_review' ? (
                       <Badge size="xs" variant="light" ml={6}>
@@ -147,6 +149,8 @@ export const CategoryPicker = ({
         </Group>
       </ChoiceGroup>
 
+      {chosen?.reportGroup === 'purchases' && <StockCategoryNote />}
+
       {showMore && draftName === null && (
         <SearchCombobox
           label={t('Find a category')}
@@ -156,14 +160,15 @@ export const CategoryPicker = ({
             value: c.key,
             label: c.name,
             searchText: c.nameSi,
+            trailing: <ProfitEffectChip reportGroup={c.reportGroup} />,
           }))}
           value={value.categoryKey}
           onChange={(key) => key && select(key)}
           create={
             canCreate
               ? {
-                  labelFor: (typed) => `${t('+ Create')} "${typed}" ${t('as a new category')}`,
-                  emptyLabel: t('+ Create a new category'),
+                  labelFor: (typed) => `${t('Create')} "${typed}" ${t('as a new category')}`,
+                  emptyLabel: t('Create a new category'),
                   requiresName: false,
                   onCreate: openDraft,
                 }
@@ -176,72 +181,35 @@ export const CategoryPicker = ({
       )}
 
       {draftName !== null && (
-        <Paper withBorder p="sm" data-testid="new-category-confirm">
-          <Stack gap="sm">
-            <TextInput
-              label={t('Name of the new category')}
-              value={draftName}
-              onChange={(e) => {
-                setDraftName(e.currentTarget.value);
-                setDraftError(null);
-              }}
-              maxLength={NAME_MAX}
-              error={draftError}
-              autoFocus={!isMobile}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void saveDraft();
-                }
-              }}
+        <NewCategoryDraft
+          name={draftName}
+          onNameChange={(name) => {
+            setDraftName(name);
+            setDraftError(null);
+          }}
+          error={draftError}
+          similar={similar.data ?? []}
+          onUseExisting={(category) => {
+            select(category.key);
+            closeDraft();
+          }}
+          onCancel={closeDraft}
+          onConfirm={() => void saveDraft()}
+          saving={createCategory.isPending}
+        >
+          {other && (
+            <Checkbox
+              label={t('Save for future use')}
+              description={
+                saveForFuture
+                  ? t('It will be in the list next time.')
+                  : t('It is used for this payment only.')
+              }
+              checked={saveForFuture}
+              onChange={(e) => setSaveForFuture(e.currentTarget.checked)}
             />
-
-            {(similar.data ?? []).length > 0 && (
-              <Stack gap={4}>
-                <Text size="xs" c="dimmed">
-                  {t('This looks like one you already have:')}
-                </Text>
-                <Group gap="xs">
-                  {(similar.data ?? []).map((c) => (
-                    <Button
-                      key={c.key}
-                      size="xs"
-                      variant="light"
-                      onClick={() => {
-                        select(c.key);
-                        closeDraft();
-                      }}
-                    >
-                      {t('Use')} {c.name}
-                    </Button>
-                  ))}
-                </Group>
-              </Stack>
-            )}
-
-            {other && (
-              <Checkbox
-                label={t('Save for future use')}
-                description={
-                  saveForFuture
-                    ? t('It will be in the list next time.')
-                    : t('It is used for this payment only.')
-                }
-                checked={saveForFuture}
-                onChange={(e) => setSaveForFuture(e.currentTarget.checked)}
-              />
-            )}
-
-            <Group justify="flex-end" gap="sm">
-              <Button variant="default" onClick={closeDraft} disabled={createCategory.isPending}>
-                {t('Cancel')}
-              </Button>
-              <Button onClick={() => void saveDraft()} loading={createCategory.isPending}>
-                {t('Use this category')}
-              </Button>
-            </Group>
-          </Stack>
-        </Paper>
+          )}
+        </NewCategoryDraft>
       )}
 
       {error && (

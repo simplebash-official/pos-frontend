@@ -13,6 +13,7 @@ import {
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
@@ -62,6 +63,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
         label: c.name,
         description: getTypeLabel(c.movementType),
         searchText: c.nameSi,
+        trailing: <ProfitEffectChip reportGroup={c.reportGroup} />,
       })),
     [categories]
   );
@@ -124,17 +126,20 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               'A bill you pay every month, like shop rent or electricity. You will get a reminder before it falls due.'
             )}
           </Text>
-          <SearchCombobox
-            label={t('What is it for?')}
-            placeholder={t('Type to search')}
-            loading={categoriesLoading}
-            items={categoryItems}
-            value={form.categoryKey}
-            onChange={(key) => patch({ categoryKey: key })}
-            disabled={editing !== undefined}
-            required
-            emptyText={t('No category matches.')}
-          />
+          <Stack gap={6}>
+            <SearchCombobox
+              label={t('What is it for?')}
+              placeholder={t('Type to search')}
+              loading={categoriesLoading}
+              items={categoryItems}
+              value={form.categoryKey}
+              onChange={(key) => patch({ categoryKey: key })}
+              disabled={editing !== undefined}
+              required
+              emptyText={t('No category matches.')}
+            />
+            <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
+          </Stack>
           <SearchCombobox
             label={t('Paid to (optional)')}
             placeholder={t('Type to search')}
