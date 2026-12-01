@@ -5,12 +5,37 @@ function normalizeHeader(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+function decodeText(bytes: Uint8Array): string {
+  // Excel saves "Unicode Text" as UTF-16, and on Windows its plain "CSV" as Windows-1252.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+// A zip (.xlsx) or compound file (.xls), whatever the file is called.
+function isWorkbook(bytes: Uint8Array): boolean {
+  return (
+    (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] < 9) ||
+    (bytes[0] === 0xd0 && bytes[1] === 0xcf)
+  );
+}
+
 export async function parseSpreadsheetFile<T = Record<string, unknown>>(
   file: File,
   config: ImportConfig
 ): Promise<ParsedFileResult<T>> {
-  const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: 'array' });
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? 'csv';
+  const fileType: 'xlsx' | 'xls' | 'csv' = ext === 'xlsx' ? 'xlsx' : ext === 'xls' ? 'xls' : 'csv';
+  const isCsv = fileType === 'csv' && !isWorkbook(bytes);
+
+  // SheetJS reads CSV bytes as single-byte text and turns "0012" into 12, so decode and keep text.
+  const workbook = isCsv
+    ? XLSX.read(decodeText(bytes), { type: 'string', raw: true })
+    : XLSX.read(bytes, { type: 'array' });
 
   if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     throw new Error('Spreadsheet file contains no sheets.');
@@ -104,7 +129,9 @@ export async function parseSpreadsheetFile<T = Record<string, unknown>>(
 
       // If string, trim
       if (typeof cellVal === 'string') {
-        cellVal = cellVal.trim();
+        const text = cellVal.trim();
+        // ="0012" is how a spreadsheet is told to keep a CSV value as text.
+        cellVal = isCsv ? text.replace(/^="(.*)"$/s, '$1') : text;
         if (cellVal === '') {
           cellVal = undefined;
         }
@@ -152,9 +179,6 @@ export async function parseSpreadsheetFile<T = Record<string, unknown>>(
       data: rowData as T,
     });
   }
-
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? 'csv';
-  const fileType: 'xlsx' | 'xls' | 'csv' = ext === 'xlsx' ? 'xlsx' : ext === 'xls' ? 'xls' : 'csv';
 
   return {
     fileName: file.name,

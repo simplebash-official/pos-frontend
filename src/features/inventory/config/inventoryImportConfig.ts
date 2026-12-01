@@ -99,7 +99,7 @@ export const inventoryImportConfig: ImportConfig = {
       example: 25,
       transform: (val) => {
         if (val === undefined || val === null || val === '') return 0;
-        const num = parseInt(String(val), 10);
+        const num = parseInt(String(val).replace(/,/g, ''), 10);
         return isNaN(num) ? 0 : num;
       },
       validate: (val) => {
@@ -117,7 +117,7 @@ export const inventoryImportConfig: ImportConfig = {
       description: 'Quantity that triggers low stock warnings. Leave blank for no alert.',
       example: 5,
       // A blank cell never reaches here (the parser leaves it out), so the item has no alert.
-      transform: (val) => parseInt(String(val), 10),
+      transform: (val) => parseInt(String(val).replace(/,/g, ''), 10),
       validate: (val) => {
         if (val === undefined || val === null || val === '') return null;
         const num = Number(val);
