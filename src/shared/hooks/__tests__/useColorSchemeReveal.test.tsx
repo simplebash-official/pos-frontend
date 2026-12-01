@@ -62,7 +62,12 @@ beforeEach(async () => {
   // jsdom has neither API: run the update callback at once, like the browser does.
   startViewTransition = vi.fn((update: () => void) => {
     update();
-    return { ready: Promise.resolve() };
+    return { ready: Promise.resolve(), finished: Promise.resolve() };
+  });
+  // Painted frames arrive at once; the loading test holds them back itself.
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    queueMicrotask(() => cb(0));
+    return 0;
   });
   animate = vi.fn();
   Object.defineProperty(document, 'startViewTransition', {
@@ -140,12 +145,44 @@ describe('useColorSchemeReveal', () => {
     expect(jittered.slice(1, -1)).not.toEqual(even.slice(1, -1));
   });
 
+  it('has a hidden element load every frame for two painted frames before switching', async () => {
+    const paints: FrameRequestCallback[] = [];
+    vi.mocked(window.requestAnimationFrame).mockImplementation((cb) => paints.push(cb));
+    let finish = () => {};
+    startViewTransition.mockImplementation((update: () => void) => {
+      update();
+      const finished = new Promise<void>((resolve) => (finish = resolve));
+      return { ready: Promise.resolve(), finished };
+    });
+    reveal('dark', buttonAt({ left: 0, top: 0, width: 10, height: 10 }));
+
+    const holder = document.body.lastElementChild as HTMLElement;
+    expect(holder.style.visibility).toBe('hidden');
+    const loading = holder.style.maskImage;
+    paints.shift()!(0);
+    await flush();
+    expect(startViewTransition).not.toHaveBeenCalled();
+
+    paints.shift()!(0);
+    await flush();
+    expect(mockSetColorScheme).toHaveBeenCalledWith('dark');
+    const frames: string[] = animate.mock.calls[0][0].maskImage;
+    expect(loading).toBe(frames.slice(0, -1).join(','));
+    // The frames stay in use until the wipe is over.
+    expect(holder.isConnected).toBe(true);
+
+    finish();
+    await flush();
+    expect(holder.isConnected).toBe(false);
+  });
+
   it('swaps at once without the circle when the person asks for less motion', async () => {
     mockReduceMotion = true;
     await act(async () => root.render(<Probe key="reduced" />));
     reveal('dark', buttonAt({ left: 0, top: 0, width: 10, height: 10 }));
-    await flush();
     expect(mockSetColorScheme).toHaveBeenCalledWith('dark');
+    expect(window.requestAnimationFrame).not.toHaveBeenCalled();
+    await flush();
     expect(animate).not.toHaveBeenCalled();
   });
 });

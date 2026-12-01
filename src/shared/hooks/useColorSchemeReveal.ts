@@ -62,6 +62,28 @@ export const pixelWipeFrames = (x: number, y: number, width: number, height: num
 };
 
 /**
+ * WebKit (the macOS desktop app) fetches a CSS image only once an element uses it, and masks
+ * everything out until it arrives, so the old scheme flashed through. A hidden element that uses
+ * every frame fetches them all first. A visible one would halve the wipe's frame rate.
+ */
+const preloadMasks = (frames: string[]) => {
+  const holder = document.createElement('div');
+  Object.assign(holder.style, {
+    position: 'fixed',
+    width: '1px',
+    height: '1px',
+    visibility: 'hidden',
+    maskImage: frames.join(','),
+  });
+  document.body.appendChild(holder);
+  // shortcut: CSS images have no load event, so two animation frames stand in for one; wait
+  // longer if a slow computer still flashes.
+  return new Promise<HTMLElement>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(holder)))
+  );
+};
+
+/**
  * Pixel grid theme switch: the new scheme appears square by square from the centre of
  * `origin` (the control that was used), via the View Transitions API.
  */
@@ -70,20 +92,27 @@ export const useColorSchemeReveal = () => {
   const reduceMotion = useReducedMotion();
 
   return (next: MantineColorScheme, origin: HTMLElement) => {
-    const { left, top, width, height } = origin.getBoundingClientRect();
-    const frames = reduceMotion
-      ? []
-      : pixelWipeFrames(left + width / 2, top + height / 2, innerWidth, innerHeight);
-
     // flushSync: the new scheme must be in the DOM before the "new" snapshot is taken.
-    const transition = document.startViewTransition(() => flushSync(() => setColorScheme(next)));
-    if (reduceMotion) return;
+    const switchScheme = () =>
+      document.startViewTransition(() => flushSync(() => setColorScheme(next)));
+    if (reduceMotion) {
+      switchScheme();
+      return;
+    }
 
-    void transition.ready.then(() =>
-      document.documentElement.animate(
-        { maskImage: frames },
-        { duration: REVEAL_MS, easing: 'linear', pseudoElement: '::view-transition-new(root)' }
-      )
-    );
+    const { left, top, width, height } = origin.getBoundingClientRect();
+    const frames = pixelWipeFrames(left + width / 2, top + height / 2, innerWidth, innerHeight);
+
+    // The last frame is `none`, which is not an image.
+    void preloadMasks(frames.slice(0, -1)).then((holder) => {
+      const transition = switchScheme();
+      void transition.finished.finally(() => holder.remove());
+      return transition.ready.then(() =>
+        document.documentElement.animate(
+          { maskImage: frames },
+          { duration: REVEAL_MS, easing: 'linear', pseudoElement: '::view-transition-new(root)' }
+        )
+      );
+    });
   };
 };
