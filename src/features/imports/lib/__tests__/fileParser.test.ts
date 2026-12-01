@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as XLSX from 'xlsx';
+import { inventoryImportConfig } from '@/features/inventory/config/inventoryImportConfig';
 import { parseSpreadsheetFile } from '../fileParser';
 import type { ImportConfig } from '../../types';
 
@@ -162,6 +163,107 @@ describe('fileParser - parseSpreadsheetFile', () => {
     expect(result.validRowCount).toBe(2);
     expect(result.rows[0].data.name).toBe('RAM 16GB');
     expect(result.rows[1].data.sellingPrice).toBe(89.99);
+  });
+
+  it('parses legacy Excel (.xls) files', async () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['Product Name', 'Category', 'Selling Price', 'Barcode'],
+      ['Café කේබල්', 'Accessories', 450.5, '0012345678905'],
+    ]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const wbout = XLSX.write(wb, { bookType: 'xls', type: 'array' }) as ArrayBuffer;
+    const file = createMockFile(wbout, 'old.xls', 'application/vnd.ms-excel');
+
+    const result = await parseSpreadsheetFile<TestProductRow>(file, testConfig);
+
+    expect(result.fileType).toBe('xls');
+    expect(result.validRowCount).toBe(1);
+    expect(result.rows[0].data).toEqual({
+      name: 'Café කේබල්',
+      category: 'Accessories',
+      sellingPrice: 450.5,
+      barcode: '0012345678905',
+    });
+  });
+
+  const csvHeader = 'Product Name,Category,Selling Price,Barcode';
+  const parseCsv = (content: string | Uint8Array) =>
+    parseSpreadsheetFile<TestProductRow>(
+      createMockFile(
+        typeof content === 'string' ? new TextEncoder().encode(content) : content,
+        'products.CSV',
+        'text/csv'
+      ),
+      testConfig
+    );
+
+  it.each(['', '\uFEFF', '\r\n'])('reads a UTF-8 CSV that starts with %j', async (start) => {
+    const result = await parseCsv(`${start}${csvHeader}\r\nCafé කේබල් தமிழ் 🔌,Accessories,450,`);
+
+    expect(result.rows[0].data.name).toBe('Café කේබල් தமிழ் 🔌');
+  });
+
+  it('reads a Windows-1252 CSV, as saved by Excel on Windows', async () => {
+    const bytes = Uint8Array.from(`${csvHeader}\nCafé,Accessories,450,`, (c) => c.charCodeAt(0));
+
+    expect((await parseCsv(bytes)).rows[0].data.name).toBe('Café');
+  });
+
+  it('reads a UTF-16 file with a byte order mark', async () => {
+    const text = `\uFEFF${csvHeader.replaceAll(',', '\t')}\nකේබල්\tAccessories\t450\t0012345678905`;
+    const bytes = new Uint8Array(new Uint16Array(Array.from(text, (c) => c.charCodeAt(0))).buffer);
+
+    expect((await parseCsv(bytes)).rows[0].data).toMatchObject({
+      name: 'කේබල්',
+      barcode: '0012345678905',
+    });
+  });
+
+  it.each(['0012345678905', '"0012345678905"', '"=""0012345678905"""'])(
+    'keeps the leading zeros of a CSV barcode written as %s',
+    async (cell) => {
+      const result = await parseCsv(`${csvHeader}\nCable,Accessories,450,${cell}`);
+
+      expect(result.rows[0].data.barcode).toBe('0012345678905');
+    }
+  );
+
+  it('reads CSV number columns of the inventory import, with thousands separators', async () => {
+    const csv = [
+      'Product Name,Category,Subcategory,Selling Price,Cost Price,Initial Stock,Low Stock Alert,Track Serials',
+      'Cable,Accessories,Cables,"1,500.50","1,000","1,200","1,000",TRUE',
+    ].join('\n');
+    const file = createMockFile(new TextEncoder().encode(csv), 'stock.csv', 'text/csv');
+
+    const result = await parseSpreadsheetFile(file, inventoryImportConfig);
+
+    expect(result.rows[0]._errors).toEqual({});
+    expect(result.rows[0].data).toMatchObject({
+      sellingPrice: 1500.5,
+      costPrice: 1000,
+      stockQuantity: 1200,
+      minStockThreshold: 1000,
+      isSerialized: true,
+    });
+  });
+
+  it('still reads an Excel workbook that was renamed to .csv', async () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([csvHeader.split(','), ['Café', 'Accessories', 450, '']]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const bytes = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
+
+    const result = await parseCsv(new Uint8Array(bytes));
+
+    expect(result.rows[0].data.name).toBe('Café');
+  });
+
+  // 0.20.2 fixes both advisories; the npm registry copy stops at the vulnerable 0.18.5.
+  it('uses a SheetJS release with the security fixes', () => {
+    expect(
+      XLSX.version.localeCompare('0.20.2', undefined, { numeric: true })
+    ).toBeGreaterThanOrEqual(0);
   });
 
   it('throws an error if the file has no valid sheet or is empty', async () => {
