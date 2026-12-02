@@ -187,7 +187,7 @@ describe('the till’s bill-to card and other jobs', () => {
     expect(openPicker).toHaveBeenCalled();
   });
 
-  it('adds the ready jobs with one button and the others one by one', async () => {
+  it('offers every open job, and adds only the ones ready for pickup', async () => {
     store.dispatch(addItem(LINE));
     vi.mocked(repairsApi.fetchCustomerRepairs).mockResolvedValue([
       repair('rep_1'),
@@ -201,16 +201,28 @@ describe('the till’s bill-to card and other jobs', () => {
     expect(text()).toContain('3 more open jobs for Kamal Silva');
 
     await click(button('Show the jobs'));
+    expect(button('Add REP-2').disabled).toBe(false);
+    expect(button('Add REP-3').disabled).toBe(true);
     expect(button('Add REP-4').disabled).toBe(true);
+    expect(text()).toContain('Only jobs marked ready for pickup can be added.');
     expect(text()).not.toContain('REP-5');
     expect(text()).not.toContain('REP-6');
 
     await click(button('Add ready (1)'));
     expect(store.getState().cart.items.map((item) => item.productId)).toEqual(['rep_2', 'rep_1']);
     expect(text()).toContain('2 more open jobs for Kamal Silva');
+  });
 
-    await click(button('Add REP-3'));
-    expect(store.getState().cart.items.map((item) => item.productId)).toContain('rep_3');
+  it('says nothing about readiness when every other job is ready', async () => {
+    store.dispatch(addItem(LINE));
+    vi.mocked(repairsApi.fetchCustomerRepairs).mockResolvedValue([
+      repair('rep_1'),
+      repair('rep_2'),
+    ] as never);
+    await render();
+    await click(button('Show the jobs'));
+    expect(button('Add REP-2').disabled).toBe(false);
+    expect(text()).not.toContain('Only jobs marked ready for pickup can be added.');
   });
 
   it('offers nothing when there are no other jobs', async () => {

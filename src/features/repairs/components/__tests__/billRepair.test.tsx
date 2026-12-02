@@ -221,23 +221,35 @@ describe('billing a repair from the repair screen', () => {
       expect(location()).toBe('/repairs');
     });
 
-    it('is offered only for a saved job that can be billed', async () => {
-      const open = async (job: RepairJob | null) => {
-        await render(
-          <RepairFormHost opened onClose={vi.fn()} onSubmit={vi.fn()} jobToEdit={job} />
-        );
-        const offered = button('Update & bill') !== undefined;
-        act(() => root.unmount());
-        root = createRoot(container);
-        return offered;
-      };
-      expect(await open(JOB)).toBe(true);
-      expect(await open(null)).toBe(false);
-      expect(await open(REWORK)).toBe(false);
-      expect(await open(DELIVERED)).toBe(false);
-      expect(await open(CANCELLED)).toBe(false);
-      expect(await open(NO_WORK)).toBe(false);
+    /** Whether the edit window for `job` offers Update & bill. */
+    const offersBill = async (job: RepairJob | null) => {
+      await render(<RepairFormHost opened onClose={vi.fn()} onSubmit={vi.fn()} jobToEdit={job} />);
+      const offered = button('Update & bill') !== undefined;
+      act(() => root.unmount());
+      root = createRoot(container);
+      return offered;
+    };
+
+    it('is offered for a saved job that can be billed, not for a new one', async () => {
+      expect(await offersBill(JOB)).toBe(true);
+      expect(await offersBill(null)).toBe(false);
     });
+
+    it.each([
+      ['a warranty rework', REWORK],
+      ['a handed-back job', DELIVERED],
+      ['a cancelled job', CANCELLED],
+      ['a job with no work', NO_WORK],
+    ])('is not offered for %s', async (_, job) => {
+      expect(await offersBill(job)).toBe(false);
+    });
+
+    it.each(['received', 'diagnosing', 'in_repair'] as const)(
+      'is not offered while the saved job is %s',
+      async (status) => {
+        expect(await offersBill({ ...JOB, status })).toBe(false);
+      }
+    );
   });
 
   describe('the repair list', () => {

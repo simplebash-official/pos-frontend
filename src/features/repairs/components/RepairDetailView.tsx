@@ -45,7 +45,7 @@ import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { t } from '@/shared/i18n/t';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { getJobDueMeta } from '@/shared/lib/jobDueDate';
-import { nextStatus, stepLabel } from '@/shared/lib/jobStatusFlow';
+import { canHandBack, nextStatus, stepLabel } from '@/shared/lib/jobStatusFlow';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatMoney } from '@/shared/lib/money';
 import { snapshot } from '@/shared/lib/jobPanelState';
@@ -496,37 +496,31 @@ export const RepairDetailFooter = ({
 }) => {
   const invoice = useTicketInvoice(job.id);
   const update = useUpdateRepairJob();
-  const next = nextStatus(job.status);
-  const block = next === null ? null : repairStepBlock(job, next);
   const canBill = billBlocker(job) === null;
+  const next = nextStatus(job.status);
+  // An unbilled paid job leaves the shop through its bill, so it has no hand-over step.
+  const step = next === JOB_STATUS.DELIVERED && !canHandBack(job) ? null : next;
+  const block = step === null ? null : repairStepBlock(job, step);
   const [confirmingHandBack, setConfirmingHandBack] = useState(false);
   // A job billed with the hand-over later gets its warranties the day it is handed back.
   const warrantiesStartToday =
     job.billedInvoiceKey !== undefined &&
     job.items.some((item) => item.warranty.coverage.kind !== 'none');
-  const confirmsHandBack = next === JOB_STATUS.DELIVERED && warrantiesStartToday;
+  const confirmsHandBack = step === JOB_STATUS.DELIVERED && warrantiesStartToday;
 
   const moveOn = async () => {
-    if (next === null) return;
+    if (step === null) return;
     try {
-      await update.mutateAsync({ repairKey: job.id, input: { status: next } });
+      await update.mutateAsync({ repairKey: job.id, input: { status: step } });
       notify.success({
         title: t('Repair Ticket Updated'),
-        message: `${job.ticketNumber}: ${t(JOB_STATUS_LABELS[next])}`,
+        message: `${job.ticketNumber}: ${t(JOB_STATUS_LABELS[step])}`,
       });
     } catch (error: unknown) {
       notify.error({ title: t('Could not update the ticket'), message: getErrorMessage(error) });
     }
   };
 
-  // A stock part must be billed before it is handed back: then Bill is the filled main action.
-  const billFirst = block !== null && block.reason === 'bill_first';
-  const billAction: FooterAction = {
-    id: 'bill',
-    label: t('Bill'),
-    icon: <IconArrowRight size={16} />,
-    onClick: () => onBill(job),
-  };
   const tools: FooterAction[] = [
     {
       id: 'edit',
@@ -545,27 +539,26 @@ export const RepairDetailFooter = ({
   ];
 
   let main: ReactNode = null;
-  if (billFirst) {
-    if (canBill) {
-      main = (
-        <FooterMain
-          label={billAction.label}
-          icon={billAction.icon}
-          iconSide="right"
-          color="blue"
-          onClick={billAction.onClick}
-        />
-      );
-    }
-  } else if (next !== null) {
+  if (canBill) {
     main = (
       <FooterMain
-        label={stepLabel(next)}
+        label={t('Bill')}
         icon={<IconArrowRight size={16} />}
         iconSide="right"
-        color={JOB_STATUS_COLORS[next]}
+        color="blue"
+        onClick={() => onBill(job)}
+        logId="repairs.bill"
+      />
+    );
+  } else if (step !== null) {
+    main = (
+      <FooterMain
+        label={stepLabel(step)}
+        icon={<IconArrowRight size={16} />}
+        iconSide="right"
+        color={JOB_STATUS_COLORS[step]}
         loading={update.isPending}
-        blockedMessage={block === null ? undefined : block.message}
+        blockedMessage={block === null ? undefined : block}
         onClick={() => (confirmsHandBack ? setConfirmingHandBack(true) : void moveOn())}
         logId="repairs.next-status"
       />
@@ -574,7 +567,7 @@ export const RepairDetailFooter = ({
 
   return (
     <>
-      <JobFooter tools={tools} bill={canBill && !billFirst ? billAction : null} main={main} />
+      <JobFooter tools={tools} main={main} />
       <ConfirmDialog
         opened={confirmingHandBack}
         onClose={() => setConfirmingHandBack(false)}

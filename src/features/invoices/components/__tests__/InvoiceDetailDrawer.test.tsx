@@ -285,6 +285,25 @@ describe('InvoiceDetailDrawer', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  const ABOUT_JOBS = 'Repair and print jobs on this bill can be billed again.';
+
+  it('says what voiding does to the jobs on the bill', async () => {
+    const [line] = makeInvoice().items;
+    await open(makeInvoice({ items: [{ ...line, sourceType: 'repair' }] }));
+    await act(async () => button('Void Invoice')!.click());
+    await until(() => expect(text()).toContain(ABOUT_JOBS));
+    expect(text()).toContain(
+      'Their parts go back to stock, and a handed-back job returns to Ready for pickup.'
+    );
+  });
+
+  it('says nothing about jobs on a bill without any', async () => {
+    await open(makeInvoice());
+    await act(async () => button('Void Invoice')!.click());
+    await until(() => expect(text()).toContain('Void Invoice — #INV-000001'));
+    expect(text()).not.toContain(ABOUT_JOBS);
+  });
+
   it('closes a paid invoice', async () => {
     await open(makeInvoice());
     await act(async () => button('Close Invoice')!.click());

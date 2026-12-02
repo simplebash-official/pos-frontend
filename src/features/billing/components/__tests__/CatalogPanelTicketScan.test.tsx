@@ -86,6 +86,7 @@ const REPAIRS = [
   job('REP-000004'),
   job('REP-000005'),
   job('REP-000006', { billedInvoiceNumber: 'INV-9' }),
+  job('REP-000007', { status: 'in_repair' }),
 ];
 const PRINT_JOBS = [job('PRN-000002'), job('PRN-000003', { status: 'cancelled' })];
 
@@ -210,7 +211,9 @@ describe('scanning a job ticket at the till', () => {
     await settle();
     await scan('PRN-000003');
     await settle();
-    expect(titles()).toEqual(['Already billed', 'Print job cancelled']);
+    await scan('REP-000007');
+    await settle();
+    expect(titles()).toEqual(['Already billed', 'Print job cancelled', 'Not ready yet']);
     expect(billed()).toEqual([]);
     expect(input().value).toBe('');
   });

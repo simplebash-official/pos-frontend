@@ -5,6 +5,8 @@ export interface InvoiceVoidModalProps {
   opened: boolean;
   onClose: () => void;
   invoiceNumber: string | undefined;
+  /** The bill holds a repair or print job, so the window says what happens to it. */
+  hasJobs: boolean;
   reason: string;
   onReasonChange: (value: string) => void;
   voiding: boolean;
@@ -21,6 +23,7 @@ export const InvoiceVoidModal = ({
   opened,
   onClose,
   invoiceNumber,
+  hasJobs,
   reason,
   onReasonChange,
   voiding,
@@ -45,6 +48,12 @@ export const InvoiceVoidModal = ({
           'This reverses the sale — any stock and payments already recorded against this invoice are undone. This cannot be undone from here, so please explain why.'
         )}
       </Text>
+      {hasJobs && (
+        <Text size="sm">
+          {t('Repair and print jobs on this bill can be billed again.')}{' '}
+          {t('Their parts go back to stock, and a handed-back job returns to Ready for pickup.')}
+        </Text>
+      )}
       <Textarea
         label={t('Reason for voiding')}
         placeholder={t('e.g. Entered by mistake, duplicate sale')}

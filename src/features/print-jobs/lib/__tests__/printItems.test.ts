@@ -162,14 +162,15 @@ describe('print item rows', () => {
 });
 
 describe('print job steps and billing words', () => {
-  const job = { kind: STANDARD, items: SAVED, billedInvoiceKey: undefined };
+  const job = { kind: STANDARD, items: SAVED };
 
-  it('holds back ready without items and hand-back before the bill', () => {
-    expect(printStepBlock({ ...job, items: [] }, 'ready')?.reason).toBe('needs_work');
+  it('holds back ready and handed back without items', () => {
+    const asksForItems = 'Add the items and their price first. Press Edit.';
+    expect(printStepBlock({ ...job, items: [] }, 'ready')).toBe(asksForItems);
+    expect(printStepBlock({ ...job, items: [] }, 'delivered')).toBe(asksForItems);
+    expect(printStepBlock({ ...job, items: [] }, 'in_repair')).toBeNull();
     expect(printStepBlock(job, 'ready')).toBeNull();
-    expect(printStepBlock(job, 'delivered')?.reason).toBe('bill_first');
-    expect(printStepBlock({ ...job, billedInvoiceKey: 'inv_1' }, 'delivered')).toBeNull();
-    expect(printStepBlock({ ...job, items: [SAVED[0]] }, 'delivered')).toBeNull();
+    expect(printStepBlock(job, 'delivered')).toBeNull();
     expect(printStepBlock({ ...job, kind: REWORK, items: [] }, 'delivered')).toBeNull();
   });
 
@@ -180,6 +181,10 @@ describe('print job steps and billing words', () => {
     expect(printBillBlockerNotice('no_work', ticket)).toEqual({
       title: 'No items added yet',
       message: 'PRN-000001: add the items before billing it.',
+    });
+    expect(printBillBlockerNotice('not_ready', ticket)).toEqual({
+      title: 'Not ready yet',
+      message: 'PRN-000001: mark it ready for pickup before billing it.',
     });
   });
 });

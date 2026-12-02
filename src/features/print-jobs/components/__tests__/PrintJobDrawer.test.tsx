@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
 import { PrintJobFormHost } from '../../testing/PrintJobFormHost';
+import { PRINT_JOB_STATUS_LABELS } from '@/constants';
 import type { PrintJob, PrintJobInput } from '../../types';
 
 installDrawerTestEnv();
@@ -361,9 +362,51 @@ describe('the print job panel form', () => {
     );
   });
 
+  /** Which steps the status list leaves off. */
+  const disabledSteps = async (job: PrintJob) => {
+    renderModal({ onSubmit: vi.fn(), jobToEdit: job });
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('input'));
+    const status = inputs.find((input) => input.value === PRINT_JOB_STATUS_LABELS[job.status]);
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = () => undefined;
+    await act(async () => status?.click());
+    const disabled = Array.from(
+      document.body.querySelectorAll('[role="option"][data-combobox-disabled]')
+    ).map((option) => option.textContent);
+    Element.prototype.scrollIntoView = scrollIntoView;
+    return disabled;
+  };
+  const BILL_IT_HINT = 'To hand it back, mark it ready for pickup and bill it.';
+
+  it('keeps Delivered off for an unbilled order, and says how to hand it back', async () => {
+    expect(await disabledSteps(makeJob({ status: 'ready' }))).toEqual(['Delivered']);
+    expect(document.body.textContent).toContain(BILL_IT_HINT);
+  });
+
+  it('lets a billed order be set to Delivered', async () => {
+    const billed = makeJob({
+      status: 'ready',
+      billedInvoiceKey: 'inv_1',
+      billedInvoiceNumber: 'INV-000001',
+    });
+    expect(await disabledSteps(billed)).toEqual([]);
+    expect(document.body.textContent).not.toContain(BILL_IT_HINT);
+  });
+
+  it('leaves an order that is already handed back as it is', async () => {
+    expect(await disabledSteps(makeJob({ status: 'delivered' }))).toEqual([]);
+    expect(document.body.textContent).not.toContain(BILL_IT_HINT);
+  });
+
+  it('offers Update & bill only once the saved order is ready', async () => {
+    renderModal({ onSubmit: vi.fn(), jobToEdit: makeJob({ status: 'in_repair' }) });
+    await act(async () => fee()?.click());
+    expect(button('Update & bill')).toBeUndefined();
+  });
+
   it('saves first, then opens the bill for the job', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderModal({ onSubmit, jobToEdit: makeJob() });
+    renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
     // Nothing to bill until it has an item.
     expect(button('Update & bill')).toBeUndefined();
 
@@ -378,7 +421,7 @@ describe('the print job panel form', () => {
 
   it('stays on the form when the save before billing fails', async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Not enough stock'));
-    renderModal({ onSubmit, jobToEdit: makeJob() });
+    renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
 
     await act(async () => fee()?.click());
     await act(async () => button('Update & bill')?.click());

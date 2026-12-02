@@ -110,8 +110,7 @@ export interface CombinedServiceJob {
   description: string;
   customerName: string;
   customerPhone: string;
-  status: string;
-  costCents?: number;
+  costCents: number;
   assignedEmployeeId?: string;
   assignedEmployeeName?: string;
   /** The bill line this job becomes. */
@@ -282,10 +281,9 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     let repairsCount = 0;
     let printCount = 0;
 
+    // Only jobs that can go on a bill now are listed: ready for pickup and not billed yet.
     for (const r of repairs) {
-      // A job with no work on it stays listed (unpriced); every other blocker hides it.
-      const blocker = billBlocker(r);
-      if (blocker !== null && blocker !== 'no_work') continue;
+      if (billBlocker(r) !== null) continue;
       list.push({
         id: r.id,
         ticketNumber: r.ticketNumber,
@@ -294,9 +292,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
         description: r.issueDescription,
         customerName: r.customerName,
         customerPhone: r.customerPhone,
-        status: r.status,
-        // A job with no work on it has no price yet.
-        costCents: r.items.length === 0 ? undefined : r.priceCents,
+        costCents: r.priceCents,
         assignedEmployeeId: r.assignedEmployeeId,
         assignedEmployeeName: r.assignedEmployeeName,
         line: repairCartLine(r),
@@ -305,8 +301,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     }
 
     for (const p of printJobs) {
-      const blocker = billBlocker(p);
-      if (blocker !== null && blocker !== 'no_work') continue;
+      if (billBlocker(p) !== null) continue;
       list.push({
         id: p.id,
         ticketNumber: p.ticketNumber,
@@ -315,9 +310,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
         description: '',
         customerName: p.customerName,
         customerPhone: p.customerPhone,
-        status: p.status,
-        // A job with no items on it has no price yet.
-        costCents: p.items.length === 0 ? undefined : p.priceCents,
+        costCents: p.priceCents,
         assignedEmployeeId: p.assignedEmployeeId,
         assignedEmployeeName: p.assignedEmployeeName,
         line: printCartLine(p),
@@ -347,15 +340,6 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   );
 
   const handleBillJob = (job: CombinedServiceJob) => {
-    if (job.costCents === undefined) {
-      playErrorSound(soundEnabled);
-      notify.error({
-        title: 'Not priced yet',
-        message: `"${job.title}" hasn't been priced yet. Add a price before billing it.`,
-      });
-      return;
-    }
-
     add(job.line);
 
     playScanSuccessSound(soundEnabled);
@@ -1530,7 +1514,11 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                       <Stack gap="xs" align="center">
                         <IconTool size={32} style={{ opacity: 0.3 }} />
                         <Text c="dimmed" size="sm" ta="center">
-                          {t('No active service jobs found matching your search.')}
+                          {typeFilteredJobs.length === 0
+                            ? t(
+                                'No jobs are ready to bill. A job shows here once it is marked ready for pickup.'
+                              )
+                            : t('No ready jobs match your search.')}
                         </Text>
                       </Stack>
                     </Center>
@@ -1588,20 +1576,6 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                 >
                                   <SearchHighlight text={job.ticketNumber} terms={jobSearchTerms} />
                                 </Badge>
-                                <Badge
-                                  size="xs"
-                                  radius="var(--mantine-radius-default)"
-                                  variant="light"
-                                  color={job.status === 'ready' ? 'green' : 'blue'}
-                                  fw={600}
-                                  tt="capitalize"
-                                >
-                                  {job.status === 'in_repair'
-                                    ? job.type === 'print'
-                                      ? t('In Production')
-                                      : 'In repair'
-                                    : job.status.replace('_', ' ')}
-                                </Badge>
                               </Group>
 
                               <Text size="sm" fw={700} lineClamp={1} mt={4}>
@@ -1628,24 +1602,9 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                               <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
                                 {t('Estimated Total')}
                               </Text>
-                              {/* A print job with items has a price, even when it is zero. */}
-                              {job.costCents !== undefined &&
-                              (job.costCents > 0 || job.type === 'print') ? (
-                                <Text
-                                  size="sm"
-                                  fw={800}
-                                  c="blue"
-                                  style={{ fontFamily: 'monospace' }}
-                                >
-                                  {formatMoney(job.costCents)}
-                                </Text>
-                              ) : (
-                                <Badge size="xs" color="yellow" variant="light">
-                                  {job.type === 'print'
-                                    ? t('Not priced yet')
-                                    : t('Pending diagnosis')}
-                                </Badge>
-                              )}
+                              <Text size="sm" fw={800} c="blue" style={{ fontFamily: 'monospace' }}>
+                                {formatMoney(job.costCents)}
+                              </Text>
                             </Box>
 
                             <Button
@@ -1654,7 +1613,6 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                               color="blue"
                               leftSection={<IconPlus size={14} />}
                               radius="var(--mantine-radius-default)"
-                              disabled={job.costCents === undefined}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleBillJob(job);

@@ -3,18 +3,14 @@ import { JOB_STATUS } from '@/constants';
 import type { RepairItem, RepairJob } from '../../types';
 import { repairStepBlock } from '../statusStep';
 
-const item = (part?: RepairItem['part']): RepairItem =>
-  ({ key: 'rit_1', description: 'Screen', laborCents: 1000, part }) as RepairItem;
+const item = (): RepairItem => ({ key: 'rit_1', description: 'Screen' }) as RepairItem;
 
-const job = (
-  items: RepairItem[],
-  kind: RepairJob['kind'] = { kind: 'standard' },
-  billedInvoiceKey?: string
-) => ({
+const job = (items: RepairItem[], kind: RepairJob['kind'] = { kind: 'standard' }) => ({
   kind,
   items,
-  billedInvoiceKey,
 });
+
+const ASKS_FOR_WORK = 'Add the work and its price first. Press Edit.';
 
 describe('repairStepBlock', () => {
   it('lets a job with no work be diagnosed and repaired', () => {
@@ -23,26 +19,13 @@ describe('repairStepBlock', () => {
   });
 
   it('asks for the work before ready or handed back', () => {
-    expect(repairStepBlock(job([]), JOB_STATUS.READY)?.reason).toBe('needs_work');
-    expect(repairStepBlock(job([]), JOB_STATUS.DELIVERED)?.reason).toBe('needs_work');
+    expect(repairStepBlock(job([]), JOB_STATUS.READY)).toBe(ASKS_FOR_WORK);
+    expect(repairStepBlock(job([]), JOB_STATUS.DELIVERED)).toBe(ASKS_FOR_WORK);
   });
 
-  it('sends a job with a stock part to billing to be handed back', () => {
-    const stock = item({ source: 'stock', productKey: 'p', productName: 'Screen' });
-    expect(repairStepBlock(job([stock]), JOB_STATUS.DELIVERED)?.reason).toBe('bill_first');
-    expect(repairStepBlock(job([stock]), JOB_STATUS.READY)).toBeNull();
-  });
-
-  it('lets a billed job with a stock part be handed back by hand', () => {
-    const stock = item({ source: 'stock', productKey: 'p', productName: 'Screen' });
-    expect(
-      repairStepBlock(job([stock], { kind: 'standard' }, 'inv_1'), JOB_STATUS.DELIVERED)
-    ).toBeNull();
-  });
-
-  it('hands back a job whose part was bought in', () => {
-    const outside = item({ source: 'outside', name: 'Glass' });
-    expect(repairStepBlock(job([outside]), JOB_STATUS.DELIVERED)).toBeNull();
+  it('lets a job with work take any step', () => {
+    expect(repairStepBlock(job([item()]), JOB_STATUS.READY)).toBeNull();
+    expect(repairStepBlock(job([item()]), JOB_STATUS.DELIVERED)).toBeNull();
   });
 
   it('never blocks a warranty rework', () => {
@@ -53,8 +36,7 @@ describe('repairStepBlock', () => {
       originalRepairKey: 'r',
       originalTicketNumber: 'REP-1',
     };
-    const stock = item({ source: 'stock', productKey: 'p', productName: 'Screen' });
     expect(repairStepBlock(job([], rework), JOB_STATUS.READY)).toBeNull();
-    expect(repairStepBlock(job([stock], rework), JOB_STATUS.DELIVERED)).toBeNull();
+    expect(repairStepBlock(job([], rework), JOB_STATUS.DELIVERED)).toBeNull();
   });
 });

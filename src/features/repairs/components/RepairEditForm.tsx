@@ -52,13 +52,13 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
     workLocked,
     totals,
     workProblem,
-    hasStockPart,
     priced,
     profitCents,
     payoutCents,
     capped,
     priceHint,
     statusOptions,
+    statusHint,
   } = editor;
 
   return (
@@ -174,15 +174,7 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
                       label={t('Ticket Status')}
                       data={statusOptions}
                       required
-                      description={
-                        job.billedInvoiceNumber !== undefined && job.status !== 'delivered'
-                          ? t('Billed. Set it to Delivered when the customer collects it.')
-                          : !rework && hasStockPart && job.status !== 'delivered'
-                            ? t(
-                                "Use 'Update & bill' below to hand it back: its parts from stock leave stock with the bill."
-                              )
-                            : undefined
-                      }
+                      description={statusHint}
                       {...form.getInputProps('status')}
                     />
                   )

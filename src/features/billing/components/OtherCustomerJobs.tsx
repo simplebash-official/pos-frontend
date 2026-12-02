@@ -25,13 +25,13 @@ import { formatMoney } from '@/shared/lib/money';
 import { useCartCustomer, useCartItems } from '../hooks/useCart';
 import { isTicketLine } from '../lib/handover';
 
-/** A job that can join this bill now, or could once it is priced. */
+/** A job that can join this bill now, or could once it is priced and ready. */
 const isOffered = (job: CustomerJob) =>
-  job.isOpen && (job.blocker === null || job.blocker === 'no_work');
+  job.isOpen && (job.blocker === null || job.blocker === 'no_work' || job.blocker === 'not_ready');
 
 /**
- * The customer's other open jobs, offered under their name on the bill. One button adds the ones
- * that are ready; anything unfinished is added one by one, so nothing is handed over by mistake.
+ * The customer's other open jobs, shown under their name on the bill. The ones ready for pickup
+ * can be added, all at once or one by one; the others are listed so none is forgotten.
  */
 export const OtherCustomerJobs = () => {
   const isMobile = useIsMobile();
@@ -59,7 +59,7 @@ export const OtherCustomerJobs = () => {
   const onBill = new Set(items.filter(isTicketLine).map((item) => item.productId));
   const offered = jobs.filter((job) => isOffered(job) && !onBill.has(job.id));
   if (offered.length === 0) return null;
-  const ready = offered.filter((job) => job.blocker === null && job.status === 'ready');
+  const ready = offered.filter((job) => job.blocker === null);
   const noun =
     onBill.size === 0
       ? t(offered.length === 1 ? 'open job for' : 'open jobs for')
@@ -100,6 +100,17 @@ export const OtherCustomerJobs = () => {
       {expanded && (
         <ScrollArea.Autosize mah={isMobile ? 240 : 180} type="auto">
           <Stack gap={0}>
+            {ready.length < offered.length && (
+              <Text
+                size="xs"
+                c="dimmed"
+                px={6}
+                py={4}
+                style={{ borderTop: '1px solid var(--border)' }}
+              >
+                {t('Only jobs marked ready for pickup can be added.')}
+              </Text>
+            )}
             {offered.map((job) => {
               const JobIcon = job.kind === 'repair' ? IconTools : IconPrinter;
               return (

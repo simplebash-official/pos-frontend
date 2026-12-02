@@ -2,11 +2,10 @@ import type { ReactNode } from 'react';
 import { Button, Group, Stack, Tooltip } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
-/** A small footer action: a word, its icon (Edit has none) and what it does. */
+/** A small footer action: a word and what it does. */
 export interface FooterAction {
   id: string;
   label: string;
-  icon?: ReactNode;
   onClick: () => void;
 }
 
@@ -66,12 +65,12 @@ export const FooterMain = ({
   );
 };
 
-/** An outlined footer button. On a phone it is a cell with the icon above its label. */
-const FooterTool = ({ label, icon, onClick }: Omit<FooterAction, 'id'>) => {
+/** An outlined footer button. On a phone it is a tall cell that wraps its label. */
+const FooterTool = ({ label, onClick }: Omit<FooterAction, 'id'>) => {
   const isMobile = useIsMobile();
   if (!isMobile) {
     return (
-      <Button variant="default" size="sm" leftSection={icon} onClick={onClick}>
+      <Button variant="default" size="sm" onClick={onClick}>
         {label}
       </Button>
     );
@@ -81,12 +80,9 @@ const FooterTool = ({ label, icon, onClick }: Omit<FooterAction, 'id'>) => {
       variant="light"
       color="gray"
       fullWidth
-      leftSection={icon}
       onClick={onClick}
       styles={{
         root: { height: 'auto', minHeight: 52, padding: '8px 4px' },
-        inner: { flexDirection: 'column', gap: 4 },
-        section: { margin: 0 },
         label: {
           height: 'auto',
           overflow: 'visible',
@@ -103,39 +99,31 @@ const FooterTool = ({ label, icon, onClick }: Omit<FooterAction, 'id'>) => {
 };
 
 export interface JobFooterProps {
-  /** Quiet actions, for example Print receipt and Edit. */
+  /** Quiet actions, for example Edit and Print invoice. */
   tools: FooterAction[];
-  /** Bill: outlined next to the main action on a desktop. */
-  bill: FooterAction | null;
   /** The filled next step, a `FooterMain`, or `null` when there is none. */
   main: ReactNode;
 }
 
 /**
- * The pinned bar of a ticket panel. Desktop: outlined tools at the left, then Bill and the
- * filled main action at the right. Phone: the main action across the top, the tools and Bill
- * in equal cells below. The header's cross closes the panel, so there is no Close here.
+ * The pinned bar of a ticket panel. Desktop: outlined tools at the left, the filled main action
+ * at the right. Phone: the main action across the top, the tools in equal cells below. The
+ * header's cross closes the panel, so there is no Close here.
  */
-export const JobFooter = ({ tools, bill, main }: JobFooterProps) => {
+export const JobFooter = ({ tools, main }: JobFooterProps) => {
   const isMobile = useIsMobile();
 
   if (isMobile) {
-    const cells = bill === null ? tools : [...tools, bill];
     return (
       <Stack gap="xs" className="rich-drawer-footer job-footer-phone">
         {main}
-        {cells.length > 0 && (
+        {tools.length > 0 && (
           <div
             className="job-footer-grid"
-            style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${tools.length}, minmax(0, 1fr))` }}
           >
-            {cells.map((cell) => (
-              <FooterTool
-                key={cell.id}
-                label={cell.label}
-                icon={cell.icon}
-                onClick={cell.onClick}
-              />
+            {tools.map((tool) => (
+              <FooterTool key={tool.id} label={tool.label} onClick={tool.onClick} />
             ))}
           </div>
         )}
@@ -147,15 +135,10 @@ export const JobFooter = ({ tools, bill, main }: JobFooterProps) => {
     <Group justify="space-between" gap="sm" wrap="wrap" className="rich-drawer-footer">
       <Group gap="xs" wrap="wrap">
         {tools.map((tool) => (
-          <FooterTool key={tool.id} label={tool.label} icon={tool.icon} onClick={tool.onClick} />
+          <FooterTool key={tool.id} label={tool.label} onClick={tool.onClick} />
         ))}
       </Group>
       <Group gap="sm" wrap="wrap" justify="flex-end" ml="auto">
-        {bill !== null && (
-          <Button variant="default" size="sm" leftSection={bill.icon} onClick={bill.onClick}>
-            {bill.label}
-          </Button>
-        )}
         {main}
       </Group>
     </Group>

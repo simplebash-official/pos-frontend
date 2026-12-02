@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { IconPrinter, IconReceipt, IconArrowRight } from '@tabler/icons-react';
+import { IconArrowRight } from '@tabler/icons-react';
 import { installDrawerTestEnv } from '../testEnv';
 import { TestHarness } from '../TestHarness';
 import { FooterMain, JobFooter, type FooterAction } from '../JobFooter';
@@ -23,7 +23,6 @@ describe('JobFooter', () => {
   let root: Root;
   const onPrint = vi.fn();
   const onEdit = vi.fn();
-  const onBill = vi.fn();
   const onMain = vi.fn();
   const realMatchMedia = window.matchMedia;
 
@@ -62,22 +61,9 @@ describe('JobFooter', () => {
     })) as typeof window.matchMedia;
   };
 
-  const footer = (props: { bill?: boolean; main?: ReactNode } = {}) => (
+  const footer = (props: { main?: ReactNode } = {}) => (
     <JobFooter
-      tools={[
-        action('edit', 'Edit', onEdit),
-        {
-          id: 'print-invoice',
-          label: 'Print invoice',
-          icon: <IconPrinter size={16} />,
-          onClick: onPrint,
-        },
-      ]}
-      bill={
-        props.bill === false
-          ? null
-          : { id: 'bill', label: 'Bill', icon: <IconReceipt size={16} />, onClick: onBill }
-      }
+      tools={[action('edit', 'Edit', onEdit), action('print-invoice', 'Print invoice', onPrint)]}
       main={
         props.main === undefined ? (
           <FooterMain
@@ -95,31 +81,28 @@ describe('JobFooter', () => {
     />
   );
 
-  it('puts the outlined tools first, then Bill and the main action', async () => {
+  it('puts the outlined tools first, then the main action', async () => {
     await show(footer());
-    expect(labels()).toEqual(['Edit', 'Print invoice', 'Bill', 'Mark ready for pickup']);
+    expect(labels()).toEqual(['Edit', 'Print invoice', 'Mark ready for pickup']);
     expect(find('Mark ready for pickup')?.getAttribute('data-variant')).toBe('filled');
-    expect(find('Bill')?.getAttribute('data-variant')).toBe('default');
     expect(find('Close')).toBeUndefined();
     expect(find('Print invoice')?.getAttribute('data-variant')).toBe('default');
     expect(find('Edit')?.getAttribute('data-variant')).toBe('default');
-    expect(find('Edit')?.querySelector('svg')).toBeNull();
     expect(find('Mark ready for pickup')?.getAttribute('data-log-id')).toBe('repairs.next-status');
   });
 
   it('runs each action', async () => {
     await show(footer());
-    for (const label of ['Edit', 'Print invoice', 'Bill', 'Mark ready for pickup']) {
+    for (const label of ['Edit', 'Print invoice', 'Mark ready for pickup']) {
       await act(async () => find(label)?.click());
     }
     expect(onPrint).toHaveBeenCalledTimes(1);
     expect(onEdit).toHaveBeenCalledTimes(1);
-    expect(onBill).toHaveBeenCalledTimes(1);
     expect(onMain).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves out Bill and the main action when there are none', async () => {
-    await show(footer({ bill: false, main: null }));
+  it('leaves out the main action when there is none', async () => {
+    await show(footer({ main: null }));
     expect(labels()).toEqual(['Edit', 'Print invoice']);
   });
 
@@ -147,22 +130,17 @@ describe('JobFooter', () => {
   it('on a phone shows the main action on top, then equal cells, and no Close', async () => {
     phone();
     await show(footer());
-    expect(labels()).toEqual(['Mark ready for pickup', 'Edit', 'Print invoice', 'Bill']);
+    expect(labels()).toEqual(['Mark ready for pickup', 'Edit', 'Print invoice']);
     const grid = document.body.querySelector<HTMLElement>('.job-footer-grid');
-    expect(grid?.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))');
+    expect(grid?.style.gridTemplateColumns).toBe('repeat(2, minmax(0, 1fr))');
     expect(find('Close')).toBeUndefined();
-    await act(async () => find('Bill')?.click());
-    expect(onBill).toHaveBeenCalledTimes(1);
+    await act(async () => find('Edit')?.click());
+    expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
-  it('on a phone sizes the grid to the cells it has, and drops it when there are none', async () => {
+  it('on a phone drops the grid when there are no cells', async () => {
     phone();
-    await show(footer({ bill: false }));
-    expect(
-      document.body.querySelector<HTMLElement>('.job-footer-grid')?.style.gridTemplateColumns
-    ).toBe('repeat(2, minmax(0, 1fr))');
-
-    await show(<JobFooter tools={[]} bill={null} main={null} />);
+    await show(<JobFooter tools={[]} main={null} />);
     expect(document.body.querySelector('.job-footer-grid')).toBeNull();
   });
 });

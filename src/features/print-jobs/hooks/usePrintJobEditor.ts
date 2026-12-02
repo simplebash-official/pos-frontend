@@ -12,6 +12,7 @@ import { billBlocker } from '@/shared/lib/billBlocker';
 import { t } from '@/shared/i18n/t';
 import { getErrorMessage } from '@/shared/lib/error';
 import { snapshot } from '@/shared/lib/jobPanelState';
+import { canHandBack } from '@/shared/lib/jobStatusFlow';
 import { PrintJobFormValues, fromPrintJob, toPrintJobInput } from '@/shared/lib/moneyFormUtils';
 import { notify } from '@/shared/notify';
 import {
@@ -139,7 +140,6 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const frameProblem = framing && !workLocked ? framesProblem(frames) : null;
   const totals = usePrintTotals(drafts, rework);
   const workProblem = workLocked ? null : itemsProblem(drafts, kind, form.values.status, totals);
-  const hasStockPart = drafts.some((draft) => draft.kind === 'stock');
   const orderQuantity = lineQuantity(
     form.values.quantity === '' ? '' : Number(form.values.quantity)
   );
@@ -161,9 +161,11 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       : t('Profit shows once saved')
     : null;
 
-  // "Update & bill": what is typed is saved first, so the bill carries the saved price.
+  // "Update & bill", for a job saved as ready: what is typed is saved first, so the bill carries
+  // the saved price.
   const billJobId =
     job !== null &&
+    job.status === 'ready' &&
     billBlocker({
       kind: job.kind,
       status: form.values.status,
@@ -242,15 +244,22 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     if (key !== undefined) form.getInputNode(key)?.focus();
   };
 
+  // Only a billed job or a free rework is handed back by hand (a new job is neither); a job that
+  // is already handed back keeps its status.
+  const handBackOff = job === null || (job.status !== 'delivered' && !canHandBack(job));
+  let statusHint: string | undefined;
+  if (job !== null && job.status !== 'delivered') {
+    if (handBackOff) {
+      statusHint = t('To hand it back, mark it ready for pickup and bill it.');
+    } else if (job.billedInvoiceNumber !== undefined) {
+      statusHint = t('Billed. Set it to Delivered when the customer collects it.');
+    }
+  }
+
   const statusOptions = Object.values(PRINT_JOB_STATUS).map((status: PrintJobStatus) => ({
     value: status,
     label: t(PRINT_JOB_STATUS_LABELS[status]),
-    // A job with parts from stock is handed back once it is billed, so its parts leave stock.
-    disabled:
-      status === 'delivered' &&
-      !rework &&
-      hasStockPart &&
-      (job === null || (job.status !== 'delivered' && job.billedInvoiceKey === undefined)),
+    disabled: status === 'delivered' && handBackOff,
   }));
 
   return {
@@ -271,7 +280,6 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     workLocked,
     totals,
     workProblem,
-    hasStockPart,
     orderQuantity,
     priced,
     profitCents,
@@ -280,6 +288,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     priceHint,
     billJobId,
     statusOptions,
+    statusHint,
     handleSubmit,
     addAnother,
     billAfterSave,
