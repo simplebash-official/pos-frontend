@@ -136,7 +136,7 @@ describe('frames wanted on a print job', () => {
   };
   const chooseType = async (label: string) => {
     const type = document.querySelector<HTMLInputElement>(
-      'input[value="Custom Mug Sublimation"], input[value="Photo & Framing"]'
+      'input[placeholder="Choose what to print"]'
     );
     await act(async () => type?.click());
     const option = options().find((o) => o.textContent === label);

@@ -86,12 +86,12 @@ describe('moneyFormUtils conversions', () => {
   });
 
   describe('Print Job Conversions', () => {
-    it('generates default form values for new print job', () => {
+    it('starts a new print job with no type chosen', () => {
       const defaults = fromPrintJob(null);
       expect(defaults.customerKey).toBe('');
       expect(defaults.customerName).toBe('');
       expect(defaults.customerPhone).toBe('');
-      expect(defaults.jobType).toBe('mug');
+      expect(defaults.jobType).toBeNull();
       expect(defaults.quantity).toBe(1);
       expect(defaults.splitType).toBe('fixed');
       expect(defaults.splitValueRupeesOrPercent).toBe(500);
@@ -162,6 +162,9 @@ describe('moneyFormUtils conversions', () => {
         frames: undefined,
         note: false,
       });
+      expect(() =>
+        toPrintJobInput({ ...values, jobType: null }, { items, frames: undefined, note: true })
+      ).toThrow('without its type');
       expect(unchanged.items).toBeUndefined();
       expect(unchanged.note).toBeUndefined();
       // A typed note that was wiped is sent empty, which removes it.
