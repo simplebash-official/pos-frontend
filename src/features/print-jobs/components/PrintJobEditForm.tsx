@@ -47,6 +47,8 @@ const JOB_TYPES: PrintJobType[] = [
   'handbill',
   'banner',
   'photo-framing',
+  'photo-copy',
+  'print-out',
   'custom',
 ];
 
@@ -174,6 +176,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
               <SimpleGrid cols={{ base: 1, xs: 2 }}>
                 <Select
                   label={t('Print Item / Service Type')}
+                  placeholder={t('Choose what to print')}
                   data={JOB_TYPES.map((type) => ({ value: type, label: printJobTypeLabel(type) }))}
                   allowDeselect={false}
                   required

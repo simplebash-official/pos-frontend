@@ -14,11 +14,40 @@ export const printJobTypeLabel = (type: PrintJobType): string => {
       return t('Flex Banner / Outdoor Display');
     case 'photo-framing':
       return t('Photo & Framing');
+    case 'photo-copy':
+      return t('Photo Copy');
+    case 'print-out':
+      return t('Print Outs');
     case 'custom':
       return t('Custom Artwork & Merchandise');
   }
 };
 
-/** The short name in the job list and on the bill. */
-export const printJobTypeName = (type: PrintJobType): string =>
-  type === 'photo-framing' ? 'Photo & Framing' : `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+const SHORT_NAMES: Record<PrintJobType, string> = {
+  mug: 'Mug',
+  't-shirt': 'T-shirt',
+  handbill: 'Handbill',
+  banner: 'Banner',
+  'photo-framing': 'Photo & Framing',
+  'photo-copy': 'Photo Copy',
+  'print-out': 'Print Outs',
+  custom: 'Custom',
+};
+
+const BILL_NAMES: Record<PrintJobType, string> = {
+  mug: 'Mug printing',
+  't-shirt': 'T-shirt printing',
+  handbill: 'Handbill printing',
+  banner: 'Banner printing',
+  // Framing, copies and print outs already say what is done.
+  'photo-framing': 'Photo & Framing',
+  'photo-copy': 'Photo Copy',
+  'print-out': 'Print Outs',
+  custom: 'Custom printing',
+};
+
+/** The short name in the job list, search and dashboard. */
+export const printJobTypeName = (type: PrintJobType): string => SHORT_NAMES[type];
+
+/** What the work is called on the bill. */
+export const printJobBillName = (type: PrintJobType): string => BILL_NAMES[type];

@@ -1,3 +1,5 @@
+import type { PrintJobType } from '@/features/print-jobs';
+
 export interface DashboardPulseKpis {
   todaySalesCents: number;
   todayInvoicesCount: number;
@@ -209,6 +211,6 @@ export interface PulseActivity {
   status: string | null;
   deviceModel: string | null;
   customerName: string | null;
-  jobType: string | null;
+  jobType: PrintJobType | null;
   quantity: number | null;
 }

@@ -81,6 +81,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const form = useForm<PrintJobFormValues>({
     initialValues: fromPrintJob(null),
     validate: {
+      jobType: (val) => (val === null ? t('Choose what to print for this order.') : null),
       // Required on a new job only, so an older job saved without anyone can still be edited.
       assignedEmployeeId: (val) =>
         job === null && (val === undefined || val === '') ? t('Choose who does this job.') : null,
@@ -233,7 +234,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       note: next.note,
     });
     setTried(false);
-    form.getInputNode('quantity')?.focus();
+    form.getInputNode('jobType')?.focus();
   };
 
   // The customer card sits at the top of the form, already in view; the other fields may not be.
