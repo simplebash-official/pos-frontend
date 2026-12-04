@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
 import { PrintJobFormHost } from '../../testing/PrintJobFormHost';
+import { PRINT_JOB_STATUS_LABELS } from '@/constants';
 import type { PrintJob, PrintJobInput } from '../../types';
 
 installDrawerTestEnv();
@@ -188,6 +189,60 @@ describe('the print job panel form', () => {
     });
   };
 
+  const typeBox = () =>
+    document.querySelector<HTMLInputElement>('input[placeholder="Choose what to print"]');
+  const openTypes = async () => {
+    // jsdom has no layout, so the dropdown's scroll-to-selected call needs a stand-in.
+    Element.prototype.scrollIntoView = () => undefined;
+    await act(async () => typeBox()?.click());
+    const listId = typeBox()?.getAttribute('aria-controls');
+    expect(listId).toBeTruthy();
+    const list = document.getElementById(listId as string) as HTMLElement;
+    return [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+  };
+  const chooseType = async (label: string) => {
+    const option = (await openTypes()).find((o) => o.textContent === label);
+    expect(option).toBeDefined();
+    await act(async () => option?.click());
+  };
+
+  it('opens a new order with no type, listing photocopies and print outs', async () => {
+    renderModal();
+    expect(typeBox()?.value).toBe('');
+    expect((await openTypes()).map((o) => o.textContent)).toEqual([
+      'Custom Mug Sublimation',
+      'T-Shirt Printing',
+      'Handbill / Flyer Printing',
+      'Flex Banner / Outdoor Display',
+      'Photo & Framing',
+      'Photo Copy',
+      'Print Outs',
+      'Custom Artwork & Merchandise',
+    ]);
+  });
+
+  it('will not save until the type is chosen, and clears it for the next order', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderModal({ onSubmit });
+    await act(async () => button('Choose customer')?.click());
+    await act(async () => button('pick Sunil')?.click());
+    await act(async () => button('pick Kamal')?.click());
+
+    await submitForm();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Choose what to print for this order.');
+    expect(document.activeElement).toBe(typeBox());
+
+    await chooseType('Photo Copy');
+    expect(document.body.textContent).not.toContain('Choose what to print for this order.');
+    await act(async () => button('Save & add another')?.click());
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect((onSubmit.mock.calls[0][0] as PrintJobInput).jobType).toBe('photo-copy');
+    await vi.waitFor(() => expect(typeBox()?.value).toBe(''));
+    expect(document.activeElement).toBe(typeBox());
+    expect(document.body.textContent).toContain('Sunil Silva');
+  });
+
   it('leaves at once when nothing was typed, and asks first when something was', async () => {
     const onClose = vi.fn();
     renderModal({ onClose });
@@ -227,6 +282,7 @@ describe('the print job panel form', () => {
     renderModal({ onSubmit });
     await act(async () => button('Choose customer')?.click());
     await act(async () => button('pick Sunil')?.click());
+    await chooseType('Print Outs');
 
     await submitForm();
     expect(onSubmit).not.toHaveBeenCalled();
@@ -361,9 +417,51 @@ describe('the print job panel form', () => {
     );
   });
 
+  /** Which steps the status list leaves off. */
+  const disabledSteps = async (job: PrintJob) => {
+    renderModal({ onSubmit: vi.fn(), jobToEdit: job });
+    const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('input'));
+    const status = inputs.find((input) => input.value === PRINT_JOB_STATUS_LABELS[job.status]);
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = () => undefined;
+    await act(async () => status?.click());
+    const disabled = Array.from(
+      document.body.querySelectorAll('[role="option"][data-combobox-disabled]')
+    ).map((option) => option.textContent);
+    Element.prototype.scrollIntoView = scrollIntoView;
+    return disabled;
+  };
+  const BILL_IT_HINT = 'To hand it back, mark it ready for pickup and bill it.';
+
+  it('keeps Delivered off for an unbilled order, and says how to hand it back', async () => {
+    expect(await disabledSteps(makeJob({ status: 'ready' }))).toEqual(['Delivered']);
+    expect(document.body.textContent).toContain(BILL_IT_HINT);
+  });
+
+  it('lets a billed order be set to Delivered', async () => {
+    const billed = makeJob({
+      status: 'ready',
+      billedInvoiceKey: 'inv_1',
+      billedInvoiceNumber: 'INV-000001',
+    });
+    expect(await disabledSteps(billed)).toEqual([]);
+    expect(document.body.textContent).not.toContain(BILL_IT_HINT);
+  });
+
+  it('leaves an order that is already handed back as it is', async () => {
+    expect(await disabledSteps(makeJob({ status: 'delivered' }))).toEqual([]);
+    expect(document.body.textContent).not.toContain(BILL_IT_HINT);
+  });
+
+  it('offers Update & bill only once the saved order is ready', async () => {
+    renderModal({ onSubmit: vi.fn(), jobToEdit: makeJob({ status: 'in_repair' }) });
+    await act(async () => fee()?.click());
+    expect(button('Update & bill')).toBeUndefined();
+  });
+
   it('saves first, then opens the bill for the job', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderModal({ onSubmit, jobToEdit: makeJob() });
+    renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
     // Nothing to bill until it has an item.
     expect(button('Update & bill')).toBeUndefined();
 
@@ -378,7 +476,7 @@ describe('the print job panel form', () => {
 
   it('stays on the form when the save before billing fails', async () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Not enough stock'));
-    renderModal({ onSubmit, jobToEdit: makeJob() });
+    renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
 
     await act(async () => fee()?.click());
     await act(async () => button('Update & bill')?.click());

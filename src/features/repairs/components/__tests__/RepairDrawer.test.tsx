@@ -218,15 +218,40 @@ describe('RepairDrawer in view mode', () => {
     expect(button('Mark ready for pickup')?.disabled).toBe(true);
   });
 
-  it('sends a job with a part from stock to billing instead of handing it back', async () => {
-    const stock = {
-      ...WORK,
-      part: { source: 'stock', productKey: 'prod_1', productName: 'Screen' },
-    } as RepairItem;
-    await open(makeJob({ status: 'ready', items: [stock] }));
+  it('offers no Bill before the job is ready for pickup', async () => {
+    for (const status of ['received', 'diagnosing', 'in_repair'] as const) {
+      await open(makeJob({ status }));
+      expect(button('Bill')).toBeUndefined();
+    }
+  });
+
+  it('gives a ready, unbilled job Bill as its only next step, and no hand-back', async () => {
+    const job = makeJob({ status: 'ready' });
+    await open(job);
     expect(button('Mark handed back')).toBeUndefined();
+    expect(button('Bill')?.getAttribute('data-variant')).toBe('filled');
+    expect(button('Bill')?.getAttribute('data-log-id')).toBe('repairs.bill');
     await act(async () => button('Bill')?.click());
-    expect(onBill).toHaveBeenCalledTimes(1);
+    expect(onBill).toHaveBeenCalledWith(job);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('hands back a free warranty rework, which is never billed', async () => {
+    await open(
+      makeJob({
+        status: 'ready',
+        kind: {
+          kind: 'warranty_rework',
+          claimKey: 'wcl_1',
+          claimNumber: 'WCL-000001',
+          originalRepairKey: 'rep_0',
+          originalTicketNumber: 'REP-000001',
+        },
+      })
+    );
+    expect(button('Bill')).toBeUndefined();
+    await act(async () => button('Mark handed back')?.click());
+    expect(update).toHaveBeenCalledWith({ repairKey: 'rep_1', input: { status: 'delivered' } });
   });
 
   it('hands back a billed job with a part from stock after one confirmation', async () => {

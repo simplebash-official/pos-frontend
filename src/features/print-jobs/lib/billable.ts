@@ -34,5 +34,10 @@ export const printBillBlockerNotice = (
         title: t('No items added yet'),
         message: `${ticketNumber}: ${t('add the items before billing it.')}`,
       };
+    case 'not_ready':
+      return {
+        title: t('Not ready yet'),
+        message: `${ticketNumber}: ${t('mark it ready for pickup before billing it.')}`,
+      };
   }
 };

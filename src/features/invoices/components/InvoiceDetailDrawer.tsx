@@ -1,3 +1,4 @@
+import { isTicketLine } from '@/features/billing/lib/handover';
 import { useInvoiceBalance } from '@/features/billing/hooks/useInvoiceBalance';
 import { t } from '@/shared/i18n/t';
 import { useState, useEffect, lazy, Suspense } from 'react';
@@ -769,6 +770,7 @@ export const InvoiceDetailDrawer = ({
         opened={voidModalOpen}
         onClose={() => setVoidModalOpen(false)}
         invoiceNumber={invoice?.invoiceNumber}
+        hasJobs={invoice !== null && invoice.items.some(isTicketLine)}
         reason={voidReason}
         onReasonChange={setVoidReason}
         voiding={isVoiding}

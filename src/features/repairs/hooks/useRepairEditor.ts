@@ -6,6 +6,7 @@ import { toSplit, useJobEarnings } from '@/shared/hooks/useJobEarnings';
 import { t } from '@/shared/i18n/t';
 import { getErrorMessage } from '@/shared/lib/error';
 import { snapshot } from '@/shared/lib/jobPanelState';
+import { canHandBack } from '@/shared/lib/jobStatusFlow';
 import { RepairFormValues, fromRepairJob, toRepairInput } from '@/shared/lib/moneyFormUtils';
 import { notify } from '@/shared/notify';
 import { billBlocker } from '../lib/billable';
@@ -101,9 +102,6 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     job !== null && (job.status === 'delivered' || job.billedInvoiceNumber !== undefined);
   const totals = useRepairTotals(drafts, rework);
   const workProblem = workLocked ? null : itemsProblem(drafts, kind, form.values.status, totals);
-  const hasStockPart = drafts.some(
-    (draft) => draft.kind === 'part' && draft.part.source === 'stock'
-  );
 
   // Profit and commission are the server's figures for what is typed so far.
   const split = toSplit(form.values);
@@ -123,9 +121,11 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       : t('Profit shows once saved')
     : null;
 
-  // "Update & bill": what is typed is saved first, so the bill carries the saved price.
+  // "Update & bill", for a job saved as ready: what is typed is saved first, so the bill carries
+  // the saved price.
   const billJobId =
     job !== null &&
+    job.status === 'ready' &&
     billBlocker({
       kind: job.kind,
       status: form.values.status,
@@ -183,15 +183,22 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     if (key !== undefined) form.getInputNode(key)?.focus();
   };
 
+  // Only a billed job or a free rework is handed back by hand (a new job is neither); a job that
+  // is already handed back keeps its status.
+  const handBackOff = job === null || (job.status !== 'delivered' && !canHandBack(job));
+  let statusHint: string | undefined;
+  if (job !== null && job.status !== 'delivered') {
+    if (handBackOff) {
+      statusHint = t('To hand it back, mark it ready for pickup and bill it.');
+    } else if (job.billedInvoiceNumber !== undefined) {
+      statusHint = t('Billed. Set it to Delivered when the customer collects it.');
+    }
+  }
+
   const statusOptions = Object.values(JOB_STATUS).map((status: JobStatus) => ({
     value: status,
     label: JOB_STATUS_LABELS[status],
-    // A job with parts from stock is handed back once it is billed, so its parts leave stock.
-    disabled:
-      status === 'delivered' &&
-      !rework &&
-      hasStockPart &&
-      (job === null || (job.status !== 'delivered' && job.billedInvoiceKey === undefined)),
+    disabled: status === 'delivered' && handBackOff,
   }));
 
   return {
@@ -209,7 +216,6 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     workLocked,
     totals,
     workProblem,
-    hasStockPart,
     priced,
     profitCents,
     payoutCents,
@@ -217,6 +223,7 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     priceHint,
     billJobId,
     statusOptions,
+    statusHint,
     handleSubmit,
     addAnother,
     billAfterSave,

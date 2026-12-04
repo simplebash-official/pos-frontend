@@ -35,6 +35,7 @@ import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { useAllCustomers } from '@/features/customers/hooks/useCustomers';
 import { fetchRepairs } from '@/features/repairs/api/repairsApi';
 import { fetchPrintJobs } from '@/features/print-jobs/api/printJobsApi';
+import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { formatMoney } from '@/shared/lib/money';
 import { ROUTES } from '@/constants/routes';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
@@ -198,7 +199,7 @@ export const GlobalQuickSearchModal = () => {
 
     const printJobRows: QuickSearchResult[] = printJobHits.results.map((p) => ({
       id: p.id,
-      title: `${p.ticketNumber}: ${p.jobType.toUpperCase()} (${p.quantity} units)`,
+      title: `${p.ticketNumber}: ${printJobTypeName(p.jobType)} (${p.quantity} units)`,
       subtitle: `${p.customerName} · ${p.customerPhone} · ${p.items.length > 0 ? formatMoney(p.priceCents) : t('Not priced yet')}`,
       category: 'Print Job',
       icon: IconPrinter,

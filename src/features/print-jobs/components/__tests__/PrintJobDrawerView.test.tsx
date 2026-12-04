@@ -233,12 +233,22 @@ describe('PrintJobDrawer in view mode', () => {
     expect(text()).not.toContain('In Repair');
   });
 
-  it('sends a job with a part from stock to billing instead of handing it back', async () => {
-    const job = makeJob({ status: 'ready', items: [BLANKS] });
+  it('offers no Bill before the job is ready for pickup', async () => {
+    for (const status of ['received', 'in_repair'] as const) {
+      await open(makeJob({ status }));
+      expect(button('Bill')).toBeUndefined();
+    }
+  });
+
+  it('gives a ready, unbilled job Bill as its only next step, and no hand-back', async () => {
+    const job = makeJob({ status: 'ready' });
     await open(job);
     expect(button('Mark handed back')).toBeUndefined();
+    expect(button('Bill')?.getAttribute('data-variant')).toBe('filled');
+    expect(button('Bill')?.getAttribute('data-log-id')).toBe('print-jobs.bill');
     await act(async () => button('Bill')?.click());
     expect(onBill).toHaveBeenCalledWith(job);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('locks a billed job and hands it back after one confirmation', async () => {
@@ -288,6 +298,24 @@ describe('PrintJobDrawer in view mode', () => {
     expect(text()).toContain('Covered by the original warranty');
     expect(text()).toContain('Total (warranty)');
     expect(button('Bill')).toBeUndefined();
+  });
+
+  it('hands back a ready warranty rework, which is never billed', async () => {
+    await open(
+      makeJob({
+        status: 'ready',
+        kind: {
+          kind: 'warranty_rework',
+          claimKey: 'wcl_1',
+          claimNumber: 'WCL-000001',
+          originalPrintJobKey: 'prn_0',
+          originalTicketNumber: 'PRN-000001',
+        },
+      })
+    );
+    expect(button('Bill')).toBeUndefined();
+    await act(async () => button('Mark handed back')?.click());
+    expect(update).toHaveBeenCalledWith({ printJobKey: 'prn_1', input: { status: 'delivered' } });
   });
 
   it('has no next step once handed back, and offers no Bill', async () => {

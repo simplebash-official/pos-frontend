@@ -10,6 +10,8 @@ import { formatMoney } from '@/shared/lib/money';
 import type { ReminderEntry } from '@/features/reports/types';
 import { EMPLOYEE_ROLE_LABELS } from '@/features/employees/types';
 import { formatDate, formatRelativeTime } from '@/shared/lib/date';
+import type { PrintJobType } from '@/features/print-jobs';
+import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { ROUTES } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
@@ -137,7 +139,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
     id: `print-${row.id}`,
     type: 'print_new',
     title: `Print Job · ${row.reference}`,
-    description: `${row.jobType?.toUpperCase()} (${row.quantity} units) · Customer: ${row.customerName}`,
+    description: `${printJobTypeName(row.jobType as PrintJobType)} (${row.quantity} units) · Customer: ${row.customerName}`,
     icon: 'IconPrinter',
     color: 'orange',
     linkTo: '/print-jobs',

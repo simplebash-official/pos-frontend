@@ -47,5 +47,8 @@ describe('printCartLine', () => {
     expect(printJobTitle({ jobType: 'photo-framing', quantity: 3 })).toBe(
       'Photo & Framing (3 units)'
     );
+    expect(printJobTitle({ jobType: 'photo-copy', quantity: 20 })).toBe('Photo Copy (20 units)');
+    expect(printJobTitle({ jobType: 'print-out', quantity: 5 })).toBe('Print Outs (5 units)');
+    expect(printJobTitle({ jobType: 'custom', quantity: 2 })).toBe('Custom printing (2 units)');
   });
 });

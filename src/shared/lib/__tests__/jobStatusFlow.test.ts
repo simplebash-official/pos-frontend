@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { JOB_STATUS, PRINT_JOB_STATUS } from '@/constants';
-import { nextPrintJobStatus, nextStatus, printJobStepLabel, stepLabel } from '../jobStatusFlow';
+import {
+  canHandBack,
+  nextPrintJobStatus,
+  nextStatus,
+  printJobStepLabel,
+  stepLabel,
+} from '../jobStatusFlow';
 
 describe('nextStatus', () => {
   it('walks received, diagnosing, in repair, ready, delivered', () => {
@@ -26,6 +32,19 @@ describe('stepLabel', () => {
 
   it('refuses a status no step leads into', () => {
     expect(() => stepLabel(JOB_STATUS.RECEIVED)).toThrow();
+  });
+});
+
+describe('canHandBack', () => {
+  const standard = { kind: { kind: 'standard' as const } };
+
+  it('keeps an unbilled job in the shop until it is billed', () => {
+    expect(canHandBack(standard)).toBe(false);
+    expect(canHandBack({ ...standard, billedInvoiceKey: 'inv_1' })).toBe(true);
+  });
+
+  it('hands back a free warranty rework, which is never billed', () => {
+    expect(canHandBack({ kind: { kind: 'warranty_rework' } })).toBe(true);
   });
 });
 

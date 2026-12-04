@@ -40,9 +40,10 @@ const REWORK_KIND = {
 } as const;
 
 describe('billBlocker', () => {
-  it('lets a job with work on it be billed at any open status', () => {
-    for (const status of ['received', 'diagnosing', 'in_repair', 'ready'] as const) {
-      expect(billBlocker({ ...JOB, status })).toBeNull();
+  it('lets a job with work on it be billed only once it is ready for pickup', () => {
+    expect(billBlocker({ ...JOB, status: 'ready' })).toBeNull();
+    for (const status of ['received', 'diagnosing', 'in_repair'] as const) {
+      expect(billBlocker({ ...JOB, status })).toBe('not_ready');
     }
   });
 
@@ -65,6 +66,7 @@ describe('billBlocker', () => {
       billBlocker({ ...JOB, status: 'delivered', billedInvoiceNumber: 'INV-000034', items: [{}] })
     ).toBe('already_billed');
     expect(billBlocker({ ...JOB, status: 'cancelled', items: [] })).toBe('cancelled');
+    expect(billBlocker({ ...JOB, status: 'received', items: [] })).toBe('no_work');
   });
 
   it('judges a job as typed in the form: a status and a list of work', () => {
@@ -81,6 +83,7 @@ describe('billBlockerNotice', () => {
       'already_handed_back',
       'cancelled',
       'no_work',
+      'not_ready',
     ] as const) {
       const notice = billBlockerNotice(blocker, {
         ticketNumber: 'REP-000001',
@@ -92,6 +95,10 @@ describe('billBlockerNotice', () => {
     expect(billBlockerNotice('no_work', { ticketNumber: 'REP-000001' }).message).toBe(
       'REP-000001: add the work done before billing it.'
     );
+    expect(billBlockerNotice('not_ready', { ticketNumber: 'REP-000001' })).toEqual({
+      title: 'Not ready yet',
+      message: 'REP-000001: mark it ready for pickup before billing it.',
+    });
     expect(
       billBlockerNotice('already_billed', {
         ticketNumber: 'REP-000001',

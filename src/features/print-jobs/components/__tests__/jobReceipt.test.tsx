@@ -196,7 +196,12 @@ describe('the receipt on the print job list', () => {
 
     await act(async () => button('New Print Order')?.click());
     await vi.waitFor(() => expect(button('save new')).toBeDefined());
-    await act(async () => button('save new')?.click());
+    await act(async () =>
+      (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click()
+    );
+    await act(async () =>
+      (document.querySelector('[data-testid="save-form"]') as HTMLElement).click()
+    );
 
     await vi.waitFor(() => expect(receipt()).toBe('prn_9:PRN-000009'));
   });
@@ -255,7 +260,12 @@ describe('the receipt on the print job list', () => {
 
     await act(async () => button('New Print Order')?.click());
     await vi.waitFor(() => expect(button('save new')).toBeDefined());
-    await act(async () => button('save new')?.click());
+    await act(async () =>
+      (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click()
+    );
+    await act(async () =>
+      (document.querySelector('[data-testid="save-form"]') as HTMLElement).click()
+    );
     await vi.waitFor(() => expect(createJob).toHaveBeenCalledTimes(1));
     expect(receipt()).toBeUndefined();
   });

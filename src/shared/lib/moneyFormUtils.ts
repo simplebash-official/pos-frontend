@@ -107,7 +107,8 @@ export interface PrintJobFormValues {
   /** Shown beside the choice only; the server reads the name and phone from the customer. */
   customerName: string;
   customerPhone: string;
-  jobType: PrintJob['jobType'];
+  /** `null` until the staff member says what to print. */
+  jobType: PrintJob['jobType'] | null;
   quantity: number | string;
   promisedReadyAt: string | null;
   status: PrintJob['status'];
@@ -125,7 +126,7 @@ export const fromPrintJob = (job?: PrintJob | null): PrintJobFormValues => {
       customerKey: '',
       customerName: '',
       customerPhone: '',
-      jobType: 'mug',
+      jobType: null,
       quantity: 1,
       promisedReadyAt: null,
       status: 'received',
@@ -164,6 +165,9 @@ export const toPrintJobInput = (
     note: boolean;
   }
 ): PrintJobInput => {
+  if (form.jobType === null) {
+    throw new Error('A print job cannot be sent without its type.');
+  }
   return {
     customer: { customerKey: form.customerKey },
     assignment: toAssignmentInput(form),

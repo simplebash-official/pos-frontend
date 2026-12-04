@@ -23,6 +23,7 @@ import type { Employee } from '@/features/employees';
 import type { Invoice } from '@/features/billing';
 import type { RepairJob } from '@/features/repairs';
 import type { PrintJob } from '@/features/print-jobs';
+import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 
 export const PRODUCT_SEARCH_FIELDS: readonly SearchField<Product>[] = [
   { get: (p) => p.name, weight: 3, kind: 'text' },
@@ -100,5 +101,6 @@ export const PRINT_JOB_SEARCH_FIELDS: readonly SearchField<PrintJob>[] = [
   { get: (p) => p.ticketNumber, weight: 3, kind: 'sequence' },
   { get: (p) => p.customerName, weight: 3, kind: 'text' },
   { get: (p) => p.customerPhone, weight: 2, kind: 'digits' },
-  { get: (p) => p.jobType, weight: 2, kind: 'text' },
+  // The name the shop reads, as the server searches it.
+  { get: (p) => printJobTypeName(p.jobType), weight: 2, kind: 'text' },
 ];

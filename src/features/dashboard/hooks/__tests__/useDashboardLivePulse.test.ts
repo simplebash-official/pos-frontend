@@ -175,6 +175,27 @@ describe('toDashboardData', () => {
     });
   });
 
+  it('names a print order by its type, not its stored code', () => {
+    const printed = toDashboardData(
+      {
+        ...PULSE,
+        recentActivity: [
+          {
+            ...PULSE.recentActivity[0],
+            kind: 'print',
+            id: 'prn_1',
+            reference: 'PRN-000001',
+            customerName: 'Nimal',
+            jobType: 'photo-copy',
+            quantity: 20,
+          },
+        ],
+      },
+      MONEY
+    );
+    expect(printed.recentActivities[0].description).toBe('Photo Copy (20 units) · Customer: Nimal');
+  });
+
   it('turns pending stock quotations into urgent actions', () => {
     const pulseWithQuotes: DashboardPulseReply = {
       ...PULSE,

@@ -47,6 +47,8 @@ const JOB_TYPES: PrintJobType[] = [
   'handbill',
   'banner',
   'photo-framing',
+  'photo-copy',
+  'print-out',
   'custom',
 ];
 
@@ -75,7 +77,6 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
     workLocked,
     totals,
     workProblem,
-    hasStockPart,
     orderQuantity,
     priced,
     profitCents,
@@ -83,6 +84,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
     capped,
     priceHint,
     statusOptions,
+    statusHint,
   } = editor;
   const noteLength = form.values.note.trim().length;
 
@@ -174,6 +176,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
               <SimpleGrid cols={{ base: 1, xs: 2 }}>
                 <Select
                   label={t('Print Item / Service Type')}
+                  placeholder={t('Choose what to print')}
                   data={JOB_TYPES.map((type) => ({ value: type, label: printJobTypeLabel(type) }))}
                   allowDeselect={false}
                   required
@@ -202,17 +205,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                     allowDeselect={false}
                     required
                     comboboxProps={{ zIndex: 400 }}
-                    description={
-                      job !== null &&
-                      job.billedInvoiceNumber !== undefined &&
-                      job.status !== 'delivered'
-                        ? t('Billed. Set it to Delivered when the customer collects it.')
-                        : !rework && hasStockPart && job !== null && job.status !== 'delivered'
-                          ? t(
-                              "Use 'Update & bill' below to hand it back: its parts from stock leave stock with the bill."
-                            )
-                          : undefined
-                    }
+                    description={statusHint}
                     {...form.getInputProps('status')}
                   />
                 }
