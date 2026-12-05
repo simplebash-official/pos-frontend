@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
+import { fadeOutForRestart } from '@/app/update/restartFade';
 import { env } from '@/config/env';
 import { downloadPercent } from '@/features/settings/lib/updateView';
 import {
@@ -259,6 +260,7 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
       new Promise<void>((resolve) => setTimeout(resolve, 800)),
     ]);
 
+    await fadeOutForRestart();
     window.location.reload();
   }, [updateServiceWorker]);
 

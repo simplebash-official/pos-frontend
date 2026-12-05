@@ -4,6 +4,7 @@ import {
   IconArrowDown,
   IconPrinter,
   IconReceipt2,
+  IconRefresh,
   IconRocket,
   IconSparkles,
   IconTool,
@@ -180,8 +181,17 @@ export const DownloadScene = ({ percent }: { percent: number | null }) => (
   </SpotlightStage>
 );
 
-/** Step 3: a tick pops in with a ring of light; the version sits under it. */
-export const ReadyScene = ({ version }: { version: string | null }) => {
+/**
+ * Step 3: a tick pops in with a ring of light; the version sits under it. While restarting, the
+ * tick turns into a spinning arrow inside a spinning ring.
+ */
+export const ReadyScene = ({
+  version,
+  restarting,
+}: {
+  version: string | null;
+  restarting: boolean;
+}) => {
   const { reduced } = useMotionPresets();
   return (
     <SpotlightStage variant="fade" height={STAGE_HEIGHT} grid sparkles>
@@ -203,6 +213,18 @@ export const ReadyScene = ({ version }: { version: string | null }) => {
               transition={{ duration: 1.2, delay: 0.25 + delay, ease: 'easeOut' }}
             />
           ))}
+        {restarting && (
+          <motion.div
+            aria-hidden
+            data-testid="restart-spinner"
+            style={{ position: 'absolute', inset: -12 }}
+            initial={reduced ? false : { opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={reduced ? { duration: 0 } : SPRING}
+          >
+            <div className="restart-ring" />
+          </motion.div>
+        )}
         <motion.div
           initial={reduced ? false : { scale: 0.4, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -217,18 +239,34 @@ export const ReadyScene = ({ version }: { version: string | null }) => {
             boxShadow: '0 18px 40px -12px var(--mantine-primary-color-filled)',
           }}
         >
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <motion.path
-              d="M5 12.5l4.5 4.5L19 7.5"
-              stroke="var(--mantine-primary-color-contrast)"
-              strokeWidth={2.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={reduced ? false : { pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={reduced ? { duration: 0 } : { duration: 0.45, delay: 0.25, ease: EASE }}
-            />
-          </svg>
+          {restarting ? (
+            <motion.div
+              initial={reduced ? false : { scale: 0.4, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={reduced ? { duration: 0 } : SPRING}
+            >
+              <IconRefresh
+                size={44}
+                className="restart-spin"
+                color="var(--mantine-primary-color-contrast)"
+                style={{ display: 'block' }}
+                aria-hidden
+              />
+            </motion.div>
+          ) : (
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <motion.path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                stroke="var(--mantine-primary-color-contrast)"
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={reduced ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={reduced ? { duration: 0 } : { duration: 0.45, delay: 0.25, ease: EASE }}
+              />
+            </svg>
+          )}
         </motion.div>
         {version !== null && (
           <Box

@@ -23,7 +23,7 @@ export interface SearchComboboxItem {
   meta?: string;
   /** Extra words that should also match, e.g. the Sinhala name. */
   searchText?: string;
-  /** A mark under the name, never cut off, e.g. what a category does to profit. */
+  /** A mark at the right of the row, never cut off, e.g. what a category does to profit. */
   trailing?: ReactNode;
 }
 
@@ -210,8 +210,8 @@ export const SearchCombobox = ({
                       {item.description}
                     </Text>
                   )}
-                  {item.trailing && <div>{item.trailing}</div>}
                 </Stack>
+                {item.trailing && <div style={{ flexShrink: 0 }}>{item.trailing}</div>}
                 {item.meta && (
                   <Text
                     size="xs"

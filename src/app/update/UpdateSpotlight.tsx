@@ -5,11 +5,15 @@ import { shouldOfferUpdate, updateSteps } from '@/app/pwa/updatePolicy';
 import { SpotlightModal, SpotlightNextButton } from '@/shared/components/spotlight';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { useMotionPresets } from '@/shared/motion';
 import { isTauri } from '@/shared/lib/runtime';
 import { useAppSelector } from '@/store/hooks';
 import { selectCartItemsCount } from '@/store/slices/cartSlice';
 import { useAppUpdate, type AppUpdate } from './AppUpdateContext';
 import { DownloadScene, NewVersionScene, ReadyScene } from './UpdateScenes';
+
+/** The shortest time the restart animation is on screen. */
+const RESTART_HOLD_MS = 1200;
 
 type ShownUpdate = Exclude<AppUpdate, { phase: 'idle' }>;
 
@@ -23,9 +27,13 @@ export const UpdateSpotlight = () => {
   const cartItemsCount = useAppSelector(selectCartItemsCount);
   const isMobile = useIsMobile();
   const [restarting, setRestarting] = useState(false);
+  const { reduced } = useMotionPresets();
   // The last real update, so the window keeps its content while it leaves.
   const [shown, setShown] = useState<ShownUpdate | null>(update.phase === 'idle' ? null : update);
   if (update.phase !== 'idle' && update !== shown) setShown(update);
+  // Restarting ends only when it failed, which puts the update back to an earlier step. A restart
+  // that works resolves before the page is gone, so that must not end it.
+  if (restarting && update.phase !== 'ready') setRestarting(false);
 
   // A failed check or download drops back to idle: there is nothing left to show.
   const { opened, close } = spotlight;
@@ -50,9 +58,8 @@ export const UpdateSpotlight = () => {
 
   const restart = async (run: () => Promise<void>) => {
     setRestarting(true);
+    if (!reduced) await new Promise((resolve) => setTimeout(resolve, RESTART_HOLD_MS));
     await run();
-    // Still here: the restart did not happen (its error was already shown).
-    setRestarting(false);
   };
 
   const screen = (() => {
@@ -130,21 +137,28 @@ export const UpdateSpotlight = () => {
         const canRestart = shouldOfferUpdate(true, cartItemsCount);
         const run = shown.restart;
         return {
-          stage: <ReadyScene version={shown.version} />,
+          stage: <ReadyScene version={shown.version} restarting={restarting} />,
           // The picture already shows the version.
           eyebrow: undefined,
-          title: t('Ready to update'),
-          description: canRestart
-            ? t('Restart now to start using the new version. It takes a few seconds.')
-            : t('Finish the current sale first. Restarting clears a sale that is not finished.'),
+          title: restarting ? t('Restarting…') : t('Ready to update'),
+          description: restarting
+            ? t('This takes a few seconds.')
+            : canRestart
+              ? t('Restart now to start using the new version. It takes a few seconds.')
+              : t('Finish the current sale first. Restarting clears a sale that is not finished.'),
           body: undefined,
           actions: (
-            <Group justify="space-between" wrap="nowrap" gap="sm">
+            // Hidden, not removed, so the window keeps its height.
+            <Group
+              justify="space-between"
+              wrap="nowrap"
+              gap="sm"
+              style={restarting ? { visibility: 'hidden' } : undefined}
+            >
               {later}
               <SpotlightNextButton
                 h={buttonHeight}
                 disabled={!canRestart}
-                loading={restarting}
                 onClick={() => void restart(run)}
                 data-log-id="update.spotlight.restart"
               >
@@ -161,6 +175,7 @@ export const UpdateSpotlight = () => {
     <SpotlightModal
       opened={opened && update.phase !== 'idle'}
       onClose={close}
+      locked={restarting}
       layout="stacked"
       steps={updateSteps(shown.phase, isTauri())}
       stage={screen.stage}

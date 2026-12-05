@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '@/app/App';
 import { router } from '@/app/router';
+import { fadeInAfterRestart } from '@/app/update/restartFade';
 import { initLogging, installNavigationCapture, reactRootErrorOptions } from '@/shared/logging';
 import { initWasm } from '@/wasm';
 
@@ -18,6 +19,7 @@ if (initLogging()) {
 }
 
 await initWasm();
+fadeInAfterRestart(container);
 
 createRoot(container, reactRootErrorOptions).render(
   <StrictMode>

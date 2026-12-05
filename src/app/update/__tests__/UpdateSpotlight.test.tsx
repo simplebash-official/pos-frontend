@@ -120,7 +120,24 @@ describe('UpdateSpotlight', () => {
     await render();
     await vi.waitFor(() => expect(button('Restart now')?.disabled).toBe(false));
     await act(async () => button('Restart now')?.click());
-    expect(restart).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Restarting…');
+    expect(document.querySelector('[data-testid="restart-spinner"]')).not.toBeNull();
+    expect(document.querySelector('[aria-label="Close"]')).toBeNull();
+    await vi.waitFor(() => expect(restart).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    // A restart that resolves keeps the animation until the page is gone.
+    await act(async () => {});
+    expect(text()).toContain('Restarting…');
+  });
+
+  it('goes back when the restart fails', async () => {
+    mockUpdate = { phase: 'ready', version: null, restart: vi.fn(async () => {}) };
+    await render();
+    await vi.waitFor(() => expect(button('Restart now')?.disabled).toBe(false));
+    await act(async () => button('Restart now')?.click());
+    mockUpdate = { phase: 'available', version: '1.39.0', notes: '', download: vi.fn() };
+    await render();
+    await vi.waitFor(() => expect(text()).toContain('A new version is here'));
+    expect(document.querySelector('[aria-label="Close"]')).not.toBeNull();
   });
 
   it('closes itself when the update drops back to nothing', async () => {

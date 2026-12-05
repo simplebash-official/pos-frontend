@@ -63,6 +63,8 @@ export interface SpotlightModalProps {
   zIndex?: number;
   /** Off while a window opened from this one is open, so Escape closes only that one. */
   closeOnEscape?: boolean;
+  /** Nothing can close the window: no X, Escape or outside click. */
+  locked?: boolean;
 }
 
 /**
@@ -83,6 +85,7 @@ export const SpotlightModal = ({
   layout,
   zIndex,
   closeOnEscape,
+  locked = false,
 }: SpotlightModalProps) => {
   const isMobile = useIsMobile();
   const { reduced } = useMotionPresets();
@@ -168,7 +171,8 @@ export const SpotlightModal = ({
         body: { maxHeight: 'inherit' },
       }}
       zIndex={zIndex}
-      closeOnEscape={closeOnEscape}
+      closeOnEscape={!locked && closeOnEscape !== false}
+      closeOnClickOutside={!locked}
     >
       <motion.div
         className="spotlight-window"
@@ -189,16 +193,18 @@ export const SpotlightModal = ({
                 }
           }
         >
-          <ActionIcon
-            className="spotlight-close"
-            variant="default"
-            radius="xl"
-            size={isMobile ? 44 : 34}
-            onClick={onClose}
-            aria-label={t('Close')}
-          >
-            <IconX size={16} />
-          </ActionIcon>
+          {!locked && (
+            <ActionIcon
+              className="spotlight-close"
+              variant="default"
+              radius="xl"
+              size={isMobile ? 44 : 34}
+              onClick={onClose}
+              aria-label={t('Close')}
+            >
+              <IconX size={16} />
+            </ActionIcon>
+          )}
           {stageSwap}
           {content}
         </Box>
