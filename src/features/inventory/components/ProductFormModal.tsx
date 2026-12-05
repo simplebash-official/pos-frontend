@@ -177,7 +177,11 @@ const ProductFormContent = ({
   // Prices belong to the stock a product is created with (its opening
   // delivery); after that each delivery is priced on its own.
   const [costPrice, setCostPrice] = useState<number | string>('');
-  const [sellingPrice, setSellingPrice] = useState<number | string>('');
+  const [sellingPrice, setSellingPrice] = useState<number | string>(
+    productToEdit?.servicePriceCents ? productToEdit.servicePriceCents / 100 : ''
+  );
+  // A service (a photocopy, lamination) has one price and no stock. Fixed once created.
+  const [isService, setIsService] = useState(productToEdit?.isService ?? false);
   // '' means no low-stock alert.
   const [minStockThreshold, setMinStockThreshold] = useState<number | string>(
     productToEdit && productToEdit.minStockThreshold !== null ? productToEdit.minStockThreshold : ''
@@ -287,8 +291,26 @@ const ProductFormContent = ({
       warranty.coverage.kind === 'none'
         ? warranty
         : { ...warranty, warrantyType: warranty.warrantyType ?? 'shop' };
-    const warrantyError = profileProblem(warrantyToValidate);
+    const warrantyError = isService ? null : profileProblem(warrantyToValidate);
     if (warrantyError !== null) newErrors.warranty = warrantyError;
+
+    // Barcode validation: on create when manual entry is chosen, and on edit
+    // whenever the barcode field has been changed from what the product had.
+    const barcodeChanged = isEditing && manualBarcode.trim() !== (productToEdit?.barcode ?? '');
+    if ((!isEditing && !autoGenerateBarcode) || barcodeChanged) {
+      const trimmed = manualBarcode.trim();
+      if (trimmed && !isValidManualBarcode(trimmed)) {
+        newErrors.barcode = 'A barcode should be 8 to 14 numbers, with no letters or spaces';
+      }
+    }
+
+    if (isService) {
+      if (!(Number(sellingPrice) > 0)) {
+        newErrors.sellingPrice = 'Selling price must be greater than 0';
+      }
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+    }
 
     const hasOpeningStock = !isEditing && !hasSupplierIntakes && Number(stockQuantity) > 0;
     if (hasOpeningStock) {
@@ -347,16 +369,6 @@ const ProductFormContent = ({
       });
     }
 
-    // Barcode validation: on create when manual entry is chosen, and on edit
-    // whenever the barcode field has been changed from what the product had.
-    const barcodeChanged = isEditing && manualBarcode.trim() !== (productToEdit?.barcode ?? '');
-    if ((!isEditing && !autoGenerateBarcode) || barcodeChanged) {
-      const trimmed = manualBarcode.trim();
-      if (trimmed && !isValidManualBarcode(trimmed)) {
-        newErrors.barcode = 'A barcode should be 8 to 14 numbers, with no letters or spaces';
-      }
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -371,9 +383,13 @@ const ProductFormContent = ({
         name: name.trim(),
         categoryKey,
         subcategoryKey,
-        minStockThreshold: alertLevel,
-        isSerialized,
-        warranty: toProfileInput(warranty),
+        ...(isService
+          ? { servicePriceCents: toCents(Number(sellingPrice)) }
+          : {
+              minStockThreshold: alertLevel,
+              isSerialized,
+              warranty: toProfileInput(warranty),
+            }),
       };
 
       // Only send `barcode` when it actually changed — an unchanged value would
@@ -420,6 +436,18 @@ const ProductFormContent = ({
         isSerialized,
         warranty: toProfileInput(warranty),
       };
+      if (isService) {
+        // Whatever was typed into the stock fields before the switch is not sent.
+        Object.assign(payload, {
+          isService: true,
+          servicePriceCents: toCents(Number(sellingPrice)),
+          openingStock: undefined,
+          suppliers: undefined,
+          minStockThreshold: null,
+          isSerialized: false,
+          warranty: { coverage: { kind: 'none' } },
+        });
+      }
 
       if (autoGenerateBarcode) {
         payload.autoGenerateBarcode = true;
@@ -521,8 +549,71 @@ const ProductFormContent = ({
           leftSection={<IconTag size={16} />}
         />
 
+        <Box
+          p="sm"
+          style={{
+            borderRadius: 'var(--mantine-radius-default)',
+            border: '1px solid var(--border)',
+            backgroundColor: 'var(--bg-app)',
+          }}
+        >
+          <Group justify="space-between" align="center" wrap="nowrap">
+            <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+              <Text size="sm" fw={700} c="var(--text-primary)" lh={1.3}>
+                {t('Service (no stock count)')}
+              </Text>
+              <Text size="xs" c="dimmed" lh={1.3}>
+                {t(
+                  'For work like photocopies or lamination. It has one price and never runs out. This cannot be changed later.'
+                )}
+              </Text>
+            </Stack>
+            <Switch
+              checked={isService}
+              onChange={(e) => {
+                setIsService(e.currentTarget.checked);
+                setErrors({});
+              }}
+              disabled={isEditing}
+              color="blue"
+              size="md"
+              aria-label={t('Service (no stock count)')}
+            />
+          </Group>
+        </Box>
+
+        {isService && (
+          <NumberInput
+            label={t('Selling Price (Rs.)')}
+            placeholder="0.00"
+            decimalScale={2}
+            min={0.01}
+            allowNegative={false}
+            value={sellingPrice}
+            onChange={(val) => {
+              setSellingPrice(val);
+              if (errors.sellingPrice) setErrors((prev) => ({ ...prev, sellingPrice: '' }));
+            }}
+            error={errors.sellingPrice}
+            leftSection={
+              <Text size="xs" fw={700} c="dimmed">
+                {CURRENCY.symbol}
+              </Text>
+            }
+            rightSection={renderCalcButton(
+              sellingPrice,
+              (n) => {
+                setSellingPrice(n);
+                if (errors.sellingPrice) setErrors((prev) => ({ ...prev, sellingPrice: '' }));
+              },
+              t('Calculate Selling Price')
+            )}
+            required
+          />
+        )}
+
         {/* Multi-Supplier Intake Section (Create Mode Only) */}
-        {!isEditing && (
+        {!isEditing && !isService && (
           <Stack gap={8}>
             <Group justify="space-between" align="center">
               <Group gap="xs" align="center">
@@ -928,74 +1019,90 @@ const ProductFormContent = ({
           </Stack>
         )}
 
-        {/* Serial Numbers & Warranty */}
-        <Stack gap={6}>
-          <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
-            {t('Serial numbers')}
-          </Text>
+        {!isService && (
+          <>
+            {/* Serial Numbers & Warranty */}
+            <Stack gap={6}>
+              <Text
+                size="xs"
+                fw={700}
+                c="dimmed"
+                tt="uppercase"
+                style={{ letterSpacing: '0.05em' }}
+              >
+                {t('Serial numbers')}
+              </Text>
 
-          <Box
-            p="sm"
-            style={{
-              borderRadius: 'var(--mantine-radius-default)',
-              border: '1px solid var(--border)',
-              backgroundColor: 'var(--bg-app)',
-            }}
-          >
-            <Group justify="space-between" align="center" wrap="nowrap">
-              <Group gap="sm" align="center" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-                <ThemeIcon
-                  size={38}
-                  radius="var(--mantine-radius-default)"
-                  variant="light"
-                  color="blue"
-                  style={{ flexShrink: 0 }}
-                >
-                  <IconTag size={18} stroke={1.6} />
-                </ThemeIcon>
+              <Box
+                p="sm"
+                style={{
+                  borderRadius: 'var(--mantine-radius-default)',
+                  border: '1px solid var(--border)',
+                  backgroundColor: 'var(--bg-app)',
+                }}
+              >
+                <Group justify="space-between" align="center" wrap="nowrap">
+                  <Group gap="sm" align="center" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
+                    <ThemeIcon
+                      size={38}
+                      radius="var(--mantine-radius-default)"
+                      variant="light"
+                      color="blue"
+                      style={{ flexShrink: 0 }}
+                    >
+                      <IconTag size={18} stroke={1.6} />
+                    </ThemeIcon>
 
-                <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
-                  <Text size="sm" fw={700} c="var(--text-primary)" lh={1.3}>
-                    {t('Track serial numbers for this item')}
-                  </Text>
-                  <Text size="xs" c="dimmed" lh={1.3}>
-                    {t(
-                      'Turn this on for electronics or appliances where each unit needs its own serial number, like a phone or a fridge. Each unit sold then gets its own warranty.'
-                    )}
-                  </Text>
-                </Stack>
-              </Group>
+                    <Stack gap={2} style={{ flex: 1, minWidth: 0 }}>
+                      <Text size="sm" fw={700} c="var(--text-primary)" lh={1.3}>
+                        {t('Track serial numbers for this item')}
+                      </Text>
+                      <Text size="xs" c="dimmed" lh={1.3}>
+                        {t(
+                          'Turn this on for electronics or appliances where each unit needs its own serial number, like a phone or a fridge. Each unit sold then gets its own warranty.'
+                        )}
+                      </Text>
+                    </Stack>
+                  </Group>
 
-              <Switch
-                checked={isSerialized}
-                onChange={(e) => setIsSerialized(e.currentTarget.checked)}
-                color="blue"
-                size="md"
-                aria-label={t('Track serial numbers for this item')}
+                  <Switch
+                    checked={isSerialized}
+                    onChange={(e) => setIsSerialized(e.currentTarget.checked)}
+                    color="blue"
+                    size="md"
+                    aria-label={t('Track serial numbers for this item')}
+                  />
+                </Group>
+              </Box>
+            </Stack>
+
+            {/* Warranty: how long each unit is covered, who gives it, what it covers */}
+            <Stack gap={6}>
+              <Text
+                size="xs"
+                fw={700}
+                c="dimmed"
+                tt="uppercase"
+                style={{ letterSpacing: '0.05em' }}
+              >
+                {t('Warranty')}
+              </Text>
+              <ProductWarrantyFields
+                value={warranty}
+                onChange={(next) => {
+                  setWarranty(next);
+                  setWarrantyTouched(true);
+                  if (errors.warranty) setErrors((prev) => ({ ...prev, warranty: '' }));
+                }}
+                categoryTemplate={categoryTemplate}
+                error={errors.warranty ? errors.warranty : null}
               />
-            </Group>
-          </Box>
-        </Stack>
-
-        {/* Warranty: how long each unit is covered, who gives it, what it covers */}
-        <Stack gap={6}>
-          <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
-            {t('Warranty')}
-          </Text>
-          <ProductWarrantyFields
-            value={warranty}
-            onChange={(next) => {
-              setWarranty(next);
-              setWarrantyTouched(true);
-              if (errors.warranty) setErrors((prev) => ({ ...prev, warranty: '' }));
-            }}
-            categoryTemplate={categoryTemplate}
-            error={errors.warranty ? errors.warranty : null}
-          />
-        </Stack>
+            </Stack>
+          </>
+        )}
 
         {/* Pricing of the stock on hand now (its opening delivery) */}
-        {!isEditing && !hasSupplierIntakes && (
+        {!isEditing && !isService && !hasSupplierIntakes && (
           <Stack gap={6}>
             <Text size="xs" c="dimmed">
               {t(
@@ -1126,71 +1233,76 @@ const ProductFormContent = ({
           </Stack>
         )}
 
-        {/* Stock Metrics */}
-        {hasSupplierIntakes ? (
-          <NumberInput
-            label={t('Low-Stock Alert Threshold (optional)')}
-            placeholder={t('No alert')}
-            min={0}
-            allowDecimal={false}
-            value={minStockThreshold}
-            onChange={(val) => {
-              setMinStockThreshold(val);
-              if (errors.minStockThreshold)
-                setErrors((prev) => ({ ...prev, minStockThreshold: '' }));
-            }}
-            error={errors.minStockThreshold}
-            leftSection={<IconAlertTriangle size={16} />}
-            inputWrapperOrder={['label', 'input', 'description', 'error']}
-            description={t(
-              'Leave empty for no alert. Otherwise you are told when available stock falls to or below this amount.'
-            )}
-          />
-        ) : (
-          <Group grow align="flex-start">
-            {!isEditing && (
+        {!isService && (
+          <>
+            {/* Stock Metrics */}
+            {hasSupplierIntakes ? (
               <NumberInput
-                label={t('Starting Stock Units')}
-                placeholder="0"
+                label={t('Low-Stock Alert Threshold (optional)')}
+                placeholder={t('No alert')}
                 min={0}
                 allowDecimal={false}
-                value={stockQuantity}
+                value={minStockThreshold}
                 onChange={(val) => {
-                  setStockQuantity(val);
-                  if (errors.stockQuantity) setErrors((prev) => ({ ...prev, stockQuantity: '' }));
+                  setMinStockThreshold(val);
+                  if (errors.minStockThreshold)
+                    setErrors((prev) => ({ ...prev, minStockThreshold: '' }));
                 }}
-                error={errors.stockQuantity}
-                leftSection={<IconBox size={16} />}
-                required
+                error={errors.minStockThreshold}
+                leftSection={<IconAlertTriangle size={16} />}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                description={t(
+                  'Leave empty for no alert. Otherwise you are told when available stock falls to or below this amount.'
+                )}
               />
+            ) : (
+              <Group grow align="flex-start">
+                {!isEditing && (
+                  <NumberInput
+                    label={t('Starting Stock Units')}
+                    placeholder="0"
+                    min={0}
+                    allowDecimal={false}
+                    value={stockQuantity}
+                    onChange={(val) => {
+                      setStockQuantity(val);
+                      if (errors.stockQuantity)
+                        setErrors((prev) => ({ ...prev, stockQuantity: '' }));
+                    }}
+                    error={errors.stockQuantity}
+                    leftSection={<IconBox size={16} />}
+                    required
+                  />
+                )}
+                <NumberInput
+                  label={t('Low-Stock Alert Threshold (optional)')}
+                  placeholder={t('No alert')}
+                  min={0}
+                  allowDecimal={false}
+                  value={minStockThreshold}
+                  onChange={(val) => {
+                    setMinStockThreshold(val);
+                    if (errors.minStockThreshold)
+                      setErrors((prev) => ({ ...prev, minStockThreshold: '' }));
+                  }}
+                  error={errors.minStockThreshold}
+                  leftSection={<IconAlertTriangle size={16} />}
+                  inputWrapperOrder={['label', 'input', 'description', 'error']}
+                  description={t(
+                    'Leave empty for no alert. Otherwise you are told when available stock falls to or below this amount.'
+                  )}
+                />
+              </Group>
             )}
-            <NumberInput
-              label={t('Low-Stock Alert Threshold (optional)')}
-              placeholder={t('No alert')}
-              min={0}
-              allowDecimal={false}
-              value={minStockThreshold}
-              onChange={(val) => {
-                setMinStockThreshold(val);
-                if (errors.minStockThreshold)
-                  setErrors((prev) => ({ ...prev, minStockThreshold: '' }));
-              }}
-              error={errors.minStockThreshold}
-              leftSection={<IconAlertTriangle size={16} />}
-              inputWrapperOrder={['label', 'input', 'description', 'error']}
-              description={t(
-                'Leave empty for no alert. Otherwise you are told when available stock falls to or below this amount.'
-              )}
-            />
-          </Group>
-        )}
 
-        {isEditing && (
-          <Text size="xs" c="dimmed">
-            {t(
-              "Prices and stock are kept per delivery. Change them in this item's Batches section, or receive new stock from a supplier."
+            {isEditing && (
+              <Text size="xs" c="dimmed">
+                {t(
+                  "Prices and stock are kept per delivery. Change them in this item's Batches section, or receive new stock from a supplier."
+                )}
+              </Text>
             )}
-          </Text>
+          </>
         )}
 
         <Group justify="flex-end" mt="md" gap="sm">

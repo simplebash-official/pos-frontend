@@ -67,6 +67,13 @@ export interface Product extends SyncedEntityFields {
   isSerialized: boolean;
   /** The warranty each unit comes with; copied onto a warranty record for every unit sold. */
   warranty: ProductWarranty;
+  /**
+   * Work sold without counting stock, such as a photocopy: it never runs out and has one price,
+   * which is also its only entry in `priceTiers` (with a quantity of 0).
+   */
+  isService: boolean;
+  /** A service item's price; null on a stocked product, which is priced per delivery. */
+  servicePriceCents: number | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -154,6 +161,10 @@ export interface CreateProductInput {
   isSerialized?: boolean;
   /** Required: send coverage `none` for no warranty. */
   warranty: ProductWarranty;
+  /** A service item has no stock; it cannot be changed after creation. */
+  isService?: boolean;
+  /** Required for a service item, refused otherwise. */
+  servicePriceCents?: number;
 }
 
 export interface UpdateProductInput {
@@ -171,6 +182,8 @@ export interface UpdateProductInput {
   isSerialized?: boolean;
   /** Replaces the warranty for units sold from now on. */
   warranty?: ProductWarranty;
+  /** Changes a service item's price. */
+  servicePriceCents?: number;
 }
 
 export type ProductInput = CreateProductInput;

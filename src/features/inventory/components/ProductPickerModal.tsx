@@ -69,7 +69,8 @@ export const ProductPickerModal = ({
   const excludeSignature = excludeKeys.join('|');
   const available = useMemo(() => {
     const excludeSet = new Set(excludeSignature ? excludeSignature.split('|') : []);
-    return products.filter((p) => !excludeSet.has(p.key));
+    // Both uses of this picker are about buying stock, which a service never has.
+    return products.filter((p) => !p.isService && !excludeSet.has(p.key));
   }, [products, excludeSignature]);
 
   const { results: filtered, terms: searchTerms } = useEntitySearch(
@@ -93,7 +94,7 @@ export const ProductPickerModal = ({
   const handleSearchSubmit = async (value: string) => {
     if (!looksLikeBarcode(value)) return;
     const exact = await resolveProductByBarcode(value, available, fetchProductByBarcode);
-    if (exact) {
+    if (exact && !exact.isService) {
       handleSelect(exact.key);
     }
   };
@@ -177,7 +178,7 @@ export const ProductPickerModal = ({
                   <Stack gap={6} align="center">
                     <IconPackage size={32} style={{ opacity: 0.3 }} />
                     <Text c="dimmed" size="sm" ta="center">
-                      {products.length === excludeKeys.length
+                      {products.filter((p) => !p.isService).length === excludeKeys.length
                         ? 'All available products are already linked.'
                         : 'No inventory items match your search criteria.'}
                     </Text>

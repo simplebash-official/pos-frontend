@@ -363,7 +363,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   const visibleProducts = useMemo(() => {
     return products.filter((p) => {
       const remainingStock = p.stockQuantity - (reservedQuantityByProductId.get(p.id) ?? 0);
-      if (showInStockOnly && remainingStock <= 0) return false;
+      // A service never runs out, so it counts as in stock.
+      if (showInStockOnly && !p.isService && remainingStock <= 0) return false;
 
       return selectedCategory === 'all' || p.categoryKey === selectedCategory;
     });
@@ -417,9 +418,10 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
       quantity,
       discount: null,
       sourceType: 'retail',
-      stockQuantity: tier.quantity,
+      // A service has no units to run out of and carries no warranty.
+      stockQuantity: p.isService ? undefined : tier.quantity,
       serialNumbers: serialNumber ? [serialNumber] : undefined,
-      warranty: p.warranty,
+      warranty: p.isService ? undefined : p.warranty,
     });
     playScanSuccessSound(soundEnabled);
     setShakeError(null);
@@ -429,6 +431,10 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   };
 
   const handleAddProduct = (p: Product) => {
+    if (p.isService) {
+      addProductToCart(p, p.priceTiers[0], 1);
+      return;
+    }
     const remainingStock = p.stockQuantity - (reservedQuantityByProductId.get(p.id) ?? 0);
     if (remainingStock <= 0) {
       const unitPriceCents = p.priceTiers[0]?.sellingPriceCents ?? p.lastSellingPriceCents;
@@ -1162,8 +1168,9 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                         const index = virtualRow.index * columnsPerRow + colIndex;
                         const remainingStock =
                           p.stockQuantity - (reservedQuantityByProductId.get(p.id) ?? 0);
-                        const isZeroStock = remainingStock <= 0;
+                        const isZeroStock = !p.isService && remainingStock <= 0;
                         const isLowStock =
+                          !p.isService &&
                           remainingStock > 0 &&
                           isAtOrBelowAlert(remainingStock, p.minStockThreshold);
                         const isSelected = selectedIndex !== null && index === selectedIndex;
@@ -1174,7 +1181,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           reservedQuantityByProductPrice.get(p.id) ?? new Map()
                         ).length;
                         const hasPriceChoice = priceCount > 1;
-                        const costRange = isAdmin ? adminCostRange(p) : null;
+                        const costRange = isAdmin && !p.isService ? adminCostRange(p) : null;
                         const {
                           Icon: CatIcon,
                           color: catColor,
@@ -1242,7 +1249,11 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                               )}
                             </Text>
                           ) : null;
-                        const stockBadge = isZeroStock ? (
+                        const stockBadge = p.isService ? (
+                          <Badge size="xs" color="blue" variant="light">
+                            {t('Service')}
+                          </Badge>
+                        ) : isZeroStock ? (
                           <Badge size="xs" color="gray" variant="filled">
                             {t('Out of stock')}
                           </Badge>

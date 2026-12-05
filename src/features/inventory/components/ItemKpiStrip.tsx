@@ -14,6 +14,17 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
   const status = stockStatus(product.stockQuantity, product.minStockThreshold);
   const range = { singleHint: t('per unit'), emptyHint: t('No stock') };
 
+  // A service has one price and nothing else to count: no stock, cost or profit.
+  if (product.isService) {
+    return (
+      <KpiStrip>
+        <KpiTile icon={<IconCoin size={16} />} color="blue" label={t('Selling')}>
+          <RangeFigure range={sellingPriceRange(product)} color="blue" {...range} />
+        </KpiTile>
+      </KpiStrip>
+    );
+  }
+
   return (
     <KpiStrip>
       <KpiTile icon={<IconBoxSeam size={16} />} color={STATUS_COLOR[status]} label={t('Stock')}>

@@ -110,7 +110,7 @@ export const QuotationFormModal = ({
   const productOptions = useMemo(
     () =>
       products.map((p) => {
-        const isOutOfStock = p.stockQuantity <= 0;
+        const isOutOfStock = !p.isService && p.stockQuantity <= 0;
         const range = sellingPriceRange(p);
         if (isOutOfStock) {
           const priceLabel = p.lastSellingPriceCents
@@ -423,7 +423,9 @@ export const QuotationFormModal = ({
                     ? products.find((p) => p.key === line.productKey)
                     : undefined;
                   const isLineOutOfStock =
-                    lineProduct !== undefined && lineProduct.stockQuantity <= 0;
+                    lineProduct !== undefined &&
+                    !lineProduct.isService &&
+                    lineProduct.stockQuantity <= 0;
                   const lineAnswer = lineAnswers.get(line.uid);
                   const hasLineDiscount = lineAnswer !== undefined && lineAnswer.discountCents > 0;
                   const discountBadgeText =

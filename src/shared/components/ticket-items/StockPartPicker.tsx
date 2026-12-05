@@ -87,9 +87,12 @@ export const StockPartPicker = ({
   const iconMap = useCategoryIcons();
   const { getCategory } = useCategoryLookup();
 
+  // A job takes parts from stock, so services are not offered.
+  const stocked = useMemo(() => products.data.filter((p) => !p.isService), [products.data]);
+
   const matchedProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return products.data.filter((candidate) => {
+    return stocked.filter((candidate) => {
       // 1. Stock scope
       if (stockScope === 'in_stock') {
         if (!isProductInStock(candidate)) {
@@ -118,7 +121,7 @@ export const StockPartPicker = ({
 
       return true;
     });
-  }, [products.data, stockScope, selectedCategory, searchQuery]);
+  }, [stocked, stockScope, selectedCategory, searchQuery]);
 
   const displayedProducts = useMemo(() => {
     return matchedProducts.slice(0, visibleCount);
@@ -195,7 +198,7 @@ export const StockPartPicker = ({
     if (!text) return;
 
     // 1. Direct SKU/barcode/name match in inventory
-    const directMatch = products.data.find((p) => {
+    const directMatch = stocked.find((p) => {
       if (p.barcode && p.barcode === text) return true;
       if (p.sku && p.sku.toLowerCase() === text.toLowerCase()) return true;
       if (p.name.toLowerCase() === text.toLowerCase()) return true;

@@ -232,6 +232,8 @@ const createMockProduct = (overrides: Partial<Product> = {}): Product => ({
   stockQuantity: overrides.stockQuantity ?? 10,
   minStockThreshold: 1,
   isSerialized: overrides.isSerialized ?? false,
+  isService: overrides.isService ?? false,
+  servicePriceCents: overrides.servicePriceCents ?? null,
   warranty: overrides.warranty ?? { coverage: { kind: 'none' } },
   createdAt: '2026-11-01T00:00:00Z',
   updatedAt: '2026-11-01T00:00:00Z',

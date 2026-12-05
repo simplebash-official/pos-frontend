@@ -1,10 +1,11 @@
 import { t } from '@/shared/i18n/t';
 import { BRAND_NAME } from '@/config/branding';
 import { useState } from 'react';
-import { Button } from '@mantine/core';
-import { IconEdit, IconPackage, IconTags } from '@tabler/icons-react';
+import { Button, Text } from '@mantine/core';
+import { IconEdit, IconInfoCircle, IconPackage, IconTags } from '@tabler/icons-react';
 import {
   DrawerAfter,
+  DrawerCard,
   DrawerFooter,
   DrawerGrid,
   DrawerMain,
@@ -116,20 +117,30 @@ export const ItemDetailDrawer = ({
           </DrawerRail>
 
           <DrawerMain>
-            <ItemStockCard
-              product={item}
-              onProductChange={onProductChange}
-              onReceiveFromSupplier={isAdmin ? receiveFromSupplier : undefined}
-            />
-            <ItemActivityTabs
-              product={item}
-              tab={tab}
-              onTabChange={handleTabChange}
-              supplierFormOpen={supplierFormOpen}
-              onSupplierFormOpenChange={setSupplierFormOpen}
-              intakeFormOpen={intakeFormOpen}
-              onIntakeFormOpenChange={setIntakeFormOpen}
-            />
+            {item.isService ? (
+              <DrawerCard label={t('Service')} icon={<IconInfoCircle size={14} />}>
+                <Text size="sm" c="dimmed">
+                  {t('This is a service. There is no stock to count or receive.')}
+                </Text>
+              </DrawerCard>
+            ) : (
+              <>
+                <ItemStockCard
+                  product={item}
+                  onProductChange={onProductChange}
+                  onReceiveFromSupplier={isAdmin ? receiveFromSupplier : undefined}
+                />
+                <ItemActivityTabs
+                  product={item}
+                  tab={tab}
+                  onTabChange={handleTabChange}
+                  supplierFormOpen={supplierFormOpen}
+                  onSupplierFormOpenChange={setSupplierFormOpen}
+                  intakeFormOpen={intakeFormOpen}
+                  onIntakeFormOpenChange={setIntakeFormOpen}
+                />
+              </>
+            )}
           </DrawerMain>
         </DrawerGrid>
       )}

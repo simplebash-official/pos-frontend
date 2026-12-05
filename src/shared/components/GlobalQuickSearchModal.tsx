@@ -170,7 +170,7 @@ export const GlobalQuickSearchModal = () => {
     const productRows: QuickSearchResult[] = productHits.results.map((p) => ({
       id: p.id,
       title: p.name,
-      subtitle: `${p.sku}${p.barcode ? ` · ${p.barcode}` : ''} · ${priceText(p)} · Stock: ${p.stockQuantity}`,
+      subtitle: `${p.sku}${p.barcode ? ` · ${p.barcode}` : ''} · ${priceText(p)} · ${p.isService ? t('Service') : `Stock: ${p.stockQuantity}`}`,
       category: 'Product',
       icon: IconPackage,
       color: 'indigo',

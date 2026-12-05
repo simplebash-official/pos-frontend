@@ -201,7 +201,10 @@ export const LabelCoverageTab = ({ onPrint }: LabelCoverageTabProps) => {
                       {row.product.name}
                     </Text>
                     <Text size="xs" c="dimmed" truncate>
-                      {row.product.sku} · {row.product.stockQuantity} {t('in stock')}
+                      {row.product.sku} ·{' '}
+                      {row.product.isService
+                        ? t('Service')
+                        : `${row.product.stockQuantity} ${t('in stock')}`}
                     </Text>
                     {isMobile && status}
                   </Box>

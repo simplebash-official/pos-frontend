@@ -508,6 +508,8 @@ describe('cartSlice reducer & selectors', () => {
               stockQuantity: 0,
               minStockThreshold: 5,
               isSerialized: false,
+              isService: false,
+              servicePriceCents: null,
               warranty: { coverage: { kind: 'none' } },
             },
           ],
@@ -529,6 +531,31 @@ describe('cartSlice reducer & selectors', () => {
       // Clearing cart or starting new sale resets activeQuotationKey
       const cleared = cartReducer(state, clearCart());
       expect(selectActiveQuotationKey({ cart: cleared })).toBeNull();
+    });
+
+    it('loads a quoted service with no stock count or warranty', () => {
+      const quotation = {
+        key: 'quo_srv',
+        items: [
+          {
+            productKey: 'prod_srv',
+            name: 'Photocopy A4',
+            quantity: 200,
+            unitPriceCents: 1000,
+            discountCents: 0,
+          },
+        ],
+      } as unknown as Quotation;
+      const service = { id: 'p_srv', key: 'prod_srv', isService: true, stockQuantity: 0 };
+
+      const state = cartReducer(
+        getInitialState(),
+        loadQuotationIntoCart({ quotation, catalogProducts: [service as never] })
+      );
+
+      expect(state.items[0].quantity).toBe(200);
+      expect(state.items[0].stockQuantity).toBeUndefined();
+      expect(state.items[0].warranty).toBeUndefined();
     });
 
     it('loads a quotation line with no product as a one-time charge, not an out-of-stock item', () => {

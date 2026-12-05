@@ -73,6 +73,8 @@ const itemA: Product = {
   stockQuantity: 17,
   minStockThreshold: 1,
   isSerialized: false,
+  isService: false,
+  servicePriceCents: null,
   warranty: { coverage: { kind: 'none' } },
 };
 

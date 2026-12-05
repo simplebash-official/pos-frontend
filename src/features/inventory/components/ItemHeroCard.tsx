@@ -16,7 +16,9 @@ const STATUS_VIEW = {
 /** Who the item is: category icon, SKU, stock status, name, category path and barcode, as plain text rather than badges. */
 export const ItemHeroCard = ({ product }: { product: Product }) => {
   const accent = useCategoryAccent(product);
-  const status = STATUS_VIEW[stockStatus(product.stockQuantity, product.minStockThreshold)];
+  const status = product.isService
+    ? { color: 'blue', label: 'Service' }
+    : STATUS_VIEW[stockStatus(product.stockQuantity, product.minStockThreshold)];
 
   return (
     <DrawerHero

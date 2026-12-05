@@ -4087,5 +4087,9 @@
   "No ready jobs match your search.": "ඔයාගේ සෙවුමට ගැලපෙන ලෑස්ති වැඩ නෑ.",
   "Only jobs marked ready for pickup can be added.": "එකතු කරන්න පුළුවන් ගන්න සූදානම් කියලා සලකුණු කළ වැඩ විතරයි.",
   "Repair and print jobs on this bill can be billed again.": "මේ බිලේ තියෙන Repair සහ Print වැඩ ආයෙත් බිල් කරන්න පුළුවන්.",
-  "Their parts go back to stock, and a handed-back job returns to Ready for pickup.": "ඒවායේ කොටස් ආපහු තොගයට එනවා, ආපසු දුන් වැඩක් ආයෙත් \"Ready for Pickup\" වෙනවා."
+  "Their parts go back to stock, and a handed-back job returns to Ready for pickup.": "ඒවායේ කොටස් ආපහු තොගයට එනවා, ආපසු දුන් වැඩක් ආයෙත් \"Ready for Pickup\" වෙනවා.",
+  "Service": "සේවාවක් (Service)",
+  "Service (no stock count)": "සේවාවක් (තොග ගණනක් නැහැ)",
+  "For work like photocopies or lamination. It has one price and never runs out. This cannot be changed later.": "Photocopy, lamination වගේ වැඩ සඳහා. මේකට එක මිලක් තියෙනවා, තොග ඉවර වෙන්නේ නැහැ. පස්සේ මේක වෙනස් කරන්න බැහැ.",
+  "This is a service. There is no stock to count or receive.": "මේක සේවාවක්. ගණන් කරන්න හෝ භාරගන්න තොග නැහැ."
 }
