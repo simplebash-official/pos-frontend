@@ -76,7 +76,9 @@ describe('payments', () => {
     expect(validatePayment(form, 400)).toBeNull();
     expect(validatePayment(form, 399)).toContain('more than is still owed');
     expect(validatePayment({ ...form, amountCents: 0 }, 400)).toContain('amount');
-    expect(validatePayment({ ...form, paidFrom: null }, 400)).toContain('bank');
+    expect(validatePayment({ ...form, paidFrom: null }, 400)).toContain('how you paid');
+    expect(validatePayment({ ...form, paidFrom: 'cash' }, 400)).toBeNull();
+    expect(toPaymentInput({ ...form, paidFrom: 'cash' }).paidFrom).toBe('cash');
     expect(validatePayment({ ...form, paidOn: 'x' }, 400)).toContain('date');
   });
 

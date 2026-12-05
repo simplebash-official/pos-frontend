@@ -2,7 +2,12 @@
 // server enforces every rule again; these say what is wrong in plain words before anything is sent.
 
 import { t } from '@/shared/i18n/t';
-import type { CreateExpenseInput, CreateExpensePaymentInput, PaidFrom } from '../types';
+import type {
+  CreateExpenseInput,
+  CreateExpensePaymentInput,
+  LedgerPaidFrom,
+  PaidFrom,
+} from '../types';
 
 /** A real calendar day written `YYYY-MM-DD`. */
 export const isDay = (value: string): boolean => {
@@ -13,7 +18,6 @@ export const isDay = (value: string): boolean => {
 };
 
 export type ExpensePaidFrom = Exclude<PaidFrom, 'drawer'>;
-export type PaymentAccount = Extract<PaidFrom, 'bank' | 'card' | 'online'>;
 
 export interface ExpenseFormState {
   date: string;
@@ -73,7 +77,7 @@ export const toExpenseInput = (form: ExpenseFormState): CreateExpenseInput => {
 
 export interface PaymentFormState {
   amountCents: number;
-  paidFrom: PaymentAccount | null;
+  paidFrom: LedgerPaidFrom | null;
   paidOn: string;
   referenceNo: string;
   note: string;
@@ -91,7 +95,7 @@ export const emptyPaymentForm = (today: string): PaymentFormState => ({
 export const validatePayment = (form: PaymentFormState, balanceCents: number): string | null => {
   if (form.amountCents <= 0) return t('Please enter an amount greater than zero.');
   if (form.amountCents > balanceCents) return t('That is more than is still owed on this bill.');
-  if (form.paidFrom === null) return t('Please pick the bank, a card or online.');
+  if (form.paidFrom === null) return t('Please say how you paid.');
   if (!isDay(form.paidOn)) return t('Please pick the date you paid.');
   return null;
 };
@@ -100,7 +104,7 @@ export const toPaymentInput = (form: PaymentFormState): CreateExpensePaymentInpu
   const text = (value: string) => value.trim() || undefined;
   return {
     amountCents: form.amountCents,
-    paidFrom: form.paidFrom as PaymentAccount,
+    paidFrom: form.paidFrom as LedgerPaidFrom,
     paidOn: form.paidOn,
     referenceNo: text(form.referenceNo),
     note: text(form.note),

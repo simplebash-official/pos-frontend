@@ -2,7 +2,10 @@ import type { CashMovementType, CashReportGroup, PeriodPayment } from '@/feature
 import type { ReceiptSettlementInput } from '@/features/purchases/types';
 
 /** Where the money for a cost comes from. `drawer` is never entered here; those rows come from cash movements. */
-export type PaidFrom = 'drawer' | 'bank' | 'card' | 'online' | 'unpaid';
+export type PaidFrom = 'drawer' | LedgerPaidFrom | 'unpaid';
+
+/** The ways a payment entered on the Expenses page is made. `cash` did not come from the drawer. */
+export type LedgerPaidFrom = 'cash' | 'bank' | 'card' | 'online';
 
 export type ExpenseStatus = 'unpaid' | 'part_paid' | 'paid';
 
@@ -98,7 +101,7 @@ export interface CreateExpenseInput {
 
 export interface CreateExpensePaymentInput {
   amountCents: number;
-  paidFrom: Extract<PaidFrom, 'bank' | 'card' | 'online'>;
+  paidFrom: LedgerPaidFrom;
   paidOn: string;
   referenceNo?: string;
   note?: string;
@@ -117,7 +120,7 @@ export interface RecurringExpense {
   dueDay: number;
   remindDaysBefore: number;
   /** Where it is usually paid from. */
-  paidFrom: Extract<PaidFrom, 'drawer' | 'bank' | 'card' | 'online'>;
+  paidFrom: Exclude<PaidFrom, 'unpaid'>;
   note?: string;
   active: boolean;
   version: number;

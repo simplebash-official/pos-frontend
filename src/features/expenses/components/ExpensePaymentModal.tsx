@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  Select,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { Alert, Button, Group, Modal, Select, Stack, Text, TextInput } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
@@ -23,13 +13,12 @@ import {
   emptyPaymentForm,
   toPaymentInput,
   validatePayment,
-  type PaymentAccount,
   type PaymentFormState,
 } from '../lib/expenseForm';
-import { paidFromLabel } from '../lib/expenseView';
-import type { ExpenseRow } from '../types';
+import { cashHint, paidFromLabel } from '../lib/expenseView';
+import type { ExpenseRow, LedgerPaidFrom } from '../types';
 
-const ACCOUNTS: PaymentAccount[] = ['bank', 'card', 'online'];
+const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 
 export interface ExpensePaymentModalProps {
   /** The bill being paid; the window is closed while this is `null`. */
@@ -37,7 +26,7 @@ export interface ExpensePaymentModalProps {
   onClose: () => void;
 }
 
-/** Pays a bill, or part of it, from the bank, a card or online, and shows what was paid before. */
+/** Pays a bill, or part of it, in cash, from the bank, a card or online, and shows what was paid before. */
 export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expense, onClose }) => {
   const isMobile = useIsMobile();
   const addPayment = useAddExpensePayment();
@@ -158,24 +147,24 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
               </Group>
             </Stack>
 
-            <SimpleGrid cols={{ base: 1, sm: 2 }}>
-              <Select
-                label={t('Paid from')}
-                placeholder={t('Choose')}
-                data={ACCOUNTS.map((a) => ({ value: a, label: paidFromLabel(a) }))}
-                value={form.paidFrom}
-                onChange={(value) => patch({ paidFrom: value as PaymentAccount | null })}
-                allowDeselect={false}
-                required
-              />
-              <TextInput
-                type="date"
-                label={t('Date paid')}
-                value={form.paidOn}
-                onChange={(e) => patch({ paidOn: e.currentTarget.value })}
-                required
-              />
-            </SimpleGrid>
+            <Select
+              label={t('Paid from')}
+              placeholder={t('Choose')}
+              data={PAYMENT_CHOICES.map((a) => ({ value: a, label: paidFromLabel(a) }))}
+              description={form.paidFrom === 'cash' ? cashHint() : undefined}
+              inputWrapperOrder={['label', 'input', 'description', 'error']}
+              value={form.paidFrom}
+              onChange={(value) => patch({ paidFrom: value as LedgerPaidFrom | null })}
+              allowDeselect={false}
+              required
+            />
+            <TextInput
+              type="date"
+              label={t('Date paid')}
+              value={form.paidOn}
+              onChange={(e) => patch({ paidOn: e.currentTarget.value })}
+              required
+            />
 
             <TextInput
               label={t('Reference (optional)')}
