@@ -420,7 +420,7 @@ export const ExpensesPage = () => {
                     data={[
                       { value: 'all', label: t('Any account') },
                       { value: 'drawer', label: t('Cash drawer') },
-                      { value: 'ledger', label: t('Bank, card or online') },
+                      { value: 'ledger', label: t('Cash, bank, card or online') },
                     ]}
                     value={source}
                     onChange={(value) => {

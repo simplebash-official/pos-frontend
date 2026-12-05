@@ -317,6 +317,88 @@ describe('Expenses', () => {
     });
   });
 
+  describe('cash that is not from the drawer', () => {
+    const HINT = 'Cash you were carrying, not taken from the drawer.';
+    const choices = () =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('[role="group"] button'));
+
+    it('is one of five ways to pay, with nothing chosen for the person', async () => {
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
+      expect(choices().map((b) => b.textContent)).toEqual([
+        'Cash',
+        'Bank',
+        'Card',
+        'Online',
+        'Not paid yet',
+      ]);
+      expect(choices().filter((b) => b.getAttribute('aria-pressed') === 'true')).toEqual([]);
+      expect(text()).not.toContain(HINT);
+    });
+
+    it('explains what choosing it means and saves it', async () => {
+      createExpense.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '4500');
+      const category = field('What is it for?');
+      await act(async () => category.focus());
+      const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => (o.textContent ?? '').includes('Electricity')
+      );
+      await act(async () => option!.click());
+      await click('Cash');
+      const group = document.querySelector('[role="group"]')!;
+      const hint = document.getElementById(group.getAttribute('aria-describedby')!);
+      expect(hint?.textContent).toContain(HINT);
+      await submit();
+      expect(createExpense.mutateAsync.mock.calls[0][0]).toMatchObject({
+        amountCents: 450_000,
+        paidFrom: 'cash',
+      });
+    });
+
+    it('can pay a bill, and says so before it is recorded', async () => {
+      addPayment.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      detail = { expense: ROWS[0], payments: [] };
+      await render(MANAGE, <ExpensePaymentModal expense={ROWS[0]} onClose={vi.fn()} />);
+      await click('Pay everything that is owed');
+      await act(async () => {
+        const select = document.querySelector('input[placeholder="Choose"]') as HTMLInputElement;
+        select.focus();
+        select.click();
+      });
+      const options = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+      expect(options.map((o) => o.textContent)).toEqual(['Cash', 'Bank', 'Card', 'Online']);
+      await act(async () => options[0].click());
+      expect(text()).toContain(HINT);
+      await submit();
+      expect(addPayment.mutateAsync.mock.calls[0][0]).toMatchObject({
+        input: { paidFrom: 'cash' },
+      });
+    });
+
+    it('can be how a regular bill is usually paid, and pays it that way', async () => {
+      BILLS = [bill({ template: { ...bill({}).template, paidFrom: 'cash' } })];
+      await render(MANAGE, <ExpensesPage />);
+      await click('Regular bills');
+      await click('Pay Rs. 20,000.00');
+      const cash = choices().find((b) => b.textContent === 'Cash');
+      expect(cash?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('is offered when a regular bill is set up', async () => {
+      await render(MANAGE, <ExpensesPage />);
+      await click('Regular bills');
+      await click('Add Regular Bill');
+      expect(choices().map((b) => b.textContent)).toEqual([
+        'Cash drawer',
+        'Cash',
+        'Bank',
+        'Card',
+        'Online',
+      ]);
+    });
+  });
+
   describe('pay a bill', () => {
     const open = async () => {
       detail = {

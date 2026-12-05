@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { Alert, Button, Group, Modal, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
@@ -21,12 +21,13 @@ import {
   type ExpenseFormState,
   type ExpensePaidFrom,
 } from '../lib/expenseForm';
-import { paidFromLabel } from '../lib/expenseView';
+import type { LedgerPaidFrom } from '../types';
+import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
 import { NewExpenseCategory } from './NewExpenseCategory';
 
 /** A name typed instead of picked; stands in for a payee in the list until it is saved. */
 const TYPED_PAYEE = '__typed__';
-const PAID_FROM_CHOICES: ExpensePaidFrom[] = ['bank', 'card', 'online', 'unpaid'];
+const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 
 /** Starting values for a bill that is about to be paid; all can still be changed. */
 export interface ExpensePrefill {
@@ -45,13 +46,15 @@ export interface ExpenseFormModalProps {
 }
 
 /**
- * Enters a cost that did not come out of the cash drawer: paid from the bank, a card or online,
- * or a bill still to pay. Cash from the drawer is recorded as a cash movement and shows up on the
+ * Enters a cost that did not come out of the cash drawer: paid in cash someone was carrying, from
+ * the bank, a card or online, or a bill still to pay. Cash from the drawer is recorded as a cash movement and shows up on the
  * Expenses page by itself, so it is never entered twice.
  */
 export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onClose, prefill }) => {
   const isMobile = useIsMobile();
   const createExpense = useCreateExpense();
+  const paidLabelId = useId();
+  const cashHintId = useId();
   const { data: categories = [], isLoading: categoriesLoading } = useCashCategories(
     { forExpenses: true },
     opened
@@ -106,6 +109,19 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
     return items;
   }, [payees, form.payeeName, form.payeeKey]);
 
+  const choiceButton = (choice: ExpensePaidFrom) => (
+    <Button
+      key={choice}
+      type="button"
+      variant={form.paidFrom === choice ? 'filled' : 'default'}
+      {...wrappingChoiceProps(isMobile)}
+      onClick={() => patch({ paidFrom: choice })}
+      aria-pressed={form.paidFrom === choice}
+    >
+      {paidFromLabel(choice)}
+    </Button>
+  );
+
   const handleClose = () => {
     setForm(emptyExpenseForm(formatDate(new Date(), 'YYYY-MM-DD')));
     setError(null);
@@ -152,7 +168,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
         <Stack gap="md">
           <Text size="xs" c="dimmed">
             {t(
-              'For costs paid from the bank, a card or online, or a bill you will pay later. Cash taken from the drawer is recorded as a cash movement and appears here by itself.'
+              'For costs paid in cash you were carrying, from the bank, a card or online, or a bill you will pay later. Cash taken from the drawer is recorded as a cash movement and appears here by itself.'
             )}
           </Text>
 
@@ -244,26 +260,27 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
             }}
           />
 
-          <Stack gap="xs">
-            <Text size="sm" fw={500}>
+          <Stack
+            gap="xs"
+            role="group"
+            aria-labelledby={paidLabelId}
+            aria-describedby={form.paidFrom === 'cash' ? cashHintId : undefined}
+          >
+            <Text id={paidLabelId} size="sm" fw={500}>
               {t('How was it paid?')}{' '}
               <Text span c="red">
                 *
               </Text>
             </Text>
             <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
-              {PAID_FROM_CHOICES.map((choice) => (
-                <Button
-                  key={choice}
-                  variant={form.paidFrom === choice ? 'filled' : 'default'}
-                  h={isMobile ? 44 : undefined}
-                  onClick={() => patch({ paidFrom: choice })}
-                  aria-pressed={form.paidFrom === choice}
-                >
-                  {paidFromLabel(choice)}
-                </Button>
-              ))}
+              {PAYMENT_CHOICES.map(choiceButton)}
             </SimpleGrid>
+            {choiceButton('unpaid')}
+            {form.paidFrom === 'cash' && (
+              <Text id={cashHintId} size="xs" c="dimmed">
+                {cashHint()}
+              </Text>
+            )}
           </Stack>
 
           {form.paidFrom === 'unpaid' && (

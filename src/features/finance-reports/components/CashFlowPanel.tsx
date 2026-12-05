@@ -1,5 +1,11 @@
 import { Group, Paper, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
-import { IconBuildingBank, IconCash, IconCreditCard, IconWorld } from '@tabler/icons-react';
+import {
+  IconBuildingBank,
+  IconCash,
+  IconCreditCard,
+  IconWallet,
+  IconWorld,
+} from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { accountLabel } from '@/features/money-accounts/lib/accountView';
 import type { AccountKind } from '@/features/money-accounts/types';
@@ -77,6 +83,30 @@ export const CashFlowPanel = ({
           </Paper>
         ))}
       </SimpleGrid>
+      <Paper withBorder p="md" bg="var(--bg-card)">
+        <Stack gap="xs">
+          <Group justify="space-between" gap="md">
+            <Group gap="sm" wrap="nowrap">
+              <IconWallet size={20} />
+              <Text fw={700}>{t('Cash paid outside the drawer')}</Text>
+            </Group>
+            {report.cashOutsideDrawerCents > 0 && (
+              <Text
+                size="xl"
+                fw={700}
+                style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+              >
+                {`${t('Out')} ${formatMoney(report.cashOutsideDrawerCents)}`}
+              </Text>
+            )}
+          </Group>
+          <Text size="sm" c="dimmed">
+            {report.cashOutsideDrawerCents > 0
+              ? t('Bills paid in cash that did not come from the drawer. No balance is kept.')
+              : t('Nothing paid this way in this period.')}
+          </Text>
+        </Stack>
+      </Paper>
       <Text size="xs" c="dimmed">
         {t(
           'Card and online sales stay in their own accounts. When the money reaches the bank, record it as income into the bank.'

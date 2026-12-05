@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
   Alert,
   Button,
@@ -21,11 +21,17 @@ import { t } from '@/shared/i18n/t';
 import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
 import { getTypeLabel } from '@/features/billing/components/sessions/movement/movementTypes';
 import { useCreateRecurringExpense, useUpdateRecurringExpense } from '../hooks/useRecurring';
-import { paidFromLabel } from '../lib/expenseView';
+import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
 import { fromTemplate, validateRecurring, type RecurringFormState } from '../lib/recurringForm';
 import type { RecurringExpense } from '../types';
 
-const ACCOUNTS: RecurringExpense['paidFrom'][] = ['drawer', 'bank', 'card', 'online'];
+const PAID_FROM_CHOICES: RecurringExpense['paidFrom'][] = [
+  'drawer',
+  'cash',
+  'bank',
+  'card',
+  'online',
+];
 
 export interface RecurringFormModalProps {
   opened: boolean;
@@ -43,6 +49,8 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
   const isMobile = useIsMobile();
   const create = useCreateRecurringExpense();
   const update = useUpdateRecurringExpense();
+  const paidLabelId = useId();
+  const cashHintId = useId();
   const { data: categories = [], isLoading: categoriesLoading } = useCashCategories(
     { forExpenses: true },
     opened
@@ -179,20 +187,25 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               styles={isMobile ? { input: { minHeight: 44 } } : undefined}
             />
           </SimpleGrid>
-          <Stack gap="xs">
-            <Text size="sm" fw={500}>
+          <Stack
+            gap="xs"
+            role="group"
+            aria-labelledby={paidLabelId}
+            aria-describedby={form.paidFrom === 'cash' ? cashHintId : undefined}
+          >
+            <Text id={paidLabelId} size="sm" fw={500}>
               {t('Usually paid from')}{' '}
               <Text span c="red">
                 *
               </Text>
             </Text>
-            <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
-              {ACCOUNTS.map((choice) => (
+            <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="xs">
+              {PAID_FROM_CHOICES.map((choice) => (
                 <Button
                   key={choice}
                   type="button"
                   variant={form.paidFrom === choice ? 'filled' : 'default'}
-                  h={isMobile ? 44 : undefined}
+                  {...wrappingChoiceProps(isMobile)}
                   onClick={() => patch({ paidFrom: choice })}
                   aria-pressed={form.paidFrom === choice}
                 >
@@ -200,6 +213,11 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
                 </Button>
               ))}
             </SimpleGrid>
+            {form.paidFrom === 'cash' && (
+              <Text id={cashHintId} size="xs" c="dimmed">
+                {cashHint()}
+              </Text>
+            )}
           </Stack>
           <TextInput
             label={t('Note (optional)')}

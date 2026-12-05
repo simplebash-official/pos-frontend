@@ -1,4 +1,5 @@
 import type { PaymentMethod } from '@/constants/payment';
+import type { PaidFrom } from '@/features/expenses/types';
 import type { ReceiptSettlementInput } from '@/features/purchases/types';
 import type { CalcDiscount } from '@/shared/types/discount';
 
@@ -599,7 +600,7 @@ export interface PeriodPayment {
   number: string;
   date: string;
   amountCents: number;
-  paidFrom: 'drawer' | 'bank' | 'card' | 'online' | 'unpaid';
+  paidFrom: PaidFrom;
 }
 
 export interface PeriodStatus {
