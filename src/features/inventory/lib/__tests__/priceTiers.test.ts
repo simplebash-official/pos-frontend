@@ -30,6 +30,8 @@ const product = (priceTiers: PriceTier[]): Product => ({
   stockQuantity: priceTiers.reduce((sum, t) => sum + t.quantity, 0),
   minStockThreshold: 1,
   isSerialized: false,
+  isService: false,
+  servicePriceCents: null,
   warranty: { coverage: { kind: 'none' } },
 });
 

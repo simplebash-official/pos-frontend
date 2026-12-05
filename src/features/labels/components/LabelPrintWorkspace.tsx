@@ -170,7 +170,8 @@ const LabelRowEditor = ({ row, usesPrice, onChange, onRemove }: LabelRowEditorPr
               {product.name}
             </Text>
             <Text size="xs" c="dimmed">
-              {product.sku} · {product.stockQuantity} {t('in stock')}
+              {product.sku} ·{' '}
+              {product.isService ? t('Service') : `${product.stockQuantity} ${t('in stock')}`}
               {product.isSerialized ? ` · ${t('Tracked by serial number')}` : ''}
             </Text>
           </Box>

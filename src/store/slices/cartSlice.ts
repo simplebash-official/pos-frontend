@@ -652,8 +652,8 @@ const cartSlice = createSlice({
           quantity: item.quantity,
           discount: item.discountCents > 0 ? { type: 'fixed', value: item.discountCents } : null,
           sourceType: 'retail' as LineSourceType,
-          stockQuantity: prod?.stockQuantity ?? 0,
-          warranty: prod?.warranty,
+          stockQuantity: prod?.isService ? undefined : (prod?.stockQuantity ?? 0),
+          warranty: prod?.isService ? undefined : prod?.warranty,
         };
       });
     },

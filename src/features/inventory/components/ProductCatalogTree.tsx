@@ -309,13 +309,19 @@ export const ProductCatalogTree = memo(
                                         </Text>
                                       </Table.Td>
                                       <Table.Td style={{ textAlign: 'center' }}>
-                                        <Badge
-                                          color={isLow ? 'red' : 'green'}
-                                          variant="light"
-                                          size="sm"
-                                        >
-                                          {prod.stockQuantity} {t('units')} {isLow ? '(Low)' : ''}
-                                        </Badge>
+                                        {prod.isService ? (
+                                          <Badge color="blue" variant="light" size="sm">
+                                            {t('Service')}
+                                          </Badge>
+                                        ) : (
+                                          <Badge
+                                            color={isLow ? 'red' : 'green'}
+                                            variant="light"
+                                            size="sm"
+                                          >
+                                            {prod.stockQuantity} {t('units')} {isLow ? '(Low)' : ''}
+                                          </Badge>
+                                        )}
                                       </Table.Td>
                                       <Table.Td>
                                         <Text size="xs" c="dimmed">

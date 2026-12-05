@@ -39,6 +39,21 @@ vi.mock('@/features/inventory/hooks/useProducts', () => {
       priceTiers: [{ sellingPriceCents: 1000, quantity: 3 }],
       isSerialized: false,
     },
+    // A service: no stock at all, one price.
+    {
+      id: 'prod_2',
+      key: 'prod_2',
+      name: 'Photocopy A4',
+      sku: 'SRV-1',
+      category: 'Services',
+      categoryKey: 'cat_services',
+      stockQuantity: 0,
+      priceTiers: [{ sellingPriceCents: 1000, quantity: 0 }],
+      isSerialized: false,
+      isService: true,
+      servicePriceCents: 1000,
+      warranty: { coverage: { kind: 'none' } },
+    },
   ];
   return {
     useAllProducts: () => ({ data, isLoading: false }),
@@ -231,6 +246,18 @@ describe('scanning a job ticket at the till', () => {
     await settle();
     expect(billed()).toEqual(['REP-77']);
     expect(fetchRepairs).not.toHaveBeenCalled();
+  });
+
+  it('sells a scanned service again and again with no stock limit or warranty', async () => {
+    await scan('SRV-1');
+    await settle();
+    await scan('SRV-1');
+    await settle();
+    const [line, ...others] = store.getState().cart.items;
+    expect(others).toEqual([]);
+    expect(line).toMatchObject({ sku: 'SRV-1', quantity: 2, unitPriceCents: 1000 });
+    expect(line.stockQuantity).toBeUndefined();
+    expect(line.warranty).toBeUndefined();
   });
 
   it('does not ask for jobs while a product name starting with "rep" is typed', async () => {

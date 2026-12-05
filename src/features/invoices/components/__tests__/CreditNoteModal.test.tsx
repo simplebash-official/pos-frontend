@@ -25,6 +25,7 @@ installDrawerTestEnv();
 // script the answers; nothing is worked out in the tests either.
 const calc = vi.fn();
 const createCreditNote = vi.fn();
+let PRODUCTS: unknown[] = [];
 let CURRENT_SESSION: Partial<RegisterSession> | null = null;
 
 vi.mock('@mantine/notifications', () => ({
@@ -41,7 +42,7 @@ vi.mock('@/features/billing/hooks/useCreditNotes', () => ({
   useCreateCreditNote: () => ({ mutateAsync: createCreditNote }),
 }));
 vi.mock('@/features/inventory/hooks/useProducts', () => ({
-  useAllProducts: () => ({ data: [] }),
+  useAllProducts: () => ({ data: PRODUCTS }),
   useProductBatches: () => ({ data: [] }),
 }));
 
@@ -90,6 +91,7 @@ describe('CreditNoteModal', () => {
 
   beforeEach(() => {
     CURRENT_SESSION = null;
+    PRODUCTS = [];
     vi.mocked(notifications.show).mockReset();
     calc.mockReset();
     createCreditNote.mockReset();
@@ -137,6 +139,20 @@ describe('CreditNoteModal', () => {
     // 333 cents is the server's figure (the line's net total over the units sold, to the cent below).
     expect(text()).toContain('Rs. 3.33');
     expect(text()).toContain('Refund Due to Customer');
+  });
+
+  it('only refunds a service: no condition to choose, sent as resalable', async () => {
+    PRODUCTS = [{ key: 'prod_1', name: 'Photocopy A4', isService: true, priceTiers: [] }];
+    await open();
+    const labels = Array.from(document.body.querySelectorAll('label'), (l) => l.textContent);
+    expect(labels).toContain('Reason');
+    expect(labels).not.toContain('Condition');
+    await vi.waitFor(() => expect(submitButton().disabled).toBe(false));
+    await act(async () => submitButton().click());
+    await vi.waitFor(() => expect(createCreditNote).toHaveBeenCalled());
+    const line = createCreditNote.mock.calls[0][0].input.returnedItems[0];
+    expect(line.condition).toBe('resalable');
+    expect(line.disposition).toBeUndefined();
   });
 
   it('refunds a warranty claim without the return window and names the claim', async () => {

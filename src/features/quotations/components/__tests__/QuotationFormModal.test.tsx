@@ -48,6 +48,8 @@ if (typeof (globalThis as { ResizeObserver?: unknown }).ResizeObserver === 'unde
   }
   (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
 }
+// A product list with entries makes the picker scroll to one; jsdom cannot.
+Element.prototype.scrollIntoView = () => undefined;
 if (!('fonts' in document)) {
   Object.defineProperty(document, 'fonts', {
     configurable: true,
@@ -121,7 +123,7 @@ describe('QuotationFormModal', () => {
     container.remove();
   });
 
-  const open = async (initialDraft: QuotationDraft) => {
+  const open = async (initialDraft: QuotationDraft, products: unknown[] = []) => {
     const store = configureStore({
       reducer: {
         auth: () => ({ user: { id: 'u1', name: 'Kamal', username: 'k', role: 'manager' } }),
@@ -129,7 +131,7 @@ describe('QuotationFormModal', () => {
     });
     // An empty, never-stale catalog, so the product picker has nothing to fetch.
     const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-    queryClient.setQueryData(queryKeys.inventory.products(undefined), []);
+    queryClient.setQueryData(queryKeys.inventory.products(undefined), products);
     await act(async () => {
       root.render(
         <Provider store={store}>
@@ -187,6 +189,21 @@ describe('QuotationFormModal', () => {
     ...emptyDraft(),
     customerName: 'Rita',
     lines: [{ uid: 'l1', name: 'Labour', unitPriceCents: 1000, quantity: 1, ...extra }],
+  });
+
+  it('never calls a service out of stock and keeps its price fixed', async () => {
+    const service = {
+      key: 'prod_srv',
+      name: 'Photocopy A4',
+      isService: true,
+      stockQuantity: 0,
+      priceTiers: [],
+    };
+    await open(labourDraft({ productKey: 'prod_srv', name: 'Photocopy A4' }), [service]);
+
+    expect(body().textContent).toContain('Price each');
+    expect(body().textContent).not.toContain('Out of Stock');
+    expect(inputByLabel('Price each')).toBeNull();
   });
 
   it('says the first thing the server found missing, in plain words, and sends nothing', async () => {

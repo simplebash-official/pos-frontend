@@ -244,6 +244,10 @@ export const CreditNoteModal = ({
 
   const productMap = useMemo(() => new Map(products.map((p) => [p.key, p])), [products]);
 
+  // A charge or a service has nothing physical to inspect: it is only refunded.
+  const isRefundOnly = (item: InvoiceItem): boolean =>
+    item.sourceType === 'charge' || productMap.get(item.productId ?? '')?.isService === true;
+
   const selectedLines = useMemo(() => {
     if (!invoice) return [];
     const rows: {
@@ -310,10 +314,17 @@ export const CreditNoteModal = ({
   });
   const noReceiptPriceOptions = useMemo(
     () =>
-      [...new Set((noReceiptBatches ?? []).map((b) => b.sellingPriceCents))]
+      // A service has no deliveries: its one price is the item's own.
+      [
+        ...new Set(
+          noReceiptProduct?.isService
+            ? [noReceiptProduct.servicePriceCents as number]
+            : (noReceiptBatches ?? []).map((b) => b.sellingPriceCents)
+        ),
+      ]
         .sort((a, b) => a - b)
         .map((cents) => ({ value: String(cents), label: formatMoney(cents) })),
-    [noReceiptBatches]
+    [noReceiptBatches, noReceiptProduct]
   );
   const noReceiptPrice = noReceiptPriceCents === null ? null : Number(noReceiptPriceCents);
   // What the return comes to is the server's answer for exactly what is picked: the refund each
@@ -398,7 +409,7 @@ export const CreditNoteModal = ({
               name: noReceiptProduct!.name,
               quantity: typeof noReceiptQty === 'number' ? noReceiptQty : 1,
               reason: 'other',
-              condition: 'pending_inspection',
+              condition: noReceiptProduct!.isService ? 'resalable' : 'pending_inspection',
               sellingPriceCents: noReceiptPrice!,
             },
           ]
@@ -415,10 +426,9 @@ export const CreditNoteModal = ({
               name: item.name,
               quantity,
               reason: state.reason,
-              // A charge has no physical item to inspect: it is only refunded.
-              condition: item.sourceType === 'charge' ? 'resalable' : state.condition,
+              condition: isRefundOnly(item) ? 'resalable' : state.condition,
               disposition:
-                item.sourceType !== 'charge' && state.condition === 'damaged'
+                !isRefundOnly(item) && state.condition === 'damaged'
                   ? state.disposition!
                   : undefined,
               unitPriceCents: item.unitPriceCents,
@@ -552,6 +562,10 @@ export const CreditNoteModal = ({
   const handleAddExchange = () => {
     const product = products.find((p) => p.key === exchangeProductKey);
     if (!product) return;
+    if (product.isService) {
+      addExchangeAt(product, product.priceTiers[0]);
+      return;
+    }
     const withRoom = tiersWithRoom(product.priceTiers, exchangeReservedByPrice(product.key)).filter(
       (tier) => tier.left > 0
     );
@@ -820,7 +834,7 @@ export const CreditNoteModal = ({
                                   }
                                 />
                               )}
-                              {item.sourceType !== 'charge' && (
+                              {!isRefundOnly(item) && (
                                 <Select
                                   size="xs"
                                   label={t('Condition')}
@@ -834,7 +848,7 @@ export const CreditNoteModal = ({
                                   }
                                 />
                               )}
-                              {item.sourceType !== 'charge' && state.condition === 'damaged' && (
+                              {!isRefundOnly(item) && state.condition === 'damaged' && (
                                 <Select
                                   size="xs"
                                   label={t('What happens to it?')}
