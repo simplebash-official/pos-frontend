@@ -47,6 +47,7 @@ const ROWS: IncomeRow[] = [
 ];
 
 const createIncome = { mutateAsync: vi.fn(), isPending: false };
+const createMovement = { mutateAsync: vi.fn(), isPending: false };
 
 vi.mock('@/features/income/hooks/useIncome', () => ({
   useIncome: () => ({
@@ -67,6 +68,12 @@ vi.mock('@/features/billing/hooks/useCashLookups', () => ({
     isLoading: false,
   }),
   usePayees: () => ({ data: [], isLoading: false }),
+  useSimilarCashCategories: () => ({ data: [] }),
+  useCreateCashCategory: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
+  useCurrentSession: () => ({ session: { key: 'rs_open', status: 'open' } }),
+  useCreateCashMovement: () => createMovement,
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
@@ -102,6 +109,7 @@ describe('Income', () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView ??= () => undefined;
     createIncome.mutateAsync.mockReset();
+    createMovement.mutateAsync.mockReset();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -175,12 +183,12 @@ describe('Income', () => {
       expect(text()).toContain('Please pick what this money is for.');
     });
 
-    it('offers only the bank, a card or online, never the drawer', async () => {
+    it('offers cash in the drawer, cash outside it, the bank, a card and online', async () => {
       await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
-      expect(button('Bank')).toBeTruthy();
-      expect(button('Card')).toBeTruthy();
-      expect(button('Online')).toBeTruthy();
-      expect(button('Cash drawer')).toBeUndefined();
+      for (const name of ['Cash drawer', 'Cash (not in the drawer)', 'Bank', 'Card', 'Online']) {
+        expect(button(name)).toBeTruthy();
+      }
+      expect(text()).toContain('What exactly was it received for?');
     });
 
     it('saves an income paid into the bank with the picked category', async () => {
@@ -189,6 +197,7 @@ describe('Income', () => {
       await render(MANAGE, <IncomeFormModal opened onClose={onClose} />);
 
       await typeInto(field('Amount'), '4500');
+      await typeInto(field('What exactly was it received for?'), 'Monthly commission');
       const category = field('What is it for?');
       await act(async () => category.focus());
       const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
@@ -203,8 +212,81 @@ describe('Income', () => {
         categoryKey: 'ccat_add_cash_commission',
         amountCents: 450_000,
         receivedInto: 'bank',
+        itemDescription: 'Monthly commission',
       });
       expect(onClose).toHaveBeenCalled();
+    });
+
+    const pickCategory = async () => {
+      const category = field('What is it for?');
+      await act(async () => category.focus());
+      const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => (o.textContent ?? '').includes('Commission received')
+      );
+      await act(async () => option!.click());
+    };
+    const choose = (label: string) => click(label);
+    const describeIt = (value: string) =>
+      typeInto(field('What exactly was it received for?'), value);
+
+    it('saves cash kept outside the drawer as an income, not a cash movement', async () => {
+      createIncome.mutateAsync.mockResolvedValue(ROWS[0]);
+      await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '1200');
+      await describeIt('Old laptops');
+      await pickCategory();
+      await choose('Cash (not in the drawer)');
+      expect(text()).toContain('Your drawer, bank, card and online balances do not change.');
+      await submit();
+      expect(createIncome.mutateAsync.mock.calls[0][0]).toMatchObject({
+        amountCents: 120_000,
+        receivedInto: 'cash',
+        itemDescription: 'Old laptops',
+      });
+      expect(createMovement.mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it('saves cash put into the drawer as an add-cash movement on the open shift', async () => {
+      createMovement.mutateAsync.mockResolvedValue({});
+      await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '800');
+      await describeIt('Scrap metal');
+      await pickCategory();
+      await choose('Cash drawer');
+      expect(text()).toContain('The cash is added to the open shift now.');
+      await submit();
+      expect(createIncome.mutateAsync).not.toHaveBeenCalled();
+      expect(createMovement.mutateAsync.mock.calls[0][0]).toMatchObject({
+        movementType: 'add_cash',
+        amountCents: 80_000,
+        sessionKey: 'rs_open',
+        note: 'Scrap metal',
+        categoryKey: 'ccat_add_cash_commission',
+      });
+    });
+
+    it('locks the date and reference while the drawer is chosen', async () => {
+      await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
+      await choose('Cash drawer');
+      expect(text()).toContain('Cash put into the drawer is recorded today.');
+      expect(text()).toContain('Cash put into the drawer takes no reference number.');
+    });
+
+    it('asks what the money was received for before saving', async () => {
+      await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '500');
+      await pickCategory();
+      await click('Bank');
+      await submit();
+      expect(createIncome.mutateAsync).not.toHaveBeenCalled();
+      expect(text()).toContain('Please type what the money was received for.');
+    });
+
+    it('hides the add-a-category option without permission to manage categories', async () => {
+      await render(MANAGE, <IncomeFormModal opened onClose={vi.fn()} />);
+      await act(async () => field('What is it for?').focus());
+      await typeInto(field('What is it for?'), 'zzz new thing');
+      expect(text()).toContain('ask a manager');
     });
   });
 });

@@ -77,6 +77,7 @@ const FLOW: CashFlow = {
     { kind: 'online', inCents: 0, outCents: 0, netCents: 0, lines: [] },
   ],
   cashOutsideDrawerCents: 450_000,
+  cashOutsideDrawerReceivedCents: 120_000,
 };
 
 const PAYABLES: Payables = {
@@ -216,22 +217,24 @@ describe('Money reports', () => {
     expect(text()).toContain('Nothing moved in this period.');
   });
 
-  it('shows cash that did not come from the drawer on its own, with no balance', async () => {
+  it('shows cash received and cash paid outside the drawer', async () => {
     await render();
     await click('Where money moved');
-    expect(text()).toContain('Cash paid outside the drawer');
-    expect(text()).toContain('Rs. 4,500.00');
-    expect(text()).not.toContain('Nothing paid this way in this period.');
+    expect(text()).toContain('Cash outside the drawer');
+    expect(text()).toContain('In Rs. 1,200.00');
+    expect(text()).toContain('Out Rs. 4,500.00');
   });
 
-  it('says so when nothing was paid in cash outside the drawer', async () => {
+  it('says so when no cash moved outside the drawer', async () => {
     FLOW.cashOutsideDrawerCents = 0;
+    FLOW.cashOutsideDrawerReceivedCents = 0;
     try {
       await render();
       await click('Where money moved');
-      expect(text()).toContain('Nothing paid this way in this period.');
+      expect(text()).toContain('Nothing received or paid this way in this period.');
     } finally {
       FLOW.cashOutsideDrawerCents = 450_000;
+      FLOW.cashOutsideDrawerReceivedCents = 120_000;
     }
   });
 
