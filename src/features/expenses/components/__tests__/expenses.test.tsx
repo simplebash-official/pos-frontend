@@ -161,6 +161,11 @@ let currentSession: { key: string; status?: string; closingCashierNameSnapshot?:
 vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: currentSession }),
 }));
+vi.mock('@/features/attachments/hooks/useAttachments', () => ({
+  useAttachments: () => ({ data: [], isLoading: false }),
+  useAttachmentImage: () => ({ data: 'blob:photo', isLoading: false }),
+  useUploadAttachment: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
 const Harness = ({ permissions, children }: { permissions: string[]; children: ReactNode }) => {
@@ -189,6 +194,7 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
 
 const VIEW = ['expenses:view'];
 const MANAGE = ['expenses:view', 'expenses:manage'];
+const WITH_PHOTOS = [...MANAGE, 'attachments:view', 'attachments:create'];
 
 describe('Expenses', () => {
   let container: HTMLDivElement;
@@ -272,7 +278,7 @@ describe('Expenses', () => {
       expect(button('Add Expense')).toBeUndefined();
     });
 
-    it('opens the payment window for a bill', async () => {
+    it('opens the payment window from the pay button of a bill', async () => {
       detail = { expense: ROWS[0], payments: [] };
       await render(MANAGE, <ExpensesPage />);
       await act(async () =>
@@ -280,6 +286,75 @@ describe('Expenses', () => {
       );
       expect(text()).toContain('Pay Bill — EXP-000001');
       expect(text()).toContain('Still owed');
+    });
+
+    const openRow = async (label: string) => {
+      const cell = Array.from(document.body.querySelectorAll('td')).find((c) =>
+        (c.textContent ?? '').includes(label)
+      );
+      await act(async () => (cell!.closest('tr') as HTMLElement).click());
+    };
+
+    it('has no receipt button in the rows', async () => {
+      await render(WITH_PHOTOS, <ExpensesPage />);
+      expect(document.querySelector('[aria-label^="Receipts"]')).toBeNull();
+    });
+
+    it('opens a side panel with the details and payments of a bill when its row is clicked', async () => {
+      detail = {
+        expense: ROWS[3],
+        payments: [
+          {
+            id: 'p1',
+            key: 'pay_1',
+            expenseKey: 'exp_4',
+            amountCents: 25_000,
+            paidFrom: 'cash',
+            paidOn: '2026-10-22',
+            recordedByNameSnapshot: 'Mgr',
+            createdAt: '2026-10-22T00:00:00Z',
+          },
+        ],
+      };
+      await render(WITH_PHOTOS, <ExpensesPage />);
+      await openRow('Internet and phone');
+      expect(text()).toContain('What was spent, how it was paid and its receipts');
+      expect(text()).toContain('Paid so far');
+      expect(text()).toContain('Rs. 250.00');
+      expect(text()).toContain('No receipt photos yet.');
+      expect(button('Pay Bill')).toBeTruthy();
+    });
+
+    it('opens the payment window from the panel', async () => {
+      detail = { expense: ROWS[3], payments: [] };
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Pay Bill');
+      expect(text()).toContain('Pay Bill — EXP-000004');
+    });
+
+    it('shows a drawer cost in the panel without a pay button or payments', async () => {
+      await render(WITH_PHOTOS, <ExpensesPage />);
+      await openRow('Tea and refreshments');
+      expect(text()).toContain('Corner shop');
+      expect(text()).toContain('Cash drawer');
+      expect(text()).not.toContain('Paid so far');
+      expect(button('Pay Bill')).toBeUndefined();
+    });
+
+    it('hides the receipts card from people who may not see photos', async () => {
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Tea and refreshments');
+      expect(text()).toContain('Corner shop');
+      expect(text()).not.toContain('No receipt photos yet.');
+    });
+
+    it('gives people who may only view no pay button in the panel', async () => {
+      detail = { expense: ROWS[3], payments: [] };
+      await render(VIEW, <ExpensesPage />);
+      await openRow('Internet and phone');
+      expect(text()).toContain('Recorded by');
+      expect(button('Pay Bill')).toBeUndefined();
     });
   });
 
