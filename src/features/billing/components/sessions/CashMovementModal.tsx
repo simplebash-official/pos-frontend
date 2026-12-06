@@ -278,7 +278,9 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
       // The server saves a name typed on a small expense or cash received for next time.
       const typedName = form.payeeName.trim();
       const nameSaved =
-        (form.type === 'petty_expense' || form.type === 'add_cash') &&
+        (form.type === 'petty_expense' ||
+          form.type === 'shop_supplies' ||
+          form.type === 'add_cash') &&
         form.payeeKey === null &&
         typedName !== '';
       notify.success({

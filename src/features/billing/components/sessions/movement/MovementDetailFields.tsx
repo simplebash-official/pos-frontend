@@ -97,9 +97,11 @@ export const MovementDetailFields = ({
   const type = form.type;
   const savedType = PAYEE_TYPE_FOR[type];
   const needsSavedPayee = savedType !== undefined;
+  // Small expenses and shop supplies are paid the same way: a name typed once is remembered.
+  const isSmallSpend = type === 'petty_expense' || type === 'shop_supplies';
   const { data: payees, isLoading } = usePayees(
     { payeeType: savedType },
-    needsSavedPayee || type === 'petty_expense'
+    needsSavedPayee || isSmallSpend
   );
   const months = useMemo(() => monthOptions(), []);
 
@@ -109,11 +111,11 @@ export const MovementDetailFields = ({
       label: p.name,
       description: p.phone,
     }));
-    if (type === 'petty_expense' && form.payeeName && !form.payeeKey) {
+    if (isSmallSpend && form.payeeName && !form.payeeKey) {
       items.unshift({ value: TYPED_PAYEE, label: form.payeeName });
     }
     return items;
-  }, [payees, type, form.payeeName, form.payeeKey]);
+  }, [payees, isSmallSpend, form.payeeName, form.payeeKey]);
 
   const note = (
     <TextInput
@@ -148,6 +150,7 @@ export const MovementDetailFields = ({
 
   switch (type) {
     case 'petty_expense':
+    case 'shop_supplies':
       return (
         <Stack gap="md">
           <SearchCombobox

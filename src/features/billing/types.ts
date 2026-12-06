@@ -219,6 +219,7 @@ export type SessionStatus = 'open' | 'closing' | 'closed' | 'reopened';
 
 export type CashMovementType =
   | 'petty_expense'
+  | 'shop_supplies'
   | 'rent_and_bills'
   | 'staff_payment'
   | 'supplier_payment'

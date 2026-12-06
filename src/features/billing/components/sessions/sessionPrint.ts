@@ -12,6 +12,7 @@ export const printCashMovementVoucher = (movement: CashMovement) => {
 
   const typeLabels: Record<CashMovementType, string> = {
     petty_expense: 'PAY-OUT / SMALL EXPENSE',
+    shop_supplies: 'PAY-OUT / SHOP SUPPLIES',
     rent_and_bills: 'PAY-OUT / RENT AND BILLS',
     staff_payment: 'PAY-OUT / STAFF PAYMENT',
     supplier_payment: 'PAY-OUT / SUPPLIER PAYMENT',
