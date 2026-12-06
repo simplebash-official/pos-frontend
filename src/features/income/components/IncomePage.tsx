@@ -12,7 +12,7 @@ import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
 import { useIncome, useIncomeStats } from '../hooks/useIncome';
-import { receivedIntoLabel } from '../lib/incomeView';
+import { incomeWhat, receivedIntoLabel } from '../lib/incomeView';
 import type { IncomeRow, IncomeSource } from '../types';
 import { ReceiptsAction } from '@/features/attachments/components/ReceiptsAction';
 import { IncomeFormModal } from './IncomeFormModal';
@@ -72,6 +72,11 @@ export const IncomePage = () => {
             <Text size="sm" fw={600} lineClamp={1}>
               {row.categoryName}
             </Text>
+            {incomeWhat(row) && (
+              <Text size="xs" lineClamp={1}>
+                {incomeWhat(row)}
+              </Text>
+            )}
             {row.payeeName && (
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {row.payeeName}
@@ -189,7 +194,7 @@ export const IncomePage = () => {
             data={[
               { value: 'all', label: t('Any account') },
               { value: 'drawer', label: t('Cash drawer') },
-              { value: 'ledger', label: t('Bank, card or online') },
+              { value: 'ledger', label: t('Cash, bank, card or online') },
             ]}
             value={source}
             onChange={(value) => {

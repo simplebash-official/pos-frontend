@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, Button, Group, Modal, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
+import { getDeviceId } from '@/api/deviceId';
+import { PERMISSIONS } from '@/constants/permissions';
+import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
@@ -9,20 +13,38 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
 import { t } from '@/shared/i18n/t';
+import { SessionClosingAlert } from '@/features/billing/components/sessions/SessionClosingAlert';
 import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
+import {
+  useCreateCashMovement,
+  useCurrentSession,
+} from '@/features/billing/hooks/useRegisterSession';
+import { handleSessionClosingError } from '@/features/billing/lib/sessionClosing';
+import { ITEM_DESCRIPTION_MAX } from '@/features/expenses/lib/itemDescription';
+import { wrappingChoiceProps } from '@/features/expenses/lib/expenseView';
+import { ExpenseNoteField } from '@/features/expenses/components/ExpenseTextFields';
 import { useCreateIncome } from '../hooks/useIncome';
 import {
   emptyIncomeForm,
-  toIncomeInput,
+  toIncomeSubmission,
   validateIncome,
-  type IncomeAccount,
   type IncomeFormState,
 } from '../lib/incomeForm';
-import { receivedIntoLabel } from '../lib/incomeView';
+import type { ReceivedInto } from '../types';
+import { NewIncomeCategory } from './NewIncomeCategory';
 
 /** A name typed instead of picked; stands in for a payer in the list until it is saved. */
 const TYPED_PAYEE = '__typed__';
-const ACCOUNT_CHOICES: IncomeAccount[] = ['bank', 'card', 'online'];
+
+const SOURCES: Array<{ source: ReceivedInto; label: () => string }> = [
+  { source: 'drawer', label: () => t('Cash drawer') },
+  { source: 'cash', label: () => t('Cash (not in the drawer)') },
+  { source: 'bank', label: () => t('Bank') },
+  { source: 'card', label: () => t('Card') },
+  { source: 'online', label: () => t('Online') },
+];
+
+const today = () => formatDate(new Date(), 'YYYY-MM-DD');
 
 export interface IncomeFormModalProps {
   opened: boolean;
@@ -30,23 +52,31 @@ export interface IncomeFormModalProps {
 }
 
 /**
- * Enters money received that is not a sale and did not go into the cash drawer: paid into the
- * bank, onto a card or online. Cash put into the drawer is recorded there as "Add cash" and shows
- * up on the Income page by itself, so it is never entered twice.
+ * Enters money received that is not a sale: cash put into the drawer, cash kept outside it, or
+ * money paid into the bank, onto a card or online. Drawer cash is saved as the drawer's "Add cash"
+ * movement, which the Income page reads in, so it is never entered twice.
  */
 export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClose }) => {
   const isMobile = useIsMobile();
+  const queryClient = useQueryClient();
   const createIncome = useCreateIncome();
+  const createMovement = useCreateCashMovement();
+  const terminalId = getDeviceId();
+  const { session } = useCurrentSession(terminalId);
+  const shiftClosing = session?.status === 'closing';
+  const shiftOpen = session !== null && !shiftClosing;
+  const canCreateCategory = useHasPermission(PERMISSIONS.CASH_CATEGORIES_MANAGE);
   const { data: categories = [], isLoading: categoriesLoading } = useCashCategories(
     { forIncome: true },
     opened
   );
   const { data: payees = [], isLoading: payeesLoading } = usePayees({}, opened);
 
-  const [form, setForm] = useState<IncomeFormState>(() =>
-    emptyIncomeForm(formatDate(new Date(), 'YYYY-MM-DD'))
-  );
+  const [form, setForm] = useState<IncomeFormState>(() => emptyIncomeForm(today()));
   const [error, setError] = useState<string | null>(null);
+  /** The name of a category being added; `null` while none is. */
+  const [newCategory, setNewCategory] = useState<string | null>(null);
+  const toDrawer = form.receivedInto === 'drawer';
 
   const patch = (changes: Partial<IncomeFormState>) => {
     setForm((current) => ({ ...current, ...changes }));
@@ -76,25 +106,59 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
     return items;
   }, [payees, form.payeeName, form.payeeKey]);
 
+  const choose = (source: ReceivedInto) => {
+    // Drawer cash is recorded today and takes no reference, so those two fields are set to match
+    // rather than left holding something that would be refused.
+    patch(
+      source === 'drawer'
+        ? { receivedInto: source, date: today(), referenceNo: '' }
+        : { receivedInto: source }
+    );
+  };
+
   const handleClose = () => {
-    setForm(emptyIncomeForm(formatDate(new Date(), 'YYYY-MM-DD')));
+    setForm(emptyIncomeForm(today()));
     setError(null);
+    setNewCategory(null);
     onClose();
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problem = validateIncome(form);
+    const problem =
+      newCategory === null
+        ? validateIncome(form, today())
+        : t('Finish adding the new category, or cancel it.');
     if (problem) {
       setError(problem);
       return;
     }
+    if (toDrawer && shiftClosing) {
+      setError(
+        t(
+          'A register cash count is in progress. Cash cannot be added to the drawer until the count finishes or is cancelled.'
+        )
+      );
+      return;
+    }
+    const submission = toIncomeSubmission(form, { terminalId, sessionKey: session?.key });
     try {
-      const saved = await createIncome.mutateAsync(toIncomeInput(form));
-      notify.success({ title: t('Income saved'), message: saved.number });
+      const number =
+        submission.kind === 'ledger'
+          ? (await createIncome.mutateAsync(submission.input)).number
+          : (await createMovement.mutateAsync(submission.input)).movementNumber;
+      notify.success({ title: t('Income saved'), message: number });
       handleClose();
     } catch (err) {
-      setError(getErrorMessage(err, t('The income could not be saved. Please try again.')));
+      const closingMessage = handleSessionClosingError(err, queryClient, {
+        fallbackMessage: t(
+          'A register cash count is in progress. Cash cannot be added to the drawer until the count finishes or is cancelled.'
+        ),
+      });
+      setError(
+        closingMessage ??
+          getErrorMessage(err, t('The income could not be saved. Please try again.'))
+      );
     }
   };
 
@@ -115,7 +179,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
         <Stack gap="md">
           <Text size="xs" c="dimmed">
             {t(
-              'For money that is not a sale and went to the bank, a card or online. Cash put into the drawer is recorded there as "Add cash" and appears here by itself.'
+              'For money that is not a sale. Cash put into the drawer is added to your register; anything else is recorded here.'
             )}
           </Text>
 
@@ -125,6 +189,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
               label={t('Date received')}
               value={form.date}
               onChange={(e) => patch({ date: e.currentTarget.value })}
+              disabled={toDrawer}
               required
             />
             <MoneyInput
@@ -135,19 +200,67 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
             />
           </SimpleGrid>
 
-          <Stack gap={6}>
-            <SearchCombobox
-              label={t('What is it for?')}
-              placeholder={t('Type to search')}
-              loading={categoriesLoading}
-              items={categoryItems}
-              value={form.categoryKey}
-              onChange={(key) => patch({ categoryKey: key })}
-              required
-              emptyText={t('No category matches.')}
+          {toDrawer && (
+            <Text size="xs" c="dimmed" mt={-8}>
+              {t('Cash put into the drawer is recorded today.')}
+            </Text>
+          )}
+
+          {newCategory === null ? (
+            <Stack gap={6}>
+              <SearchCombobox
+                label={t('What is it for?')}
+                placeholder={t('Type to search')}
+                loading={categoriesLoading}
+                items={categoryItems}
+                value={form.categoryKey}
+                onChange={(key) => patch({ categoryKey: key })}
+                required
+                create={
+                  canCreateCategory
+                    ? {
+                        labelFor: (typed) => `${t('Create')} "${typed}" ${t('as a new category')}`,
+                        emptyLabel: t('Create a new category'),
+                        requiresName: false,
+                        onCreate: (typed) => {
+                          setNewCategory(typed);
+                          setError(null);
+                        },
+                      }
+                    : undefined
+                }
+                noCreateHint={canCreateCategory ? undefined : t('To add a new one, ask a manager.')}
+                emptyText={
+                  canCreateCategory
+                    ? t('No category matches. You can add it below.')
+                    : t('No category matches.')
+                }
+              />
+              <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
+            </Stack>
+          ) : (
+            <NewIncomeCategory
+              initialName={newCategory}
+              incomeCategories={categories}
+              onPicked={(categoryKey) => {
+                patch({ categoryKey });
+                setNewCategory(null);
+              }}
+              onCancel={() => {
+                setNewCategory(null);
+                setError(null);
+              }}
             />
-            <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
-          </Stack>
+          )}
+
+          <TextInput
+            label={t('What exactly was it received for?')}
+            placeholder={t('e.g. Old laptops sold for scrap')}
+            value={form.itemDescription}
+            onChange={(e) => patch({ itemDescription: e.currentTarget.value })}
+            maxLength={ITEM_DESCRIPTION_MAX}
+            required
+          />
 
           <SearchCombobox
             label={t('Received from (optional)')}
@@ -175,41 +288,76 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
           />
 
           <Stack gap="xs">
-            <Text size="sm" fw={500}>
+            <Text size="sm" fw={500} id="income-received-into">
               {t('Where did the money go?')}{' '}
               <Text span c="red">
                 *
               </Text>
             </Text>
-            <SimpleGrid cols={{ base: 3, sm: 3 }} spacing="xs">
-              {ACCOUNT_CHOICES.map((choice) => (
+            {/* Cash twice as wide on the first row, then three equal buttons: no label has to wrap. */}
+            <div
+              role="group"
+              aria-labelledby="income-received-into"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+                gap: 'var(--mantine-spacing-xs)',
+              }}
+            >
+              {SOURCES.map((option) => (
                 <Button
-                  key={choice}
-                  variant={form.receivedInto === choice ? 'filled' : 'default'}
-                  h={isMobile ? 44 : undefined}
-                  onClick={() => patch({ receivedInto: choice })}
-                  aria-pressed={form.receivedInto === choice}
+                  key={option.source}
+                  type="button"
+                  variant={form.receivedInto === option.source ? 'filled' : 'default'}
+                  {...wrappingChoiceProps(isMobile)}
+                  mih={isMobile ? 44 : 40}
+                  style={{
+                    gridColumn:
+                      option.source === 'drawer' || option.source === 'cash' ? 'span 3' : 'span 2',
+                  }}
+                  onClick={() => choose(option.source)}
+                  aria-pressed={form.receivedInto === option.source}
                 >
-                  {receivedIntoLabel(choice)}
+                  {option.label()}
                 </Button>
               ))}
-            </SimpleGrid>
+            </div>
+            {form.receivedInto === 'cash' && (
+              <Text size="xs" c="dimmed">
+                {t(
+                  'Cash you received and kept outside the drawer. Your drawer, bank, card and online balances do not change.'
+                )}
+              </Text>
+            )}
+            {toDrawer &&
+              (shiftClosing ? (
+                <SessionClosingAlert
+                  message={t(
+                    'A register cash count is in progress. Cash cannot be added to the drawer until the count finishes or is cancelled.'
+                  )}
+                />
+              ) : (
+                <Text size="xs" c="dimmed">
+                  {shiftOpen
+                    ? t('The cash is added to the open shift now.')
+                    : t('No shift is open, so the cash is added to the drawer between shifts.')}
+                </Text>
+              ))}
           </Stack>
 
-          <SimpleGrid cols={{ base: 1, sm: 2 }}>
-            <TextInput
-              label={t('Reference number (optional)')}
-              value={form.referenceNo}
-              onChange={(e) => patch({ referenceNo: e.currentTarget.value })}
-              maxLength={60}
-            />
-            <TextInput
-              label={t('Note (optional)')}
-              value={form.note}
-              onChange={(e) => patch({ note: e.currentTarget.value })}
-              maxLength={200}
-            />
-          </SimpleGrid>
+          <TextInput
+            label={t('Reference number (optional)')}
+            value={form.referenceNo}
+            onChange={(e) => patch({ referenceNo: e.currentTarget.value })}
+            disabled={toDrawer}
+            maxLength={60}
+          />
+          {toDrawer && (
+            <Text size="xs" c="dimmed" mt={-8}>
+              {t('Cash put into the drawer takes no reference number.')}
+            </Text>
+          )}
+          <ExpenseNoteField value={form.note} onChange={(note) => patch({ note })} />
 
           {error && (
             <Alert
@@ -226,7 +374,11 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
             <Button variant="default" onClick={handleClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={createIncome.isPending}>
+            <Button
+              type="submit"
+              color="blue"
+              loading={createIncome.isPending || createMovement.isPending}
+            >
               {t('Save Income')}
             </Button>
           </Group>
