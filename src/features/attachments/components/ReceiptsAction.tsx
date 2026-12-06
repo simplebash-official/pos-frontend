@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { ActionIcon } from '@mantine/core';
 import { IconReceipt } from '@tabler/icons-react';
+import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { PERMISSIONS } from '@/constants/permissions';
 import { t } from '@/shared/i18n/t';
-import { useReceiptAccess } from '../hooks/useReceiptAccess';
+import { recordPermission } from '../lib/ownerAccess';
 import type { AttachmentOwner } from '../types';
 import { ReceiptPhotosModal } from './ReceiptPhotosModal';
 
@@ -17,7 +19,9 @@ export interface ReceiptsActionProps {
 /** A row button that opens the receipt photos of one record; hidden for people who may not see photos. */
 export const ReceiptsAction: React.FC<ReceiptsActionProps> = ({ ownerKind, ownerKey, number }) => {
   const isMobile = useIsMobile();
-  const { canView, canAdd } = useReceiptAccess(ownerKind);
+  const canView = useHasPermission(PERMISSIONS.ATTACHMENTS_VIEW);
+  const canAttach = useHasPermission(PERMISSIONS.ATTACHMENTS_CREATE);
+  const canRecord = useHasPermission(recordPermission(ownerKind));
   const [open, setOpen] = useState(false);
   if (!canView) return null;
   return (
@@ -41,7 +45,7 @@ export const ReceiptsAction: React.FC<ReceiptsActionProps> = ({ ownerKind, owner
           ownerKey={ownerKey}
           title={`${t('Receipts')} — ${number}`}
           emptyText={t('No receipt photos yet.')}
-          canAdd={canAdd}
+          canAdd={canAttach && canRecord}
           onClose={() => setOpen(false)}
         />
       )}

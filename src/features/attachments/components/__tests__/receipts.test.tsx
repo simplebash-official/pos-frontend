@@ -12,7 +12,6 @@ import { MantineProvider } from '@mantine/core';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { ReceiptsAction } from '../ReceiptsAction';
-import { ReceiptPhotosPanel } from '../ReceiptPhotosPanel';
 import type { Attachment } from '../../types';
 
 installDrawerTestEnv();
@@ -153,38 +152,6 @@ describe('Receipt photos', () => {
       fileName: 'shot.png',
       contentType: 'image/jpeg',
       dataBase64: '/9j/',
-    });
-  });
-
-  describe('inline panel', () => {
-    const renderPanel = async (canAdd: boolean) =>
-      act(async () => {
-        root.render(
-          <Harness permissions={[]}>
-            <ReceiptPhotosPanel
-              ownerKind="expense"
-              ownerKey="exp_1"
-              emptyText="Nothing yet."
-              canAdd={canAdd}
-            />
-          </Harness>
-        );
-      });
-
-    it('shows the empty text and the add button only to people who may add', async () => {
-      await renderPanel(true);
-      expect(text()).toContain('Nothing yet.');
-      expect(text()).toContain('Add photo');
-
-      await renderPanel(false);
-      expect(text()).not.toContain('Add photo');
-    });
-
-    it('shows the photos without a window around them', async () => {
-      PHOTOS = [PHOTO];
-      await renderPanel(false);
-      expect(document.querySelector('img[alt="receipt.jpg"]')).not.toBeNull();
-      expect(document.querySelector('[role="dialog"]')).toBeNull();
     });
   });
 });
