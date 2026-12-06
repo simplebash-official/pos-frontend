@@ -119,6 +119,13 @@ export const createCashMovement = async (input: CreateCashMovementInput): Promis
   return response.data;
 };
 
+export const getCashMovement = async (key: string): Promise<CashMovement> => {
+  const response = await apiClient.get<ApiResponse<CashMovement>>(
+    `/sessions/movements/${encodeURIComponent(key)}`
+  );
+  return response.data;
+};
+
 export const reverseCashMovement = async (
   key: string,
   input: ReverseCashMovementInput

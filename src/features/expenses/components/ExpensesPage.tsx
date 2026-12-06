@@ -37,6 +37,7 @@ import { needsAttention } from '../lib/billView';
 import { canPay, paidFromLabel, statusLook } from '../lib/expenseView';
 import type {
   ExpenseListQuery,
+  ExpensePayment,
   ExpenseRow,
   ExpenseSource,
   RecurringBill,
@@ -45,6 +46,7 @@ import type {
 import { ExpenseDetailDrawer } from './ExpenseDetailDrawer';
 import { ExpenseFormModal, type ExpensePrefill } from './ExpenseFormModal';
 import { ExpensePaymentModal } from './ExpensePaymentModal';
+import { DeleteExpenseModal, DeletePaymentModal, ReverseEntryModal } from './ExpenseRemovals';
 import { RecurringFormModal } from './RecurringFormModal';
 import { RegularBillsPanel } from './RegularBillsPanel';
 
@@ -97,6 +99,25 @@ export const ExpensesPage = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [paying, setPaying] = useState<ExpenseRow | null>(null);
   const [viewing, setViewing] = useState<ExpenseRow | null>(null);
+  const [editing, setEditing] = useState<ExpenseRow | null>(null);
+  const [deleting, setDeleting] = useState<ExpenseRow | null>(null);
+  const [reversing, setReversing] = useState<ExpenseRow | null>(null);
+  const [editingPayment, setEditingPayment] = useState<{
+    expense: ExpenseRow;
+    payment: ExpensePayment;
+  } | null>(null);
+  const [deletingPayment, setDeletingPayment] = useState<{
+    expense: ExpenseRow;
+    payment: ExpensePayment;
+  } | null>(null);
+  // Escape closes only the window on top, never the drawer under it.
+  const childOpen =
+    paying !== null ||
+    editing !== null ||
+    deleting !== null ||
+    reversing !== null ||
+    editingPayment !== null ||
+    deletingPayment !== null;
   const [recurringForm, setRecurringForm] = useState<{ editing?: RecurringExpense } | null>(null);
   const [cashPrefill, setCashPrefill] = useState<CashMovementPrefill | null>(null);
   const [expensePrefill, setExpensePrefill] = useState<ExpensePrefill | null>(null);
@@ -485,10 +506,51 @@ export const ExpensesPage = () => {
         expense={viewing}
         onClose={() => setViewing(null)}
         onPay={setPaying}
+        onEdit={setEditing}
+        onDelete={setDeleting}
+        onEditPayment={(expense, payment) => setEditingPayment({ expense, payment })}
+        onDeletePayment={(expense, payment) => setDeletingPayment({ expense, payment })}
+        onReverse={setReversing}
         canManage={canManage}
-        closeOnEscape={paying === null}
+        closeOnEscape={!childOpen}
       />
       <ExpensePaymentModal expense={paying} onClose={() => setPaying(null)} />
+      {editing !== null && (
+        <ExpenseFormModal opened editing={editing} onClose={() => setEditing(null)} />
+      )}
+      {editingPayment !== null && (
+        <ExpensePaymentModal
+          expense={editingPayment.expense}
+          editing={editingPayment.payment}
+          onClose={() => setEditingPayment(null)}
+        />
+      )}
+      {deleting !== null && (
+        <DeleteExpenseModal
+          expense={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={(expense) => {
+            if (viewing?.key === expense.key) setViewing(null);
+          }}
+        />
+      )}
+      {deletingPayment !== null && (
+        <DeletePaymentModal
+          expense={deletingPayment.expense}
+          payment={deletingPayment.payment}
+          onClose={() => setDeletingPayment(null)}
+        />
+      )}
+      {reversing !== null && (
+        <ReverseEntryModal
+          expense={reversing}
+          onClose={() => setReversing(null)}
+          onReversed={() => {
+            setReversing(null);
+            setViewing(null);
+          }}
+        />
+      )}
     </>
   );
 };

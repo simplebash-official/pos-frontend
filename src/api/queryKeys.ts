@@ -50,6 +50,7 @@ export const queryKeys = {
       payees: (filters?: Record<string, unknown>) =>
         ['billing', 'cash', 'payees', filters] as const,
       settings: () => ['billing', 'cash', 'settings'] as const,
+      movement: (key: string | null) => ['billing', 'cash', 'movement', key] as const,
       periodStatus: (categoryKey: string | null, payeeKey: string | null, period: string | null) =>
         ['billing', 'cash', 'periodStatus', categoryKey, payeeKey, period] as const,
     },

@@ -38,6 +38,8 @@ export interface ExpenseRow {
   movementType?: CashMovementType;
   recordedByNameSnapshot: string;
   createdAt: string;
+  /** The version to send back as `If-Match`; ledger rows only. */
+  version?: number;
 }
 
 export interface ExpensePayment {
@@ -50,12 +52,16 @@ export interface ExpensePayment {
   referenceNo?: string;
   note?: string;
   recordedByNameSnapshot: string;
+  /** The version to send back as `If-Match` when editing or deleting the payment. */
+  version: number;
   createdAt: string;
 }
 
 export interface ExpenseDetail {
   expense: ExpenseRow;
   payments: ExpensePayment[];
+  /** Payments that paid supplier bills: their amount cannot change and they cannot be deleted. */
+  settledPaymentKeys: string[];
 }
 
 export interface ExpenseStats {
@@ -109,6 +115,37 @@ export interface CreateExpensePaymentInput {
   paidOn: string;
   referenceNo?: string;
   note?: string;
+}
+
+/** The edited bill. Every field is sent: one left out is cleared. */
+export interface UpdateExpenseInput {
+  expenseDate: string;
+  categoryKey: string;
+  itemDescription?: string;
+  payeeKey?: string;
+  payeeName?: string;
+  amountCents: number;
+  dueDate?: string;
+  referenceNo?: string;
+  note?: string;
+}
+
+export interface UpdateExpensePaymentInput {
+  amountCents: number;
+  paidFrom: LedgerPaidFrom;
+  paidOn: string;
+  referenceNo?: string;
+  note?: string;
+}
+
+/** Why something is being deleted; kept with who and when. */
+export interface RemoveInput {
+  reason: string;
+}
+
+export interface RemovedExpense {
+  key: string;
+  number: string;
 }
 
 /** A regular bill: what the shop usually pays every month. */

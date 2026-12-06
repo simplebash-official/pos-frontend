@@ -72,6 +72,7 @@ const ROWS: ExpenseRow[] = [
     key: 'exp_4',
     number: 'EXP-000004',
     categoryName: 'Internet and phone',
+    itemDescription: 'Fibre line',
     amountCents: 100_000,
     isOverdue: true,
     dueDate: '2026-10-01',
@@ -106,6 +107,10 @@ const bill = (over: Partial<RecurringBill>): RecurringBill => ({
 let BILLS: RecurringBill[] = [bill({})];
 const createExpense = { mutateAsync: vi.fn(), isPending: false };
 const addPayment = { mutateAsync: vi.fn(), isPending: false };
+const updateExpense = { mutateAsync: vi.fn(), isPending: false };
+const deleteExpense = { mutateAsync: vi.fn(), isPending: false };
+const updatePayment = { mutateAsync: vi.fn(), isPending: false };
+const deletePayment = { mutateAsync: vi.fn(), isPending: false };
 const updateRecurring = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
 let detail: ExpenseDetail | undefined;
 
@@ -130,6 +135,10 @@ vi.mock('@/features/expenses/hooks/useExpenses', () => ({
   useExpenseDetail: () => ({ data: detail }),
   useCreateExpense: () => createExpense,
   useAddExpensePayment: () => addPayment,
+  useUpdateExpense: () => updateExpense,
+  useDeleteExpense: () => deleteExpense,
+  useUpdateExpensePayment: () => updatePayment,
+  useDeleteExpensePayment: () => deletePayment,
 }));
 vi.mock('@/features/billing/hooks/useCashLookups', () => ({
   useCashCategories: () => ({
@@ -160,6 +169,8 @@ let currentSession: { key: string; status?: string; closingCashierNameSnapshot?:
   null;
 vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: currentSession }),
+  useCashMovement: () => ({ data: undefined }),
+  useReverseCashMovement: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
@@ -225,6 +236,12 @@ describe('Expenses', () => {
     if (!target) throw new Error(`no button named ${label}`);
     await act(async () => target.click());
   };
+  const openRow = async (label: string) => {
+    const cell = Array.from(document.body.querySelectorAll('td')).find((c) =>
+      (c.textContent ?? '').includes(label)
+    );
+    await act(async () => (cell!.closest('tr') as HTMLElement).click());
+  };
   const typeInto = async (el: HTMLInputElement, value: string) => {
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
@@ -273,7 +290,7 @@ describe('Expenses', () => {
     });
 
     it('opens the payment window from the pay button of a bill', async () => {
-      detail = { expense: ROWS[0], payments: [] };
+      detail = { expense: ROWS[0], payments: [], settledPaymentKeys: [] };
       await render(MANAGE, <ExpensesPage />);
       await act(async () =>
         (document.querySelector('[aria-label="Pay bill EXP-000001"]') as HTMLElement).click()
@@ -281,13 +298,6 @@ describe('Expenses', () => {
       expect(text()).toContain('Pay Bill — EXP-000001');
       expect(text()).toContain('Still owed');
     });
-
-    const openRow = async (label: string) => {
-      const cell = Array.from(document.body.querySelectorAll('td')).find((c) =>
-        (c.textContent ?? '').includes(label)
-      );
-      await act(async () => (cell!.closest('tr') as HTMLElement).click());
-    };
 
     it('has no receipt button in the rows or the panel', async () => {
       await render(MANAGE, <ExpensesPage />);
@@ -308,9 +318,11 @@ describe('Expenses', () => {
             paidFrom: 'cash',
             paidOn: '2026-10-22',
             recordedByNameSnapshot: 'Mgr',
+            version: 1,
             createdAt: '2026-10-22T00:00:00Z',
           },
         ],
+        settledPaymentKeys: [],
       };
       await render(MANAGE, <ExpensesPage />);
       await openRow('Internet and phone');
@@ -321,7 +333,7 @@ describe('Expenses', () => {
     });
 
     it('opens the payment window from the panel', async () => {
-      detail = { expense: ROWS[3], payments: [] };
+      detail = { expense: ROWS[3], payments: [], settledPaymentKeys: [] };
       await render(MANAGE, <ExpensesPage />);
       await openRow('Internet and phone');
       await click('Pay Bill');
@@ -338,11 +350,159 @@ describe('Expenses', () => {
     });
 
     it('gives people who may only view no pay button in the panel', async () => {
-      detail = { expense: ROWS[3], payments: [] };
+      detail = { expense: ROWS[3], payments: [], settledPaymentKeys: [] };
       await render(VIEW, <ExpensesPage />);
       await openRow('Internet and phone');
       expect(text()).toContain('Recorded by');
       expect(button('Pay Bill')).toBeUndefined();
+    });
+  });
+
+  describe('edit and delete', () => {
+    const PAID_ONCE = {
+      id: 'p1',
+      key: 'pay_1',
+      expenseKey: 'exp_4',
+      amountCents: 25_000,
+      paidFrom: 'cash' as const,
+      paidOn: '2026-10-22',
+      recordedByNameSnapshot: 'Mgr',
+      version: 3,
+      createdAt: '2026-10-22T00:00:00Z',
+    };
+    const loaded = (over: Partial<ExpenseDetail> = {}) => {
+      detail = {
+        expense: { ...ROWS[3], paidCents: 25_000, balanceCents: 75_000, version: 7 },
+        payments: [PAID_ONCE],
+        settledPaymentKeys: [],
+        ...over,
+      };
+    };
+
+    it('keeps edit and delete out of the list rows', async () => {
+      await render(MANAGE, <ExpensesPage />);
+      expect(document.querySelector('[aria-label^="Edit expense"]')).toBeNull();
+      expect(document.querySelector('[aria-label^="Delete expense"]')).toBeNull();
+    });
+
+    it('opens the bill filled in and saves only after something changes', async () => {
+      loaded();
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Edit');
+      expect(text()).toContain('Edit Expense — EXP-000004');
+      expect(text()).toContain('Paid so far');
+      expect(text()).toContain('Not less than what is paid: Rs. 250.00');
+      expect(text()).not.toContain('How was it paid?');
+      expect((button('Save Changes') as HTMLButtonElement).disabled).toBe(true);
+
+      const amount = field('Amount');
+      await typeInto(amount, '1200');
+      expect((button('Save Changes') as HTMLButtonElement).disabled).toBe(false);
+      updateExpense.mutateAsync.mockResolvedValue(detail);
+      await click('Save Changes');
+      expect(updateExpense.mutateAsync).toHaveBeenCalledWith({
+        key: 'exp_4',
+        version: 7,
+        input: expect.objectContaining({ amountCents: 120_000 }),
+      });
+    });
+
+    it('refuses an amount below what is paid without sending it', async () => {
+      loaded();
+      updateExpense.mutateAsync.mockClear();
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Edit');
+      const amount = field('Amount');
+      await typeInto(amount, '100');
+      await click('Save Changes');
+      expect(text()).toContain('The bill cannot be less than what is already paid');
+      expect(updateExpense.mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it('locks the amount when a payment paid supplier bills', async () => {
+      loaded({ settledPaymentKeys: ['pay_1'] });
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Edit');
+      expect(text()).toContain('paid supplier bills, so its amount, category and who was paid');
+      const amount = field('Amount');
+      expect(amount.disabled).toBe(true);
+    });
+
+    it('will not delete without a reason, then deletes with the loaded version', async () => {
+      loaded();
+      deleteExpense.mutateAsync.mockClear();
+      deleteExpense.mutateAsync.mockResolvedValue({ key: 'exp_4', number: 'EXP-000004' });
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Delete');
+      expect(text()).toContain('Delete Expense — EXP-000004');
+      await act(async () =>
+        (button('Delete Expense') as HTMLButtonElement).closest('form')!.requestSubmit()
+      );
+      expect(text()).toContain('Please say why this is being deleted.');
+      expect(deleteExpense.mutateAsync).not.toHaveBeenCalled();
+
+      const reason = document.body.querySelector('input[maxlength="200"]') as HTMLInputElement;
+      await typeInto(reason, 'Entered by mistake');
+      await act(async () =>
+        (button('Delete Expense') as HTMLButtonElement).closest('form')!.requestSubmit()
+      );
+      expect(deleteExpense.mutateAsync).toHaveBeenCalledWith({
+        key: 'exp_4',
+        version: 7,
+        input: { reason: 'Entered by mistake' },
+      });
+    });
+
+    it('offers edit and delete for each payment, and locks a settled one', async () => {
+      loaded({
+        payments: [PAID_ONCE, { ...PAID_ONCE, key: 'pay_2', paidOn: '2026-10-23' }],
+        settledPaymentKeys: ['pay_2'],
+      });
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      const del = Array.from(
+        document.body.querySelectorAll<HTMLButtonElement>('[aria-label^="Delete payment"]')
+      );
+      expect(del).toHaveLength(2);
+      expect(del.map((b) => b.disabled)).toEqual([false, true]);
+      expect(document.body.querySelectorAll('[aria-label^="Edit payment"]')).toHaveLength(2);
+    });
+
+    it('edits a payment with its own version', async () => {
+      loaded();
+      updatePayment.mutateAsync.mockClear();
+      updatePayment.mutateAsync.mockResolvedValue(detail);
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await act(async () =>
+        (document.querySelector('[aria-label^="Edit payment"]') as HTMLElement).click()
+      );
+      expect(text()).toContain('Edit Payment — EXP-000004');
+      const amount = field('Amount you are paying');
+      await typeInto(amount, '300');
+      await click('Save Changes');
+      expect(updatePayment.mutateAsync).toHaveBeenCalledWith({
+        key: 'exp_4',
+        paymentKey: 'pay_1',
+        version: 3,
+        input: expect.objectContaining({ amountCents: 30_000, paidFrom: 'cash' }),
+      });
+    });
+
+    it('lets a drawer row be reversed only by someone who may', async () => {
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Tea and refreshments');
+      expect(button('Reverse Entry')).toBeUndefined();
+      expect(button('Delete')).toBeUndefined();
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render([...MANAGE, 'cash_movements:reverse'], <ExpensesPage />);
+      await openRow('Tea and refreshments');
+      expect(button('Reverse Entry')).toBeDefined();
     });
   });
 
@@ -492,7 +652,7 @@ describe('Expenses', () => {
 
     it('can pay a bill, and says so before it is recorded', async () => {
       addPayment.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
-      detail = { expense: ROWS[0], payments: [] };
+      detail = { expense: ROWS[0], payments: [], settledPaymentKeys: [] };
       await render(MANAGE, <ExpensePaymentModal expense={ROWS[0]} onClose={vi.fn()} />);
       await click('Pay everything that is owed');
       await act(async () => {
@@ -546,9 +706,11 @@ describe('Expenses', () => {
             paidFrom: 'bank',
             paidOn: '2026-10-21',
             recordedByNameSnapshot: 'Mgr',
+            version: 1,
             createdAt: '2026-10-21T00:00:00Z',
           },
         ],
+        settledPaymentKeys: [],
       };
       await render(MANAGE, <ExpensePaymentModal expense={ROWS[0]} onClose={vi.fn()} />);
     };

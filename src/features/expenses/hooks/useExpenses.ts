@@ -4,11 +4,22 @@ import { useModuleStats } from '@/shared/hooks/useModuleStats';
 import {
   addExpensePayment,
   createExpense,
+  deleteExpense,
+  deleteExpensePayment,
   fetchExpenseStats,
   getExpense,
   listExpenses,
+  updateExpense,
+  updateExpensePayment,
 } from '../api/expensesApi';
-import type { CreateExpenseInput, CreateExpensePaymentInput, ExpenseListQuery } from '../types';
+import type {
+  CreateExpenseInput,
+  CreateExpensePaymentInput,
+  ExpenseListQuery,
+  RemoveInput,
+  UpdateExpenseInput,
+  UpdateExpensePaymentInput,
+} from '../types';
 
 export const useExpenses = (query: ExpenseListQuery) =>
   useQuery({
@@ -54,5 +65,78 @@ export const useAddExpensePayment = () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.moneyReports.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.balances.all });
     },
+  });
+};
+
+/** Everything an expense or a payment feeds: lists, accounts, reports, balances and supplier bills. */
+const useRefreshAfterChange = () => {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.receipts.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.moneyReports.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.balances.all });
+  };
+};
+
+export const useUpdateExpense = () => {
+  const refresh = useRefreshAfterChange();
+  return useMutation({
+    mutationFn: ({
+      key,
+      version,
+      input,
+    }: {
+      key: string;
+      version: number;
+      input: UpdateExpenseInput;
+    }) => updateExpense(key, version, input),
+    onSuccess: refresh,
+  });
+};
+
+export const useDeleteExpense = () => {
+  const refresh = useRefreshAfterChange();
+  return useMutation({
+    mutationFn: ({ key, version, input }: { key: string; version: number; input: RemoveInput }) =>
+      deleteExpense(key, version, input),
+    onSuccess: refresh,
+  });
+};
+
+export const useUpdateExpensePayment = () => {
+  const refresh = useRefreshAfterChange();
+  return useMutation({
+    mutationFn: ({
+      key,
+      paymentKey,
+      version,
+      input,
+    }: {
+      key: string;
+      paymentKey: string;
+      version: number;
+      input: UpdateExpensePaymentInput;
+    }) => updateExpensePayment(key, paymentKey, version, input),
+    onSuccess: refresh,
+  });
+};
+
+export const useDeleteExpensePayment = () => {
+  const refresh = useRefreshAfterChange();
+  return useMutation({
+    mutationFn: ({
+      key,
+      paymentKey,
+      version,
+      input,
+    }: {
+      key: string;
+      paymentKey: string;
+      version: number;
+      input: RemoveInput;
+    }) => deleteExpensePayment(key, paymentKey, version, input),
+    onSuccess: refresh,
   });
 };
