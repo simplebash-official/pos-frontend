@@ -136,6 +136,7 @@ export const ExpensesPage = () => {
       kind: 'expense',
       prefill: {
         categoryKey: template.categoryKey,
+        itemDescription: template.itemDescription,
         payeeKey: template.payeeKey,
         amountCents: bill.balanceCents,
         paidFrom: template.paidFrom,
@@ -207,6 +208,11 @@ export const ExpensesPage = () => {
             <Text size="sm" fw={600} lineClamp={1}>
               {row.categoryName}
             </Text>
+            {row.itemDescription && (
+              <Text size="xs" lineClamp={1} title={row.itemDescription}>
+                {row.itemDescription}
+              </Text>
+            )}
             {row.payeeName && (
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {row.payeeName}

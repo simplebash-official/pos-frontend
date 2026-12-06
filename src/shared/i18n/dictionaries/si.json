@@ -4098,5 +4098,9 @@
   "Cash, bank, card or online": "අත්පිට මුදල්, බැංකුව, කාඩ් හෝ Online",
   "Cash paid outside the drawer": "ලාච්චුවෙන් පිටත ගෙවූ අත්පිට මුදල්",
   "Bills paid in cash that did not come from the drawer. No balance is kept.": "ලාච්චුවෙන් ගත්තේ නැති සල්ලිවලින් ගෙවූ බිල්. මේකට ශේෂයක් තියාගන්නේ නැහැ.",
-  "Nothing paid this way in this period.": "මෙම කාලයේ මේ විදිහට කිසිවක් ගෙවා නැත."
+  "Nothing paid this way in this period.": "මෙම කාලයේ මේ විදිහට කිසිවක් ගෙවා නැත.",
+  "What exactly was it spent on?": "හරියටම මොකටද වියදම් කළේ?",
+  "What exactly was it spent on? (optional)": "හරියටම මොකටද වියදම් කළේ? (අනිවාර්ය නෑ)",
+  "e.g. 2 black toners for the counter printer": "උදා. කවුන්ටර් ප්‍රින්ටරයට කළු toner 2ක්",
+  "Please type what the money was spent on.": "සල්ලි වියදම් කළේ මොකටද කියලා ටයිප් කරන්න."
 }

@@ -20,6 +20,8 @@ export interface ExpenseRow {
   categoryKey: string;
   categoryName: string;
   reportGroup: CashReportGroup;
+  /** What the money was spent on; absent on drawer rows and where it was never asked. */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -88,6 +90,8 @@ export interface ExpenseListResponse {
 export interface CreateExpenseInput {
   expenseDate: string;
   categoryKey: string;
+  /** Required unless a supplier payment or stock purchase (`needsItemDescription`). */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -113,6 +117,8 @@ export interface RecurringExpense {
   key: string;
   categoryKey: string;
   categoryName: string;
+  /** What the bill pays for. */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -146,6 +152,7 @@ export interface RecurringBill {
 
 export interface CreateRecurringExpenseInput {
   categoryKey: string;
+  itemDescription?: string;
   payeeKey?: string;
   amountCents: number;
   dueDay: number;
@@ -155,6 +162,8 @@ export interface CreateRecurringExpenseInput {
 }
 
 export interface UpdateRecurringExpenseInput {
+  /** An empty text clears it. */
+  itemDescription?: string;
   amountCents?: number;
   dueDay?: number;
   remindDaysBefore?: number;

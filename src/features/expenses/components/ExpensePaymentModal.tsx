@@ -17,6 +17,7 @@ import {
 } from '../lib/expenseForm';
 import { cashHint, paidFromLabel } from '../lib/expenseView';
 import type { ExpenseRow, LedgerPaidFrom } from '../types';
+import { ExpenseNoteField } from './ExpenseTextFields';
 
 const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 
@@ -91,6 +92,11 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
                 {expense.categoryName}
                 {expense.payeeName ? ` · ${expense.payeeName}` : ''}
               </Text>
+              {expense.itemDescription && (
+                <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
+                  {expense.itemDescription}
+                </Text>
+              )}
               <Group gap="lg">
                 <Text size="sm" c="dimmed">
                   {t('Bill')}: {formatMoney(current.amountCents)}
@@ -172,6 +178,7 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
               onChange={(e) => patch({ referenceNo: e.currentTarget.value })}
               maxLength={60}
             />
+            <ExpenseNoteField value={form.note} onChange={(note) => patch({ note })} />
 
             {error && (
               <Alert

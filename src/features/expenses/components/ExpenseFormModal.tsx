@@ -23,6 +23,8 @@ import {
 } from '../lib/expenseForm';
 import type { LedgerPaidFrom } from '../types';
 import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
+import { needsItemDescription } from '../lib/itemDescription';
+import { ExpenseNoteField, ItemDescriptionField } from './ExpenseTextFields';
 import { NewExpenseCategory } from './NewExpenseCategory';
 
 /** A name typed instead of picked; stands in for a payee in the list until it is saved. */
@@ -32,6 +34,7 @@ const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 /** Starting values for a bill that is about to be paid; all can still be changed. */
 export interface ExpensePrefill {
   categoryKey: string;
+  itemDescription?: string;
   payeeKey?: string;
   amountCents: number;
   paidFrom: ExpensePaidFrom;
@@ -69,6 +72,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
           ...blank,
           date: prefill.date,
           categoryKey: prefill.categoryKey,
+          itemDescription: prefill.itemDescription ?? '',
           payeeKey: prefill.payeeKey ?? null,
           amountCents: prefill.amountCents,
           paidFrom: prefill.paidFrom,
@@ -78,6 +82,8 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
   /** The name of a category being added; `null` while none is. */
   const [newCategory, setNewCategory] = useState<string | null>(null);
   const canCreateCategory = useHasPermission(PERMISSIONS.CASH_CATEGORIES_CREATE);
+
+  const chosenCategory = categories.find((c) => c.key === form.categoryKey);
 
   const patch = (changes: Partial<ExpenseFormState>) => {
     setForm((current) => ({ ...current, ...changes }));
@@ -133,7 +139,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
     event.preventDefault();
     const problem =
       newCategory === null
-        ? validateExpense(form)
+        ? validateExpense(form, chosenCategory)
         : t('Finish adding the new category, or cancel it.');
     if (problem) {
       setError(problem);
@@ -218,7 +224,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
                     : t('No category matches.')
                 }
               />
-              <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
+              <ChosenCategoryEffect category={chosenCategory} />
             </Stack>
           ) : (
             <NewExpenseCategory
@@ -234,6 +240,12 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
               }}
             />
           )}
+
+          <ItemDescriptionField
+            value={form.itemDescription}
+            onChange={(itemDescription) => patch({ itemDescription })}
+            required={needsItemDescription(chosenCategory)}
+          />
 
           <SearchCombobox
             label={t('Paid to (optional)')}
@@ -293,20 +305,13 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({ opened, onCl
             />
           )}
 
-          <SimpleGrid cols={{ base: 1, sm: 2 }}>
-            <TextInput
-              label={t('Bill or receipt number (optional)')}
-              value={form.referenceNo}
-              onChange={(e) => patch({ referenceNo: e.currentTarget.value })}
-              maxLength={60}
-            />
-            <TextInput
-              label={t('Note (optional)')}
-              value={form.note}
-              onChange={(e) => patch({ note: e.currentTarget.value })}
-              maxLength={200}
-            />
-          </SimpleGrid>
+          <TextInput
+            label={t('Bill or receipt number (optional)')}
+            value={form.referenceNo}
+            onChange={(e) => patch({ referenceNo: e.currentTarget.value })}
+            maxLength={60}
+          />
+          <ExpenseNoteField value={form.note} onChange={(note) => patch({ note })} />
 
           {error && (
             <Alert

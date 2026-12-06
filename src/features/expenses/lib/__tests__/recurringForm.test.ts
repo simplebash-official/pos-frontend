@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { fromTemplate, validateRecurring, type RecurringFormState } from '../recurringForm';
 import { billLook, dueText, needsAttention } from '../billView';
-import type { RecurringBill } from '../../types';
+import type { RecurringBill, RecurringExpense } from '../../types';
+import type { CashCategory } from '@/features/billing/types';
+
+const category = (movementType: string, reportGroup: string) =>
+  ({ movementType, reportGroup }) as CashCategory;
+const RENT = category('rent_and_bills', 'operating_expense');
+const PETTY = category('petty_expense', 'operating_expense');
+const SUPPLIER = category('supplier_payment', 'purchases');
 
 const valid: RecurringFormState = {
   categoryKey: 'ccat_x',
+  itemDescription: 'Shop broadband',
   payeeKey: null,
   amountCents: 100,
   dueDay: 5,
@@ -20,6 +28,7 @@ describe('validateRecurring', () => {
 
   it.each([
     [{ categoryKey: null }, 'what this bill is for'],
+    [{ itemDescription: ' ' }, 'what the money was spent on'],
     [{ amountCents: 0 }, 'greater than zero'],
     [{ dueDay: '' as const }, 'between 1 and 31'],
     [{ dueDay: 32 }, 'between 1 and 31'],
@@ -32,10 +41,14 @@ describe('validateRecurring', () => {
 
   it('needs a payee for rent paid from the drawer, and only then', () => {
     const drawer = { ...valid, paidFrom: 'drawer' as const };
-    expect(validateRecurring(drawer, 'rent_and_bills')).toContain('who is being paid');
-    expect(validateRecurring({ ...drawer, payeeKey: 'pye_1' }, 'rent_and_bills')).toBeNull();
-    expect(validateRecurring(drawer, 'petty_expense')).toBeNull();
-    expect(validateRecurring({ ...valid, paidFrom: 'bank' }, 'rent_and_bills')).toBeNull();
+    expect(validateRecurring(drawer, RENT)).toContain('who is being paid');
+    expect(validateRecurring({ ...drawer, payeeKey: 'pye_1' }, RENT)).toBeNull();
+    expect(validateRecurring(drawer, PETTY)).toBeNull();
+    expect(validateRecurring({ ...valid, paidFrom: 'bank' }, RENT)).toBeNull();
+  });
+
+  it('lets a supplier bill be saved without saying what it was spent on', () => {
+    expect(validateRecurring({ ...valid, itemDescription: '' }, SUPPLIER)).toBeNull();
   });
 
   it('starts empty for a new bill and full for an existing one', () => {
@@ -43,6 +56,9 @@ describe('validateRecurring', () => {
     expect(empty.categoryKey).toBeNull();
     expect(empty.dueDay).toBe('');
     expect(empty.paidFrom).toBeNull();
+    expect(empty.itemDescription).toBe('');
+    const saved = fromTemplate({ itemDescription: 'Shop broadband' } as RecurringExpense);
+    expect(saved.itemDescription).toBe('Shop broadband');
   });
 });
 

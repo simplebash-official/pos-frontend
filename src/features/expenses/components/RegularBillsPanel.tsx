@@ -97,6 +97,11 @@ export const RegularBillsPanel = ({
                   <Text fw={600} lineClamp={1}>
                     {template.categoryName}
                   </Text>
+                  {template.itemDescription && (
+                    <Text size="sm" lineClamp={1} title={template.itemDescription}>
+                      {template.itemDescription}
+                    </Text>
+                  )}
                   <Text size="xs" c="dimmed" lineClamp={1}>
                     {template.payeeName ? `${template.payeeName} · ` : ''}
                     {paidFromLabel(template.paidFrom)}

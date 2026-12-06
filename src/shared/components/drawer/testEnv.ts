@@ -29,4 +29,10 @@ export const installDrawerTestEnv = (): void => {
     }
     (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
   }
+  // A growing textarea re-measures when fonts load; jsdom has no font loading at all.
+  if (!('fonts' in document)) {
+    Object.defineProperty(document, 'fonts', {
+      value: { addEventListener: () => undefined, removeEventListener: () => undefined },
+    });
+  }
 };
