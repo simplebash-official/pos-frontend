@@ -99,6 +99,8 @@ export interface CashFlow {
   from: string;
   to: string;
   accounts: AccountCashFlow[];
+  /** Paid out in cash that did not come from the drawer; it belongs to no account. */
+  cashOutsideDrawerCents: number;
 }
 
 export interface PayableBill {

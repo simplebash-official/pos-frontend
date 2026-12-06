@@ -106,6 +106,7 @@ const bill = (over: Partial<RecurringBill>): RecurringBill => ({
 let BILLS: RecurringBill[] = [bill({})];
 const createExpense = { mutateAsync: vi.fn(), isPending: false };
 const addPayment = { mutateAsync: vi.fn(), isPending: false };
+const updateRecurring = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
 let detail: ExpenseDetail | undefined;
 
 vi.mock('@/features/expenses/hooks/useExpenses', () => ({
@@ -139,6 +140,12 @@ vi.mock('@/features/billing/hooks/useCashLookups', () => ({
         movementType: 'rent_and_bills',
       },
       { key: 'ccat_petty_x', name: 'Other', movementType: 'petty_expense' },
+      {
+        key: 'ccat_stock_x',
+        name: 'Phone covers',
+        movementType: 'petty_expense',
+        reportGroup: 'purchases',
+      },
     ],
     isLoading: false,
   }),
@@ -147,7 +154,7 @@ vi.mock('@/features/billing/hooks/useCashLookups', () => ({
 vi.mock('@/features/expenses/hooks/useRecurring', () => ({
   useRecurringBills: () => ({ data: BILLS, isLoading: false }),
   useCreateRecurringExpense: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useUpdateRecurringExpense: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
+  useUpdateRecurringExpense: () => updateRecurring,
 }));
 let currentSession: { key: string; status?: string; closingCashierNameSnapshot?: string } | null =
   null;
@@ -192,6 +199,7 @@ describe('Expenses', () => {
     Element.prototype.scrollIntoView ??= () => undefined;
     createExpense.mutateAsync.mockReset();
     addPayment.mutateAsync.mockReset();
+    updateRecurring.mutateAsync.mockReset();
     detail = undefined;
     BILLS = [bill({})];
     container = document.createElement('div');
@@ -295,16 +303,78 @@ describe('Expenses', () => {
         (o) => (o.textContent ?? '').includes('Electricity')
       );
       await act(async () => option!.click());
+      await typeInto(field('What exactly was it spent on?'), 'October electricity');
       await click('Bank');
       await submit();
 
       expect(createExpense.mutateAsync).toHaveBeenCalledTimes(1);
       expect(createExpense.mutateAsync.mock.calls[0][0]).toMatchObject({
         categoryKey: 'ccat_rent_x',
+        itemDescription: 'October electricity',
         amountCents: 1_200_000,
         paidFrom: 'bank',
       });
       expect(onClose).toHaveBeenCalled();
+    });
+
+    it('asks what it was spent on, and keeps the bill number and note on their own rows', async () => {
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '500');
+      const category = field('What is it for?');
+      await act(async () => category.focus());
+      await act(async () => document.querySelector<HTMLElement>('[role="option"]')!.click());
+      await click('Bank');
+      await submit();
+      expect(text()).toContain('Please type what the money was spent on.');
+      expect(createExpense.mutateAsync).not.toHaveBeenCalled();
+
+      const labels = Array.from(document.querySelectorAll('label'), (l) => l.textContent ?? '');
+      const at = (start: string) => labels.findIndex((l) => l.startsWith(start));
+      expect(at('What is it for?')).toBeLessThan(at('What exactly was it spent on?'));
+      expect(at('What exactly was it spent on?')).toBeLessThan(at('Paid to'));
+      expect(at('Bill or receipt number')).toBeLessThan(at('Note (optional)'));
+      const note = Array.from(document.querySelectorAll('label')).find((l) =>
+        l.textContent?.startsWith('Note (optional)')
+      )!;
+      expect(document.getElementById(note.htmlFor)?.tagName).toBe('TEXTAREA');
+    });
+
+    it('fills the box from the regular bill being paid', async () => {
+      await render(
+        MANAGE,
+        <ExpenseFormModal
+          opened
+          onClose={vi.fn()}
+          prefill={{
+            categoryKey: 'ccat_rent_x',
+            itemDescription: 'Shop floor rent',
+            amountCents: 100,
+            paidFrom: 'bank',
+            date: '2026-10-20',
+          }}
+        />
+      );
+      expect(field('What exactly was it spent on?').value).toBe('Shop floor rent');
+    });
+
+    it('leaves the box optional for a stock purchase', async () => {
+      createExpense.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      await render(
+        MANAGE,
+        <ExpenseFormModal
+          opened
+          onClose={vi.fn()}
+          prefill={{
+            categoryKey: 'ccat_stock_x',
+            amountCents: 100,
+            paidFrom: 'bank',
+            date: '2026-10-20',
+          }}
+        />
+      );
+      expect(text()).toContain('What exactly was it spent on? (optional)');
+      await submit();
+      expect(createExpense.mutateAsync.mock.calls[0][0].itemDescription).toBeUndefined();
     });
 
     it('asks for a due date only on a bill that is not paid yet', async () => {
@@ -314,6 +384,89 @@ describe('Expenses', () => {
       expect(text()).toContain('Pay by (optional)');
       await click('Bank');
       expect(text()).not.toContain('Pay by (optional)');
+    });
+  });
+
+  describe('cash that is not from the drawer', () => {
+    const HINT = 'Cash you were carrying, not taken from the drawer.';
+    const choices = () =>
+      Array.from(document.querySelectorAll<HTMLButtonElement>('[role="group"] button'));
+
+    it('is one of five ways to pay, with nothing chosen for the person', async () => {
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
+      expect(choices().map((b) => b.textContent)).toEqual([
+        'Cash',
+        'Bank',
+        'Card',
+        'Online',
+        'Not paid yet',
+      ]);
+      expect(choices().filter((b) => b.getAttribute('aria-pressed') === 'true')).toEqual([]);
+      expect(text()).not.toContain(HINT);
+    });
+
+    it('explains what choosing it means and saves it', async () => {
+      createExpense.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
+      await typeInto(field('Amount'), '4500');
+      const category = field('What is it for?');
+      await act(async () => category.focus());
+      const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+        (o) => (o.textContent ?? '').includes('Electricity')
+      );
+      await act(async () => option!.click());
+      await typeInto(field('What exactly was it spent on?'), 'Water cans');
+      await click('Cash');
+      const group = document.querySelector('[role="group"]')!;
+      const hint = document.getElementById(group.getAttribute('aria-describedby')!);
+      expect(hint?.textContent).toContain(HINT);
+      await submit();
+      expect(createExpense.mutateAsync.mock.calls[0][0]).toMatchObject({
+        amountCents: 450_000,
+        paidFrom: 'cash',
+      });
+    });
+
+    it('can pay a bill, and says so before it is recorded', async () => {
+      addPayment.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      detail = { expense: ROWS[0], payments: [] };
+      await render(MANAGE, <ExpensePaymentModal expense={ROWS[0]} onClose={vi.fn()} />);
+      await click('Pay everything that is owed');
+      await act(async () => {
+        const select = document.querySelector('input[placeholder="Choose"]') as HTMLInputElement;
+        select.focus();
+        select.click();
+      });
+      const options = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
+      expect(options.map((o) => o.textContent)).toEqual(['Cash', 'Bank', 'Card', 'Online']);
+      await act(async () => options[0].click());
+      expect(text()).toContain(HINT);
+      await submit();
+      expect(addPayment.mutateAsync.mock.calls[0][0]).toMatchObject({
+        input: { paidFrom: 'cash' },
+      });
+    });
+
+    it('can be how a regular bill is usually paid, and pays it that way', async () => {
+      BILLS = [bill({ template: { ...bill({}).template, paidFrom: 'cash' } })];
+      await render(MANAGE, <ExpensesPage />);
+      await click('Regular bills');
+      await click('Pay Rs. 20,000.00');
+      const cash = choices().find((b) => b.textContent === 'Cash');
+      expect(cash?.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('is offered when a regular bill is set up', async () => {
+      await render(MANAGE, <ExpensesPage />);
+      await click('Regular bills');
+      await click('Add Regular Bill');
+      expect(choices().map((b) => b.textContent)).toEqual([
+        'Cash drawer',
+        'Cash',
+        'Bank',
+        'Card',
+        'Online',
+      ]);
     });
   });
 
@@ -435,6 +588,37 @@ describe('Expenses', () => {
       expect(notifications.show).toHaveBeenCalledWith(
         expect.objectContaining({ title: 'Cash Count In Progress', color: 'orange' })
       );
+    });
+
+    it('shows what a bill is for and carries it into the payment', async () => {
+      BILLS = [bill({ template: { ...bill({}).template, itemDescription: 'Shop floor rent' } })];
+      await openBills(MANAGE);
+      expect(text()).toContain('Shop floor rent');
+      await click('Pay Rs. 20,000.00');
+      expect(field('What exactly was it spent on?').value).toBe('Shop floor rent');
+    });
+
+    it('clears a note that was emptied while changing a bill', async () => {
+      const template = { ...bill({}).template, itemDescription: 'Shop floor rent', note: 'old' };
+      BILLS = [bill({ template })];
+      updateRecurring.mutateAsync.mockResolvedValue(template);
+      await openBills(MANAGE);
+      await act(async () =>
+        document.querySelector<HTMLButtonElement>('[aria-label="Change Shop rent"]')!.click()
+      );
+      const note = Array.from(document.querySelectorAll('textarea')).find(
+        (t) => t.value === 'old'
+      )!;
+      await act(async () => {
+        const proto = HTMLTextAreaElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(note, '');
+        note.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await submit();
+      expect(updateRecurring.mutateAsync.mock.calls[0][0].input).toMatchObject({
+        itemDescription: 'Shop floor rent',
+        note: '',
+      });
     });
 
     it('adds a regular bill and rejects a bad due day', async () => {

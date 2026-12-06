@@ -136,6 +136,7 @@ export const ExpensesPage = () => {
       kind: 'expense',
       prefill: {
         categoryKey: template.categoryKey,
+        itemDescription: template.itemDescription,
         payeeKey: template.payeeKey,
         amountCents: bill.balanceCents,
         paidFrom: template.paidFrom,
@@ -207,6 +208,11 @@ export const ExpensesPage = () => {
             <Text size="sm" fw={600} lineClamp={1}>
               {row.categoryName}
             </Text>
+            {row.itemDescription && (
+              <Text size="xs" lineClamp={1} title={row.itemDescription}>
+                {row.itemDescription}
+              </Text>
+            )}
             {row.payeeName && (
               <Text size="xs" c="dimmed" lineClamp={1}>
                 {row.payeeName}
@@ -420,7 +426,7 @@ export const ExpensesPage = () => {
                     data={[
                       { value: 'all', label: t('Any account') },
                       { value: 'drawer', label: t('Cash drawer') },
-                      { value: 'ledger', label: t('Bank, card or online') },
+                      { value: 'ledger', label: t('Cash, bank, card or online') },
                     ]}
                     value={source}
                     onChange={(value) => {

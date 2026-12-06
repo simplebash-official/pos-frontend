@@ -6,6 +6,7 @@ import { DESKTOP_CHECK_INTERVAL_MS, DESKTOP_FIRST_CHECK_MS } from '@/app/pwa/upd
 import { t } from '@/shared/i18n/t';
 import { logger } from '@/shared/logging';
 import { notify } from '@/shared/notify';
+import { cancelRestartFade, fadeOutForRestart } from './restartFade';
 
 export type DesktopUpdateState =
   | { kind: 'idle' }
@@ -141,9 +142,11 @@ export const useDesktopUpdater = () => {
       await logger.flush();
 
       const { relaunch } = await import('@tauri-apps/plugin-process');
+      await fadeOutForRestart();
       await relaunch();
     } catch (err) {
       logger.error('updater', 'install.error', err, { version });
+      cancelRestartFade();
       notify.error({
         title: t('The update could not be installed'),
         message: t('Nothing on this computer was changed. Please try again later.'),

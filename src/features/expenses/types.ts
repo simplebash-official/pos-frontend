@@ -2,7 +2,10 @@ import type { CashMovementType, CashReportGroup, PeriodPayment } from '@/feature
 import type { ReceiptSettlementInput } from '@/features/purchases/types';
 
 /** Where the money for a cost comes from. `drawer` is never entered here; those rows come from cash movements. */
-export type PaidFrom = 'drawer' | 'bank' | 'card' | 'online' | 'unpaid';
+export type PaidFrom = 'drawer' | LedgerPaidFrom | 'unpaid';
+
+/** The ways a payment entered on the Expenses page is made. `cash` did not come from the drawer. */
+export type LedgerPaidFrom = 'cash' | 'bank' | 'card' | 'online';
 
 export type ExpenseStatus = 'unpaid' | 'part_paid' | 'paid';
 
@@ -17,6 +20,8 @@ export interface ExpenseRow {
   categoryKey: string;
   categoryName: string;
   reportGroup: CashReportGroup;
+  /** What the money was spent on; absent on drawer rows and where it was never asked. */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -85,6 +90,8 @@ export interface ExpenseListResponse {
 export interface CreateExpenseInput {
   expenseDate: string;
   categoryKey: string;
+  /** Required unless a supplier payment or stock purchase (`needsItemDescription`). */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -98,7 +105,7 @@ export interface CreateExpenseInput {
 
 export interface CreateExpensePaymentInput {
   amountCents: number;
-  paidFrom: Extract<PaidFrom, 'bank' | 'card' | 'online'>;
+  paidFrom: LedgerPaidFrom;
   paidOn: string;
   referenceNo?: string;
   note?: string;
@@ -110,6 +117,8 @@ export interface RecurringExpense {
   key: string;
   categoryKey: string;
   categoryName: string;
+  /** What the bill pays for. */
+  itemDescription?: string;
   payeeKey?: string;
   payeeName?: string;
   amountCents: number;
@@ -117,7 +126,7 @@ export interface RecurringExpense {
   dueDay: number;
   remindDaysBefore: number;
   /** Where it is usually paid from. */
-  paidFrom: Extract<PaidFrom, 'drawer' | 'bank' | 'card' | 'online'>;
+  paidFrom: Exclude<PaidFrom, 'unpaid'>;
   note?: string;
   active: boolean;
   version: number;
@@ -143,6 +152,7 @@ export interface RecurringBill {
 
 export interface CreateRecurringExpenseInput {
   categoryKey: string;
+  itemDescription?: string;
   payeeKey?: string;
   amountCents: number;
   dueDay: number;
@@ -152,6 +162,8 @@ export interface CreateRecurringExpenseInput {
 }
 
 export interface UpdateRecurringExpenseInput {
+  /** An empty text clears it. */
+  itemDescription?: string;
   amountCents?: number;
   dueDay?: number;
   remindDaysBefore?: number;

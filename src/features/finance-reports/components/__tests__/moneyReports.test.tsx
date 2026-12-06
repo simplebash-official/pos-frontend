@@ -76,6 +76,7 @@ const FLOW: CashFlow = {
     { kind: 'card', inCents: 0, outCents: 0, netCents: 0, lines: [] },
     { kind: 'online', inCents: 0, outCents: 0, netCents: 0, lines: [] },
   ],
+  cashOutsideDrawerCents: 450_000,
 };
 
 const PAYABLES: Payables = {
@@ -213,6 +214,25 @@ describe('Money reports', () => {
     expect(text()).toContain('Cash taken to the bank or safe');
     expect(text()).toContain('Went up by');
     expect(text()).toContain('Nothing moved in this period.');
+  });
+
+  it('shows cash that did not come from the drawer on its own, with no balance', async () => {
+    await render();
+    await click('Where money moved');
+    expect(text()).toContain('Cash paid outside the drawer');
+    expect(text()).toContain('Rs. 4,500.00');
+    expect(text()).not.toContain('Nothing paid this way in this period.');
+  });
+
+  it('says so when nothing was paid in cash outside the drawer', async () => {
+    FLOW.cashOutsideDrawerCents = 0;
+    try {
+      await render();
+      await click('Where money moved');
+      expect(text()).toContain('Nothing paid this way in this period.');
+    } finally {
+      FLOW.cashOutsideDrawerCents = 450_000;
+    }
   });
 
   it('lists what is still to pay, marks the overdue bill, and hides the period picker there', async () => {

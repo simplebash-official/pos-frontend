@@ -1,15 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import {
-  Alert,
-  Button,
-  Group,
-  Modal,
-  NumberInput,
-  SimpleGrid,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import React, { useId, useMemo, useState } from 'react';
+import { Alert, Button, Group, Modal, NumberInput, SimpleGrid, Stack, Text } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
@@ -21,11 +11,19 @@ import { t } from '@/shared/i18n/t';
 import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
 import { getTypeLabel } from '@/features/billing/components/sessions/movement/movementTypes';
 import { useCreateRecurringExpense, useUpdateRecurringExpense } from '../hooks/useRecurring';
-import { paidFromLabel } from '../lib/expenseView';
+import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
 import { fromTemplate, validateRecurring, type RecurringFormState } from '../lib/recurringForm';
+import { needsItemDescription } from '../lib/itemDescription';
+import { ExpenseNoteField, ItemDescriptionField } from './ExpenseTextFields';
 import type { RecurringExpense } from '../types';
 
-const ACCOUNTS: RecurringExpense['paidFrom'][] = ['drawer', 'bank', 'card', 'online'];
+const PAID_FROM_CHOICES: RecurringExpense['paidFrom'][] = [
+  'drawer',
+  'cash',
+  'bank',
+  'card',
+  'online',
+];
 
 export interface RecurringFormModalProps {
   opened: boolean;
@@ -43,6 +41,8 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
   const isMobile = useIsMobile();
   const create = useCreateRecurringExpense();
   const update = useUpdateRecurringExpense();
+  const paidLabelId = useId();
+  const cashHintId = useId();
   const { data: categories = [], isLoading: categoriesLoading } = useCashCategories(
     { forExpenses: true },
     opened
@@ -50,6 +50,8 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
   const { data: payees = [], isLoading: payeesLoading } = usePayees({}, opened);
   const [form, setForm] = useState<RecurringFormState>(() => fromTemplate(editing));
   const [error, setError] = useState<string | null>(null);
+
+  const chosenCategory = categories.find((c) => c.key === form.categoryKey);
 
   const patch = (changes: Partial<RecurringFormState>) => {
     setForm((current) => ({ ...current, ...changes }));
@@ -74,10 +76,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const problem = validateRecurring(
-      form,
-      categories.find((c) => c.key === form.categoryKey)?.movementType
-    );
+    const problem = validateRecurring(form, chosenCategory);
     if (problem) {
       setError(problem);
       return;
@@ -87,14 +86,21 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
       dueDay: form.dueDay as number,
       remindDaysBefore: form.remindDaysBefore as number,
       paidFrom: form.paidFrom as RecurringExpense['paidFrom'],
-      note: form.note.trim() || undefined,
     };
+    const itemDescription = form.itemDescription.trim();
+    const note = form.note.trim();
     try {
       if (editing) {
-        await update.mutateAsync({ key: editing.key, input: schedule });
+        // Sent even when empty, so that emptying a box clears it.
+        await update.mutateAsync({
+          key: editing.key,
+          input: { ...schedule, itemDescription, note },
+        });
       } else {
         await create.mutateAsync({
           ...schedule,
+          itemDescription: itemDescription || undefined,
+          note: note || undefined,
           categoryKey: form.categoryKey as string,
           payeeKey: form.payeeKey ?? undefined,
         });
@@ -138,8 +144,13 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               required
               emptyText={t('No category matches.')}
             />
-            <ChosenCategoryEffect category={categories.find((c) => c.key === form.categoryKey)} />
+            <ChosenCategoryEffect category={chosenCategory} />
           </Stack>
+          <ItemDescriptionField
+            value={form.itemDescription}
+            onChange={(value) => patch({ itemDescription: value })}
+            required={needsItemDescription(chosenCategory)}
+          />
           <SearchCombobox
             label={t('Paid to (optional)')}
             placeholder={t('Type to search')}
@@ -179,20 +190,25 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               styles={isMobile ? { input: { minHeight: 44 } } : undefined}
             />
           </SimpleGrid>
-          <Stack gap="xs">
-            <Text size="sm" fw={500}>
+          <Stack
+            gap="xs"
+            role="group"
+            aria-labelledby={paidLabelId}
+            aria-describedby={form.paidFrom === 'cash' ? cashHintId : undefined}
+          >
+            <Text id={paidLabelId} size="sm" fw={500}>
               {t('Usually paid from')}{' '}
               <Text span c="red">
                 *
               </Text>
             </Text>
-            <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
-              {ACCOUNTS.map((choice) => (
+            <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="xs">
+              {PAID_FROM_CHOICES.map((choice) => (
                 <Button
                   key={choice}
                   type="button"
                   variant={form.paidFrom === choice ? 'filled' : 'default'}
-                  h={isMobile ? 44 : undefined}
+                  {...wrappingChoiceProps(isMobile)}
                   onClick={() => patch({ paidFrom: choice })}
                   aria-pressed={form.paidFrom === choice}
                 >
@@ -200,13 +216,13 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
                 </Button>
               ))}
             </SimpleGrid>
+            {form.paidFrom === 'cash' && (
+              <Text id={cashHintId} size="xs" c="dimmed">
+                {cashHint()}
+              </Text>
+            )}
           </Stack>
-          <TextInput
-            label={t('Note (optional)')}
-            value={form.note}
-            onChange={(e) => patch({ note: e.currentTarget.value })}
-            maxLength={200}
-          />
+          <ExpenseNoteField value={form.note} onChange={(value) => patch({ note: value })} />
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
