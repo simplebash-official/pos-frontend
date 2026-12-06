@@ -161,11 +161,6 @@ let currentSession: { key: string; status?: string; closingCashierNameSnapshot?:
 vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: currentSession }),
 }));
-vi.mock('@/features/attachments/hooks/useAttachments', () => ({
-  useAttachments: () => ({ data: [], isLoading: false }),
-  useAttachmentImage: () => ({ data: 'blob:photo', isLoading: false }),
-  useUploadAttachment: () => ({ mutateAsync: vi.fn(), isPending: false }),
-}));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
 const Harness = ({ permissions, children }: { permissions: string[]; children: ReactNode }) => {
@@ -194,7 +189,6 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
 
 const VIEW = ['expenses:view'];
 const MANAGE = ['expenses:view', 'expenses:manage'];
-const WITH_PHOTOS = [...MANAGE, 'attachments:view', 'attachments:create'];
 
 describe('Expenses', () => {
   let container: HTMLDivElement;
@@ -295,9 +289,11 @@ describe('Expenses', () => {
       await act(async () => (cell!.closest('tr') as HTMLElement).click());
     };
 
-    it('has no receipt button in the rows', async () => {
-      await render(WITH_PHOTOS, <ExpensesPage />);
+    it('has no receipt button in the rows or the panel', async () => {
+      await render(MANAGE, <ExpensesPage />);
       expect(document.querySelector('[aria-label^="Receipts"]')).toBeNull();
+      await openRow('Tea and refreshments');
+      expect(text()).not.toContain('Receipts');
     });
 
     it('opens a side panel with the details and payments of a bill when its row is clicked', async () => {
@@ -316,12 +312,11 @@ describe('Expenses', () => {
           },
         ],
       };
-      await render(WITH_PHOTOS, <ExpensesPage />);
+      await render(MANAGE, <ExpensesPage />);
       await openRow('Internet and phone');
-      expect(text()).toContain('What was spent, how it was paid and its receipts');
+      expect(text()).toContain('What was spent and how it was paid');
       expect(text()).toContain('Paid so far');
       expect(text()).toContain('Rs. 250.00');
-      expect(text()).toContain('No receipt photos yet.');
       expect(button('Pay Bill')).toBeTruthy();
     });
 
@@ -334,19 +329,12 @@ describe('Expenses', () => {
     });
 
     it('shows a drawer cost in the panel without a pay button or payments', async () => {
-      await render(WITH_PHOTOS, <ExpensesPage />);
+      await render(MANAGE, <ExpensesPage />);
       await openRow('Tea and refreshments');
       expect(text()).toContain('Corner shop');
       expect(text()).toContain('Cash drawer');
       expect(text()).not.toContain('Paid so far');
       expect(button('Pay Bill')).toBeUndefined();
-    });
-
-    it('hides the receipts card from people who may not see photos', async () => {
-      await render(MANAGE, <ExpensesPage />);
-      await openRow('Tea and refreshments');
-      expect(text()).toContain('Corner shop');
-      expect(text()).not.toContain('No receipt photos yet.');
     });
 
     it('gives people who may only view no pay button in the panel', async () => {

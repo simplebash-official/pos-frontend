@@ -18,8 +18,6 @@ import {
   InfoRow,
   RichDrawer,
 } from '@/shared/components/drawer';
-import { ReceiptPhotosPanel } from '@/features/attachments/components/ReceiptPhotosPanel';
-import { useReceiptAccess } from '@/features/attachments/hooks/useReceiptAccess';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
@@ -45,8 +43,6 @@ interface BodyProps {
 
 /** Everything about one expense: what it was for, how it was paid, the payments so far and its receipt photos. */
 const ExpenseBody: React.FC<BodyProps> = ({ current, payments }) => {
-  const ownerKind = current.source === 'drawer' ? 'cash_movement' : 'expense';
-  const { canView, canAdd } = useReceiptAccess(ownerKind);
   const look = statusLook(current);
 
   return (
@@ -131,17 +127,6 @@ const ExpenseBody: React.FC<BodyProps> = ({ current, payments }) => {
           </Stack>
         </DrawerCard>
       )}
-
-      {canView && (
-        <DrawerCard label={t('Receipts')} icon={<IconReceipt size={14} />}>
-          <ReceiptPhotosPanel
-            ownerKind={ownerKind}
-            ownerKey={current.key}
-            emptyText={t('No receipt photos yet.')}
-            canAdd={canAdd}
-          />
-        </DrawerCard>
-      )}
     </Stack>
   );
 };
@@ -169,7 +154,7 @@ export const ExpenseDetailDrawer: React.FC<ExpenseDetailDrawerProps> = ({
       title={{
         icon: <IconReceipt size={20} />,
         text: t('Expense'),
-        subtitle: t('What was spent, how it was paid and its receipts'),
+        subtitle: t('What was spent and how it was paid'),
       }}
       footer={(row) => (
         <DrawerFooter>

@@ -18,8 +18,8 @@ installDrawerTestEnv();
 
 const PHOTO: Attachment = {
   key: 'att_1',
-  ownerKind: 'expense',
-  ownerKey: 'exp_1',
+  ownerKind: 'income',
+  ownerKey: 'inc_1',
   fileName: 'receipt.jpg',
   contentType: 'image/jpeg',
   sizeBytes: 1000,
@@ -85,7 +85,7 @@ describe('Receipt photos', () => {
     await act(async () => {
       root.render(
         <Harness permissions={permissions}>
-          <ReceiptsAction ownerKind="expense" ownerKey="exp_1" number="EXP-000001" />
+          <ReceiptsAction ownerKind="income" ownerKey="inc_1" number="INC-000001" />
         </Harness>
       );
     });
@@ -93,7 +93,7 @@ describe('Receipt photos', () => {
   const text = () => document.body.textContent ?? '';
   const open = async () =>
     act(async () =>
-      (document.querySelector('[aria-label="Receipts EXP-000001"]') as HTMLElement).click()
+      (document.querySelector('[aria-label="Receipts INC-000001"]') as HTMLElement).click()
     );
   const pick = async () => {
     const input = document.body.querySelector('input[type="file"]') as HTMLInputElement;
@@ -108,11 +108,11 @@ describe('Receipt photos', () => {
 
   it('is hidden from people who may not see photos', async () => {
     await render([]);
-    expect(document.querySelector('[aria-label="Receipts EXP-000001"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Receipts INC-000001"]')).toBeNull();
   });
 
   it('says there are no photos, and offers to add one only to people who may attach to this record', async () => {
-    await render([...ATTACH, 'expenses:manage']);
+    await render([...ATTACH, 'income:manage']);
     await open();
     expect(text()).toContain('No receipt photos yet.');
     expect(text()).toContain('Add photo');
@@ -135,7 +135,7 @@ describe('Receipt photos', () => {
   });
 
   it('sends a shrunk photo, and says so when the photo cannot be used', async () => {
-    await render([...ATTACH, 'expenses:manage']);
+    await render([...ATTACH, 'income:manage']);
     await open();
 
     shrink.mockResolvedValueOnce(null);
@@ -147,8 +147,8 @@ describe('Receipt photos', () => {
     upload.mutateAsync.mockResolvedValue(PHOTO);
     await pick();
     expect(upload.mutateAsync).toHaveBeenCalledWith({
-      ownerKind: 'expense',
-      ownerKey: 'exp_1',
+      ownerKind: 'income',
+      ownerKey: 'inc_1',
       fileName: 'shot.png',
       contentType: 'image/jpeg',
       dataBase64: '/9j/',
