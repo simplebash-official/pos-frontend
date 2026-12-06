@@ -1353,6 +1353,8 @@
   "since": "ඉඳන්",
   "Small daily spends such as tea, fuel or stationery.": "තේ වලට, තෙල් වලට, පොත්පත් කොළ වලට වගේ එදිනෙදා යන පොඩි වියදම්.",
   "Small expense": "පොඩි වියදමක්",
+  "Shop supplies": "කඩේ පරිභෝජන භාණ්ඩ",
+  "Things the shop uses up, such as printer cartridges, paper, ink or packing items.": "ප්‍රින්ටර් කාට්රිජ්, කඩදාසි, තීන්ත, ඇසුරුම් භාණ්ඩ වගේ කඩේ පාවිච්චි කරලා ඉවර වෙන දේවල්.",
   "Spent": "වියදම් කළ",
   "Spent each month": "මසකට වියදම් කළ",
   "Spent in this period": "මෙම කාලයේ වියදම් කළ",
@@ -4102,5 +4104,10 @@
   "What exactly was it spent on?": "හරියටම මොකටද වියදම් කළේ?",
   "What exactly was it spent on? (optional)": "හරියටම මොකටද වියදම් කළේ? (අනිවාර්ය නෑ)",
   "e.g. 2 black toners for the counter printer": "උදා. කවුන්ටර් ප්‍රින්ටරයට කළු toner 2ක්",
-  "Please type what the money was spent on.": "සල්ලි වියදම් කළේ මොකටද කියලා ටයිප් කරන්න."
+  "Please type what the money was spent on.": "සල්ලි වියදම් කළේ මොකටද කියලා ටයිප් කරන්න.",
+  "Expense": "වියදම",
+  "What was spent and how it was paid": "මොකටද වියදම් කළේ, කොහොමද ගෙව්වේ",
+  "Paid to": "ගෙව්වේ කාටද",
+  "What it was for": "මොකටද",
+  "Reference": "යොමු අංකය"
 }

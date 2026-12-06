@@ -28,7 +28,7 @@ export interface MovementTypePickerProps {
  * Picks what happened in two parts that look different on purpose: a tab strip for the direction
  * (money out, money in, move cash, other) and, under it, one card per kind with a picture, its
  * name and what it is for. A group with one kind shows that one card. On a computer the number
- * keys 1 to 8 pick a kind too (the cards say so in their tooltip).
+ * keys 1 to 9 pick a kind too (the cards say so in their tooltip).
  */
 export const MovementGroupTabs = ({ value, onChange, canUse }: MovementTypePickerProps) => {
   const isMobile = useIsMobile();

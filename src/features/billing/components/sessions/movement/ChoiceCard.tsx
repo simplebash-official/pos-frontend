@@ -63,6 +63,8 @@ export interface ChoiceCardProps {
   footer?: ReactNode;
   /** Taller on a phone so a finger can hit it. */
   tall: boolean;
+  /** Leave out the corner tick; the blue border and tint still show the chosen card. */
+  hideTick?: boolean;
 }
 
 /** One option of a `ChoiceGroup`. The tick pops in when it is chosen. */
@@ -76,6 +78,7 @@ export const ChoiceCard = ({
   trailing,
   footer,
   tall,
+  hideTick,
 }: ChoiceCardProps) => {
   const { pop, transition } = useMotionPresets();
   const footerId = useId();
@@ -89,7 +92,7 @@ export const ChoiceCard = ({
       disabled={!allowed}
       className="choice-card"
       // A footer lifts the name to the top of the card, beside the tick, so room is kept for it.
-      style={{ minHeight: tall ? 56 : 44, paddingRight: footer ? 28 : undefined }}
+      style={{ minHeight: tall ? 56 : 44, paddingRight: footer && !hideTick ? 28 : undefined }}
       onClick={onSelect}
     >
       {icon && (
@@ -131,7 +134,7 @@ export const ChoiceCard = ({
           color: 'var(--mantine-primary-color-filled)',
         }}
       >
-        {selected && (
+        {selected && !hideTick && (
           <motion.span
             initial={pop.initial}
             animate={pop.animate}

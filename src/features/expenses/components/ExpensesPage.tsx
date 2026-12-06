@@ -42,7 +42,7 @@ import type {
   RecurringBill,
   RecurringExpense,
 } from '../types';
-import { ReceiptsAction } from '@/features/attachments/components/ReceiptsAction';
+import { ExpenseDetailDrawer } from './ExpenseDetailDrawer';
 import { ExpenseFormModal, type ExpensePrefill } from './ExpenseFormModal';
 import { ExpensePaymentModal } from './ExpensePaymentModal';
 import { RecurringFormModal } from './RecurringFormModal';
@@ -96,6 +96,7 @@ export const ExpensesPage = () => {
 
   const [formOpen, setFormOpen] = useState(false);
   const [paying, setPaying] = useState<ExpenseRow | null>(null);
+  const [viewing, setViewing] = useState<ExpenseRow | null>(null);
   const [recurringForm, setRecurringForm] = useState<{ editing?: RecurringExpense } | null>(null);
   const [cashPrefill, setCashPrefill] = useState<CashMovementPrefill | null>(null);
   const [expensePrefill, setExpensePrefill] = useState<ExpensePrefill | null>(null);
@@ -270,11 +271,6 @@ export const ExpensesPage = () => {
         align: 'right',
         render: (row) => (
           <Group gap={6} justify="flex-end" wrap="nowrap" onClick={(e) => e.stopPropagation()}>
-            <ReceiptsAction
-              ownerKind={row.source === 'drawer' ? 'cash_movement' : 'expense'}
-              ownerKey={row.key}
-              number={row.number}
-            />
             {canManage && canPay(row) && (
               <ActionIcon
                 variant="light"
@@ -446,9 +442,7 @@ export const ExpensesPage = () => {
                   loading={isLoading}
                   emptyText={t('No expenses found.')}
                   selectable={false}
-                  onRowClick={(row) => {
-                    if (canManage && canPay(row)) setPaying(row);
-                  }}
+                  onRowClick={setViewing}
                   clientPagination={false}
                   page={page}
                   pageSize={pageSize}
@@ -487,6 +481,13 @@ export const ExpensesPage = () => {
           onClose={() => setCashPrefill(null)}
         />
       )}
+      <ExpenseDetailDrawer
+        expense={viewing}
+        onClose={() => setViewing(null)}
+        onPay={setPaying}
+        canManage={canManage}
+        closeOnEscape={paying === null}
+      />
       <ExpensePaymentModal expense={paying} onClose={() => setPaying(null)} />
     </>
   );

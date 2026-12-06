@@ -244,7 +244,7 @@ describe('CashMovementModal', () => {
     await act(async () => {
       first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     });
-    expect(button('Rent and bills')?.getAttribute('aria-checked')).toBe('true');
+    expect(button('Shop supplies')?.getAttribute('aria-checked')).toBe('true');
     expect(button('Small expense')?.getAttribute('aria-checked')).toBe('false');
   }, 15_000);
 
@@ -370,6 +370,28 @@ describe('CashMovementModal', () => {
     });
     expect(text()).toContain('CSH-000001');
     expect(text()).toContain('Print voucher');
+  }, 15_000);
+
+  it('records shop supplies like a small expense, under its own kind', async () => {
+    createMovement.mutateAsync.mockResolvedValue({
+      movementNumber: 'CSH-000003',
+      movementType: 'shop_supplies',
+      amountCents: 250_000,
+      recordedByNameSnapshot: 'T',
+    } as CashMovement);
+
+    await render(CASHIER);
+    expect(button('Shop supplies')?.disabled).toBe(false);
+    await click('Shop supplies');
+    await typeInto(amountField(), '2500');
+    await click('Tea and refreshments');
+    await submit();
+
+    expect(createMovement.mutateAsync.mock.calls[0][0]).toMatchObject({
+      movementType: 'shop_supplies',
+      amountCents: 250_000,
+      categoryKey: 'ccat_tea',
+    });
   }, 15_000);
 
   it('tells the person a typed name is kept for next time, and only then', async () => {

@@ -10,6 +10,7 @@ import {
   IconCup,
   IconHome2,
   IconLockOpen,
+  IconPrinter,
   IconTruckDelivery,
   IconUsers,
   IconWallet,
@@ -25,6 +26,7 @@ export const MOVEMENT_GROUPS: ReadonlyArray<{ id: MovementGroupId; types: CashMo
     id: 'out',
     types: [
       'petty_expense',
+      'shop_supplies',
       'rent_and_bills',
       'staff_payment',
       'supplier_payment',
@@ -36,7 +38,7 @@ export const MOVEMENT_GROUPS: ReadonlyArray<{ id: MovementGroupId; types: CashMo
   { id: 'other', types: ['no_sale'] },
 ];
 
-/** Every type in picker order, so number keys 1 to 8 map onto it. */
+/** Every type in picker order, so number keys 1 to 9 map onto it. */
 export const MOVEMENT_TYPES_IN_ORDER: CashMovementType[] = MOVEMENT_GROUPS.flatMap((g) => g.types);
 
 /**
@@ -46,6 +48,7 @@ export const MOVEMENT_TYPES_IN_ORDER: CashMovementType[] = MOVEMENT_GROUPS.flatM
  */
 export const CASHIER_CATEGORY_TYPES: ReadonlySet<CashMovementType> = new Set([
   'petty_expense',
+  'shop_supplies',
   'add_cash',
   'cash_drop',
   'no_sale',
@@ -84,6 +87,8 @@ export const getTypeLabel = (type: CashMovementType): string => {
   switch (type) {
     case 'petty_expense':
       return t('Small expense');
+    case 'shop_supplies':
+      return t('Shop supplies');
     case 'rent_and_bills':
       return t('Rent and bills');
     case 'staff_payment':
@@ -106,6 +111,8 @@ export const getTypeHint = (type: CashMovementType): string => {
   switch (type) {
     case 'petty_expense':
       return t('Small daily spends such as tea, fuel or stationery.');
+    case 'shop_supplies':
+      return t('Things the shop uses up, such as printer cartridges, paper, ink or packing items.');
     case 'rent_and_bills':
       return t('Shop rent, electricity, water, licences and other regular bills.');
     case 'staff_payment':
@@ -158,6 +165,8 @@ export const getTypeIcon = (type: CashMovementType): ReactNode => {
   switch (type) {
     case 'petty_expense':
       return <IconCup size={20} />;
+    case 'shop_supplies':
+      return <IconPrinter size={20} />;
     case 'rent_and_bills':
       return <IconHome2 size={20} />;
     case 'staff_payment':

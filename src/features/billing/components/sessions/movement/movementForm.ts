@@ -107,6 +107,7 @@ export const toInput = (
   };
   switch (form.type) {
     case 'petty_expense':
+    case 'shop_supplies':
       input.payeeKey = form.payeeKey ?? undefined;
       input.payeeName = form.payeeKey ? undefined : text(form.payeeName);
       input.referenceNo = text(form.referenceNo);
