@@ -20,7 +20,7 @@ import {
 } from '@tabler/icons-react';
 import { ReceiptPhotosModal } from '@/features/attachments/components/ReceiptPhotosModal';
 import { PERMISSIONS } from '@/constants/permissions';
-import { ROUTES } from '@/constants/routes';
+import { jobLink } from '@/features/jobs/lib/jobsView';
 import {
   DrawerAfter,
   DrawerCard,
@@ -213,6 +213,7 @@ export const ClaimDetailDrawer = ({
             );
           }
           const c = loaded.claim;
+          const { reworkRepairKey, reworkPrintJobKey } = c;
           const look = claimStatusLook(c.status);
           const checks =
             c.conditions && c.conditions.length > 0 ? c.conditions : tickedChecks(c.voidChecks);
@@ -443,37 +444,32 @@ export const ClaimDetailDrawer = ({
                           {t('Given with a credit note')}
                         </InfoRow>
                       )}
-                      {c.reworkRepairKey !== undefined && c.reworkRepairNumber !== undefined && (
+                      {reworkRepairKey !== undefined && c.reworkRepairNumber !== undefined && (
                         <InfoRow icon={<IconTool size={14} />} label={t('Rework job')} mono>
                           <Anchor
                             component="button"
                             type="button"
                             size="sm"
                             ff="monospace"
-                            onClick={() =>
-                              navigate(`${ROUTES.REPAIRS}?jobKey=${c.reworkRepairKey}`)
-                            }
+                            onClick={() => navigate(jobLink(reworkRepairKey))}
                           >
                             {c.reworkRepairNumber}
                           </Anchor>
                         </InfoRow>
                       )}
-                      {c.reworkPrintJobKey !== undefined &&
-                        c.reworkPrintJobNumber !== undefined && (
-                          <InfoRow icon={<IconPrinter size={14} />} label={t('Rework job')} mono>
-                            <Anchor
-                              component="button"
-                              type="button"
-                              size="sm"
-                              ff="monospace"
-                              onClick={() =>
-                                navigate(`${ROUTES.PRINT_JOBS}?jobKey=${c.reworkPrintJobKey}`)
-                              }
-                            >
-                              {c.reworkPrintJobNumber}
-                            </Anchor>
-                          </InfoRow>
-                        )}
+                      {reworkPrintJobKey !== undefined && c.reworkPrintJobNumber !== undefined && (
+                        <InfoRow icon={<IconPrinter size={14} />} label={t('Rework job')} mono>
+                          <Anchor
+                            component="button"
+                            type="button"
+                            size="sm"
+                            ff="monospace"
+                            onClick={() => navigate(jobLink(reworkPrintJobKey))}
+                          >
+                            {c.reworkPrintJobNumber}
+                          </Anchor>
+                        </InfoRow>
+                      )}
                       {c.paidPrintJobNumber !== undefined && (
                         <InfoRow icon={<IconPrinter size={14} />} label={t('Paid print job')} mono>
                           {c.paidPrintJobNumber}

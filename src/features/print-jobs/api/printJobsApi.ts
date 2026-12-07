@@ -90,7 +90,7 @@ export interface FetchPrintJobsParams {
 }
 
 // One page (backend's 200 max), used for a filtered/searched request —
-// called by `useBackendFilteredList` (`PrintJobList.tsx`) with `search`/
+// called by the Jobs list and billing with `search`/
 // `status`/`datePreset`, where the top-200 matches are what's wanted, not
 // every job.
 export const fetchPrintJobs = async (params?: FetchPrintJobsParams): Promise<PrintJob[]> => {
@@ -122,12 +122,6 @@ const fetchEveryPage = async (filter: { customerKey?: string }): Promise<PrintJo
   }
   return printJobs.map(toPrintJob);
 };
-
-/**
- * Every print job — for the unfiltered `PrintJobList` default view, which must not silently
- * truncate a shop's job history once it grows past one page.
- */
-export const fetchAllPrintJobs = (): Promise<PrintJob[]> => fetchEveryPage({});
 
 /** Every print job of one customer. */
 export const fetchCustomerPrintJobs = (customerKey: string): Promise<PrintJob[]> =>

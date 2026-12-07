@@ -354,6 +354,7 @@ export const BillingCounter = () => {
         // The job moved to another customer since it was read: read it again so the card asks.
         void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
         void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
       }
       const isNotFound = apiErr?.statusCode === 404;
       notify.error({

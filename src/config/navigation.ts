@@ -16,7 +16,6 @@ import {
   IconLayoutGrid,
   IconMessage2Dollar,
   IconPackage,
-  IconPrinter,
   IconReportMoney,
   IconSettings,
   IconShieldCheck,
@@ -104,16 +103,10 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     color: 'teal',
     items: [
       {
-        label: 'Repair Jobs',
+        label: 'Jobs',
         icon: IconHammer,
-        to: ROUTES.REPAIRS,
+        to: ROUTES.JOBS,
         color: 'orange',
-      },
-      {
-        label: 'Print Jobs',
-        icon: IconPrinter,
-        to: ROUTES.PRINT_JOBS,
-        color: 'teal',
       },
       {
         label: 'Warranties',

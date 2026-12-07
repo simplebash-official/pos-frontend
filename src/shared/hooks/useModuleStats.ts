@@ -21,8 +21,9 @@ export interface ModuleStatsResult<T> {
 export function useModuleStats<T>(
   module:
     | 'billing'
-    | 'repairs'
-    | 'printJobs'
+    | 'jobs'
+    | 'jobsRepair'
+    | 'jobsPrint'
     | 'inventory'
     | 'suppliers'
     | 'customers'

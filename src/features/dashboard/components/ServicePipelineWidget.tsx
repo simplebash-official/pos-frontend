@@ -14,7 +14,8 @@ import {
 import { IconHammer, IconPrinter, IconArrowRight } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { PipelineStageCount } from '../types';
-import { ROUTES } from '@/constants/routes';
+import { isJobStage, jobsLink } from '@/features/jobs/lib/jobsView';
+import type { JobKind } from '@/features/jobs/types';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { sumPipelineStages } from '@/shared/calculations';
 
@@ -22,6 +23,10 @@ export interface ServicePipelineWidgetProps {
   repairPipeline: PipelineStageCount[];
   printPipeline: PipelineStageCount[];
 }
+
+/** The Jobs screen at this pipeline stage; a stage the Jobs screen has no filter for shows the kind. */
+const stageLink = (kind: JobKind, stage: string): string =>
+  jobsLink({ kind, stage: isJobStage(stage) ? stage : undefined });
 
 export const ServicePipelineWidget = ({
   repairPipeline,
@@ -65,7 +70,7 @@ export const ServicePipelineWidget = ({
               variant="subtle"
               color="blue"
               rightSection={<IconArrowRight size={14} />}
-              onClick={() => navigate(ROUTES.REPAIRS)}
+              onClick={() => navigate(jobsLink({ kind: 'repair' }))}
             >
               {t('Open Board')}
             </Button>
@@ -93,7 +98,7 @@ export const ServicePipelineWidget = ({
                   style={{
                     borderColor: 'var(--border)',
                   }}
-                  onClick={() => navigate(ROUTES.REPAIRS)}
+                  onClick={() => navigate(stageLink('repair', stage.stage))}
                 >
                   <Stack gap="xs" justify="space-between" h="100%">
                     {/* Fixed Height Title Area */}
@@ -158,7 +163,7 @@ export const ServicePipelineWidget = ({
               variant="subtle"
               color="blue"
               rightSection={<IconArrowRight size={14} />}
-              onClick={() => navigate(ROUTES.PRINT_JOBS)}
+              onClick={() => navigate(jobsLink({ kind: 'print' }))}
             >
               {t('View Queue')}
             </Button>
@@ -181,7 +186,7 @@ export const ServicePipelineWidget = ({
                   style={{
                     borderColor: 'var(--border)',
                   }}
-                  onClick={() => navigate(ROUTES.PRINT_JOBS)}
+                  onClick={() => navigate(stageLink('print', stage.stage))}
                 >
                   <Stack gap="xs" justify="space-between" h="100%">
                     {/* Fixed Height Title Area */}

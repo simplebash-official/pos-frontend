@@ -1,0 +1,189 @@
+/**
+ * @vitest-environment jsdom
+ * @jest-environment jsdom
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, useState, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MantineProvider } from '@mantine/core';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
+import type { RepairJob } from '@/features/repairs/types';
+import * as repairsApi from '@/features/repairs/api/repairsApi';
+import * as jobsApi from '../../api/jobsApi';
+import { JobsPage } from '../JobsPage';
+
+installDrawerTestEnv();
+
+vi.mock('../../api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));
+vi.mock('@/features/repairs/api/repairsApi', () => ({ fetchRepairJob: vi.fn() }));
+vi.mock('@/features/print-jobs/api/printJobsApi', () => ({ fetchPrintJob: vi.fn() }));
+vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
+vi.mock('@/shared/hooks/useModuleStats', () => ({
+  useModuleStats: () => ({
+    data: {
+      todayJobCount: 2,
+      todayRevenueCents: 0,
+      openJobCount: 5,
+      overdueJobCount: 1,
+      readyJobCount: 3,
+    },
+    isLoading: false,
+    isStale: false,
+    staleAsOf: null,
+  }),
+}));
+
+const fetchJobs = vi.mocked(jobsApi.fetchJobs);
+const fetchRepairJob = vi.mocked(repairsApi.fetchRepairJob);
+
+const JOB: RepairJob = {
+  id: 'rep_1',
+  ticketNumber: 'REP-000001',
+  customerKey: 'cus_nimal',
+  customerName: 'Nimal Perera',
+  customerPhone: '0771234567',
+  deviceModel: 'Galaxy A55',
+  issueDescription: 'Cracked screen',
+  status: 'received',
+  kind: { kind: 'standard' },
+  items: [],
+  priceCents: 0,
+  costCents: 0,
+  createdAt: '2026-11-03T05:00:00Z',
+};
+const PAGE = { jobs: [{ kind: 'repair' as const, job: JOB }], total: 1, page: 1, totalPages: 1 };
+const EMPTY = { jobs: [], total: 0, page: 1, totalPages: 0 };
+
+const LocationProbe = () => {
+  const location = useLocation();
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
+};
+
+const Harness = ({
+  permissions,
+  entry,
+  children,
+}: {
+  permissions: string[];
+  entry: string;
+  children: ReactNode;
+}) => {
+  const [store] = useState(() =>
+    configureStore({
+      reducer: {
+        auth: () => ({
+          user: { id: 'u1', name: 'T', username: 't', role: 'staff', permissions },
+        }),
+        settings: () => ({ printSettings: { receiptPaper: '80mm' } }),
+      },
+    })
+  );
+  const [client] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  );
+  return (
+    <Provider store={store}>
+      <QueryClientProvider client={client}>
+        <MantineProvider>
+          <LayoutTierProvider>
+            <MemoryRouter initialEntries={[entry]}>
+              {children}
+              <LocationProbe />
+            </MemoryRouter>
+          </LayoutTierProvider>
+        </MantineProvider>
+      </QueryClientProvider>
+    </Provider>
+  );
+};
+
+const button = (text: string) =>
+  [...document.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(text));
+const where = () => document.querySelector('[data-testid="location"]')?.textContent;
+
+describe('the Jobs screen', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    fetchJobs.mockReset();
+    fetchJobs.mockResolvedValue(PAGE);
+    fetchRepairJob.mockReset();
+    fetchRepairJob.mockResolvedValue(JOB);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  const render = async (entry = '/jobs', permissions = ['repairs:write', 'print_jobs:write']) => {
+    await act(async () => {
+      root.render(
+        <Harness permissions={permissions} entry={entry}>
+          <JobsPage />
+        </Harness>
+      );
+    });
+  };
+
+  it('starts on the open jobs of every kind', async () => {
+    await render();
+    await vi.waitFor(() => expect(document.body.textContent).toContain('REP-000001'));
+    expect(fetchJobs).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: null, stage: 'open', page: 1, pageSize: 25 })
+    );
+  });
+
+  it('puts a chosen stage and kind in the address and asks the server for them', async () => {
+    await render();
+    await vi.waitFor(() => expect(button('Overdue')).toBeDefined());
+    await act(async () => button('Overdue')?.click());
+    expect(where()).toBe('/jobs?stage=overdue');
+    await vi.waitFor(() =>
+      expect(fetchJobs).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'overdue' }))
+    );
+
+    const repairs = [...document.querySelectorAll('label')].find(
+      (label) => label.textContent?.trim() === 'Repairs'
+    );
+    await act(async () => repairs?.click());
+    expect(where()).toBe('/jobs?kind=repair&stage=overdue');
+  });
+
+  it('says nothing matches, and clears the filters, when a search finds no job', async () => {
+    fetchJobs.mockResolvedValue(EMPTY);
+    await render('/jobs?stage=all&q=zzz');
+    await vi.waitFor(() => expect(document.body.textContent).toContain('No jobs match'));
+    await act(async () => button('Clear filters')?.click());
+    expect(where()).toBe('/jobs');
+  });
+
+  it('opens the panel of the job a link names, then drops the parameter', async () => {
+    await render('/jobs?jobKey=rep_1');
+    await vi.waitFor(() => expect(fetchRepairJob).toHaveBeenCalledWith('rep_1'));
+    expect(where()).toBe('/jobs');
+  });
+
+  it('drops an address parameter it cannot read', async () => {
+    await render('/jobs?stage=nope');
+    await vi.waitFor(() => expect(where()).toBe('/jobs'));
+  });
+
+  it('offers new jobs only for the kinds the person may take in', async () => {
+    await render('/jobs', ['repairs:write', 'print_jobs:write']);
+    expect(button('New job')).toBeDefined();
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render('/jobs', ['print_jobs:write']);
+    expect(button('New print job')).toBeDefined();
+    expect(button('New repair')).toBeUndefined();
+  });
+});
