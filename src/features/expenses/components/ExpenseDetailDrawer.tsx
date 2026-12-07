@@ -1,19 +1,22 @@
 import React from 'react';
-import { Button, Stack } from '@mantine/core';
+import { ActionIcon, Button, Group, Stack, Text, Tooltip } from '@mantine/core';
 import {
   IconCalendarTime,
   IconCash,
   IconCoin,
   IconFileText,
   IconNote,
+  IconPencil,
   IconReceipt,
   IconTag,
+  IconTrash,
   IconUser,
   IconWallet,
 } from '@tabler/icons-react';
 import {
   DrawerCard,
   DrawerFooter,
+  FooterDelete,
   DrawerHero,
   InfoRow,
   RichDrawer,
@@ -21,6 +24,9 @@ import {
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
+import { PERMISSIONS } from '@/constants/permissions';
+import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useExpenseDetail } from '../hooks/useExpenses';
 import { canPay, paidFromLabel, statusLook } from '../lib/expenseView';
 import type { ExpensePayment, ExpenseRow } from '../types';
@@ -30,6 +36,12 @@ export interface ExpenseDetailDrawerProps {
   expense: ExpenseRow | null;
   onClose: () => void;
   onPay: (expense: ExpenseRow) => void;
+  onEdit: (expense: ExpenseRow) => void;
+  onDelete: (expense: ExpenseRow) => void;
+  onEditPayment: (expense: ExpenseRow, payment: ExpensePayment) => void;
+  onDeletePayment: (expense: ExpenseRow, payment: ExpensePayment) => void;
+  /** Reverses the cash movement behind a drawer row. */
+  onReverse: (expense: ExpenseRow) => void;
   canManage: boolean;
   /** Pass `false` while the payment window is up, so Escape closes only that window. */
   closeOnEscape: boolean;
@@ -39,11 +51,26 @@ interface BodyProps {
   /** The expense as freshly loaded, so a payment made a moment ago counts. */
   current: ExpenseRow;
   payments: ExpensePayment[] | undefined;
+  /** Payments that paid supplier bills; they cannot be deleted or have their amount changed. */
+  settledKeys: string[];
+  /** Present when the person may change payments. */
+  onEditPayment?: (payment: ExpensePayment) => void;
+  onDeletePayment?: (payment: ExpensePayment) => void;
 }
 
+const SETTLED_REASON = 'This payment paid supplier bills, so it cannot be deleted.';
+
 /** Everything about one expense: what it was for, how it was paid, the payments so far and its receipt photos. */
-const ExpenseBody: React.FC<BodyProps> = ({ current, payments }) => {
+const ExpenseBody: React.FC<BodyProps> = ({
+  current,
+  payments,
+  settledKeys,
+  onEditPayment,
+  onDeletePayment,
+}) => {
   const look = statusLook(current);
+  const isMobile = useIsMobile();
+  const iconSize = isMobile ? 44 : 28;
 
   return (
     <Stack gap="md">
@@ -121,7 +148,43 @@ const ExpenseBody: React.FC<BodyProps> = ({ current, payments }) => {
                 icon={<IconCash size={16} />}
                 label={`${formatDate(p.paidOn)} · ${paidFromLabel(p.paidFrom)}`}
               >
-                {formatMoney(p.amountCents)}
+                <Group gap={4} wrap="nowrap" justify="flex-end">
+                  <Text size="sm" fw={600} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {formatMoney(p.amountCents)}
+                  </Text>
+                  {onEditPayment !== undefined && (
+                    <ActionIcon
+                      variant="subtle"
+                      size={iconSize}
+                      aria-label={`${t('Edit payment')} ${formatDate(p.paidOn)}`}
+                      onClick={() => onEditPayment(p)}
+                      data-log-id="expenses.edit-payment"
+                    >
+                      <IconPencil size={16} />
+                    </ActionIcon>
+                  )}
+                  {onDeletePayment !== undefined && (
+                    <Tooltip
+                      label={t(SETTLED_REASON)}
+                      disabled={!settledKeys.includes(p.key)}
+                      events={{ hover: true, focus: true, touch: true }}
+                    >
+                      <span>
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          size={iconSize}
+                          disabled={settledKeys.includes(p.key)}
+                          aria-label={`${t('Delete payment')} ${formatDate(p.paidOn)}`}
+                          onClick={() => onDeletePayment(p)}
+                          data-log-id="expenses.delete-payment"
+                        >
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </span>
+                    </Tooltip>
+                  )}
+                </Group>
               </InfoRow>
             ))}
           </Stack>
@@ -135,9 +198,17 @@ export const ExpenseDetailDrawer: React.FC<ExpenseDetailDrawerProps> = ({
   expense,
   onClose,
   onPay,
+  onEdit,
+  onDelete,
+  onEditPayment,
+  onDeletePayment,
+  onReverse,
   canManage,
   closeOnEscape,
 }) => {
+  const isMobile = useIsMobile();
+  const canReverse = useHasPermission(PERMISSIONS.CASH_MOVEMENTS_REVERSE);
+  const buttonHeight = isMobile ? 44 : undefined;
   // Drawer rows are cash movements: they have no payments, only the row itself.
   const { data: detail } = useExpenseDetail(
     expense !== null && expense.source === 'ledger' ? expense.key : null
@@ -157,19 +228,60 @@ export const ExpenseDetailDrawer: React.FC<ExpenseDetailDrawerProps> = ({
         subtitle: t('What was spent and how it was paid'),
       }}
       footer={(row) => (
-        <DrawerFooter>
-          <Button variant="default" size="sm" onClick={onClose}>
+        <DrawerFooter
+          start={
+            canManage && row.source === 'ledger' ? (
+              <FooterDelete
+                label={t('Delete')}
+                hint={t('Delete this expense and its payments')}
+                onClick={() => onDelete(row)}
+              />
+            ) : canReverse && row.source === 'drawer' ? (
+              <FooterDelete
+                label={t('Reverse Entry')}
+                hint={t('Reverse this cash movement (needs its shift to be open)')}
+                onClick={() => onReverse(row)}
+              />
+            ) : undefined
+          }
+        >
+          <Button variant="default" size="sm" h={buttonHeight} onClick={onClose}>
             {t('Close')}
           </Button>
+          {canManage && row.source === 'ledger' && (
+            <Button
+              variant="default"
+              size="sm"
+              h={buttonHeight}
+              leftSection={<IconPencil size={16} />}
+              onClick={() => onEdit(row)}
+              data-log-id="expenses.edit"
+            >
+              {t('Edit')}
+            </Button>
+          )}
           {canManage && canPay(row) && (
-            <Button size="sm" onClick={() => onPay(row)} data-log-id="expenses.pay">
+            <Button
+              size="sm"
+              h={buttonHeight}
+              onClick={() => onPay(row)}
+              data-log-id="expenses.pay"
+            >
               {t('Pay Bill')}
             </Button>
           )}
         </DrawerFooter>
       )}
     >
-      {(row) => <ExpenseBody current={row} payments={detail?.payments} />}
+      {(row) => (
+        <ExpenseBody
+          current={row}
+          payments={detail?.payments}
+          settledKeys={detail?.settledPaymentKeys ?? []}
+          onEditPayment={canManage ? (payment) => onEditPayment(row, payment) : undefined}
+          onDeletePayment={canManage ? (payment) => onDeletePayment(row, payment) : undefined}
+        />
+      )}
     </RichDrawer>
   );
 };

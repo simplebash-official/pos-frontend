@@ -39,11 +39,8 @@ const RegisterShiftsPage = lazy(() =>
     default: m.RegisterShiftsPage,
   }))
 );
-const RepairJobList = lazy(() =>
-  import('@/features/repairs/components/RepairJobList').then((m) => ({ default: m.RepairJobList }))
-);
-const PrintJobList = lazy(() =>
-  import('@/features/print-jobs/components/PrintJobList').then((m) => ({ default: m.PrintJobList }))
+const JobsPage = lazy(() =>
+  import('@/features/jobs/components/JobsPage').then((m) => ({ default: m.JobsPage }))
 );
 const ExpensesPage = lazy(() =>
   import('@/features/expenses/components/ExpensesPage').then((m) => ({
@@ -177,10 +174,10 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: ROUTE_PATHS.REPAIRS,
+        path: ROUTE_PATHS.JOBS,
         element: (
           <Suspense fallback={<PageSkeleton />}>
-            <RepairJobList />
+            <JobsPage />
           </Suspense>
         ),
       },
@@ -192,14 +189,6 @@ export const router = createBrowserRouter([
               <WarrantiesPage />
             </Suspense>
           </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.PRINT_JOBS,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <PrintJobList />
-          </Suspense>
         ),
       },
       {

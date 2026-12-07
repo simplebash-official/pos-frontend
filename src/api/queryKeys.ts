@@ -50,6 +50,7 @@ export const queryKeys = {
       payees: (filters?: Record<string, unknown>) =>
         ['billing', 'cash', 'payees', filters] as const,
       settings: () => ['billing', 'cash', 'settings'] as const,
+      movement: (key: string | null) => ['billing', 'cash', 'movement', key] as const,
       periodStatus: (categoryKey: string | null, payeeKey: string | null, period: string | null) =>
         ['billing', 'cash', 'periodStatus', categoryKey, payeeKey, period] as const,
     },
@@ -116,11 +117,16 @@ export const queryKeys = {
     detail: (key: string) => ['warrantyClaims', 'detail', key] as const,
     conditions: () => ['warrantyClaims', 'conditions'] as const,
   },
+  jobs: {
+    all: ['jobs'] as const,
+    list: (filters: Record<string, unknown>) => ['jobs', 'list', filters] as const,
+    detail: (key: string) => ['jobs', 'detail', key] as const,
+    stats: (kind: string | null) => ['jobs', 'stats', kind] as const,
+  },
   repairs: {
     all: ['repairs'] as const,
     list: (filters?: Record<string, unknown>) => ['repairs', 'list', filters] as const,
     detail: (id: string) => ['repairs', 'detail', id] as const,
-    stats: () => ['repairs', 'stats'] as const,
   },
   notifications: {
     all: ['notifications'] as const,
@@ -143,7 +149,6 @@ export const queryKeys = {
     all: ['printJobs'] as const,
     list: (filters?: Record<string, unknown>) => ['printJobs', 'list', filters] as const,
     detail: (id: string) => ['printJobs', 'detail', id] as const,
-    stats: () => ['printJobs', 'stats'] as const,
   },
   quotations: {
     all: ['quotations'] as const,

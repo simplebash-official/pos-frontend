@@ -3,6 +3,7 @@ import { Group, Stack, Title, Text, Button, Paper, Box } from '@mantine/core';
 import { IconReceipt, IconHammer, IconPrinter, IconPackage } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
+import { newJobLink } from '@/features/jobs/lib/jobsView';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -83,7 +84,7 @@ export const CockpitHeader = ({ onRefresh: _onRefresh }: CockpitHeaderProps) => 
               leftSection={<IconHammer size={16} color="var(--mantine-color-orange-filled)" />}
               variant="default"
               size={isMobile ? 'md' : 'sm'}
-              onClick={() => navigate(ROUTES.REPAIRS)}
+              onClick={() => navigate(newJobLink('repair'))}
               style={{
                 minHeight: isMobile ? 44 : undefined,
                 flex: isMobile ? '1 1 100%' : undefined,
@@ -96,7 +97,7 @@ export const CockpitHeader = ({ onRefresh: _onRefresh }: CockpitHeaderProps) => 
               leftSection={<IconPrinter size={16} color="var(--mantine-color-teal-filled)" />}
               variant="default"
               size={isMobile ? 'md' : 'sm'}
-              onClick={() => navigate(ROUTES.PRINT_JOBS)}
+              onClick={() => navigate(newJobLink('print'))}
               style={{
                 minHeight: isMobile ? 44 : undefined,
                 flex: isMobile ? '1 1 100%' : undefined,

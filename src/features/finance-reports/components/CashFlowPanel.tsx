@@ -88,22 +88,35 @@ export const CashFlowPanel = ({
           <Group justify="space-between" gap="md">
             <Group gap="sm" wrap="nowrap">
               <IconWallet size={20} />
-              <Text fw={700}>{t('Cash paid outside the drawer')}</Text>
+              <Text fw={700}>{t('Cash outside the drawer')}</Text>
             </Group>
-            {report.cashOutsideDrawerCents > 0 && (
-              <Text
-                size="xl"
-                fw={700}
-                style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-              >
-                {`${t('Out')} ${formatMoney(report.cashOutsideDrawerCents)}`}
-              </Text>
-            )}
+            <Group gap="md" justify="flex-end">
+              {report.cashOutsideDrawerReceivedCents > 0 && (
+                <Text
+                  size="xl"
+                  fw={700}
+                  style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                >
+                  {`${t('In')} ${formatMoney(report.cashOutsideDrawerReceivedCents)}`}
+                </Text>
+              )}
+              {report.cashOutsideDrawerCents > 0 && (
+                <Text
+                  size="xl"
+                  fw={700}
+                  style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                >
+                  {`${t('Out')} ${formatMoney(report.cashOutsideDrawerCents)}`}
+                </Text>
+              )}
+            </Group>
           </Group>
           <Text size="sm" c="dimmed">
-            {report.cashOutsideDrawerCents > 0
-              ? t('Bills paid in cash that did not come from the drawer. No balance is kept.')
-              : t('Nothing paid this way in this period.')}
+            {report.cashOutsideDrawerCents > 0 || report.cashOutsideDrawerReceivedCents > 0
+              ? t(
+                  'Cash received or paid out that did not go through the drawer. No balance is kept.'
+                )
+              : t('Nothing received or paid this way in this period.')}
           </Text>
         </Stack>
       </Paper>

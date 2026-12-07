@@ -3,11 +3,15 @@
 
 import { t } from '@/shared/i18n/t';
 import type { CashCategory } from '@/features/billing/types';
+import { formatMoney } from '@/shared/lib/money';
 import type {
   CreateExpenseInput,
   CreateExpensePaymentInput,
+  ExpensePayment,
+  ExpenseRow,
   LedgerPaidFrom,
   PaidFrom,
+  UpdateExpenseInput,
 } from '../types';
 import { needsItemDescription } from './itemDescription';
 
@@ -89,6 +93,64 @@ export const toExpenseInput = (form: ExpenseFormState): CreateExpenseInput => {
   };
 };
 
+/** The form of a saved expense, to be changed. How it was paid is not part of it: payments are edited on their own. */
+export const expenseToForm = (row: ExpenseRow): ExpenseFormState => ({
+  date: row.date,
+  categoryKey: row.categoryKey,
+  itemDescription: row.itemDescription ?? '',
+  payeeKey: row.payeeKey ?? null,
+  payeeName: '',
+  amountCents: row.amountCents,
+  paidFrom: null,
+  dueDate: row.dueDate ?? '',
+  referenceNo: row.referenceNo ?? '',
+  note: row.note ?? '',
+});
+
+/**
+ * The first thing that stops this edit from being saved, or `null`. The bill can never come to less
+ * than the `paidCents` already paid against it.
+ */
+export const validateExpenseEdit = (
+  form: ExpenseFormState,
+  category: CashCategory | undefined,
+  paidCents: number
+): string | null => {
+  if (!isDay(form.date)) return t('Please pick the date of the bill.');
+  if (!form.categoryKey) return t('Please pick what this cost is for.');
+  if (needsItemDescription(category) && !form.itemDescription.trim()) {
+    return t('Please type what the money was spent on.');
+  }
+  if (form.amountCents <= 0) return t('Please enter an amount greater than zero.');
+  if (form.amountCents < paidCents) {
+    return `${t('The bill cannot be less than what is already paid:')} ${formatMoney(paidCents)}`;
+  }
+  if (form.amountCents > paidCents && form.dueDate !== '' && !isDay(form.dueDate)) {
+    return t('Please pick a valid due date.');
+  }
+  return null;
+};
+
+/** The edit's request body. Every field is sent; one left empty is cleared. */
+export const toExpenseUpdateInput = (
+  form: ExpenseFormState,
+  paidCents: number
+): UpdateExpenseInput => {
+  const text = (value: string) => value.trim() || undefined;
+  return {
+    expenseDate: form.date,
+    categoryKey: form.categoryKey as string,
+    itemDescription: text(form.itemDescription),
+    payeeKey: form.payeeKey ?? undefined,
+    payeeName: form.payeeKey ? undefined : text(form.payeeName),
+    amountCents: form.amountCents,
+    // A due date only means something while a balance remains.
+    dueDate: form.amountCents > paidCents ? text(form.dueDate) : undefined,
+    referenceNo: text(form.referenceNo),
+    note: text(form.note),
+  };
+};
+
 export interface PaymentFormState {
   amountCents: number;
   paidFrom: LedgerPaidFrom | null;
@@ -123,4 +185,28 @@ export const toPaymentInput = (form: PaymentFormState): CreateExpensePaymentInpu
     referenceNo: text(form.referenceNo),
     note: text(form.note),
   };
+};
+
+/** The form of a saved payment, to be changed. */
+export const paymentToForm = (payment: ExpensePayment): PaymentFormState => ({
+  amountCents: payment.amountCents,
+  paidFrom:
+    payment.paidFrom === 'drawer' || payment.paidFrom === 'unpaid' ? null : payment.paidFrom,
+  paidOn: payment.paidOn,
+  referenceNo: payment.referenceNo ?? '',
+  note: payment.note ?? '',
+});
+
+/**
+ * The first thing wrong with an edited payment, or `null`. `maxCents` is the bill less the other
+ * payments, so the bill is never paid more than once.
+ */
+export const validatePaymentEdit = (form: PaymentFormState, maxCents: number): string | null => {
+  if (form.amountCents <= 0) return t('Please enter an amount greater than zero.');
+  if (form.amountCents > maxCents) {
+    return `${t('That is more than this payment can be:')} ${formatMoney(maxCents)}`;
+  }
+  if (form.paidFrom === null) return t('Please say how you paid.');
+  if (!isDay(form.paidOn)) return t('Please pick the date you paid.');
+  return null;
 };

@@ -13,6 +13,7 @@ import { formatDate, formatRelativeTime } from '@/shared/lib/date';
 import type { PrintJobType } from '@/features/print-jobs';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { ROUTES } from '@/constants';
+import { jobsLink } from '@/features/jobs/lib/jobsView';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { fetchWarrantyStats, type WarrantyStats } from '@/features/warranties';
@@ -131,7 +132,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
       description: `${row.deviceModel} · Customer: ${row.customerName}`,
       icon: 'IconHammer',
       color: 'teal',
-      linkTo: '/repairs',
+      linkTo: jobsLink({ kind: 'repair', stage: 'all' }),
     };
   }
   return {
@@ -142,7 +143,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
     description: `${printJobTypeName(row.jobType as PrintJobType)} (${row.quantity} units) · Customer: ${row.customerName}`,
     icon: 'IconPrinter',
     color: 'orange',
-    linkTo: '/print-jobs',
+    linkTo: jobsLink({ kind: 'print', stage: 'all' }),
   };
 };
 
@@ -200,7 +201,7 @@ export const toDashboardData = (
     amountCents: rep.amountCents,
     daysWaiting: rep.daysWaiting,
     actionLabel: 'View Ticket',
-    linkTo: '/repairs',
+    linkTo: jobsLink({ kind: 'repair', stage: 'ready' }),
   }));
 
   const quotationItems: UrgentActionItem[] = (pulse.pendingStockQuotations ?? []).map((q) => {

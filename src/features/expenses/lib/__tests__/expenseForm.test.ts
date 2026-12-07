@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   emptyExpenseForm,
   emptyPaymentForm,
+  expenseToForm,
   isDay,
+  paymentToForm,
   toExpenseInput,
+  toExpenseUpdateInput,
   toPaymentInput,
   validateExpense,
+  validateExpenseEdit,
   validatePayment,
+  validatePaymentEdit,
 } from '../expenseForm';
 import { needsItemDescription } from '../itemDescription';
 import type { CashCategory } from '@/features/billing/types';
@@ -122,5 +127,68 @@ describe('payments', () => {
       referenceNo: 'TXN',
       note: undefined,
     });
+  });
+});
+
+describe('editing an expense', () => {
+  const saved = {
+    date: '2026-10-20',
+    categoryKey: 'ccat_x',
+    itemDescription: 'Toner',
+    payeeKey: 'pye_1',
+    amountCents: 10_000,
+    dueDate: '2026-11-01',
+    referenceNo: undefined,
+    note: undefined,
+  } as unknown as Parameters<typeof expenseToForm>[0];
+
+  it('starts from what was saved, with no way of payment chosen', () => {
+    const form = expenseToForm(saved);
+    expect(form).toMatchObject({ itemDescription: 'Toner', payeeKey: 'pye_1', referenceNo: '' });
+    expect(form.paidFrom).toBeNull();
+  });
+
+  it('never lets the bill fall below what is paid', () => {
+    const form = { ...expenseToForm(saved), amountCents: 3_999 };
+    expect(validateExpenseEdit(form, SMALL, 4_000)).toContain('Rs. 40.00');
+    expect(validateExpenseEdit({ ...form, amountCents: 4_000 }, SMALL, 4_000)).toBeNull();
+  });
+
+  it('asks for what it was spent on again when the category needs it', () => {
+    const form = { ...expenseToForm(saved), itemDescription: ' ' };
+    expect(validateExpenseEdit(form, SMALL, 0)).not.toBeNull();
+    expect(validateExpenseEdit(form, SUPPLIER, 0)).toBeNull();
+  });
+
+  it('sends a due date only while something is still owed', () => {
+    const form = expenseToForm(saved);
+    expect(toExpenseUpdateInput(form, 4_000).dueDate).toBe('2026-11-01');
+    expect(toExpenseUpdateInput(form, 10_000).dueDate).toBeUndefined();
+  });
+
+  it('sends a typed payee name only when no saved payee is chosen', () => {
+    const typed = { ...expenseToForm(saved), payeeKey: null, payeeName: ' Office Mart ' };
+    expect(toExpenseUpdateInput(typed, 0)).toMatchObject({ payeeName: 'Office Mart' });
+    expect(toExpenseUpdateInput(typed, 0).payeeKey).toBeUndefined();
+  });
+});
+
+describe('editing a payment', () => {
+  const payment = {
+    amountCents: 4_000,
+    paidFrom: 'bank',
+    paidOn: '2026-10-21',
+  } as unknown as Parameters<typeof paymentToForm>[0];
+
+  it('starts from the saved payment', () => {
+    expect(paymentToForm(payment)).toMatchObject({ amountCents: 4_000, paidFrom: 'bank' });
+  });
+
+  it('is limited to what the bill leaves for it', () => {
+    const form = paymentToForm(payment);
+    expect(validatePaymentEdit({ ...form, amountCents: 9_001 }, 9_000)).toContain('Rs. 90.00');
+    expect(validatePaymentEdit({ ...form, amountCents: 9_000 }, 9_000)).toBeNull();
+    expect(validatePaymentEdit({ ...form, amountCents: 0 }, 9_000)).not.toBeNull();
+    expect(validatePaymentEdit({ ...form, paidOn: 'x' }, 9_000)).not.toBeNull();
   });
 });

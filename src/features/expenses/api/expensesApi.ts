@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { HEADER_IF_MATCH } from '@/offline/constants';
 import type { ApiResponse } from '@/shared/types/common';
 import type {
   CreateExpenseInput,
@@ -7,6 +8,10 @@ import type {
   ExpenseListQuery,
   ExpenseListResponse,
   ExpenseStats,
+  RemoveInput,
+  RemovedExpense,
+  UpdateExpenseInput,
+  UpdateExpensePaymentInput,
 } from '../types';
 
 export const listExpenses = async (query: ExpenseListQuery): Promise<ExpenseListResponse> => {
@@ -40,6 +45,65 @@ export const addExpensePayment = async (
   const response = await apiClient.post<ApiResponse<ExpenseDetail>>(
     `/expenses/${encodeURIComponent(key)}/payments`,
     input
+  );
+  return response.data;
+};
+
+const ifMatch = (version: number) => ({ headers: { [HEADER_IF_MATCH]: String(version) } });
+
+const paymentPath = (key: string, paymentKey: string) =>
+  `/expenses/${encodeURIComponent(key)}/payments/${encodeURIComponent(paymentKey)}`;
+
+export const updateExpense = async (
+  key: string,
+  version: number,
+  input: UpdateExpenseInput
+): Promise<ExpenseDetail> => {
+  const response = await apiClient.put<ApiResponse<ExpenseDetail>>(
+    `/expenses/${encodeURIComponent(key)}`,
+    input,
+    ifMatch(version)
+  );
+  return response.data;
+};
+
+export const deleteExpense = async (
+  key: string,
+  version: number,
+  input: RemoveInput
+): Promise<RemovedExpense> => {
+  const response = await apiClient.post<ApiResponse<RemovedExpense>>(
+    `/expenses/${encodeURIComponent(key)}/delete`,
+    input,
+    ifMatch(version)
+  );
+  return response.data;
+};
+
+export const updateExpensePayment = async (
+  key: string,
+  paymentKey: string,
+  version: number,
+  input: UpdateExpensePaymentInput
+): Promise<ExpenseDetail> => {
+  const response = await apiClient.put<ApiResponse<ExpenseDetail>>(
+    paymentPath(key, paymentKey),
+    input,
+    ifMatch(version)
+  );
+  return response.data;
+};
+
+export const deleteExpensePayment = async (
+  key: string,
+  paymentKey: string,
+  version: number,
+  input: RemoveInput
+): Promise<ExpenseDetail> => {
+  const response = await apiClient.post<ApiResponse<ExpenseDetail>>(
+    `${paymentPath(key, paymentKey)}/delete`,
+    input,
+    ifMatch(version)
   );
   return response.data;
 };

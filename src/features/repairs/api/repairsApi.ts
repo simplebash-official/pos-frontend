@@ -87,7 +87,7 @@ export interface FetchRepairsParams {
 }
 
 // One page (backend's 200 max), used for a filtered/searched request —
-// called by `useBackendFilteredList` (`RepairJobList.tsx`) with `search`/
+// called by the Jobs list and billing with `search`/
 // `status`/`datePreset`, where the top-200 matches are what's wanted, not
 // every ticket.
 export const fetchRepairs = async (params?: FetchRepairsParams): Promise<RepairJob[]> => {
@@ -119,12 +119,6 @@ const fetchEveryPage = async (filter: { customerKey?: string }): Promise<RepairJ
   }
   return repairs.map(toRepairJob);
 };
-
-/**
- * Every repair ticket — for the unfiltered `RepairJobList` default view, which must not silently
- * truncate a shop's ticket history once it grows past one page.
- */
-export const fetchAllRepairs = (): Promise<RepairJob[]> => fetchEveryPage({});
 
 /** Every repair ticket of one customer. */
 export const fetchCustomerRepairs = (customerKey: string): Promise<RepairJob[]> =>

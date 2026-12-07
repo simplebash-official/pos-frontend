@@ -14,23 +14,29 @@ import { notifications } from '@mantine/notifications';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { RepairJob, RepairJobInput } from '../../types';
-import * as repairsApi from '../../api/repairsApi';
 import { RepairFormHost } from '../../testing/RepairFormHost';
-import { RepairJobList } from '../RepairJobList';
+import * as jobsApi from '@/features/jobs/api/jobsApi';
+import { JobsPage } from '@/features/jobs/components/JobsPage';
 
 installDrawerTestEnv();
 
 vi.mock('../../api/repairsApi', () => ({
-  fetchRepairs: vi.fn(),
-  fetchAllRepairs: vi.fn(),
+  fetchRepairJob: vi.fn(),
   createRepairJobRaw: vi.fn(),
   updateRepairJobRaw: vi.fn(),
   deleteRepairsRaw: vi.fn(),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
-vi.mock('../../hooks/useRepairStats', () => ({
-  useRepairStats: () => ({
-    data: { todayJobs: 0, todayRevenueCents: 0, openJobs: 0, avgJobValueCents: 0 },
+vi.mock('@/features/jobs/api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));
+vi.mock('@/shared/hooks/useModuleStats', () => ({
+  useModuleStats: () => ({
+    data: {
+      todayJobCount: 0,
+      todayRevenueCents: 0,
+      openJobCount: 0,
+      overdueJobCount: 0,
+      readyJobCount: 0,
+    },
     isLoading: false,
     isStale: false,
     staleAsOf: null,
@@ -59,7 +65,7 @@ if (!('fonts' in document)) {
   });
 }
 
-const fetchRepairs = vi.mocked(repairsApi.fetchRepairs);
+const fetchJobs = vi.mocked(jobsApi.fetchJobs);
 const show = vi.mocked(notifications.show);
 
 const NO_WARRANTY = { coverage: { kind: 'none' }, warrantyType: 'shop' } as const;
@@ -152,7 +158,7 @@ const Harness = ({ children }: { children: ReactNode }) => {
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={['/repairs']}>
+            <MemoryRouter initialEntries={['/jobs']}>
               {children}
               <LocationProbe />
             </MemoryRouter>
@@ -175,7 +181,7 @@ describe('billing a repair from the repair screen', () => {
   let root: Root;
 
   beforeEach(() => {
-    fetchRepairs.mockReset();
+    fetchJobs.mockReset();
     show.mockReset();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -218,7 +224,7 @@ describe('billing a repair from the repair screen', () => {
       expect(show).toHaveBeenCalledWith(
         expect.objectContaining({ title: 'Could not save the repair', color: 'red' })
       );
-      expect(location()).toBe('/repairs');
+      expect(location()).toBe('/jobs');
     });
 
     /** Whether the edit window for `job` offers Update & bill. */
@@ -252,13 +258,17 @@ describe('billing a repair from the repair screen', () => {
     );
   });
 
-  describe('the repair list', () => {
+  describe('the jobs list', () => {
     it('has no Bill button on its rows; billing starts from the side panel', async () => {
-      fetchRepairs.mockResolvedValue([JOB]);
-      await render(<RepairJobList />);
+      fetchJobs.mockResolvedValue({
+        jobs: [{ kind: 'repair', job: JOB }],
+        total: 1,
+        page: 1,
+        totalPages: 1,
+      });
+      await render(<JobsPage />);
       await vi.waitFor(() => expect(document.body.textContent).toContain('REP-000001'));
       expect(billButtons()).toHaveLength(0);
-      expect(document.body.textContent).not.toContain('Actions');
     });
   });
 });

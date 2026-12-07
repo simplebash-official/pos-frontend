@@ -300,13 +300,13 @@ describe('toReminderItems', () => {
         kind: 'job_due_soon',
         severity: 'info',
         daysFromDue: -2,
-        linkTo: '/repairs?jobKey=rep_1',
+        linkTo: '/jobs?jobKey=rep_1',
       }),
     ]);
     expect(item.type).toBe('due_soon_job');
     expect(item.severity).toBe('info');
     expect(item.actionLabel).toBe('Open Job');
-    expect(item.linkTo).toBe('/repairs?jobKey=rep_1');
+    expect(item.linkTo).toBe('/jobs?jobKey=rep_1');
     expect(item.rawDate).toBe('2026-09-01');
     expect(item.daysWaiting).toBe(-2);
   });

@@ -1,7 +1,10 @@
 import type { CashReportGroup } from '@/features/billing/types';
 
-/** Where money was received. `drawer` is never entered here; those rows come from cash movements. */
-export type ReceivedInto = 'drawer' | 'bank' | 'card' | 'online';
+/**
+ * Where money was received. `cash` is cash kept outside the drawer and has no account. `drawer` is
+ * never saved as an income; it is an add-cash movement that the list reads in.
+ */
+export type ReceivedInto = 'drawer' | 'cash' | 'bank' | 'card' | 'online';
 
 /** `ledger` rows are entered on the Income page; `drawer` rows are cash movements read from the drawer. */
 export type IncomeSource = 'ledger' | 'drawer';
@@ -18,6 +21,8 @@ export interface IncomeRow {
   payeeName?: string;
   amountCents: number;
   receivedInto: ReceivedInto;
+  /** What it was received for. Absent on cash put into the drawer and on older incomes. */
+  itemDescription?: string;
   referenceNo?: string;
   note?: string;
   recordedByNameSnapshot: string;
@@ -56,6 +61,7 @@ export interface CreateIncomeInput {
   payeeName?: string;
   amountCents: number;
   receivedInto: Exclude<ReceivedInto, 'drawer'>;
+  itemDescription: string;
   referenceNo?: string;
   note?: string;
 }

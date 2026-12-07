@@ -32,7 +32,7 @@ import { getActiveSessionsSummary } from '@/features/billing/api/sessionsApi';
 import type { RegisterSession } from '@/features/billing/types';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatMoney } from '@/shared/lib/money';
-import { DURATION, EASE, SPRING } from '@/shared/motion';
+import { SPRING, SWAP_SPRING } from '@/shared/motion';
 import type { ApiError } from '@/shared/types/common';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
@@ -593,9 +593,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                   initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-                  transition={
-                    reduceMotion ? { duration: 0 } : { duration: DURATION.fast, ease: EASE }
-                  }
+                  transition={reduceMotion ? { duration: 0 } : SWAP_SPRING}
                 >
                   <Paper p="md" withBorder radius="md" bg="var(--bg-card)">
                     <Stack gap="sm">
@@ -678,9 +676,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                   initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-                  transition={
-                    reduceMotion ? { duration: 0 } : { duration: DURATION.fast, ease: EASE }
-                  }
+                  transition={reduceMotion ? { duration: 0 } : SWAP_SPRING}
                 >
                   <Alert
                     color="cyan"

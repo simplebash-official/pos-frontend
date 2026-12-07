@@ -5,6 +5,7 @@ import {
   closeSession,
   convertVariance,
   createCashMovement,
+  getCashMovement,
   reverseCashMovement,
   getActiveSessionsSummary,
   getCurrentSession,
@@ -175,6 +176,14 @@ export const useCreateCashMovement = () => {
     },
   });
 };
+
+/** One cash movement; waits until a key is given. */
+export const useCashMovement = (key: string | null) =>
+  useQuery({
+    queryKey: queryKeys.billing.cash.movement(key),
+    queryFn: () => getCashMovement(key as string),
+    enabled: key !== null,
+  });
 
 export const useReverseCashMovement = () => {
   const queryClient = useQueryClient();

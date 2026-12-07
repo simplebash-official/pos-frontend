@@ -14,13 +14,13 @@ import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { PrintJob } from '../../types';
 import * as printJobsApi from '../../api/printJobsApi';
-import { PrintJobList } from '../PrintJobList';
+import * as jobsApi from '@/features/jobs/api/jobsApi';
+import { JobsPage } from '@/features/jobs/components/JobsPage';
 
 installDrawerTestEnv();
 
 vi.mock('../../api/printJobsApi', () => ({
-  fetchPrintJobs: vi.fn(),
-  fetchAllPrintJobs: vi.fn(),
+  fetchPrintJob: vi.fn(),
   createPrintJobRaw: vi.fn(),
   updatePrintJobRaw: vi.fn(),
   deletePrintJobsRaw: vi.fn(),
@@ -38,9 +38,16 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined, getCategoryName: () => '' }),
 }));
-vi.mock('../../hooks/usePrintJobStats', () => ({
-  usePrintJobStats: () => ({
-    data: { todayJobs: 0, todayRevenueCents: 0, openJobs: 0, avgJobValueCents: 0 },
+vi.mock('@/features/jobs/api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));
+vi.mock('@/shared/hooks/useModuleStats', () => ({
+  useModuleStats: () => ({
+    data: {
+      todayJobCount: 0,
+      todayRevenueCents: 0,
+      openJobCount: 0,
+      overdueJobCount: 0,
+      readyJobCount: 0,
+    },
     isLoading: false,
     isStale: false,
     staleAsOf: null,
@@ -106,7 +113,8 @@ vi.mock('@/features/job-receipts/components/JobReceiptModal', () => ({
     ),
 }));
 
-const fetchJobs = vi.mocked(printJobsApi.fetchPrintJobs);
+const fetchJobs = vi.mocked(jobsApi.fetchJobs);
+const fetchPrintJob = vi.mocked(printJobsApi.fetchPrintJob);
 const createJob = vi.mocked(printJobsApi.createPrintJobRaw);
 const updateJob = vi.mocked(printJobsApi.updatePrintJobRaw);
 
@@ -146,7 +154,7 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={['/print-jobs']}>{children}</MemoryRouter>
+            <MemoryRouter initialEntries={['/jobs']}>{children}</MemoryRouter>
           </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>
@@ -167,7 +175,14 @@ describe('the receipt on the print job list', () => {
 
   beforeEach(() => {
     fetchJobs.mockReset();
-    fetchJobs.mockResolvedValue([JOB]);
+    fetchJobs.mockResolvedValue({
+      jobs: [{ kind: 'print', job: JOB }],
+      total: 1,
+      page: 1,
+      totalPages: 1,
+    });
+    fetchPrintJob.mockReset();
+    fetchPrintJob.mockResolvedValue(JOB);
     createJob.mockReset();
     updateJob.mockReset();
     container = document.createElement('div');
@@ -183,7 +198,7 @@ describe('the receipt on the print job list', () => {
     await act(async () => {
       root.render(
         <Harness permissions={permissions}>
-          <PrintJobList />
+          <JobsPage />
         </Harness>
       );
     });
@@ -194,7 +209,7 @@ describe('the receipt on the print job list', () => {
     await render();
     expect(receipt()).toBeUndefined();
 
-    await act(async () => button('New Print Order')?.click());
+    await act(async () => button('New print job')?.click());
     await vi.waitFor(() => expect(button('save new')).toBeDefined());
     await act(async () =>
       (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click()
@@ -258,15 +273,7 @@ describe('the receipt on the print job list', () => {
     await vi.waitFor(() => expect(document.body.textContent).toContain('PRN-000001'));
     expect(receiptButtons()).toHaveLength(0);
 
-    await act(async () => button('New Print Order')?.click());
-    await vi.waitFor(() => expect(button('save new')).toBeDefined());
-    await act(async () =>
-      (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click()
-    );
-    await act(async () =>
-      (document.querySelector('[data-testid="save-form"]') as HTMLElement).click()
-    );
-    await vi.waitFor(() => expect(createJob).toHaveBeenCalledTimes(1));
+    expect(button('New print job')).toBeUndefined();
     expect(receipt()).toBeUndefined();
   });
 
@@ -275,7 +282,7 @@ describe('the receipt on the print job list', () => {
       .mockResolvedValueOnce(NEW_JOB)
       .mockResolvedValueOnce({ ...NEW_JOB, id: 'prn_10', ticketNumber: 'PRN-000010' });
     await render();
-    await act(async () => button('New Print Order')?.click());
+    await act(async () => button('New print job')?.click());
     await vi.waitFor(() => expect(button('Save & add another')).toBeDefined());
     const fill = () =>
       act(async () => (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click());

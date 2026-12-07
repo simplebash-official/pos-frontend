@@ -8,15 +8,21 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
-import { useAddExpensePayment, useExpenseDetail } from '../hooks/useExpenses';
+import {
+  useAddExpensePayment,
+  useExpenseDetail,
+  useUpdateExpensePayment,
+} from '../hooks/useExpenses';
 import {
   emptyPaymentForm,
+  paymentToForm,
   toPaymentInput,
   validatePayment,
+  validatePaymentEdit,
   type PaymentFormState,
 } from '../lib/expenseForm';
 import { cashHint, paidFromLabel } from '../lib/expenseView';
-import type { ExpenseRow, LedgerPaidFrom } from '../types';
+import type { ExpensePayment, ExpenseRow, LedgerPaidFrom } from '../types';
 import { ExpenseNoteField } from './ExpenseTextFields';
 
 const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
@@ -25,15 +31,24 @@ export interface ExpensePaymentModalProps {
   /** The bill being paid; the window is closed while this is `null`. */
   expense: ExpenseRow | null;
   onClose: () => void;
+  /** A saved payment to change instead of recording a new one. */
+  editing?: ExpensePayment;
 }
 
 /** Pays a bill, or part of it, in cash, from the bank, a card or online, and shows what was paid before. */
-export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expense, onClose }) => {
+export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
+  expense,
+  onClose,
+  editing,
+}) => {
   const isMobile = useIsMobile();
   const addPayment = useAddExpensePayment();
+  const updatePayment = useUpdateExpensePayment();
   const { data: detail } = useExpenseDetail(expense === null ? null : expense.key);
   const [form, setForm] = useState<PaymentFormState>(() =>
-    emptyPaymentForm(formatDate(new Date(), 'YYYY-MM-DD'))
+    editing === undefined
+      ? emptyPaymentForm(formatDate(new Date(), 'YYYY-MM-DD'))
+      : paymentToForm(editing)
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -50,10 +65,36 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
 
   // What is still owed comes from the freshly loaded bill, so a payment made a moment ago counts.
   const current = detail === undefined ? expense : detail.expense;
+  // The newest copy of the payment being edited: its version, and whether it paid supplier bills.
+  const fresh = detail?.payments.find((p) => p.key === editing?.key);
+  const settled =
+    editing !== undefined && detail?.settledPaymentKeys.includes(editing.key) === true;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (expense === null || current === null) return;
+    if (editing !== undefined) {
+      if (fresh === undefined) return;
+      // The most this payment can be: the bill less every other payment.
+      const problem = validatePaymentEdit(form, current.balanceCents + fresh.amountCents);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+      try {
+        await updatePayment.mutateAsync({
+          key: expense.key,
+          paymentKey: fresh.key,
+          version: fresh.version,
+          input: toPaymentInput(form),
+        });
+        notify.success({ title: t('Payment updated'), message: expense.number });
+        handleClose();
+      } catch (err) {
+        setError(getErrorMessage(err, t('The payment could not be saved. Please try again.')));
+      }
+      return;
+    }
     const problem = validatePayment(form, current.balanceCents);
     if (problem) {
       setError(problem);
@@ -77,7 +118,9 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
       onClose={handleClose}
       title={
         <Text fw={700} size="lg">
-          {expense === null ? '' : `${t('Pay Bill')} — ${expense.number}`}
+          {expense === null
+            ? ''
+            : `${editing === undefined ? t('Pay Bill') : t('Edit Payment')} — ${expense.number}`}
         </Text>
       }
       size="md"
@@ -110,7 +153,7 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
               </Group>
             </Stack>
 
-            {detail !== undefined && detail.payments.length > 0 && (
+            {editing === undefined && detail !== undefined && detail.payments.length > 0 && (
               <Stack gap={4}>
                 <Text
                   size="xs"
@@ -139,18 +182,26 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
                 label={t('Amount you are paying')}
                 valueCents={form.amountCents}
                 onChangeCents={(cents) => patch({ amountCents: cents })}
+                description={
+                  settled
+                    ? t('This payment paid supplier bills, so its amount cannot change.')
+                    : undefined
+                }
+                disabled={settled}
                 required
               />
-              <Group>
-                <Button
-                  size="xs"
-                  variant="default"
-                  h={isMobile ? 44 : undefined}
-                  onClick={() => patch({ amountCents: current.balanceCents })}
-                >
-                  {t('Pay everything that is owed')}
-                </Button>
-              </Group>
+              {editing === undefined && (
+                <Group>
+                  <Button
+                    size="xs"
+                    variant="default"
+                    h={isMobile ? 44 : undefined}
+                    onClick={() => patch({ amountCents: current.balanceCents })}
+                  >
+                    {t('Pay everything that is owed')}
+                  </Button>
+                </Group>
+              )}
             </Stack>
 
             <Select
@@ -195,8 +246,13 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({ expens
               <Button variant="default" onClick={handleClose} type="button">
                 {t('Cancel')}
               </Button>
-              <Button type="submit" color="blue" loading={addPayment.isPending}>
-                {t('Record Payment')}
+              <Button
+                type="submit"
+                color="blue"
+                loading={addPayment.isPending || updatePayment.isPending}
+                disabled={editing !== undefined && fresh === undefined}
+              >
+                {editing === undefined ? t('Record Payment') : t('Save Changes')}
               </Button>
             </Group>
           </Stack>

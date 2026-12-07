@@ -1,5 +1,7 @@
 import { CSSVariablesResolver } from '@mantine/core';
 
+import { SPRING_EASE, SPRING_EASE_BOUNCE } from '@/shared/motion';
+
 /**
  * App design tokens. Components reference the token name (`var(--bg-card)`,
  * `var(--text-primary)`, …) and never a raw hex, so switching color scheme
@@ -143,6 +145,9 @@ const semanticVars: Record<string, string> = {
 export const mantineCssVariableResolver: CSSVariablesResolver = () => ({
   variables: {
     //  variables that do not depend on color scheme
+    // Spring easings for CSS transitions that move something (see shared/motion/springEasing.ts).
+    '--ease-spring': SPRING_EASE,
+    '--ease-spring-bounce': SPRING_EASE_BOUNCE,
   },
   light: {
     ...lightTokens,
