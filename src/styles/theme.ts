@@ -84,6 +84,8 @@ export const mantineTheme: MantineThemeOverride = createTheme({
   primaryColor: 'blue',
   defaultRadius: 'md',
   respectReducedMotion: true,
+  // Buttons, icon buttons and close buttons press with a shrink and a spring (global.css).
+  activeClassName: 'app-press',
   components: {
     /** Put your mantine component override here */
     Avatar: Avatar.extend({
@@ -113,9 +115,10 @@ export const mantineTheme: MantineThemeOverride = createTheme({
       },
     }),
 
-    // One enter/exit for every dialog, menu and drawer: a short fade with a small slide.
-    // Mantine runs these as CSS transitions on opacity + transform, and
-    // `respectReducedMotion` turns them off for people who ask the system for less motion.
+    // One enter/exit for every dialog, menu and drawer: a short fade with a small slide, eased by a
+    // critically damped spring (`--ease-spring`). Mantine runs these as CSS transitions on
+    // opacity + transform, and `respectReducedMotion` turns them off for people who ask the
+    // system for less motion.
     // Modals slide without scaling: a scaled box makes Mantine's SegmentedControl measure its
     // indicator at 90% width on mount, and it never re-measures.
     Modal: Modal.extend({
@@ -127,13 +130,17 @@ export const mantineTheme: MantineThemeOverride = createTheme({
             transitionProperty: 'opacity, transform',
           },
           duration: 180,
-          timingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          timingFunction: 'var(--ease-spring)',
         },
       },
     }),
     Menu: Menu.extend({
       defaultProps: {
-        transitionProps: { transition: 'fade-down', duration: 140 },
+        transitionProps: {
+          transition: 'fade-down',
+          duration: 140,
+          timingFunction: 'var(--ease-spring)',
+        },
       },
     }),
 
@@ -155,7 +162,7 @@ export const mantineTheme: MantineThemeOverride = createTheme({
         offset: 16,
         radius: 'var(--mantine-radius-default)',
         shadow: 'xl',
-        transitionProps: { duration: 200, timingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        transitionProps: { duration: 200, timingFunction: 'var(--ease-spring)' },
       },
     }),
 

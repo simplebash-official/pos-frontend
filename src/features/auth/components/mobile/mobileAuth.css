@@ -76,6 +76,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  corner-shape: round;
   /* The tag's string hole. */
   background-color: var(--brand-grad-from);
 }

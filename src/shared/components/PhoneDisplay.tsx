@@ -51,6 +51,7 @@ export const PhoneDisplay = ({
             <ActionIcon
               variant="subtle"
               color="gray"
+              radius="xl"
               onClick={(e) => handleCopyPhone(e, displayPrimary, 'Primary')}
               style={{ width: 14, height: 14, minWidth: 14, minHeight: 14, opacity: 0.6 }}
             >
@@ -83,6 +84,7 @@ export const PhoneDisplay = ({
           <ActionIcon
             variant="subtle"
             color="gray"
+            radius="xl"
             onClick={(e) => handleCopyPhone(e, secondaryPhone, secondaryLabel)}
             style={{ width: 14, height: 14, minWidth: 14, minHeight: 14, opacity: 0.6 }}
           >

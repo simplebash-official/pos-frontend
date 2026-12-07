@@ -3,6 +3,13 @@ import type { Transition } from 'framer-motion';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 export const DURATION = { fast: 0.15, base: 0.2 } as const;
+/**
+ * Something entering or moving into place: a critically damped spring that looks done in
+ * `DURATION.base`. Springs, not timed curves, for anything that moves.
+ */
+export const MOVE_SPRING: Transition = { type: 'spring', visualDuration: DURATION.base, bounce: 0 };
+/** A swap between panels or steps (`AnimatePresence mode="wait"`): looks done in `DURATION.fast`. */
+export const SWAP_SPRING: Transition = { type: 'spring', visualDuration: DURATION.fast, bounce: 0 };
 /** The spring the tab pill and the sidebar pill glide with. */
 export const SPRING: Transition = { type: 'spring', stiffness: 500, damping: 38 };
 /** Where a scroll-driven bar settles once the reader stops: critically damped, so no wobble. */
@@ -45,5 +52,5 @@ export const resolvePresets = (reduced: boolean): MotionPresets => ({
     animate: { opacity: 1, scale: 1 },
   },
   settle: reduced ? { duration: 0 } : SPRING_SETTLE,
-  transition: reduced ? { duration: 0 } : { duration: DURATION.base, ease: EASE },
+  transition: reduced ? { duration: 0 } : MOVE_SPRING,
 });

@@ -8,6 +8,8 @@ import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { useShellWidthTransition } from './useShellWidthTransition';
+import { useRouteFade } from './useRouteFade';
+import { useMainScrollRestoration } from './useMainScrollRestoration';
 import {
   BILLING_HEADER_HEIGHT,
   SHELL_HEADER_HEIGHT,
@@ -91,6 +93,7 @@ export const AppShell = () => {
   const reduceMotion = useReducedMotion();
   const navbarRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   // When device is linked to a cloud account, seed trading name if current profile is still unset
   useEffect(() => {
@@ -214,6 +217,8 @@ export const AppShell = () => {
 
   // On a phone the navbar is a drawer that takes no room, so the page never moves with it.
   useShellWidthTransition(navbarRef, mainRef, tier === 'mobile' ? 0 : navbarWidth, !reduceMotion);
+  useRouteFade(pageRef);
+  useMainScrollRestoration(mainRef);
 
   if (!isAuthenticated) {
     return <Navigate to={ROUTES.LOGIN} replace />;
@@ -265,23 +270,26 @@ export const AppShell = () => {
           overflowY: isBillingPage ? 'hidden' : 'auto',
         }}
       >
-        <Outlet
-          context={{
-            setHeldDrawerOpen,
-            setShortcutsOpen,
-            setCalculatorOpen: (open: boolean | ((prev: boolean) => boolean)) => {
-              if (typeof open === 'function') {
-                toggleCalculator();
-              } else if (open) {
-                openCalculator();
-              } else {
-                closeCalculator();
-              }
-            },
-            openCalculator,
-            closeCalculator,
-          }}
-        />
+        {/* The page content, which fades in on a page change (useRouteFade). */}
+        <div ref={pageRef} style={{ height: '100%' }}>
+          <Outlet
+            context={{
+              setHeldDrawerOpen,
+              setShortcutsOpen,
+              setCalculatorOpen: (open: boolean | ((prev: boolean) => boolean)) => {
+                if (typeof open === 'function') {
+                  toggleCalculator();
+                } else if (open) {
+                  openCalculator();
+                } else {
+                  closeCalculator();
+                }
+              },
+              openCalculator,
+              closeCalculator,
+            }}
+          />
+        </div>
       </MantineAppShell.Main>
 
       <GlobalQuickSearchModal />

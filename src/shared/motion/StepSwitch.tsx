@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { DURATION, EASE } from './presets';
+import { SWAP_SPRING } from './presets';
 import { useMotionPresets } from './useMotionPresets';
 
 export interface StepSwitchProps {
@@ -17,7 +17,7 @@ export const StepSwitch = ({ step, children }: StepSwitchProps) => {
   if (seen.step !== step) setSeen({ step, direction: step > seen.step ? 1 : -1 });
   const { direction } = seen;
   const offset = reduced ? 0 : 24 * direction;
-  const transition = reduced ? { duration: 0 } : { duration: DURATION.fast, ease: EASE };
+  const transition = reduced ? { duration: 0 } : SWAP_SPRING;
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
