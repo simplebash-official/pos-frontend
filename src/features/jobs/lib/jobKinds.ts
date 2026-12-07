@@ -18,6 +18,8 @@ export interface JobKindSpec {
   writePermission: Permission;
   /** The button that starts a new one. */
   newLabel: string;
+  /** One line under `newLabel` in the new-job menu saying what the kind is for. */
+  newHint: string;
   /** The stages this kind has, with this kind's name for each. */
   stages: Partial<Record<JobStage, string>>;
 }
@@ -39,6 +41,7 @@ export const JOB_KINDS: Record<JobKind, JobKindSpec> = {
     icon: IconHammer,
     writePermission: PERMISSIONS.REPAIRS_WRITE,
     newLabel: 'New repair',
+    newHint: 'Phone or device brought in for fixing',
     stages: stageNames(JOB_STATUS_LABELS satisfies Record<JobStatus, string>, [
       'received',
       'diagnosing',
@@ -57,6 +60,7 @@ export const JOB_KINDS: Record<JobKind, JobKindSpec> = {
     icon: IconPrinter,
     writePermission: PERMISSIONS.PRINT_JOBS_WRITE,
     newLabel: 'New print job',
+    newHint: 'Mugs, T-shirts, banners and more',
     stages: stageNames(PRINT_JOB_STATUS_LABELS satisfies Record<PrintJobStatus, string>, [
       'received',
       'in_repair',
