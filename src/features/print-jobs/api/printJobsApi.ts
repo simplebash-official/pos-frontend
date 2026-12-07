@@ -1,3 +1,4 @@
+import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
@@ -26,6 +27,7 @@ export interface BackendPrintJob {
   note?: string;
   kind: PrintJobKind;
   items: PrintJobItem[];
+  oneLine?: JobOneLine;
   frames: PrintJobFrame[];
   priceCents: number;
   costCents: number;
@@ -61,6 +63,7 @@ export const toPrintJob = (job: BackendPrintJob): PrintJob => ({
   note: job.note,
   kind: job.kind,
   items: job.items,
+  oneLine: job.oneLine,
   frames: job.frames,
   priceCents: job.priceCents,
   costCents: job.costCents,

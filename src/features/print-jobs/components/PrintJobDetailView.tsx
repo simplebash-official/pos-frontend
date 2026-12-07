@@ -68,6 +68,13 @@ import { printStepBlock } from '../lib/statusStep';
 import type { PrintJob, PrintJobItem } from '../types';
 import { PrintItemsEditor } from './PrintItemsEditor';
 import { WantedFrames } from './WantedFrames';
+import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
+import {
+  oneLineDraft,
+  oneLineProblem,
+  toOneLine,
+  type OneLineDraft,
+} from '@/shared/components/ticket-items/jobOneLine';
 
 /** What the footer's buttons do; the panel that shows this view supplies them. */
 export interface PrintJobDetailActions {
@@ -182,13 +189,22 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
     drafts: draftsFromSaved(job.items),
   }));
   const [drafts, setDrafts] = useState<PrintDraft[]>(loaded.drafts);
+  const savedOneLine = snapshot(oneLineDraft(job.oneLine));
+  const [loadedOneLine, setLoadedOneLine] = useState(savedOneLine);
+  const [oneLine, setOneLine] = useState<OneLineDraft>(() => oneLineDraft(job.oneLine));
   const [tried, setTried] = useState(false);
   const totals = usePrintTotals(drafts, rework);
 
   const strip = (list: PrintDraft[]) => snapshot(list.map(({ uid: _uid, ...rest }) => rest));
-  const dirty = strip(drafts) !== strip(loaded.drafts);
+  const itemsDirty = strip(drafts) !== strip(loaded.drafts);
+  const oneLineDirty = snapshot(oneLine) !== loadedOneLine;
+  const dirty = itemsDirty || oneLineDirty;
+  if (loadedOneLine !== savedOneLine && !oneLineDirty) {
+    setLoadedOneLine(savedOneLine);
+    setOneLine(oneLineDraft(job.oneLine));
+  }
   // The saved items changed (a save here, or in the full form) and nothing was typed: follow it.
-  if (loaded.signature !== savedSignature && !dirty) {
+  if (loaded.signature !== savedSignature && !itemsDirty) {
     const fresh = draftsFromSaved(job.items);
     setLoaded({ signature: savedSignature, drafts: fresh });
     setDrafts(fresh);
@@ -212,6 +228,9 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
       job.items.length,
       <Stack gap="sm">
         <ItemList job={job} />
+        {job.oneLine !== undefined && (
+          <Text size="sm">{`${t('Printed as')}: ${job.oneLine.name} · ${coverageLabel(job.oneLine.warranty.coverage)}`}</Text>
+        )}
         {billed && job.status !== PRINT_JOB_STATUS.DELIVERED && (
           <Text size="xs" c="dimmed">
             {t('Its items are locked. Void the invoice to change them.')}
@@ -224,16 +243,21 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
   const problem = itemsProblem(drafts, job.kind, job.status, totals);
   const save = async () => {
     setTried(true);
-    if (problem !== null) return;
+    if (problem !== null || (oneLineDirty && oneLineProblem(oneLine) !== null)) return;
     try {
       await update.mutateAsync({
         printJobKey: job.id,
-        input: { items: toItemInputs(drafts, rework) },
+        // Only what changed, so naming the line never fails because stock moved.
+        input: {
+          ...(itemsDirty && { items: toItemInputs(drafts, rework) }),
+          ...(oneLineDirty && { oneLine: toOneLine(oneLine) }),
+        },
       });
       notify.success({ title: t('Print Job Updated'), message: job.ticketNumber });
       setTried(false);
       // What was sent is now the saved items; the refreshed job then reloads the rows.
       setLoaded((now) => ({ ...now, drafts }));
+      setLoadedOneLine(snapshot(oneLine));
     } catch (error: unknown) {
       notify.error({ title: t('Could not update the ticket'), message: getErrorMessage(error) });
     }
@@ -256,6 +280,9 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
           {problem}
         </Text>
       )}
+      {!rework && (drafts.length > 0 || oneLine !== null) && (
+        <JobOneLineField value={oneLine} onChange={setOneLine} showProblem={tried} />
+      )}
       {dirty && (
         <Group justify="flex-end" gap="sm" pt="sm" style={{ borderTop: '1px solid var(--border)' }}>
           <Button
@@ -264,6 +291,7 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
             disabled={update.isPending}
             onClick={() => {
               setDrafts(loaded.drafts);
+              setOneLine(oneLineDraft(job.oneLine));
               setTried(false);
             }}
           >

@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { ActionIcon, Box, Group, Stack, Text, Tooltip } from '@mantine/core';
-import { IconPrinter, IconShieldCheck } from '@tabler/icons-react';
+import { Box, Group, Stack, Text } from '@mantine/core';
+import { IconShieldCheck } from '@tabler/icons-react';
 import { JOB_STATUS_COLORS } from '@/constants';
 import type { JobStatus } from '@/constants';
-import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
 import { getJobDueMeta, isJobFinished } from '@/shared/lib/jobDueDate';
@@ -194,28 +193,3 @@ export const AmountCell = (props: AmountCellProps) =>
       </Text>
     </Stack>
   );
-
-/** Buttons in a clickable row: a click here must not also open the row. */
-export const RowActions = ({ children }: { children: ReactNode }) => (
-  <Group gap={6} wrap="nowrap" justify="flex-end" onClick={(event) => event.stopPropagation()}>
-    {children}
-  </Group>
-);
-
-/** The quiet job-slip icon at the end of a row. */
-export const JobSlipAction = ({ onClick }: { onClick: () => void }) => {
-  const isMobile = useIsMobile();
-  return (
-    <Tooltip label={t('Job slip')}>
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        size={isMobile ? 44 : 32}
-        aria-label={t('Job slip')}
-        onClick={onClick}
-      >
-        <IconPrinter size={18} />
-      </ActionIcon>
-    </Tooltip>
-  );
-};

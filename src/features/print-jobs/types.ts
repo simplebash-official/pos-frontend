@@ -1,3 +1,4 @@
+import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import type { PrintJobStatus } from '@/constants';
 import type { SplitType } from '@/features/employees/types';
 import type { ProductWarranty } from '@/features/warranties/types';
@@ -105,6 +106,8 @@ export interface PrintJob {
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
   createdAt: string;
+  /** Set when the customer reads one line with one warranty instead of the items. */
+  oneLine?: JobOneLine;
 }
 
 export interface PrintJobInput {
@@ -120,6 +123,8 @@ export interface PrintJobInput {
   items?: PrintJobItemInput[];
   /** The whole list of wanted frames; omitted keeps the saved ones, `[]` removes them. */
   frames?: PrintJobFrameInput[];
+  /** Omitted keeps it as it is; `null` switches it off. */
+  oneLine?: JobOneLine | null;
 }
 
 /** A shop's ready-made print service. */

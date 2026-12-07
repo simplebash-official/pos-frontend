@@ -4178,5 +4178,12 @@
   "e.g. Old laptops sold for scrap": "උදා: පරණ ලැප්ටොප් කුණු බඩු ලෙස විකුණා",
   "Please type what the money was received for.": "මේ මුදල ලැබුණේ කුමක් සඳහාදැයි ටයිප් කරන්න.",
   "Please use 100 letters or fewer to say what it was received for.": "මේ මුදල ලැබුණේ කුමක් සඳහාදැයි කීමට අකුරු 100ක් හෝ අඩුවෙන් භාවිතා කරන්න.",
-  "Please shorten what it was received for, or the note.": "මේ මුදල ලැබුණේ කුමක් සඳහාද යන්න හෝ සටහන කෙටි කරන්න."
+  "Please shorten what it was received for, or the note.": "මේ මුදල ලැබුණේ කුමක් සඳහාද යන්න හෝ සටහන කෙටි කරන්න.",
+  "What the customer will see": "පාරිභෝගිකයා දකින දේ",
+  "Print as one line": "එක පේළියක් ලෙස මුද්‍රණය කරන්න",
+  "Name on the bill": "බිලේ පෙන්වන නම",
+  "One name and one warranty on the bill and job slip. Stock and profit keep every item.": "බිලේ සහ ජොබ් පත්‍රිකාවේ එක නමක් සහ එක වොරන්ටියක්. තොග සහ ලාභය සඳහා සියලු අයිතම තබා ගනී.",
+  "Type the name to print, or switch this off": "මුද්‍රණය කළ යුතු නම ටයිප් කරන්න, නැතිනම් මෙය අක්‍රිය කරන්න",
+  "Choose the warranty for the whole job, or No warranty": "මුළු ජොබ් එකටම වොරන්ටිය තෝරන්න, නැතිනම් වොරන්ටි නැත තෝරන්න",
+  "Printed as": "මුද්‍රණය වන්නේ"
 }

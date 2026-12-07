@@ -1,3 +1,4 @@
+import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { fromCents, toCents } from './money';
 import { RepairItemInput, RepairJob, RepairJobInput } from '@/features/repairs/types';
 import {
@@ -85,7 +86,9 @@ export const fromRepairJob = (job?: RepairJob | null): RepairFormValues => {
  */
 export const toRepairInput = (
   form: RepairFormValues,
-  items: RepairItemInput[] | undefined
+  items: RepairItemInput[] | undefined,
+  /** `undefined` keeps it as saved. */
+  oneLine: JobOneLine | null | undefined
 ): RepairJobInput => {
   const serial = form.serialNumber.trim();
 
@@ -98,6 +101,7 @@ export const toRepairInput = (
     promisedReadyAt: form.promisedReadyAt || undefined,
     status: form.status,
     items,
+    oneLine,
   };
 };
 
@@ -163,6 +167,7 @@ export const toPrintJobInput = (
     items: PrintJobItemInput[] | undefined;
     frames: PrintJobFrameInput[] | undefined;
     note: boolean;
+    oneLine: JobOneLine | null | undefined;
   }
 ): PrintJobInput => {
   if (form.jobType === null) {
@@ -178,6 +183,7 @@ export const toPrintJobInput = (
     note: changes.note ? form.note.trim() : undefined,
     items: changes.items,
     frames: changes.frames,
+    oneLine: changes.oneLine,
   };
 };
 

@@ -26,6 +26,7 @@ import type { RepairEditor } from '../hooks/useRepairEditor';
 import { countItems } from '../lib/repairItems';
 import type { RepairJob } from '../types';
 import { RepairItemsEditor } from './RepairItemsEditor';
+import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
 
 /** The form's id, so the panel's pinned Save button can submit it from outside. */
 export const REPAIR_FORM_ID = 'repair-form';
@@ -212,6 +213,13 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
                 <Text size="sm" c="red" role="alert">
                   {workProblem}
                 </Text>
+              )}
+              {!rework && !workLocked && (drafts.length > 0 || editor.oneLine !== null) && (
+                <JobOneLineField
+                  value={editor.oneLine}
+                  onChange={editor.setOneLine}
+                  showProblem={tried}
+                />
               )}
               {job !== null && job.billedInvoiceNumber !== undefined && (
                 <Alert color="teal" icon={<IconReceipt size={16} />} p="sm">

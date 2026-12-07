@@ -31,6 +31,12 @@ import {
   type PrintDraft,
 } from '../lib/printItems';
 import type { PrintJob, PrintJobFrameInput, PrintJobInput } from '../types';
+import {
+  oneLineDraft,
+  oneLineProblem,
+  toOneLine,
+  type OneLineDraft,
+} from '@/shared/components/ticket-items/jobOneLine';
 
 /** The most characters a note can have; the server enforces the same. */
 export const NOTE_MAX = 1000;
@@ -73,6 +79,9 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   /** The frames the customer wants (photo and framing orders). */
   const [frames, setFrames] = useState<FrameDraft[]>([]);
   const [tried, setTried] = useState(false);
+  const [oneLine, setOneLine] = useState<OneLineDraft>(null);
+  /** "Print as one line" as the form opened with it. */
+  const [loadedOneLine, setLoadedOneLine] = useState(() => snapshot(null));
   const [nestedOpen, setNestedOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   /** The values, rows and wanted frames as the form opened with them. */
@@ -109,6 +118,9 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setDrafts(rows);
       setFrames(wanted);
+      const saved = oneLineDraft(job === null ? undefined : job.oneLine);
+      setOneLine(saved);
+      setLoadedOneLine(snapshot(saved));
       setLoaded({
         values: snapshot(values),
         rows: rowsSignature(rows),
@@ -119,6 +131,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       form.reset();
       setDrafts([]);
       setFrames([]);
+      setOneLine(null);
+      setLoadedOneLine(snapshot(null));
       setLoaded({ values: '', rows: '', frames: '', note: '' });
     }
     setTried(false);
@@ -129,7 +143,10 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
 
   const rowsChanged = rowsSignature(drafts) !== loaded.rows;
   const framesChanged = snapshot(frames) !== loaded.frames;
-  const dirty = active && (snapshot(form.values) !== loaded.values || rowsChanged || framesChanged);
+  const oneLineChanged = snapshot(oneLine) !== loadedOneLine;
+  const dirty =
+    active &&
+    (snapshot(form.values) !== loaded.values || rowsChanged || framesChanged || oneLineChanged);
 
   const kind = job === null ? ({ kind: 'standard' } as const) : job.kind;
   const rework = isRework(kind);
@@ -179,7 +196,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   /** Saves what is typed; `false` when something on the form stops it. */
   const save = async (values: PrintJobFormValues) => {
     setTried(true);
-    const problem = frameProblem === null ? workProblem : frameProblem;
+    const lineProblem = oneLineChanged ? oneLineProblem(oneLine) : null;
+    const problem = frameProblem ?? workProblem ?? lineProblem;
     if (problem !== null) {
       notify.error({ title: t('Cannot save the print job'), message: problem });
       return false;
@@ -197,6 +215,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       items: sendItems ? toItemInputs(drafts, rework) : undefined,
       frames: sentFrames,
       note: job === null || values.note !== loaded.note,
+      oneLine: !workLocked && oneLineChanged ? toOneLine(oneLine) : undefined,
     });
     await onSubmit(payload);
     return true;
@@ -225,6 +244,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     const next = nextForSameCustomer(values);
     form.setValues(next);
     form.clearErrors();
+    setOneLine(null);
+    setLoadedOneLine(snapshot(null));
     setDrafts([]);
     setFrames([]);
     setLoaded({
@@ -267,6 +288,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     form,
     drafts,
     setDrafts,
+    oneLine,
+    setOneLine,
     frames,
     setFrames,
     frameProblem,
