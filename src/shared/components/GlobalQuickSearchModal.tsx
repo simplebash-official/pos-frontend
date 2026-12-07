@@ -38,6 +38,7 @@ import { fetchPrintJobs } from '@/features/print-jobs/api/printJobsApi';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { formatMoney } from '@/shared/lib/money';
 import { ROUTES } from '@/constants/routes';
+import { jobLink } from '@/features/jobs/lib/jobsView';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { priceText } from '@/features/inventory/lib/priceTiers';
@@ -194,7 +195,7 @@ export const GlobalQuickSearchModal = () => {
       category: 'Repair',
       icon: IconHammer,
       color: 'orange',
-      route: ROUTES.REPAIRS,
+      route: jobLink(r.id),
     }));
 
     const printJobRows: QuickSearchResult[] = printJobHits.results.map((p) => ({
@@ -204,7 +205,7 @@ export const GlobalQuickSearchModal = () => {
       category: 'Print Job',
       icon: IconPrinter,
       color: 'teal',
-      route: ROUTES.PRINT_JOBS,
+      route: jobLink(p.id),
     }));
 
     const warrantyRows: QuickSearchResult[] =

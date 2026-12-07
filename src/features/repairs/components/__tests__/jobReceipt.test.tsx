@@ -14,21 +14,28 @@ import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { RepairJob } from '../../types';
 import * as repairsApi from '../../api/repairsApi';
-import { RepairJobList } from '../RepairJobList';
+import * as jobsApi from '@/features/jobs/api/jobsApi';
+import { JobsPage } from '@/features/jobs/components/JobsPage';
 
 installDrawerTestEnv();
 
 vi.mock('../../api/repairsApi', () => ({
-  fetchRepairs: vi.fn(),
-  fetchAllRepairs: vi.fn(),
+  fetchRepairJob: vi.fn(),
   createRepairJobRaw: vi.fn(),
   updateRepairJobRaw: vi.fn(),
   deleteRepairsRaw: vi.fn(),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
-vi.mock('../../hooks/useRepairStats', () => ({
-  useRepairStats: () => ({
-    data: { todayJobs: 0, todayRevenueCents: 0, openJobs: 0, avgJobValueCents: 0 },
+vi.mock('@/features/jobs/api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));
+vi.mock('@/shared/hooks/useModuleStats', () => ({
+  useModuleStats: () => ({
+    data: {
+      todayJobCount: 0,
+      todayRevenueCents: 0,
+      openJobCount: 0,
+      overdueJobCount: 0,
+      readyJobCount: 0,
+    },
     isLoading: false,
     isStale: false,
     staleAsOf: null,
@@ -93,7 +100,8 @@ vi.mock('@/features/job-receipts/components/JobReceiptModal', () => ({
     ),
 }));
 
-const fetchRepairs = vi.mocked(repairsApi.fetchRepairs);
+const fetchJobs = vi.mocked(jobsApi.fetchJobs);
+const fetchRepairJob = vi.mocked(repairsApi.fetchRepairJob);
 const createJob = vi.mocked(repairsApi.createRepairJobRaw);
 const updateJob = vi.mocked(repairsApi.updateRepairJobRaw);
 
@@ -132,7 +140,7 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={['/repairs']}>{children}</MemoryRouter>
+            <MemoryRouter initialEntries={['/jobs']}>{children}</MemoryRouter>
           </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>
@@ -149,8 +157,15 @@ describe('the receipt on the repair list', () => {
   let root: Root;
 
   beforeEach(() => {
-    fetchRepairs.mockReset();
-    fetchRepairs.mockResolvedValue([JOB]);
+    fetchJobs.mockReset();
+    fetchJobs.mockResolvedValue({
+      jobs: [{ kind: 'repair', job: JOB }],
+      total: 1,
+      page: 1,
+      totalPages: 1,
+    });
+    fetchRepairJob.mockReset();
+    fetchRepairJob.mockResolvedValue(JOB);
     createJob.mockReset();
     updateJob.mockReset();
     container = document.createElement('div');
@@ -166,7 +181,7 @@ describe('the receipt on the repair list', () => {
     await act(async () => {
       root.render(
         <Harness permissions={permissions}>
-          <RepairJobList />
+          <JobsPage />
         </Harness>
       );
     });
@@ -177,7 +192,7 @@ describe('the receipt on the repair list', () => {
     await render();
     expect(receipt()).toBeUndefined();
 
-    await act(async () => button('New Repair Ticket')?.click());
+    await act(async () => button('New repair')?.click());
     await vi.waitFor(() => expect(button('save new')).toBeDefined());
     await act(async () => button('save new')?.click());
 
@@ -225,10 +240,7 @@ describe('the receipt on the repair list', () => {
     await render(['warranties:view']);
     await vi.waitFor(() => expect(document.body.textContent).toContain('REP-000001'));
 
-    await act(async () => button('New Repair Ticket')?.click());
-    await vi.waitFor(() => expect(button('save new')).toBeDefined());
-    await act(async () => button('save new')?.click());
-    await vi.waitFor(() => expect(createJob).toHaveBeenCalledTimes(1));
+    expect(button('New repair')).toBeUndefined();
     expect(receipt()).toBeUndefined();
   });
 
@@ -237,7 +249,7 @@ describe('the receipt on the repair list', () => {
       .mockResolvedValueOnce(NEW_JOB)
       .mockResolvedValueOnce({ ...NEW_JOB, id: 'rep_10', ticketNumber: 'REP-000010' });
     await render();
-    await act(async () => button('New Repair Ticket')?.click());
+    await act(async () => button('New repair')?.click());
     await vi.waitFor(() => expect(button('Save & add another')).toBeDefined());
     const fill = () =>
       act(async () => (document.querySelector('[data-testid="fill-form"]') as HTMLElement).click());

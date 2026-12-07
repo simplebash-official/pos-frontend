@@ -62,6 +62,7 @@ const useRefreshClaims = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.warranties.all }),
       // A paid repair or a rework step opens a repair job.
       queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all }),
       // Late claims are listed on the dashboard's reminders.
       queryClient.invalidateQueries({ queryKey: queryKeys.reports.all }),
       // A replacement takes a unit out of stock and sends the faulty one back.

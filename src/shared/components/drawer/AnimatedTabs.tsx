@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Box, Paper, Tabs } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { SWAP_SPRING } from '@/shared/motion';
 
 /** A flex column that takes the room left by its parent and may shrink below its content. */
 const FILL = { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 } as const;
@@ -40,7 +41,7 @@ export const CountChip = ({ count, active }: { count: number; active: boolean })
       minWidth: 20,
       height: 20,
       padding: '0 5px',
-      borderRadius: 10,
+      borderRadius: 999,
       fontSize: 11,
       fontWeight: 700,
       lineHeight: 1,
@@ -222,7 +223,7 @@ export const AnimatedTabs = <V extends string>({
             initial={{ opacity: 0, x: direction * slide }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -direction * slide }}
-            transition={{ duration: reduceMotion ? 0 : 0.18, ease: 'easeOut' }}
+            transition={reduceMotion ? { duration: 0 } : SWAP_SPRING}
           >
             {children(value)}
           </motion.div>

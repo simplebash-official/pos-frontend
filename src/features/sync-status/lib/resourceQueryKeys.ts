@@ -58,6 +58,7 @@ export const RESOURCE_QUERY_ROOTS: Record<string, ReadonlyArray<readonly unknown
   productSerials: [queryKeys.inventory.all],
   repairs: [
     queryKeys.repairs.all,
+    queryKeys.jobs.all,
     queryKeys.warranties.stats(),
     queryKeys.employees.all,
     queryKeys.reports.all,
@@ -70,6 +71,7 @@ export const RESOURCE_QUERY_ROOTS: Record<string, ReadonlyArray<readonly unknown
   notificationReads: [queryKeys.notifications.all],
   printJobs: [
     queryKeys.printJobs.all,
+    queryKeys.jobs.all,
     queryKeys.employees.all,
     queryKeys.reports.all,
     queryKeys.moneyReports.all,

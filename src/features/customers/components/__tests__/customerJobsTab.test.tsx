@@ -129,7 +129,7 @@ describe('the customer’s jobs tab', () => {
     await render();
     await act(async () => button('Open PRN_1')?.click());
     expect(container.querySelector('[data-testid="where"]')?.textContent).toBe(
-      '/print-jobs?jobKey=prn_1'
+      '/jobs?jobKey=prn_1'
     );
   });
 

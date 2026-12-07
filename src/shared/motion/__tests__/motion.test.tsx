@@ -6,7 +6,15 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
-import { resolvePresets, staggerDelay, STAGGER_CAP, STAGGER_STEP } from '../presets';
+import {
+  DURATION,
+  MOVE_SPRING,
+  resolvePresets,
+  staggerDelay,
+  STAGGER_CAP,
+  STAGGER_STEP,
+  SWAP_SPRING,
+} from '../presets';
 import { AnimatedNumber } from '../AnimatedNumber';
 
 installDrawerTestEnv();
@@ -23,6 +31,12 @@ describe('presets', () => {
     expect(resolvePresets(false).fadeUp.initial).toEqual({ opacity: 0, y: 6 });
     expect(resolvePresets(false).settle).toMatchObject({ type: 'spring' });
     expect(resolvePresets(true).settle).toEqual({ duration: 0 });
+  });
+
+  it('moves on a spring that looks done in the usual time, never a timed curve', () => {
+    expect(resolvePresets(false).transition).toBe(MOVE_SPRING);
+    expect(MOVE_SPRING).toEqual({ type: 'spring', visualDuration: DURATION.base, bounce: 0 });
+    expect(SWAP_SPRING).toEqual({ type: 'spring', visualDuration: DURATION.fast, bounce: 0 });
   });
 
   it('caps the stagger', () => {

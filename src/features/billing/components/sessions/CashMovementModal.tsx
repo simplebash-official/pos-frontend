@@ -33,7 +33,7 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
-import { AnimatedNumber, FadeIn, useMotionPresets } from '@/shared/motion';
+import { AnimatedNumber, FadeIn, SWAP_SPRING, useMotionPresets } from '@/shared/motion';
 import { useCashCategories, useCashSettings, usePeriodStatus } from '../../hooks/useCashLookups';
 import { handleSessionClosingError } from '../../lib/sessionClosing';
 import { SessionClosingAlert } from './SessionClosingAlert';
@@ -500,7 +500,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  transition={reducedMotion ? { duration: 0 } : SWAP_SPRING}
                 >
                   <Stack gap="lg">
                     <MovementKindCards

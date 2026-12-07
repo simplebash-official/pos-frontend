@@ -1,0 +1,77 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes';
+import { PERMISSIONS } from '@/constants/permissions';
+import { notify } from '@/shared/notify';
+import { useHasPermission } from '@/shared/hooks/usePermissions';
+import type { JobPanelState } from '@/shared/lib/jobPanelState';
+import { TicketInvoicePreview } from '@/features/billing/components/TicketInvoicePreview';
+import type { Invoice } from '@/features/billing/types';
+import { JobReceiptModal, useJobSlips } from '@/features/job-receipts';
+import { fetchRepairJob } from '@/features/repairs/api/repairsApi';
+import { RepairDrawer } from '@/features/repairs/components/RepairDrawer';
+import { useCreateRepairJob, useUpdateRepairJob } from '@/features/repairs/hooks/useRepairs';
+import type { RepairJob, RepairJobInput } from '@/features/repairs/types';
+import { useJobDetail } from '../hooks/useJobDetail';
+
+interface RepairPanelHostProps {
+  panel: JobPanelState;
+  onPanelChange: (panel: JobPanelState) => void;
+  /** The repair as the list shows it, if it is on the page. */
+  listed: RepairJob | undefined;
+}
+
+/**
+ * Everything around the repair side panel that the Jobs list does not own: saving, the slip the
+ * customer gets, the invoice preview and the hand-off to billing.
+ */
+export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHostProps) => {
+  const navigate = useNavigate();
+  const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
+  const canPrintReceipt = useHasPermission(PERMISSIONS.REPAIRS_WRITE);
+  const slips = useJobSlips(panel.open && panel.mode === 'create', canPrintReceipt);
+  const openJob = useJobDetail(panel.key, fetchRepairJob, listed);
+
+  const createMutation = useCreateRepairJob();
+  const updateMutation = useUpdateRepairJob();
+
+  const handleFormSubmit = async (values: RepairJobInput) => {
+    if (panel.mode === 'edit' && openJob !== null) {
+      const updatedJob = await updateMutation.mutateAsync({
+        repairKey: openJob.id,
+        input: values,
+      });
+      notify.success({
+        title: 'Repair Ticket Updated',
+        message: `Updated ticket ${updatedJob.ticketNumber || openJob.ticketNumber}`,
+      });
+    } else {
+      const newJob = await createMutation.mutateAsync(values);
+      notify.success({
+        title: 'Repair Ticket Created',
+        message: `Registered ticket ${newJob.ticketNumber} successfully`,
+      });
+      // The customer gets a slip for what they handed in, once the form is left.
+      slips.saved(newJob);
+    }
+  };
+
+  return (
+    <>
+      <RepairDrawer
+        panel={panel}
+        onPanelChange={onPanelChange}
+        job={openJob}
+        onSubmit={handleFormSubmit}
+        loading={createMutation.isPending || updateMutation.isPending}
+        savedTickets={slips.savedTickets}
+        onJobSlip={canPrintReceipt ? (job) => slips.print(job) : null}
+        onPrintInvoice={setInvoiceToPrint}
+        onBill={(job) => navigate(`${ROUTES.BILLING}?billRepair=${job.id}`)}
+        closeOnEscape={slips.target === null && invoiceToPrint === null}
+      />
+      <JobReceiptModal target={slips.target} onClose={slips.close} />
+      <TicketInvoicePreview invoice={invoiceToPrint} onClose={() => setInvoiceToPrint(null)} />
+    </>
+  );
+};

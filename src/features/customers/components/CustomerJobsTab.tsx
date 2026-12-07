@@ -11,7 +11,7 @@ import {
   Text,
 } from '@mantine/core';
 import { IconPrinter, IconReceipt, IconTools } from '@tabler/icons-react';
-import { ROUTES } from '@/constants/routes';
+import { jobLink } from '@/features/jobs/lib/jobsView';
 import type { CustomerJob, JobKind } from '@/features/customer-jobs/types';
 import { MAX_SLIP_JOBS } from '@/features/job-receipts/lib/jobSlip';
 import { ListRow } from '@/shared/components/drawer';
@@ -140,11 +140,7 @@ export const CustomerJobsTab = ({
                       variant="subtle"
                       size="xs"
                       aria-label={`${t('Open')} ${job.ticketNumber}`}
-                      onClick={() =>
-                        navigate(
-                          `${job.kind === 'repair' ? ROUTES.REPAIRS : ROUTES.PRINT_JOBS}?jobKey=${job.id}`
-                        )
-                      }
+                      onClick={() => navigate(jobLink(job.id))}
                     >
                       {t('Open')}
                     </Button>
