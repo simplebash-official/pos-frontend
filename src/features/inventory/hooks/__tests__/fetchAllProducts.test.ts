@@ -15,6 +15,7 @@ const makeProduct = (id: number): Product => ({
   categoryKey: 'cat_1',
   subcategory: 'Sub',
   subcategoryKey: 'sub_1',
+  lastDelivery: null,
   priceTiers: [
     {
       sellingPriceCents: 200,

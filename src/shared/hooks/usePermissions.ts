@@ -33,3 +33,9 @@ export const useCanSelfApprove = (): boolean => {
   const role = useAppSelector(selectUserRole);
   return role === USER_ROLES.ADMIN || role === USER_ROLES.MANAGER;
 };
+
+/** What the shop paid is for Admin and Manager. Mirrors the backend's `product_for`. */
+export const useSeesCost = (): boolean => {
+  const role = useAppSelector(selectUserRole);
+  return role === USER_ROLES.ADMIN || role === USER_ROLES.MANAGER;
+};

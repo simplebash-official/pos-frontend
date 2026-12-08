@@ -26,7 +26,7 @@ import {
   type EnrichedLinkedProduct,
 } from '@/features/supplier-products/hooks/useSupplierProducts';
 import { ProductPickerModal } from '@/features/inventory/components/ProductPickerModal';
-import { adminCostText } from '@/features/inventory/lib/priceTiers';
+import { shopCostText } from '@/features/inventory/lib/priceTiers';
 import type { Product } from '@/features/inventory/types';
 import type { Supplier } from '../types';
 
@@ -244,7 +244,7 @@ export const SupplierProductsPanel = ({
                   <div>
                     {lp.costPriceCents
                       ? `${t('Supplier Cost:')} ${formatMoney(lp.costPriceCents)}`
-                      : `${t('Default Cost:')} ${adminCostText(lp.product)}`}
+                      : `${t('Default Cost:')} ${shopCostText(lp.product)}`}
                     {lp.supplierSku ? ` · ${t('SKU:')} ${lp.supplierSku}` : ''}
                   </div>
                   {lp.notes ? <div>{lp.notes}</div> : null}

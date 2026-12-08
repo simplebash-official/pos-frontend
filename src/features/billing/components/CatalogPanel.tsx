@@ -79,7 +79,7 @@ import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { SerialNumberPickerModal } from '@/features/inventory/components/SerialNumberPickerModal';
 import { PriceTierPickerModal } from '@/features/inventory/components/PriceTierPickerModal';
 import {
-  adminCostRange,
+  shopCostRange,
   sellingPriceRange,
   availableTiers,
 } from '@/features/inventory/lib/priceTiers';
@@ -437,8 +437,10 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     }
     const remainingStock = p.stockQuantity - (reservedQuantityByProductId.get(p.id) ?? 0);
     if (remainingStock <= 0) {
-      const unitPriceCents = p.priceTiers[0]?.sellingPriceCents ?? p.lastSellingPriceCents;
-      if (unitPriceCents !== undefined && unitPriceCents !== null) {
+      // The cheapest price on the shelf (all of it already in the cart), or the last delivery's.
+      const prices = sellingPriceRange(p);
+      if (prices !== null) {
+        const unitPriceCents = prices.min;
         add({
           id: `item-${Date.now()}-${Math.random()}`,
           productId: p.id,
@@ -1181,7 +1183,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           reservedQuantityByProductPrice.get(p.id) ?? new Map()
                         ).length;
                         const hasPriceChoice = priceCount > 1;
-                        const costRange = isAdmin && !p.isService ? adminCostRange(p) : null;
+                        const costRange = isAdmin && !p.isService ? shopCostRange(p) : null;
                         const {
                           Icon: CatIcon,
                           color: catColor,

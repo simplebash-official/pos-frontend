@@ -30,6 +30,7 @@ const TEST_SHOP_PROFILE: ShopProfile = {
   uncollectedAfterDays: null,
   allowSharedUserSessions: false,
   allowStaffMultiDeviceSessions: false,
+  dailySalesGoalCents: null,
 };
 
 let mockPathname = '/dashboard';

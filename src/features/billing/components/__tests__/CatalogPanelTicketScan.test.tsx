@@ -54,6 +54,19 @@ vi.mock('@/features/inventory/hooks/useProducts', () => {
       servicePriceCents: 1000,
       warranty: { coverage: { kind: 'none' } },
     },
+    // Out of stock, delivered before.
+    {
+      id: 'prod_3',
+      key: 'prod_3',
+      name: 'Wireless Station',
+      sku: 'OUT-1',
+      category: 'Parts',
+      categoryKey: 'cat_parts',
+      stockQuantity: 0,
+      priceTiers: [],
+      lastDelivery: { sellingPriceCents: 4999 },
+      isSerialized: false,
+    },
   ];
   return {
     useAllProducts: () => ({ data, isLoading: false }),
@@ -258,6 +271,12 @@ describe('scanning a job ticket at the till', () => {
     expect(line).toMatchObject({ sku: 'SRV-1', quantity: 2, unitPriceCents: 1000 });
     expect(line.stockQuantity).toBeUndefined();
     expect(line.warranty).toBeUndefined();
+  });
+
+  it('adds a scanned out-of-stock product at its last delivery price', async () => {
+    await scan('OUT-1');
+    await settle();
+    expect(store.getState().cart.items).toMatchObject([{ sku: 'OUT-1', unitPriceCents: 4999 }]);
   });
 
   it('does not ask for jobs while a product name starting with "rep" is typed', async () => {

@@ -11,6 +11,7 @@ import {
   IconDatabase,
   IconDeviceDesktopAnalytics,
   IconFileText,
+  IconFlag,
   IconFrame,
   IconListDetails,
   IconPalette,
@@ -25,6 +26,7 @@ import { PERMISSIONS, type Permission } from '@/constants/permissions';
 
 export type SettingsSectionId =
   | 'shop-profile'
+  | 'daily-goal'
   | 'notifications'
   | 'register-shifts'
   | 'cash-rules'
@@ -75,6 +77,13 @@ export const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
     shortLabel: 'Profile',
     description: 'Business name, address and contact details',
     icon: IconBuildingStore,
+  },
+  {
+    id: 'daily-goal',
+    label: 'Daily Sales Goal',
+    shortLabel: 'Daily goal',
+    description: 'The amount to aim for each day, shown on the dashboard',
+    icon: IconFlag,
   },
   {
     id: 'notifications',

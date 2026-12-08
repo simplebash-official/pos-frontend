@@ -21,6 +21,8 @@ export interface ShopProfile {
   jobReceiptTermsText: string;
   /** Days after which the shop is no longer responsible for an uncollected job; null prints no warning. */
   uncollectedAfterDays: number | null;
+  /** The daily sales target the dashboard shows, in cents; null when none is set (send 0 to clear). */
+  dailySalesGoalCents: number | null;
   allowSharedUserSessions: boolean;
   allowStaffMultiDeviceSessions: boolean;
 }

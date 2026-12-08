@@ -58,8 +58,11 @@ export interface Product extends SyncedEntityFields {
    * price among its stock batches, cheapest first. Empty when out of stock.
    */
   priceTiers: PriceTier[];
-  /** Historical selling price recorded on stock batches. Present even when out of stock. */
-  lastSellingPriceCents?: number | null;
+  /**
+   * The newest delivery of a stocked product that is out of stock and was delivered before;
+   * null otherwise.
+   */
+  lastDelivery: LastDelivery | null;
   /** Units in stock — the sum of every batch's remaining quantity. */
   stockQuantity: number;
   /** Stock level at or below which the shop is told this item is running low; null when it has no alert. */
@@ -78,6 +81,13 @@ export interface Product extends SyncedEntityFields {
   updatedAt?: string;
 }
 
+/** The newest delivery of a product with nothing left to sell. */
+export interface LastDelivery {
+  sellingPriceCents: number;
+  /** Sent to an Admin or Manager only. */
+  unitCostCents?: number;
+}
+
 /**
  * One sellable price of a product: every in-stock delivery (batch) at this
  * selling price, merged. A sale from a tier takes its oldest delivery first.
@@ -85,7 +95,7 @@ export interface Product extends SyncedEntityFields {
 export interface PriceTier {
   sellingPriceCents: number;
   quantity: number;
-  /** Cheapest/dearest delivery cost in the tier; sent to an Admin only. */
+  /** Cheapest/dearest delivery cost in the tier; sent to an Admin or Manager only. */
   minUnitCostCents?: number;
   maxUnitCostCents?: number;
   oldestReceivedAt: string;

@@ -22,6 +22,7 @@ const tripod: Product = {
   categoryKey: 'cat_gaming',
   subcategory: 'Action',
   subcategoryKey: 'sub_action',
+  lastDelivery: null,
   priceTiers: [
     {
       sellingPriceCents: 999,

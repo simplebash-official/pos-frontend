@@ -10,7 +10,7 @@ export const printJobTitle = (job: Pick<PrintJob, 'jobType' | 'quantity'>): stri
 export const printCartLine = (job: PrintJob): CartItem => ({
   id: `svc-print-${job.id}-${randomUuid()}`,
   productId: job.id,
-  name: `${job.ticketNumber}: ${printJobTitle(job)}`,
+  name: job.oneLine === undefined ? `${job.ticketNumber}: ${printJobTitle(job)}` : job.oneLine.name,
   sku: job.ticketNumber,
   unitPriceCents: job.priceCents,
   quantity: 1,

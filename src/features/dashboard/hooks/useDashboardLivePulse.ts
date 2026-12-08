@@ -17,9 +17,10 @@ import { jobsLink } from '@/features/jobs/lib/jobsView';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { fetchWarrantyStats, type WarrantyStats } from '@/features/warranties';
-import { fetchDashboardPulse } from '../api/dashboardApi';
+import { fetchDashboardDay, fetchDashboardPulse } from '../api/dashboardApi';
 import type {
   DashboardData,
+  DashboardDayReply,
   DashboardPulseKpis,
   DashboardPulseReply,
   UrgentActionItem,
@@ -31,79 +32,26 @@ import type {
   PulseActivity,
 } from '../types';
 
-export const INITIAL_DASHBOARD_DATA: DashboardData = {
-  lastRefreshed: new Date().toISOString(),
-  kpis: {
-    todaySalesCents: 0,
-    todayInvoicesCount: 0,
-    avgBasketCents: 0,
-    activeRepairsCount: 0,
-    readyRepairsCount: 0,
-    uncollectedReadyValueCents: 0,
-    activePrintJobsCount: 0,
-    cashDrawerBalanceCents: 0,
-    openingFloatCents: 0,
-    cashSalesCents: 0,
-    cardSalesCents: 0,
-    onlineSalesCents: 0,
-    creditSalesCents: 0,
-  },
-  urgentActions: [],
-  repairPipeline: [
-    { stage: 'received', label: 'Received', count: 0, color: 'blue', percentage: 0 },
-    { stage: 'diagnosing', label: 'Diagnosing', count: 0, color: 'yellow', percentage: 0 },
-    { stage: 'in_repair', label: 'In Repair', count: 0, color: 'orange', percentage: 0 },
-    { stage: 'ready', label: 'Ready for Pickup', count: 0, color: 'teal', percentage: 0 },
-  ],
-  printPipeline: [
-    { stage: 'received', label: 'Queued', count: 0, color: 'blue', percentage: 0 },
-    { stage: 'in_repair', label: 'In Production', count: 0, color: 'orange', percentage: 0 },
-    { stage: 'ready', label: 'Ready for Collection', count: 0, color: 'teal', percentage: 0 },
-    { stage: 'delivered', label: 'Delivered Today', count: 0, color: 'green', percentage: 0 },
-  ],
-  technicians: [],
-  fastMovingItems: [],
-  recentActivities: [],
-  shiftSummary: {
-    openingFloatCents: 0,
-    cashSalesCents: 0,
-    cardSalesCents: 0,
-    onlineSalesCents: 0,
-    creditSalesCents: 0,
-    expectedDrawerCashCents: 0,
-  },
-};
-
-/** What was sold today and what the open shift holds, as the server worked them out. */
+/** What was billed today and what the open shift holds, as the server worked them out. */
 export interface DashboardMoney {
-  todaySalesCents: number;
   todayInvoicesCount: number;
   avgBasketCents: number;
   /** `null` when no shift is open: nothing is in a drawer to report. */
   shift: CashDrawerShiftSummary | null;
 }
 
-const NO_SHIFT: CashDrawerShiftSummary = {
-  openingFloatCents: 0,
-  cashSalesCents: 0,
-  cardSalesCents: 0,
-  onlineSalesCents: 0,
-  creditSalesCents: 0,
-  expectedDrawerCashCents: 0,
+const REPAIR_STAGES: Record<string, string> = {
+  received: 'Received',
+  diagnosing: 'Diagnosing',
+  in_repair: 'In Repair',
+  ready: 'Ready for Pickup',
 };
 
-const REPAIR_STAGES: Record<string, { label: string; color: string }> = {
-  received: { label: 'Received', color: 'blue' },
-  diagnosing: { label: 'Diagnosing', color: 'yellow' },
-  in_repair: { label: 'In Repair', color: 'orange' },
-  ready: { label: 'Ready for Pickup', color: 'teal' },
-};
-
-const PRINT_STAGES: Record<string, { label: string; color: string }> = {
-  received: { label: 'Queued', color: 'blue' },
-  in_repair: { label: 'In Production', color: 'orange' },
-  ready: { label: 'Ready for Collection', color: 'teal' },
-  delivered: { label: 'Delivered Today', color: 'green' },
+const PRINT_STAGES: Record<string, string> = {
+  received: 'Queued',
+  in_repair: 'In Production',
+  ready: 'Ready for Collection',
+  delivered: 'Delivered Today',
 };
 
 const toActivity = (row: PulseActivity): ActivityEvent => {
@@ -153,66 +101,70 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
  */
 export const toDashboardData = (
   pulse: DashboardPulseReply,
+  day: DashboardDayReply,
   money: DashboardMoney
 ): DashboardData => {
-  const shift = money.shift === null ? NO_SHIFT : money.shift;
-
   const kpis: DashboardPulseKpis = {
-    todaySalesCents: money.todaySalesCents,
     todayInvoicesCount: money.todayInvoicesCount,
     avgBasketCents: money.avgBasketCents,
     activeRepairsCount: pulse.activeRepairsCount,
     readyRepairsCount: pulse.readyRepairsCount,
     uncollectedReadyValueCents: pulse.uncollectedReadyValueCents,
     activePrintJobsCount: pulse.activePrintJobsCount,
-    cashDrawerBalanceCents: shift.expectedDrawerCashCents,
-    openingFloatCents: shift.openingFloatCents,
-    cashSalesCents: shift.cashSalesCents,
-    cardSalesCents: shift.cardSalesCents,
-    onlineSalesCents: shift.onlineSalesCents,
-    creditSalesCents: shift.creditSalesCents,
   };
 
   const stockItems: UrgentActionItem[] = pulse.lowStock.map((item) => ({
     id: `stock-${item.productId}`,
     type: 'stockout',
-    title: item.outOfStock ? `${item.name} is OUT OF STOCK` : `Low Stock Alert: ${item.name}`,
-    subtitle: `${item.stockQuantity} units remaining on shelf (Threshold: ${item.threshold}) · SKU: ${item.reference}`,
+    title: `${t('Restock')} ${item.name}`,
+    subtitle: `${
+      item.outOfStock
+        ? t('None left on the shelf')
+        : `${item.stockQuantity} ${t('left on the shelf')}`
+    } · ${t('Reorder at')} ${item.threshold} · SKU ${item.reference}`,
     severity: item.outOfStock ? 'critical' : 'warning',
     timestamp: formatRelativeTime(item.updatedAt),
     rawDate: item.updatedAt,
     daysWaiting: item.daysSinceUpdate,
     referenceId: item.reference,
-    actionLabel: 'Restock Stock',
+    actionLabel: t('Restock'),
     linkTo: '/inventory',
   }));
 
-  const readyItems: UrgentActionItem[] = pulse.readyRepairs.map((rep) => ({
-    id: `ready-${rep.id}`,
-    type: 'uncollected',
-    title: `Uncollected Device: ${rep.deviceModel} Ready for Pickup`,
-    subtitle: `Customer: ${rep.customerName}${rep.customerPhone === '' ? '' : ` (${rep.customerPhone})`} · Balance: ${formatMoney(rep.amountCents)}`,
-    severity: rep.severity,
-    timestamp: rep.daysWaiting > 0 ? `${rep.daysWaiting}d ready` : 'Ready today',
-    rawDate: rep.createdAt,
-    referenceId: rep.ticketNumber,
-    customerName: rep.customerName,
-    customerPhone: rep.customerPhone,
-    amountCents: rep.amountCents,
-    daysWaiting: rep.daysWaiting,
-    actionLabel: 'View Ticket',
-    linkTo: jobsLink({ kind: 'repair', stage: 'ready' }),
-  }));
+  const readyItems: UrgentActionItem[] = pulse.readyRepairs.map((rep) => {
+    const waited =
+      rep.daysWaiting > 0
+        ? `${t('Ready for')} ${rep.daysWaiting} ${t(rep.daysWaiting === 1 ? 'day' : 'days')}`
+        : t('Ready today');
+    return {
+      id: `ready-${rep.id}`,
+      type: 'uncollected',
+      title: `${t('Hand back')} ${rep.deviceModel} ${t('to')} ${rep.customerName}`,
+      subtitle: `${rep.ticketNumber} · ${waited} · ${formatMoney(rep.amountCents)} ${t('to collect')}${
+        rep.customerPhone === '' ? '' : ` · ${rep.customerPhone}`
+      }`,
+      severity: rep.severity,
+      timestamp: waited,
+      rawDate: rep.createdAt,
+      referenceId: rep.ticketNumber,
+      customerName: rep.customerName,
+      customerPhone: rep.customerPhone,
+      amountCents: rep.amountCents,
+      daysWaiting: rep.daysWaiting,
+      actionLabel: t('View job'),
+      linkTo: jobsLink({ kind: 'repair', stage: 'ready' }),
+    };
+  });
 
-  const quotationItems: UrgentActionItem[] = (pulse.pendingStockQuotations ?? []).map((q) => {
+  const quotationItems: UrgentActionItem[] = pulse.pendingStockQuotations.map((q) => {
     const isReady = q.isReadyToFill;
     const itemsSummary = q.items.map((i) => `${i.name} (x${i.quotedQuantity})`).join(', ');
     return {
       id: `quotation-${q.key}`,
       type: isReady ? 'quotation_ready_to_fill' : 'quotation_stock_needed',
       title: isReady
-        ? `Quotation ${q.quotationNumber} is ready to fill!`
-        : `Quotation ${q.quotationNumber} awaiting stock`,
+        ? `${t('Fill quotation')} ${q.quotationNumber} ${t('for')} ${q.customerName}`
+        : `${t('Get stock for quotation')} ${q.quotationNumber}`,
       subtitle: `${q.customerName}${q.customerPhone ? ` (${q.customerPhone})` : ''} · ${formatMoney(q.totalCents)} · Items: ${itemsSummary}`,
       severity: isReady ? 'info' : 'warning',
       timestamp: formatRelativeTime(q.createdAt),
@@ -222,20 +174,19 @@ export const toDashboardData = (
       customerName: q.customerName,
       customerPhone: q.customerPhone ?? undefined,
       amountCents: q.totalCents,
-      actionLabel: isReady ? 'Fill Quotation' : 'View Quotation',
+      actionLabel: isReady ? t('Fill quotation') : t('View quotation'),
       linkTo: isReady ? `/billing?fillQuotation=${q.key}` : '/quotations',
     };
   });
 
   const pipeline = (
     stages: DashboardPulseReply['repairPipeline'],
-    look: Record<string, { label: string; color: string }>
+    labels: Record<string, string>
   ): PipelineStageCount[] =>
     stages.map((s) => ({
       stage: s.stage,
-      label: look[s.stage].label,
+      label: labels[s.stage],
       count: s.count,
-      color: look[s.stage].color,
       percentage: s.percent,
     }));
 
@@ -265,15 +216,15 @@ export const toDashboardData = (
   }));
 
   return {
-    lastRefreshed: new Date().toISOString(),
     kpis,
+    day,
     urgentActions: [...quotationItems, ...stockItems, ...readyItems],
     repairPipeline: pipeline(pulse.repairPipeline, REPAIR_STAGES),
     printPipeline: pipeline(pulse.printPipeline, PRINT_STAGES),
     technicians,
     fastMovingItems,
     recentActivities: pulse.recentActivity.map(toActivity),
-    shiftSummary: shift,
+    shiftSummary: money.shift,
   };
 };
 
@@ -301,7 +252,7 @@ const toClaimItem = (r: ReminderEntry): UrgentActionItem => {
   return {
     id: `${r.kind}-${r.key}`,
     type: REMINDER_TYPE[r.kind],
-    title: `${supplierLate ? t('Supplier is late') : t('Claim waiting too long')}: ${r.title}`,
+    title: `${supplierLate ? t('Chase the supplier for') : t('Follow up the claim for')} ${r.title}`,
     subtitle: `${r.referenceNumber} · ${customer} · ${
       supplierLate
         ? `${t('Was due back on')} ${formatDate(r.dueDate)}`
@@ -344,28 +295,25 @@ export const toEndingSoonItem = (stats: WarrantyStats | undefined): UrgentAction
 };
 
 /** Maps the server reminders feed into the dashboard's urgent-action rows. */
-export const toReminderItems = (reminders: ReminderEntry[] | undefined): UrgentActionItem[] => {
-  if (!reminders) return [];
-  return reminders.map((r) => {
+export const toReminderItems = (reminders: ReminderEntry[]): UrgentActionItem[] =>
+  reminders.map((r) => {
     if (r.kind === 'claim_slow' || r.kind === 'claim_supplier_late') return toClaimItem(r);
     const isCredit = r.kind === 'credit_overdue' || r.kind === 'credit_due_soon';
     const isOverdue = r.kind === 'credit_overdue' || r.kind === 'job_overdue';
-    const titlePrefix = isCredit
-      ? isOverdue
-        ? t('Payment overdue')
-        : t('Payment due soon')
-      : isOverdue
-        ? t('Job overdue')
-        : t('Job due soon');
-    const owedLabel = isCredit ? t('Still owed') : t('Estimate');
     const timing = isOverdue
-      ? `${r.daysFromDue} ${t('days overdue')}`
+      ? `${r.daysFromDue} ${t(isCredit ? 'days past due' : 'days overdue')}`
       : `${t('due in')} ${Math.abs(r.daysFromDue)} ${t('days')}`;
+    const customer = r.customerName === undefined ? '' : ` · ${r.customerName}`;
     return {
       id: `${r.kind}-${r.key}`,
       type: REMINDER_TYPE[r.kind],
-      title: `${titlePrefix}: ${r.title}`,
-      subtitle: `${owedLabel} ${formatMoney(r.amountCents)} · ${timing}`,
+      // Credit reminders are titled with the customer, job reminders with the device or work.
+      title: isCredit
+        ? `${t('Collect')} ${formatMoney(r.amountCents)} ${t('from')} ${r.title}`
+        : `${t('Finish')} ${r.title}`,
+      subtitle: isCredit
+        ? `${r.referenceNumber} · ${timing}`
+        : `${r.referenceNumber}${customer} · ${timing} · ${t('Estimate')} ${formatMoney(r.amountCents)}`,
       severity: r.severity,
       timestamp: timing,
       rawDate: r.dueDate,
@@ -375,36 +323,58 @@ export const toReminderItems = (reminders: ReminderEntry[] | undefined): UrgentA
       customerPhone: r.customerPhone,
       amountCents: r.amountCents,
       daysWaiting: isOverdue ? r.daysFromDue : -Math.abs(r.daysFromDue),
-      actionLabel: isCredit ? t('Record Payment') : t('Open Job'),
+      actionLabel: isCredit ? t('Record payment') : t('Open job'),
       linkTo: r.linkTo,
     };
   });
-};
 
+/**
+ * Everything the dashboard shows, or `null` until every answer it needs has arrived, so the
+ * page shows placeholders rather than figures it does not have yet.
+ */
 export const useDashboardLivePulse = () => {
   const queryClient = useQueryClient();
   const pulseQuery = useQuery({
     queryKey: queryKeys.reports.dashboardPulse(),
     queryFn: fetchDashboardPulse,
   });
-  const remindersQuery = useReminders({ dueWithinDays: 7, limit: 100 });
+  const dayQuery = useQuery({
+    queryKey: queryKeys.reports.dashboardDay(),
+    queryFn: fetchDashboardDay,
+  });
+  // Reminders need `reports:view`; without it the plan has no reminder tasks.
+  const canSeeReminders = useHasPermission(PERMISSIONS.REPORTS_VIEW);
+  const remindersQuery = useReminders({ dueWithinDays: 7, limit: 100 }, canSeeReminders);
   const canSeeWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
   const warrantyStatsQuery = useQuery({
     queryKey: queryKeys.warranties.stats(),
     queryFn: fetchWarrantyStats,
     enabled: canSeeWarranties,
   });
-  const statsQuery = useBillingStats();
-  const stats = statsQuery.data;
-  const { session } = useCurrentSession(getDeviceId());
+  const stats = useBillingStats().data;
+  const sessionQuery = useCurrentSession(getDeviceId());
 
-  const data = useMemo(() => {
-    if (pulseQuery.data === undefined) return INITIAL_DASHBOARD_DATA;
-    const computed = toDashboardData(pulseQuery.data, {
-      // Zero only while the server's answer is on its way (`isLoading` covers it).
-      todaySalesCents: stats === undefined ? 0 : stats.todaySalesCents,
-      todayInvoicesCount: stats === undefined ? 0 : stats.todayInvoiceCount,
-      avgBasketCents: stats === undefined ? 0 : stats.avgBasketCents,
+  const pulse = pulseQuery.data;
+  const day = dayQuery.data;
+  const reminders = remindersQuery.data;
+  const warrantyStats = warrantyStatsQuery.data;
+  const sessionLoaded = sessionQuery.isSuccess;
+  const session = sessionQuery.session;
+
+  const data = useMemo((): DashboardData | null => {
+    if (
+      pulse === undefined ||
+      day === undefined ||
+      (canSeeReminders && reminders === undefined) ||
+      stats === undefined ||
+      !sessionLoaded ||
+      (canSeeWarranties && warrantyStats === undefined)
+    ) {
+      return null;
+    }
+    const computed = toDashboardData(pulse, day, {
+      todayInvoicesCount: stats.todayInvoiceCount,
+      avgBasketCents: stats.avgBasketCents,
       shift:
         session === null
           ? null
@@ -420,22 +390,31 @@ export const useDashboardLivePulse = () => {
     return {
       ...computed,
       urgentActions: [
-        ...toReminderItems(remindersQuery.data?.reminders),
+        ...(canSeeReminders && reminders !== undefined ? toReminderItems(reminders.reminders) : []),
         ...computed.urgentActions,
-        ...toEndingSoonItem(warrantyStatsQuery.data),
+        ...toEndingSoonItem(canSeeWarranties ? warrantyStats : undefined),
       ],
     };
-  }, [pulseQuery.data, remindersQuery.data, warrantyStatsQuery.data, stats, session]);
+  }, [
+    pulse,
+    day,
+    reminders,
+    canSeeReminders,
+    warrantyStats,
+    canSeeWarranties,
+    stats,
+    sessionLoaded,
+    session,
+  ]);
 
-  const isLoading = pulseQuery.isLoading || statsQuery.isLoading;
-
-  const error = pulseQuery.error || remindersQuery.error;
+  const errors = [pulseQuery.error, dayQuery.error, remindersQuery.error, warrantyStatsQuery.error];
+  const error = errors.find((e) => e !== null);
 
   const refresh = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.billing.all }),
-      // The pulse and the reminders; `reports.reminders()` would not match the reminders query,
-      // whose key ends in its filters.
+      // The pulse, the day and the reminders; `reports.reminders()` would not match the
+      // reminders query, whose key ends in its filters.
       queryClient.invalidateQueries({ queryKey: queryKeys.reports.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.warranties.stats() }),
     ]);
@@ -450,5 +429,5 @@ export const useDashboardLivePulse = () => {
     return () => clearInterval(interval);
   }, [refresh]);
 
-  return { data, isLoading, error, refresh };
+  return { data, error };
 };

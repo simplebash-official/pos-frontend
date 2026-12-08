@@ -1,85 +1,78 @@
 import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MantineProvider } from '@mantine/core';
+import { MemoryRouter } from 'react-router-dom';
 import { DashboardKpiStrip } from '../DashboardKpiStrip';
-import { DashboardPulseKpis } from '../../types';
+import type { CashDrawerShiftSummary, DashboardDayReply, DashboardPulseKpis } from '../../types';
 
-const mockKpis: DashboardPulseKpis = {
-  todaySalesCents: 1545000,
+const kpis: DashboardPulseKpis = {
   todayInvoicesCount: 12,
-  avgBasketCents: 128750,
+  avgBasketCents: 128_750,
   activeRepairsCount: 5,
   readyRepairsCount: 2,
-  uncollectedReadyValueCents: 850000,
+  uncollectedReadyValueCents: 850_000,
   activePrintJobsCount: 3,
-  cashDrawerBalanceCents: 4500000,
-  openingFloatCents: 1000000,
-  cashSalesCents: 3500000,
-  cardSalesCents: 500000,
-  onlineSalesCents: 300000,
-  creditSalesCents: 200000,
 };
 
-const renderStrip = (kpis = mockKpis, loading = false) =>
+const day = (changeVsLastWeekCents: number): DashboardDayReply => ({
+  today: '2026-12-08',
+  todaySalesCents: 1_545_000,
+  last7Days: [0, 1, 2, 3, 4, 5, 6].map((n) => ({
+    date: `2026-12-0${n + 2}`,
+    salesCents: n * 1000,
+  })),
+  sameWeekdayLastWeekSalesCents: 1_545_000 - changeVsLastWeekCents,
+  changeVsLastWeekCents,
+  goalCents: null,
+  suggestedGoalCents: null,
+  progressBasisPoints: null,
+  remainingCents: null,
+});
+
+const shift: CashDrawerShiftSummary = {
+  openingFloatCents: 1_000_000,
+  cashSalesCents: 3_500_000,
+  cardSalesCents: 500_000,
+  onlineSalesCents: 300_000,
+  creditSalesCents: 200_000,
+  expectedDrawerCashCents: 4_500_000,
+};
+
+const render = (change: number, drawer: CashDrawerShiftSummary | null) =>
+  // React marks text joins with `<!-- -->`; the screen reads them as one line.
   renderToString(
     <MantineProvider>
-      <DashboardKpiStrip kpis={kpis} loading={loading} />
+      <MemoryRouter>
+        <DashboardKpiStrip kpis={kpis} day={day(change)} shift={drawer} />
+      </MemoryRouter>
     </MantineProvider>
-  );
+  ).replaceAll('<!-- -->', '');
 
-describe('DashboardKpiStrip Responsive Layout & Metrics', () => {
-  it('renders all 4 operational metric cards without decorative badges', () => {
-    const html = renderStrip();
+describe('DashboardKpiStrip', () => {
+  it('shows the four figures from the server', () => {
+    const html = render(0, shift);
 
-    expect(html).toContain('Today&#x27;s Gross Sales');
-    expect(html).toContain('Active Phone Repairs');
-    expect(html).toContain('Ready for Pickup');
-    expect(html).toContain('Cash in Register Till');
-
-    // Badges were removed: "Balanced" was shown even when nothing was reconciled.
-    expect(html).not.toContain('mantine-Badge-root');
-    expect(html).not.toContain('Balanced');
-    expect(html).not.toContain('5 Jobs');
-  });
-
-  it('renders formatted values and descriptive operational subtext', () => {
-    const html = renderStrip();
-
-    // Sales and Invoices
+    expect(html).toContain('Sales today');
     expect(html).toContain('Rs. 15,450.00');
-    expect(html).toContain('12 invoices');
-
-    // Phone Repairs
-    expect(html).toMatch(/>5<\/p>/);
-    expect(html).toContain('Repair workshop currently processing');
-
-    // Ready for Pickup
-    expect(html).toMatch(/>2<\/p>/);
-    expect(html).toContain('Rs. 8,500.00 uncollected value');
-
-    // Cash Register Till
+    expect(html).toContain('12 bills');
+    expect(html).toContain('3 print jobs in progress');
+    expect(html).toContain('Rs. 8,500.00 to collect');
     expect(html).toContain('Rs. 45,000.00');
-    expect(html).toContain('Float: Rs. 10,000.00 + Cash: Rs. 35,000.00');
+    expect(html).toContain('Rs. 10,000.00');
   });
 
-  it('renders loading skeletons when loading prop is true', () => {
-    const html = renderStrip(mockKpis, true);
-
-    expect(html).toContain('mantine-Skeleton-root');
-    expect(html).not.toContain('Rs. 15,450.00');
-    expect(html).not.toMatch(/>5<\/p>/);
+  it('shows the week-on-week chip only when today is ahead', () => {
+    expect(render(60_000, shift)).toContain('+Rs. 600.00 vs last week');
+    expect(render(0, shift)).not.toContain('vs last week');
+    // Behind is never shown: no guilt on a slow day.
+    expect(render(-60_000, shift)).not.toContain('vs last week');
   });
 
-  it('enforces responsive flex constraints and styling rules', () => {
-    const html = renderStrip();
+  it('says plainly when no shift is open instead of showing a zero drawer', () => {
+    const html = render(0, null);
 
-    // Verify icons are protected with flex-shrink: 0
-    expect(html).toContain('flex-shrink:0');
-
-    // Verify text containers have min-width: 0 to allow clean truncation
-    expect(html).toContain('min-width:0');
-
-    // Verify cards are flex column containers with 100% height
-    expect(html).toContain('flex-direction:column');
+    expect(html).toContain('No shift open');
+    expect(html).toContain('Open a shift at the till');
+    expect(html).not.toContain('Rs. 0.00');
   });
 });

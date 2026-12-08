@@ -31,4 +31,10 @@ export const STORAGE_KEYS = {
   CATALOG_SORT_PREFIX: 'pos_catalog_sort',
   /** Latest hardware and POS system benchmark test result */
   BENCHMARK_RESULT: 'pos_benchmark_result',
+  /** Today's plan on the dashboard: the shop day, the tasks seen and those put off until tomorrow. */
+  DASHBOARD_PLAN: 'pos-dashboard-plan',
+  /** The shop day the daily-goal celebration last played, so it plays once a day. */
+  DASHBOARD_GOAL_CELEBRATED: 'pos-dashboard-goal-celebrated',
+  /** `'true'` when the dashboard's shop helper was hidden on this computer. */
+  DASHBOARD_HELPER_HIDDEN: 'pos-dashboard-helper-hidden',
 } as const;

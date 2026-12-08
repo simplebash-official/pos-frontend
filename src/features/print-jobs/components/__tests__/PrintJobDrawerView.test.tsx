@@ -186,6 +186,26 @@ describe('PrintJobDrawer in view mode', () => {
     ]);
   });
 
+  const oneLineSwitch = () =>
+    document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Print as one line"]');
+
+  it('does not save a one-line job without its name and warranty', async () => {
+    await open(makeJob());
+    await act(async () => oneLineSwitch()?.click());
+    await act(async () => button('Save items')?.click());
+    expect(update).not.toHaveBeenCalled();
+    expect(text()).toContain('Type the name to print, or switch this off');
+  });
+
+  it('switches a one-line job off, sending only that', async () => {
+    await open(
+      makeJob({ oneLine: { name: 'Team mugs', warranty: { coverage: { kind: 'none' } } } })
+    );
+    await act(async () => oneLineSwitch()?.click());
+    await act(async () => button('Save items')?.click());
+    expect(update.mock.calls[0][0].input).toEqual({ oneLine: null });
+  });
+
   it('shows the frames the customer wants, only on a job that has them', async () => {
     await open(makeJob());
     expect(text()).not.toContain('Frames wanted');

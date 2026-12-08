@@ -19,7 +19,7 @@ import { IconSearch, IconPackage, IconPlus, IconX, IconBarcode } from '@tabler/i
 import { useAllProducts } from '../hooks/useProducts';
 import { fetchProductByBarcode } from '../api/productsApi';
 import { looksLikeBarcode, resolveProductByBarcode } from '../lib/barcode';
-import { adminCostText } from '../lib/priceTiers';
+import { shopCostText } from '../lib/priceTiers';
 import { isAtOrBelowAlert } from '../lib/stockStatus';
 import { useCategoryIcons, useCategoryLookup } from '../hooks/useCategories';
 import { resolveCategoryIcon } from '../constants';
@@ -290,7 +290,7 @@ export const ProductPickerModal = ({
                             {t('Default Cost')}
                           </Text>
                           <Text size="sm" fw={800} c="blue">
-                            {adminCostText(p)}
+                            {shopCostText(p)}
                           </Text>
                         </Box>
 

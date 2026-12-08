@@ -41,7 +41,7 @@ import { DEFAULT_SUGGESTED_TAGS } from '../constants';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
-import { adminCostText } from '@/features/inventory/lib/priceTiers';
+import { shopCostText } from '@/features/inventory/lib/priceTiers';
 import { getErrorMessage } from '@/shared/lib/error';
 
 export interface SupplierFormModalProps {
@@ -813,7 +813,7 @@ const SupplierFormWithLinks = ({
                               c="var(--text-secondary)"
                               style={{ flexShrink: 0 }}
                             >
-                              {adminCostText(p)}
+                              {shopCostText(p)}
                             </Text>
                           </Group>
                         </Paper>
@@ -867,7 +867,7 @@ const SupplierFormWithLinks = ({
                               <Text size="xs" c="dimmed">
                                 {t('Cost:')}{' '}
                                 <Text span fw={600} c="var(--text-primary)">
-                                  {adminCostText(p)}
+                                  {shopCostText(p)}
                                 </Text>
                               </Text>
                             </Group>

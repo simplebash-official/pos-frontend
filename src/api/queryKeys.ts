@@ -164,7 +164,6 @@ export const queryKeys = {
       ['inventory', 'products', 'by-barcode', barcode] as const,
     lowStock: () => ['inventory', 'lowStock'] as const,
     movements: (productId?: string) => ['inventory', 'movements', productId] as const,
-    stats: () => ['inventory', 'stats'] as const,
     serials: (productKey: string, status?: string) =>
       ['inventory', 'products', productKey, 'serials', status] as const,
     batches: (productKey: string) => ['inventory', 'products', productKey, 'batches'] as const,
@@ -232,6 +231,7 @@ export const queryKeys = {
     outstanding: (filters?: Record<string, unknown>) =>
       ['reports', 'outstanding', filters] as const,
     dashboardPulse: () => ['reports', 'dashboardPulse'] as const,
+    dashboardDay: () => ['reports', 'dashboardDay'] as const,
     reminders: (filters?: Record<string, unknown>) => ['reports', 'reminders', filters] as const,
     inventoryValuation: () => ['reports', 'inventoryValuation'] as const,
     receivablesAging: (asOf?: string) => ['reports', 'receivablesAging', asOf] as const,

@@ -141,7 +141,8 @@ export const RESOURCE_QUERY_ROOTS: Record<string, ReadonlyArray<readonly unknown
   ],
   payees: [queryKeys.billing.cash.all],
   users: [queryKeys.users.all],
-  shopProfiles: [queryKeys.settings.all],
+  // The daily sales goal is on the shop profile and shown on the dashboard.
+  shopProfiles: [queryKeys.settings.all, queryKeys.reports.dashboardDay()],
   registerSessions: [queryKeys.billing.sessions.all, queryKeys.accounts.all],
   drawerState: [queryKeys.billing.sessions.all, queryKeys.accounts.all],
 };

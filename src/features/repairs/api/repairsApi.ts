@@ -1,3 +1,4 @@
+import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
@@ -21,6 +22,7 @@ export interface BackendRepair {
   status: RepairJob['status'];
   kind: RepairKind;
   items: RepairItem[];
+  oneLine?: JobOneLine;
   priceCents: number;
   costCents: number;
   assignedEmployeeId?: string;
@@ -59,6 +61,7 @@ export const toRepairJob = (repair: BackendRepair): RepairJob => ({
   status: repair.status,
   kind: repair.kind,
   items: repair.items,
+  oneLine: repair.oneLine,
   priceCents: repair.priceCents,
   costCents: repair.costCents,
   assignedEmployeeId: repair.assignedEmployeeId,

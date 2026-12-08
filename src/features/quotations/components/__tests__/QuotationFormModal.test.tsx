@@ -198,12 +198,41 @@ describe('QuotationFormModal', () => {
       isService: true,
       stockQuantity: 0,
       priceTiers: [],
+      lastDelivery: null,
     };
     await open(labourDraft({ productKey: 'prod_srv', name: 'Photocopy A4' }), [service]);
 
     expect(body().textContent).toContain('Price each');
     expect(body().textContent).not.toContain('Out of Stock');
     expect(inputByLabel('Price each')).toBeNull();
+  });
+
+  it.each([
+    ['at its last price', { sellingPriceCents: 4999 }, 4999],
+    ['with an empty price when never delivered', null, 0],
+  ])('adds an out-of-stock product %s', async (_name, lastDelivery, unitPriceCents) => {
+    const product = {
+      key: 'prod_oos',
+      name: 'Wireless Station',
+      sku: 'CHA-3',
+      isService: false,
+      stockQuantity: 0,
+      priceTiers: [],
+      lastDelivery,
+    };
+    await open({ ...emptyDraft(), customerName: 'Rita' }, [product]);
+    await click(
+      Array.from(body().querySelectorAll('input')).find((input) =>
+        input.getAttribute('aria-haspopup')?.includes('listbox')
+      )
+    );
+    await click(byText('[role="option"]', 'Wireless Station'));
+    await vi.waitFor(() => {
+      const sent = post.mock.calls
+        .filter((c: unknown[]) => c[0] === '/calc/quotation')
+        .at(-1)![1] as CalcQuotationRequest;
+      expect(sent.lines[0]).toMatchObject({ name: 'Wireless Station', unitPriceCents });
+    });
   });
 
   it('says the first thing the server found missing, in plain words, and sends nothing', async () => {

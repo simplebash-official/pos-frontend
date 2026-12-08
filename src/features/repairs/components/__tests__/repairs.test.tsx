@@ -222,6 +222,7 @@ const createMockProduct = (overrides: Partial<Product> = {}): Product => ({
   category: overrides.category ?? 'Components',
   subcategoryKey: overrides.subcategoryKey ?? 'sub_1',
   subcategory: overrides.subcategory ?? 'General',
+  lastDelivery: null,
   priceTiers: overrides.priceTiers ?? [
     {
       sellingPriceCents: 100_000,
@@ -906,12 +907,14 @@ describe('repair jobs as items', () => {
         key: 'prod_in_stock',
         name: 'In-stock charging port',
         stockQuantity: 5,
+        lastDelivery: null,
         priceTiers: [{ sellingPriceCents: 1500, quantity: 5, oldestReceivedAt: '2026-01-01' }],
       }),
       createMockProduct({
         key: 'prod_out_of_stock',
         name: 'Out-of-stock camera module',
         stockQuantity: 0,
+        lastDelivery: null,
         priceTiers: [],
       })
     );
@@ -959,6 +962,7 @@ describe('repair jobs as items', () => {
           key: `prod_${num}`,
           name: `Spare Part ${num}`,
           stockQuantity: 10,
+          lastDelivery: null,
           priceTiers: [
             { sellingPriceCents: 100_000, quantity: 10, oldestReceivedAt: '2026-01-01' },
           ],
@@ -990,6 +994,7 @@ describe('repair jobs as items', () => {
           key: `prod_${num}`,
           name: `Spare Part ${num}`,
           stockQuantity: 10,
+          lastDelivery: null,
           priceTiers: [
             { sellingPriceCents: 100_000, quantity: 10, oldestReceivedAt: '2026-01-01' },
           ],
@@ -1034,6 +1039,7 @@ describe('repair jobs as items', () => {
         key: 'prod_rare_ic',
         name: 'Rare Power IC',
         stockQuantity: 0,
+        lastDelivery: null,
         priceTiers: [],
       })
     );
@@ -1106,6 +1112,7 @@ describe('repair jobs as items', () => {
         name: 'Cotton T-Shirt',
         categoryKey: 'cat_print',
         stockQuantity: 10,
+        lastDelivery: null,
         priceTiers: [{ sellingPriceCents: 50_000, quantity: 10, oldestReceivedAt: '2026-01-01' }],
       }),
       createMockProduct({
@@ -1113,6 +1120,7 @@ describe('repair jobs as items', () => {
         name: 'SATA SSD 512GB',
         categoryKey: 'cat_hardware',
         stockQuantity: 5,
+        lastDelivery: null,
         priceTiers: [{ sellingPriceCents: 80_000, quantity: 5, oldestReceivedAt: '2026-01-01' }],
       })
     );
@@ -1153,6 +1161,7 @@ describe('repair jobs as items', () => {
         name: '11oz Ceramic Mug',
         categoryKey: 'cat_default',
         stockQuantity: 5,
+        lastDelivery: null,
         priceTiers: [{ sellingPriceCents: 500, quantity: 5, oldestReceivedAt: '2026-01-01' }],
       })
     );

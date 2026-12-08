@@ -1,14 +1,29 @@
-import { Box, Button, Group, Paper, Select } from '@mantine/core';
-import { IconSearch } from '@tabler/icons-react';
-import { CountChip } from '@/shared/components/drawer';
+import { Button, Group, Menu, Paper, Select } from '@mantine/core';
+import {
+  IconAlarm,
+  IconBriefcase,
+  IconCalendar,
+  IconCheck,
+  IconChevronDown,
+  IconCircleCheck,
+  IconDots,
+  IconLayoutGrid,
+  IconList,
+  IconPackage,
+  IconSearch,
+  IconUser,
+  type Icon,
+} from '@tabler/icons-react';
+import { FilterTabButton, FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
+import { toneText } from '@/shared/lib/tone';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { useAllEmployees } from '@/features/employees/hooks/useEmployees';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { JOB_KIND_LIST, JOB_KINDS, type JobKindSpec } from '../lib/jobKinds';
 import { moreStageOptions } from '../lib/jobPresentation';
 import type { JobKind, JobsView, JobStage, JobStats } from '../types';
-
-type StageTab = { value: JobStage | 'all'; label: string; count: number | undefined };
 
 interface JobsToolbarProps {
   view: JobsView;
@@ -20,26 +35,61 @@ interface JobsToolbarProps {
   canFilterTechnician: boolean;
 }
 
+/** One choice of the kind filter: the kind's own icon and colour, as on its jobs. */
+const KindLabel = ({
+  icon: KindIcon,
+  color,
+  text,
+}: {
+  icon: JobKindSpec['icon'] | Icon;
+  color?: string;
+  text: string;
+}) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+    <span
+      style={{
+        display: 'flex',
+        color: color ? toneText(color) : undefined,
+      }}
+    >
+      <KindIcon size={16} />
+    </span>
+    {text}
+  </span>
+);
+
 /** The technician filter. Its own component, so the staff list is only read when it is shown. */
 const TechnicianFilter = ({
   value,
   onChange,
+  height,
+  isMobile,
 }: {
   value: string | null;
   onChange: (key: string | null) => void;
+  height: number;
+  isMobile: boolean;
 }) => {
   const { data: employees } = useAllEmployees();
   return (
     <Select
-      size="xs"
       clearable
       searchable
       aria-label={t('Technician')}
       placeholder={t('All technicians')}
+      leftSection={<IconUser size={16} />}
       value={value}
       onChange={onChange}
       data={employees.map((employee) => ({ value: employee.key, label: employee.name }))}
-      style={{ width: 170, flexShrink: 0 }}
+      styles={{
+        input: {
+          height,
+          minHeight: height,
+          fontSize: isMobile ? 16 : undefined,
+          background: 'var(--bg-app)',
+        },
+      }}
+      style={isMobile ? { flex: 1, minWidth: 0 } : { width: 200, flexShrink: 0 }}
     />
   );
 };
@@ -53,93 +103,151 @@ export const JobsToolbar = ({
   onChange,
   canFilterTechnician,
 }: JobsToolbarProps) => {
-  const tabs: StageTab[] = [
-    { value: 'open', label: t('Open jobs'), count: stats?.openJobCount },
-    { value: 'overdue', label: t('Overdue'), count: stats?.overdueJobCount },
-    { value: 'ready', label: t('Ready for Pickup'), count: stats?.readyJobCount },
-    { value: 'delivered', label: t('Delivered'), count: undefined },
-    { value: 'all', label: t('All jobs'), count: undefined },
+  const isMobile = useIsMobile();
+  const height = isMobile ? 44 : 36;
+  const tabs: FilterTab<JobStage | 'all'>[] = [
+    { value: 'all', label: t('All jobs'), count: undefined, icon: IconList, tone: 'violet' },
+    {
+      value: 'open',
+      label: t('Open jobs'),
+      count: stats?.openJobCount,
+      icon: IconBriefcase,
+      tone: 'blue',
+    },
+    {
+      value: 'overdue',
+      label: t('Overdue'),
+      count: stats?.overdueJobCount,
+      icon: IconAlarm,
+      tone: 'red',
+    },
+    {
+      value: 'ready',
+      label: t('Ready for Pickup'),
+      count: stats?.readyJobCount,
+      icon: IconCircleCheck,
+      tone: 'teal',
+    },
+    {
+      value: 'delivered',
+      label: t('Delivered'),
+      count: undefined,
+      icon: IconPackage,
+      tone: 'green',
+    },
   ];
   const activeTab = view.stage === null ? 'all' : view.stage;
-  const tabValues: readonly string[] = tabs.map((tab) => tab.value);
-  const moreStage = tabValues.includes(activeTab) ? null : activeTab;
+  const moreOptions = moreStageOptions(view.kind).filter(
+    (option) => !tabs.some((tab) => tab.value === option.value)
+  );
+  const moreStage = moreOptions.find((option) => option.value === activeTab);
 
   return (
-    <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
-      <Group gap="sm" wrap="wrap" align="center">
+    <Paper p={0} withBorder style={{ backgroundColor: 'var(--bg-card)', overflow: 'hidden' }}>
+      <FilterTabs
+        tabs={tabs}
+        value={activeTab}
+        onChange={(value) => onChange({ stage: value === 'all' ? null : value })}
+        ariaLabel={t('Stage')}
+        layoutId="jobs-stage-highlight"
+      >
+        <Menu position="bottom-start" shadow="md" width={230}>
+          <Menu.Target>
+            <FilterTabButton
+              tone="orange"
+              layoutId="jobs-stage-highlight"
+              active={moreStage !== undefined}
+            >
+              <IconDots size={18} className="filter-tab-icon" />
+              <span>{moreStage === undefined ? t('More') : moreStage.label}</span>
+              <IconChevronDown size={14} style={{ position: 'relative', opacity: 0.6 }} />
+            </FilterTabButton>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {moreOptions.map((option) => (
+              <Menu.Item
+                key={option.value}
+                aria-current={option.value === activeTab ? 'true' : undefined}
+                rightSection={option.value === activeTab ? <IconCheck size={14} /> : null}
+                onClick={() => onChange({ stage: option.value as JobStage })}
+              >
+                {option.label}
+              </Menu.Item>
+            ))}
+          </Menu.Dropdown>
+        </Menu>
+      </FilterTabs>
+
+      <Group gap="sm" wrap="wrap" align="center" p="sm">
         <SearchHistoryInput
           namespace="jobs"
           placeholder={t('Search ticket #, customer, phone, device or job type')}
           leftSection={<IconSearch size={16} />}
           value={searchText}
           onValueChange={onSearchText}
-          wrapperStyle={{ flex: 1, minWidth: 240 }}
-          size="sm"
+          wrapperStyle={isMobile ? { width: '100%' } : { flex: 1, minWidth: 260 }}
+          styles={{
+            input: {
+              height,
+              minHeight: height,
+              fontSize: isMobile ? 16 : undefined,
+              background: 'var(--bg-app)',
+            },
+          }}
         />
-        <Group gap="xs" wrap="wrap">
-          <SegmentedToggle
-            size="xs"
-            aria-label={t('Kind of job')}
-            value={view.kind === null ? 'all' : view.kind}
-            onChange={(value) => onChange({ kind: value === 'all' ? null : (value as JobKind) })}
-            data={[
-              { label: t('All'), value: 'all' },
-              { label: t('Repairs'), value: 'repair' },
-              { label: t('Print jobs'), value: 'print' },
-            ]}
-          />
+        <SegmentedToggle
+          size="sm"
+          fullWidth={isMobile}
+          aria-label={t('Kind of job')}
+          value={view.kind === null ? 'all' : view.kind}
+          onChange={(value) => onChange({ kind: value === 'all' ? null : (value as JobKind) })}
+          data={[
+            {
+              value: 'all',
+              label: <KindLabel icon={IconLayoutGrid} text={t('All types')} />,
+            },
+            ...JOB_KIND_LIST.map((kind) => ({
+              value: kind,
+              label: (
+                <KindLabel
+                  icon={JOB_KINDS[kind].icon}
+                  color={JOB_KINDS[kind].color}
+                  text={t(JOB_KINDS[kind].plural)}
+                />
+              ),
+            })),
+          ]}
+          styles={{
+            root: { height, width: isMobile ? '100%' : undefined },
+            // The track has 4px of padding above and below the segments.
+            label: {
+              height: height - 8,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            },
+          }}
+        />
+        <Group gap="sm" wrap="nowrap" style={isMobile ? { width: '100%' } : undefined}>
           {canFilterTechnician && (
             <TechnicianFilter
               value={view.technicianKey}
               onChange={(technicianKey) => onChange({ technicianKey })}
+              height={height}
+              isMobile={isMobile}
             />
           )}
-          <SegmentedToggle
-            size="xs"
-            aria-label={t('Created')}
-            value={view.today ? 'today' : 'all'}
-            onChange={(value) => onChange({ today: value === 'today' })}
-            data={[
-              { label: t('All Time'), value: 'all' },
-              { label: t('Today'), value: 'today' },
-            ]}
-          />
+          <Button
+            variant={view.today ? 'light' : 'default'}
+            aria-pressed={view.today}
+            leftSection={<IconCalendar size={16} />}
+            onClick={() => onChange({ today: !view.today })}
+            style={{ height, width: 110, flexShrink: 0 }}
+          >
+            {t('Today')}
+          </Button>
         </Group>
       </Group>
-      <Box mt="sm" style={{ overflowX: 'auto', paddingBottom: 2 }}>
-        <Group gap="xs" wrap="nowrap" align="center">
-          {tabs.map((tab) => {
-            const active = tab.value === activeTab;
-            return (
-              <Button
-                key={tab.value}
-                size="xs"
-                variant={active ? 'filled' : 'default'}
-                aria-pressed={active}
-                onClick={() => onChange({ stage: tab.value === 'all' ? null : tab.value })}
-                rightSection={
-                  tab.count === undefined ? undefined : (
-                    <CountChip count={tab.count} active={active} />
-                  )
-                }
-                style={{ flexShrink: 0, minHeight: 32 }}
-              >
-                {tab.label}
-              </Button>
-            );
-          })}
-          <Select
-            size="xs"
-            clearable
-            aria-label={t('More stages')}
-            placeholder={t('More stages')}
-            value={moreStage}
-            onChange={(value) => onChange({ stage: value === null ? 'open' : (value as JobStage) })}
-            data={moreStageOptions(view.kind)}
-            style={{ width: 170, flexShrink: 0 }}
-          />
-        </Group>
-      </Box>
     </Paper>
   );
 };

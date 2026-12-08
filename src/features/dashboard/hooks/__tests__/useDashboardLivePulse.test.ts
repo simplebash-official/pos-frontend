@@ -1,13 +1,62 @@
-import { describe, expect, it } from 'vitest';
+/**
+ * @vitest-environment jsdom
+ */
+import { act, createElement, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PERMISSIONS } from '@/constants/permissions';
 import {
-  INITIAL_DASHBOARD_DATA,
   toDashboardData,
   toEndingSoonItem,
   toReminderItems,
   useDashboardLivePulse,
 } from '../useDashboardLivePulse';
 import type { ReminderEntry } from '@/features/reports/types';
-import type { DashboardPulseReply } from '../../types';
+import type { DashboardDayReply, DashboardPulseReply } from '../../types';
+
+const granted = vi.hoisted(() => new Set<string>());
+const remindersEnabled = vi.hoisted(() => [] as boolean[]);
+
+vi.mock('@/shared/hooks/usePermissions', () => ({
+  useHasPermission: (permission: string) => granted.has(permission),
+}));
+vi.mock('@/features/reports/hooks/useAnalyticsQueries', () => ({
+  useReminders: (_params: unknown, enabled: boolean) => {
+    remindersEnabled.push(enabled);
+    return {
+      data: enabled
+        ? {
+            reminders: [
+              {
+                kind: 'credit_overdue',
+                id: 'inv_9',
+                key: 'inv_9',
+                referenceNumber: 'INV-9',
+                title: 'Kamal Perera',
+                amountCents: 100000,
+                dueDate: '2026-09-01',
+                daysFromDue: 5,
+                severity: 'warning',
+                linkTo: '/invoices?invoiceKey=inv_9&action=recordPayment',
+              },
+            ],
+          }
+        : undefined,
+      error: null,
+    };
+  },
+}));
+vi.mock('@/features/billing/hooks/useBillingStats', () => ({
+  useBillingStats: () => ({ data: { todayInvoiceCount: 1, avgBasketCents: 1500 } }),
+}));
+vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
+  useCurrentSession: () => ({ isSuccess: true, session: null }),
+}));
+vi.mock('../../api/dashboardApi', () => ({
+  fetchDashboardPulse: () => Promise.resolve(PULSE),
+  fetchDashboardDay: () => Promise.resolve(DAY),
+}));
 
 // The server's answer as literals: this layer lays figures out and never adds anything up.
 const PULSE: DashboardPulseReply = {
@@ -101,10 +150,30 @@ const PULSE: DashboardPulseReply = {
       quantity: null,
     },
   ],
+  pendingStockQuotations: [],
+};
+
+const DAY: DashboardDayReply = {
+  today: '2026-08-27',
+  todaySalesCents: 1500,
+  last7Days: [
+    { date: '2026-08-21', salesCents: 0 },
+    { date: '2026-08-22', salesCents: 0 },
+    { date: '2026-08-23', salesCents: 0 },
+    { date: '2026-08-24', salesCents: 0 },
+    { date: '2026-08-25', salesCents: 0 },
+    { date: '2026-08-26', salesCents: 900 },
+    { date: '2026-08-27', salesCents: 1500 },
+  ],
+  sameWeekdayLastWeekSalesCents: 1000,
+  changeVsLastWeekCents: 500,
+  goalCents: null,
+  suggestedGoalCents: 10_000,
+  progressBasisPoints: null,
+  remainingCents: null,
 };
 
 const MONEY = {
-  todaySalesCents: 1500,
   todayInvoicesCount: 1,
   avgBasketCents: 1500,
   shift: {
@@ -118,20 +187,20 @@ const MONEY = {
 };
 
 describe('toDashboardData', () => {
-  const data = toDashboardData(PULSE, MONEY);
+  const data = toDashboardData(PULSE, DAY, MONEY);
 
-  it('shows the counts and totals the server sent, and the open shift', () => {
+  it('shows the counts and totals the server sent, the day and the open shift', () => {
     expect(data.kpis.activeRepairsCount).toBe(3);
     expect(data.kpis.uncollectedReadyValueCents).toBe(13_000);
-    expect(data.kpis.todaySalesCents).toBe(1500);
-    expect(data.kpis.cashDrawerBalanceCents).toBe(6500);
-    expect(data.shiftSummary.openingFloatCents).toBe(5000);
+    expect(data.kpis.todayInvoicesCount).toBe(1);
+    expect(data.day).toBe(DAY);
+    expect(data.shiftSummary?.expectedDrawerCashCents).toBe(6500);
+    expect(data.shiftSummary?.openingFloatCents).toBe(5000);
   });
 
-  it('with no open shift the cash figures are zero', () => {
-    const none = toDashboardData(PULSE, { ...MONEY, shift: null });
-    expect(none.kpis.cashDrawerBalanceCents).toBe(0);
-    expect(none.kpis.openingFloatCents).toBe(0);
+  it('with no open shift there is no drawer to report, not a zero', () => {
+    const none = toDashboardData(PULSE, DAY, { ...MONEY, shift: null });
+    expect(none.shiftSummary).toBeNull();
   });
 
   it('names the pipeline stages and keeps the server shares', () => {
@@ -147,10 +216,13 @@ describe('toDashboardData', () => {
   it('turns low stock and waiting repairs into urgent actions with the server severity', () => {
     const stock = data.urgentActions.find((a) => a.type === 'stockout');
     expect(stock).toMatchObject({ severity: 'critical', daysWaiting: 7, referenceId: 'SKU-1' });
-    expect(stock?.title).toContain('OUT OF STOCK');
+    expect(stock?.title).toBe('Restock Charger');
+    expect(stock?.subtitle).toContain('None left on the shelf');
     const ready = data.urgentActions.find((a) => a.type === 'uncollected');
     expect(ready).toMatchObject({ severity: 'critical', amountCents: 13_000, daysWaiting: 7 });
-    expect(ready?.timestamp).toBe('7d ready');
+    expect(ready?.title).toBe('Hand back iPhone 12 to Asha');
+    expect(ready?.subtitle).toContain('REP-000009');
+    expect(ready?.timestamp).toBe('Ready for 7 days');
   });
 
   it('shows a technician with the server load and current job', () => {
@@ -191,6 +263,7 @@ describe('toDashboardData', () => {
           },
         ],
       },
+      DAY,
       MONEY
     );
     expect(printed.recentActivities[0].description).toBe('Photo Copy (20 units) · Customer: Nimal');
@@ -245,25 +318,20 @@ describe('toDashboardData', () => {
       ],
     };
 
-    const result = toDashboardData(pulseWithQuotes, MONEY);
+    const result = toDashboardData(pulseWithQuotes, DAY, MONEY);
     const readyQuote = result.urgentActions.find((a) => a.id === 'quotation-quo_ready');
     expect(readyQuote).toBeDefined();
     expect(readyQuote?.type).toBe('quotation_ready_to_fill');
-    expect(readyQuote?.actionLabel).toBe('Fill Quotation');
+    expect(readyQuote?.actionLabel).toBe('Fill quotation');
     expect(readyQuote?.linkTo).toBe('/billing?fillQuotation=quo_ready');
-    expect(readyQuote?.title).toContain('ready to fill');
+    expect(readyQuote?.title).toBe('Fill quotation QUO-0001 for Kamal');
 
     const waitingQuote = result.urgentActions.find((a) => a.id === 'quotation-quo_waiting');
     expect(waitingQuote).toBeDefined();
     expect(waitingQuote?.type).toBe('quotation_stock_needed');
-    expect(waitingQuote?.actionLabel).toBe('View Quotation');
+    expect(waitingQuote?.actionLabel).toBe('View quotation');
     expect(waitingQuote?.linkTo).toBe('/quotations');
-    expect(waitingQuote?.title).toContain('awaiting stock');
-  });
-
-  it('exports hook and initial state', () => {
-    expect(typeof useDashboardLivePulse).toBe('function');
-    expect(INITIAL_DASHBOARD_DATA).toBeDefined();
+    expect(waitingQuote?.title).toBe('Get stock for quotation QUO-0002');
   });
 });
 
@@ -282,19 +350,20 @@ describe('toReminderItems', () => {
     ...over,
   });
 
-  it('maps a credit-overdue reminder to a Record Payment urgent action', () => {
+  it('maps a credit-overdue reminder to a Record payment urgent action', () => {
     const [item] = toReminderItems([entry({})]);
     expect(item.type).toBe('credit_overdue');
     expect(item.severity).toBe('warning');
     expect(item.amountCents).toBe(100000);
-    expect(item.actionLabel).toBe('Record Payment');
+    expect(item.actionLabel).toBe('Record payment');
     expect(item.linkTo).toContain('action=recordPayment');
-    expect(item.title).toContain('Kamal Perera');
+    expect(item.title).toBe('Collect Rs. 1,000.00 from Kamal Perera');
+    expect(item.subtitle).toContain('INV-1');
     expect(item.rawDate).toBe('2026-09-01');
     expect(item.daysWaiting).toBe(5);
   });
 
-  it('maps a job-due-soon reminder to an Open Job action with info severity', () => {
+  it('maps a job-due-soon reminder to an Open job action with info severity', () => {
     const [item] = toReminderItems([
       entry({
         kind: 'job_due_soon',
@@ -305,14 +374,14 @@ describe('toReminderItems', () => {
     ]);
     expect(item.type).toBe('due_soon_job');
     expect(item.severity).toBe('info');
-    expect(item.actionLabel).toBe('Open Job');
+    expect(item.actionLabel).toBe('Open job');
     expect(item.linkTo).toBe('/jobs?jobKey=rep_1');
     expect(item.rawDate).toBe('2026-09-01');
     expect(item.daysWaiting).toBe(-2);
   });
 
-  it('returns [] when the feed has not loaded', () => {
-    expect(toReminderItems(undefined)).toEqual([]);
+  it('returns [] when the feed is empty', () => {
+    expect(toReminderItems([])).toEqual([]);
   });
 
   it('maps a late supplier to an Open claim action on the claim', () => {
@@ -330,7 +399,7 @@ describe('toReminderItems', () => {
       }),
     ]);
     expect(item.type).toBe('warranty_claim_late');
-    expect(item.title).toBe('Supplier is late: Galaxy A55');
+    expect(item.title).toBe('Chase the supplier for Galaxy A55');
     expect(item.subtitle).toContain('WCL-000001 · Nimal Perera · Was due back on');
     expect(item.timestamp).toBe('3 days late');
     expect(item.actionLabel).toBe('Open claim');
@@ -344,7 +413,7 @@ describe('toReminderItems', () => {
       entry({ kind: 'claim_slow', title: 'Charger', daysFromDue: 1, customerName: undefined }),
     ]);
     expect(item.type).toBe('warranty_claim_late');
-    expect(item.title).toBe('Claim waiting too long: Charger');
+    expect(item.title).toBe('Follow up the claim for Charger');
     expect(item.subtitle).toContain('Walk-in customer · Waiting more than a week');
     expect(item.timestamp).toBe('1 day late');
   });
@@ -372,5 +441,48 @@ describe('toEndingSoonItem', () => {
   it('is nothing when none end or the numbers have not loaded', () => {
     expect(toEndingSoonItem(stats(0))).toEqual([]);
     expect(toEndingSoonItem(undefined)).toEqual([]);
+  });
+});
+
+describe('useDashboardLivePulse', () => {
+  type Result = ReturnType<typeof useDashboardLivePulse>;
+
+  /** Mounts the hook with these permissions and waits until its data has loaded. */
+  const loaded = async (permissions: string[]): Promise<Result> => {
+    granted.clear();
+    permissions.forEach((p) => granted.add(p));
+    remindersEnabled.length = 0;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let latest: Result | null = null;
+    const Probe = () => {
+      const result = useDashboardLivePulse();
+      useEffect(() => {
+        latest = result;
+      });
+      return null;
+    };
+    const root = createRoot(document.createElement('div'));
+    await act(async () => {
+      root.render(createElement(QueryClientProvider, { client }, createElement(Probe)));
+    });
+    await vi.waitFor(() => expect(latest?.data).toBeTruthy());
+    act(() => root.unmount());
+    if (latest === null) throw new Error('The hook never rendered');
+    return latest;
+  };
+
+  it('loads without reminders for someone who may not see reports', async () => {
+    const result = await loaded([]);
+    expect(remindersEnabled.every((enabled) => !enabled)).toBe(true);
+    expect(result.error).toBeUndefined();
+    expect(result.data?.urgentActions.some((a) => a.id.includes('inv_9'))).toBe(false);
+  });
+
+  it('puts the reminders in the plan for someone who may see reports', async () => {
+    const result = await loaded([PERMISSIONS.REPORTS_VIEW]);
+    expect(remindersEnabled.every((enabled) => enabled)).toBe(true);
+    expect(result.data?.urgentActions.map((a) => a.title)).toContain(
+      'Collect Rs. 1,000.00 from Kamal Perera'
+    );
   });
 });

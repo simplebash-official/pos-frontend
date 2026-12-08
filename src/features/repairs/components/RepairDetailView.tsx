@@ -63,6 +63,13 @@ import { repairStepBlock } from '../lib/statusStep';
 import { useUpdateRepairJob } from '../hooks/useRepairs';
 import type { RepairItem, RepairJob } from '../types';
 import { RepairItemsEditor } from './RepairItemsEditor';
+import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
+import {
+  oneLineDraft,
+  oneLineProblem,
+  toOneLine,
+  type OneLineDraft,
+} from '@/shared/components/ticket-items/jobOneLine';
 
 type Tab = 'work' | 'warranty';
 
@@ -179,13 +186,22 @@ const WorkPanel = ({
     drafts: itemsFromSaved(job.items),
   }));
   const [drafts, setDrafts] = useState<ItemDraft[]>(loaded.drafts);
+  const savedOneLine = snapshot(oneLineDraft(job.oneLine));
+  const [loadedOneLine, setLoadedOneLine] = useState(savedOneLine);
+  const [oneLine, setOneLine] = useState<OneLineDraft>(() => oneLineDraft(job.oneLine));
   const [tried, setTried] = useState(false);
   const totals = useRepairTotals(drafts, rework);
 
   const strip = (list: ItemDraft[]) => snapshot(list.map(({ uid: _uid, ...rest }) => rest));
-  const dirty = strip(drafts) !== strip(loaded.drafts);
+  const itemsDirty = strip(drafts) !== strip(loaded.drafts);
+  const oneLineDirty = snapshot(oneLine) !== loadedOneLine;
+  const dirty = itemsDirty || oneLineDirty;
+  if (loadedOneLine !== savedOneLine && !oneLineDirty) {
+    setLoadedOneLine(savedOneLine);
+    setOneLine(oneLineDraft(job.oneLine));
+  }
   // The saved work changed (a save here, or in the full form) and nothing was typed: follow it.
-  if (loaded.signature !== savedSignature && !dirty) {
+  if (loaded.signature !== savedSignature && !itemsDirty) {
     const fresh = itemsFromSaved(job.items);
     setLoaded({ signature: savedSignature, drafts: fresh });
     setDrafts(fresh);
@@ -205,6 +221,9 @@ const WorkPanel = ({
       countItems(itemsFromSaved(job.items)),
       <Stack gap="sm">
         <WorkList job={job} />
+        {job.oneLine !== undefined && (
+          <Text size="sm">{`${t('Printed as')}: ${job.oneLine.name} · ${coverageLabel(job.oneLine.warranty.coverage)}`}</Text>
+        )}
         {billed && job.status !== JOB_STATUS.DELIVERED && (
           <Text size="xs" c="dimmed">
             {t('Its work is locked. Void the invoice to change it.')}
@@ -217,16 +236,21 @@ const WorkPanel = ({
   const problem = itemsProblem(drafts, job.kind, job.status, totals);
   const save = async () => {
     setTried(true);
-    if (problem !== null) return;
+    if (problem !== null || (oneLineDirty && oneLineProblem(oneLine) !== null)) return;
     try {
       await update.mutateAsync({
         repairKey: job.id,
-        input: { items: toItemInputs(drafts, rework) },
+        // Only what changed, so naming the line never fails because stock moved.
+        input: {
+          ...(itemsDirty && { items: toItemInputs(drafts, rework) }),
+          ...(oneLineDirty && { oneLine: toOneLine(oneLine) }),
+        },
       });
       notify.success({ title: t('Repair Ticket Updated'), message: job.ticketNumber });
       setTried(false);
       // What was sent is now the saved work; the refreshed job then reloads the rows.
       setLoaded((now) => ({ ...now, drafts }));
+      setLoadedOneLine(snapshot(oneLine));
     } catch (error: unknown) {
       notify.error({ title: t('Could not update the ticket'), message: getErrorMessage(error) });
     }
@@ -249,6 +273,9 @@ const WorkPanel = ({
           {problem}
         </Text>
       )}
+      {!rework && (drafts.length > 0 || oneLine !== null) && (
+        <JobOneLineField value={oneLine} onChange={setOneLine} showProblem={tried} />
+      )}
       {dirty && (
         <Group justify="flex-end" gap="sm" pt="sm" style={{ borderTop: '1px solid var(--border)' }}>
           <Button
@@ -257,6 +284,7 @@ const WorkPanel = ({
             disabled={update.isPending}
             onClick={() => {
               setDrafts(loaded.drafts);
+              setOneLine(oneLineDraft(job.oneLine));
               setTried(false);
             }}
           >
