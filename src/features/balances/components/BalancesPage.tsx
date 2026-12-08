@@ -282,7 +282,7 @@ export const BalancesPage = () => {
     <>
       <Stack gap="md">
         <PageHeader
-          title={t('Balances')}
+          title={t('Dues & Advances')}
           description={t(
             'What the shop owes its suppliers, and what staff still owe on advances. Worked out from purchases, payments and advances.'
           )}

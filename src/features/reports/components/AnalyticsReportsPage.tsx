@@ -46,7 +46,7 @@ export const AnalyticsReportsPage = () => {
   return (
     <Stack gap="md">
       <PageHeader
-        title={t('Analytics & Reports')}
+        title={t('Reports')}
         description={t(
           'Sales, profit, customers, inventory and staff performance across billing, repairs and print jobs.'
         )}

@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
-import { NavLink as RouterNavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Stack, NavLink, Divider } from '@mantine/core';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Stack, Divider } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useMemo, useState } from 'react';
@@ -8,9 +8,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { SHELL_NAVBAR_RAIL_WIDTH } from './constants';
 import { SidebarFooter } from './SidebarFooter';
 import { SidebarSectionHeader } from './SidebarSectionHeader';
-import { FullNavItem, IconTile, RailNavItem } from './SidebarNavItem';
+import { FullNavItem, RailNavItem } from './SidebarNavItem';
 import { SIDEBAR_DENSITY_PRESETS, useSidebarDensity } from './sidebarDensity';
-import { NAV_CATEGORIES } from '@/config/navigation';
+import { NAV_CATEGORIES, NAV_PINNED, type NavItemConfig } from '@/config/navigation';
 import { ROUTES } from '@/constants/routes';
 import { USER_ROLES } from '@/constants/roles';
 import { STORAGE_KEYS } from '@/constants/storage';
@@ -59,13 +59,13 @@ export const Sidebar = ({
     [isAdmin, permissions]
   );
 
+  const visiblePinned = useMemo(() => NAV_PINNED.filter(isVisible), [isVisible]);
+
   const visibleCategories = useMemo(
     () =>
       NAV_CATEGORIES.map((category) => ({
         ...category,
-        items: category.items
-          .filter(isVisible)
-          .map((item) => ({ ...item, subItems: item.subItems?.filter(isVisible) })),
+        items: category.items.filter(isVisible),
       })).filter((category) => category.items.length > 0),
     [isVisible]
   );
@@ -129,6 +129,19 @@ export const Sidebar = ({
     />
   );
 
+  const railItem = (item: NavItemConfig, label: string) => (
+    <RailNavItem
+      key={item.to}
+      to={item.to}
+      label={label}
+      Icon={item.icon}
+      color={item.color}
+      isActive={location.pathname.startsWith(item.to)}
+      badgeCount={item.to === ROUTES.INVENTORY ? lowStockCount : 0}
+      onClick={closeMobile}
+    />
+  );
+
   if (isRail) {
     return renderLayout(
       'rail',
@@ -144,26 +157,20 @@ export const Sidebar = ({
           px={4}
           style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', width: '100%' }}
         >
-          {visibleCategories.map((category, catIndex) => (
+          <Stack gap={railTight ? 4 : 'xs'} align="center" style={{ width: '100%' }}>
+            {visiblePinned.map((item) => railItem(item, t(item.label)))}
+          </Stack>
+          {visibleCategories.map((category) => (
             <Stack
               key={category.id}
               gap={railTight ? 4 : 'xs'}
               align="center"
               style={{ width: '100%' }}
             >
-              {catIndex > 0 && <Divider style={{ width: '60%' }} />}
-              {category.items.map((item) => (
-                <RailNavItem
-                  key={item.to}
-                  to={item.to}
-                  label={`${t(category.title)} · ${t(item.label)}`}
-                  Icon={item.icon}
-                  color={item.color}
-                  isActive={location.pathname.startsWith(item.to)}
-                  badgeCount={item.to === ROUTES.INVENTORY ? lowStockCount : 0}
-                  onClick={closeMobile}
-                />
-              ))}
+              <Divider style={{ width: '60%' }} />
+              {category.items.map((item) =>
+                railItem(item, `${t(category.title)} · ${t(item.label)}`)
+              )}
             </Stack>
           ))}
         </Stack>
@@ -175,6 +182,22 @@ export const Sidebar = ({
   }
 
   let enterIndex = 0;
+  const fullItem = (item: NavItemConfig) => (
+    <FullNavItem
+      key={`${item.to}-${drawerOpen}`}
+      to={item.to}
+      label={t(item.label)}
+      Icon={item.icon}
+      color={item.color}
+      isActive={location.pathname.startsWith(item.to)}
+      badgeCount={item.to === ROUTES.INVENTORY ? lowStockCount : 0}
+      onClick={closeMobile}
+      linkStyles={navLinkStyles}
+      minHeight={isMobile ? 44 : undefined}
+      enterIndex={isMobile && drawerOpen ? enterIndex++ : undefined}
+    />
+  );
+
   return renderLayout(
     'full',
     <Stack h="100%" gap={0} style={{ minHeight: 0 }}>
@@ -188,6 +211,7 @@ export const Sidebar = ({
         gap={preset.groupGap}
         style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto' }}
       >
+        <Stack gap={preset.itemGap}>{visiblePinned.map(fullItem)}</Stack>
         {visibleCategories.map((category) => {
           const isOpen = !folded.includes(category.id);
           return (
@@ -212,78 +236,7 @@ export const Sidebar = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.14 }}
                 >
-                  <Stack gap={preset.itemGap}>
-                    {category.items.map((item) => {
-                      const isActive = location.pathname.startsWith(item.to);
-                      const isInventory = item.to === ROUTES.INVENTORY;
-
-                      if (item.subItems && item.subItems.length > 0) {
-                        const isChildActive = item.subItems.some((sub) =>
-                          location.pathname.startsWith(sub.to)
-                        );
-                        return (
-                          <NavLink
-                            key={item.to}
-                            label={t(item.label)}
-                            leftSection={<IconTile Icon={item.icon} color={item.color} />}
-                            defaultOpened={isActive || isChildActive}
-                            color={item.color}
-                            variant="light"
-                            childrenOffset={28}
-                            styles={navLinkStyles}
-                            style={{
-                              borderRadius: 'var(--mantine-radius-default)',
-                              minHeight: isMobile ? 44 : undefined,
-                            }}
-                          >
-                            {item.subItems.map((sub) => {
-                              const isSubActive = location.pathname.startsWith(sub.to);
-                              return (
-                                <NavLink
-                                  key={sub.to}
-                                  component={RouterNavLink}
-                                  to={sub.to}
-                                  label={sub.label}
-                                  leftSection={
-                                    <IconTile
-                                      Icon={sub.icon}
-                                      color={sub.color}
-                                      isActive={isSubActive}
-                                    />
-                                  }
-                                  active={isSubActive}
-                                  color={sub.color}
-                                  variant="light"
-                                  onClick={closeMobile}
-                                  styles={navLinkStyles}
-                                  style={{
-                                    borderRadius: 'var(--mantine-radius-default)',
-                                    minHeight: isMobile ? 44 : undefined,
-                                  }}
-                                />
-                              );
-                            })}
-                          </NavLink>
-                        );
-                      }
-
-                      return (
-                        <FullNavItem
-                          key={`${item.to}-${drawerOpen}`}
-                          to={item.to}
-                          label={t(item.label)}
-                          Icon={item.icon}
-                          color={item.color}
-                          isActive={isActive}
-                          badgeCount={isInventory ? lowStockCount : 0}
-                          onClick={closeMobile}
-                          linkStyles={navLinkStyles}
-                          minHeight={isMobile ? 44 : undefined}
-                          enterIndex={isMobile && drawerOpen ? enterIndex++ : undefined}
-                        />
-                      );
-                    })}
-                  </Stack>
+                  <Stack gap={preset.itemGap}>{category.items.map(fullItem)}</Stack>
                 </motion.div>
               )}
             </Stack>

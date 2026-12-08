@@ -405,7 +405,7 @@ fieldset:disabled .app-press:active {
   color: var(--mantine-color-white);
 }
 
-/* Analytics & Reports segmented pill tabs with white active button */
+/* Reports segmented pill tabs with white active button */
 .analytics-tabs-list {
   background-color: var(--bg-active);
   padding: 4px;

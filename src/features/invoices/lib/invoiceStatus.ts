@@ -20,7 +20,7 @@ const STATUS_META: Record<Invoice['status'], InvoiceStatusMeta> = {
 
 /**
  * Single source of truth for the primary status badge shown on both the
- * Sales & Invoices History table and the invoice detail drawer. The backend
+ * Invoices table and the invoice detail drawer. The backend
  * now returns the authoritative `status` (including `partially_paid`), so
  * this is a direct lookup — no client-side re-derivation from payment totals.
  */

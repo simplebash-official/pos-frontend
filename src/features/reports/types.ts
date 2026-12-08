@@ -1,4 +1,4 @@
-// API response shapes for the Analytics & Reports section. These mirror the
+// API response shapes for the Reports section. These mirror the
 // backend's `src/domain/reports.rs` DTOs (camelCase, money as integer cents,
 // dates as ISO strings). `*Bps` fields are basis points (1% = 100).
 

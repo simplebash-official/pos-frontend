@@ -54,21 +54,22 @@ import { useGlobalCalculator } from '@/shared/components/calculator';
 
 const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.DASHBOARD]: `Shop Cockpit · ${PRODUCT_NAME}`,
-  [ROUTES.BILLING]: `Billing Counter · ${PRODUCT_NAME}`,
+  [ROUTES.BILLING]: `Billing · ${PRODUCT_NAME}`,
   [ROUTES.INVOICES]: `Invoices · ${PRODUCT_NAME}`,
   [ROUTES.JOBS]: `Jobs · ${PRODUCT_NAME}`,
+  [ROUTES.SHIFTS]: `Cash Shifts · ${PRODUCT_NAME}`,
   [ROUTES.WARRANTIES]: `Warranties · ${PRODUCT_NAME}`,
   [ROUTES.EXPENSES]: `Expenses · ${PRODUCT_NAME}`,
   [ROUTES.INCOME]: `Income · ${PRODUCT_NAME}`,
-  [ROUTES.BALANCES]: `Balances · ${PRODUCT_NAME}`,
-  [ROUTES.MONEY_ACCOUNTS]: `Money Accounts · ${PRODUCT_NAME}`,
+  [ROUTES.BALANCES]: `Dues & Advances · ${PRODUCT_NAME}`,
+  [ROUTES.MONEY_ACCOUNTS]: `Cash & Bank · ${PRODUCT_NAME}`,
   [ROUTES.MONEY_REPORTS]: `Money Reports · ${PRODUCT_NAME}`,
-  [ROUTES.INVENTORY]: `Inventory & Stock · ${PRODUCT_NAME}`,
+  [ROUTES.INVENTORY]: `Items & Stock · ${PRODUCT_NAME}`,
   [ROUTES.LABELS]: `Labels · ${PRODUCT_NAME}`,
   [ROUTES.CUSTOMERS]: `Customer Directory · ${PRODUCT_NAME}`,
   [ROUTES.SUPPLIERS]: `Suppliers Directory · ${PRODUCT_NAME}`,
   [ROUTES.EMPLOYEES]: `Employees & Earnings · ${PRODUCT_NAME}`,
-  [ROUTES.REPORTS]: `Reports & Analytics · ${PRODUCT_NAME}`,
+  [ROUTES.REPORTS]: `Reports · ${PRODUCT_NAME}`,
   [ROUTES.SETTINGS]: `Settings · ${PRODUCT_NAME}`,
 };
 

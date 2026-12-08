@@ -371,7 +371,7 @@ export const ProductTable = () => {
   return (
     <Stack gap="lg">
       <PageHeader
-        title={t('Main Inventory')}
+        title={t('Items & Stock')}
         description={t('Catalog across every stocked category and subcategory')}
         action={
           <Group gap="sm">

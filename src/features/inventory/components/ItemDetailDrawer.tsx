@@ -76,7 +76,7 @@ export const ItemDetailDrawer = ({
       title={{
         icon: <IconPackage size={20} />,
         text: t('Item Specifications'),
-        subtitle: t(`${BRAND_NAME} Main Inventory Detail`),
+        subtitle: t(`${BRAND_NAME} Items & Stock Detail`),
       }}
       footer={(item) => (
         <DrawerFooter>

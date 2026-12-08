@@ -183,7 +183,7 @@ describe('RegisterShiftsPage', () => {
 
   it('renders page header and title', async () => {
     await renderComponent();
-    expect(text()).toContain('Register Shifts & Reports');
+    expect(text()).toContain('Cash Shifts');
   });
 
   it('renders KPI metric cards', async () => {

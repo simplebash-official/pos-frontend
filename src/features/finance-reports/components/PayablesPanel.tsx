@@ -138,7 +138,7 @@ export const PayablesPanel = ({
             )}
           </Text>
           <Anchor component={Link} to={ROUTES.BALANCES} size="sm">
-            {t('Open Balances')}
+            {t('Open Dues & Advances')}
           </Anchor>
         </Stack>
       </Paper>

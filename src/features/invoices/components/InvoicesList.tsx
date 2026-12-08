@@ -292,7 +292,7 @@ export const InvoicesList = () => {
       <Stack gap="lg">
         {/* Page Header */}
         <PageHeader
-          title={t('Sales & Invoices History')}
+          title={t('Invoices')}
           description={t('Manage past transactions, inspect invoice details, and issue duplicates')}
           action={
             <Button

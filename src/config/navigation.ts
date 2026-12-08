@@ -13,24 +13,19 @@ import {
   IconHammer,
   IconKey,
   IconLayoutDashboard,
-  IconLayoutGrid,
   IconMessage2Dollar,
   IconPackage,
   IconReportMoney,
-  IconSettings,
   IconShieldCheck,
   IconShoppingCart,
   IconTags,
-  IconTool,
   IconTruckDelivery,
   IconUserCheck,
   IconUsers,
-  IconUsersGroup,
   IconWallet,
 } from '@tabler/icons-react';
 import { ROUTES, PERMISSIONS } from '@/constants';
 import type { Permission } from '@/constants/permissions';
-import { SETTINGS_PERMISSIONS } from '@/features/settings/settingsSections';
 
 export interface NavItemConfig {
   label: string;
@@ -41,9 +36,6 @@ export interface NavItemConfig {
   adminOnly?: boolean;
   /** OR semantics — any one of these grants visibility. For routes backed by a permission check. */
   requiredPermissions?: Permission[];
-  badgeCountKey?: 'lowStock';
-  description?: string;
-  subItems?: NavItemConfig[];
 }
 
 export interface NavCategoryGroup {
@@ -54,38 +46,54 @@ export interface NavCategoryGroup {
   items: NavItemConfig[];
 }
 
-export const NAV_CATEGORIES: NavCategoryGroup[] = [
+/** The daily screens: always on view above the sections, with no header to fold them under. */
+export const NAV_PINNED: NavItemConfig[] = [
   {
-    id: 'overview',
-    title: 'Overview',
-    icon: IconLayoutGrid,
+    label: 'Dashboard',
+    icon: IconLayoutDashboard,
+    to: ROUTES.DASHBOARD,
     color: 'blue',
-    items: [
-      {
-        label: 'Dashboard',
-        icon: IconLayoutDashboard,
-        to: ROUTES.DASHBOARD,
-        color: 'blue',
-      },
-    ],
   },
   {
-    id: 'sell',
-    title: 'Sell',
+    label: 'Billing',
+    icon: IconCashRegister,
+    to: ROUTES.BILLING,
+    color: 'cyan',
+  },
+  {
+    label: 'Jobs',
+    icon: IconHammer,
+    to: ROUTES.JOBS,
+    color: 'orange',
+  },
+];
+
+/** Ordered from most to least used. */
+export const NAV_CATEGORIES: NavCategoryGroup[] = [
+  {
+    id: 'sales',
+    title: 'Sales',
     icon: IconShoppingCart,
     color: 'cyan',
     items: [
       {
-        label: 'Billing Counter',
-        icon: IconCashRegister,
-        to: ROUTES.BILLING,
-        color: 'cyan',
-      },
-      {
-        label: 'Sales & Invoices',
+        label: 'Invoices',
         icon: IconFileDollar,
         to: ROUTES.INVOICES,
         color: 'grape',
+      },
+      {
+        label: 'Customers',
+        icon: IconUsers,
+        to: ROUTES.CUSTOMERS,
+        color: 'violet',
+      },
+      {
+        label: 'Warranties',
+        icon: IconShieldCheck,
+        to: ROUTES.WARRANTIES,
+        color: 'blue',
+        requiredPermissions: [PERMISSIONS.WARRANTIES_VIEW],
       },
       {
         label: 'Quotations',
@@ -97,23 +105,30 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     ],
   },
   {
-    id: 'workshop',
-    title: 'Workshop',
-    icon: IconTool,
-    color: 'teal',
+    id: 'stock',
+    title: 'Stock',
+    icon: IconBox,
+    color: 'lime',
     items: [
       {
-        label: 'Jobs',
-        icon: IconHammer,
-        to: ROUTES.JOBS,
-        color: 'orange',
+        label: 'Items & Stock',
+        icon: IconPackage,
+        to: ROUTES.INVENTORY,
+        color: 'indigo',
       },
       {
-        label: 'Warranties',
-        icon: IconShieldCheck,
-        to: ROUTES.WARRANTIES,
+        label: 'Suppliers',
+        icon: IconTruckDelivery,
+        to: ROUTES.SUPPLIERS,
+        color: 'amber',
+        adminOnly: true,
+      },
+      {
+        label: 'Labels',
+        icon: IconTags,
+        to: ROUTES.LABELS,
         color: 'blue',
-        requiredPermissions: [PERMISSIONS.WARRANTIES_VIEW],
+        requiredPermissions: [PERMISSIONS.INVENTORY_WRITE],
       },
     ],
   },
@@ -124,7 +139,7 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     color: 'green',
     items: [
       {
-        label: 'Register Shifts',
+        label: 'Cash Shifts',
         icon: IconClockDollar,
         to: ROUTES.SHIFTS,
         color: 'teal',
@@ -145,11 +160,33 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
         requiredPermissions: [PERMISSIONS.INCOME_VIEW],
       },
       {
-        label: 'Money Accounts',
+        label: 'Dues & Advances',
+        icon: IconReportMoney,
+        to: ROUTES.BALANCES,
+        color: 'orange',
+        requiredPermissions: [PERMISSIONS.BALANCES_VIEW],
+      },
+      {
+        label: 'Cash & Bank',
         icon: IconBuildingBank,
         to: ROUTES.MONEY_ACCOUNTS,
         color: 'indigo',
         requiredPermissions: [PERMISSIONS.ACCOUNTS_VIEW],
+      },
+    ],
+  },
+  {
+    id: 'business',
+    title: 'Business',
+    icon: IconChartPie,
+    color: 'orange',
+    items: [
+      {
+        label: 'Reports',
+        icon: IconChartBar,
+        to: ROUTES.REPORTS,
+        color: 'green',
+        requiredPermissions: [PERMISSIONS.REPORTS_VIEW],
       },
       {
         label: 'Money Reports',
@@ -157,56 +194,6 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
         to: ROUTES.MONEY_REPORTS,
         color: 'teal',
         requiredPermissions: [PERMISSIONS.REPORTS_VIEW],
-      },
-      {
-        label: 'Balances',
-        icon: IconReportMoney,
-        to: ROUTES.BALANCES,
-        color: 'orange',
-        requiredPermissions: [PERMISSIONS.BALANCES_VIEW],
-      },
-    ],
-  },
-  {
-    id: 'stock',
-    title: 'Stock',
-    icon: IconBox,
-    color: 'lime',
-    items: [
-      {
-        label: 'Inventory & Stock',
-        icon: IconPackage,
-        to: ROUTES.INVENTORY,
-        color: 'indigo',
-        badgeCountKey: 'lowStock',
-      },
-      {
-        label: 'Labels',
-        icon: IconTags,
-        to: ROUTES.LABELS,
-        color: 'blue',
-        requiredPermissions: [PERMISSIONS.INVENTORY_WRITE],
-      },
-      {
-        label: 'Suppliers',
-        icon: IconTruckDelivery,
-        to: ROUTES.SUPPLIERS,
-        color: 'amber',
-        adminOnly: true,
-      },
-    ],
-  },
-  {
-    id: 'people-staff',
-    title: 'People & Staff',
-    icon: IconUsersGroup,
-    color: 'yellow',
-    items: [
-      {
-        label: 'Customers',
-        icon: IconUsers,
-        to: ROUTES.CUSTOMERS,
-        color: 'violet',
       },
       {
         label: 'Employees',
@@ -223,32 +210,5 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
         requiredPermissions: [PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_MANAGE_STAFF],
       },
     ],
-  },
-  {
-    id: 'analytics',
-    title: 'Business Analytics',
-    icon: IconChartPie,
-    color: 'orange',
-    items: [
-      {
-        label: 'Analytics & Reports',
-        icon: IconChartBar,
-        to: ROUTES.REPORTS,
-        color: 'green',
-        requiredPermissions: [PERMISSIONS.REPORTS_VIEW],
-      },
-    ],
-  },
-];
-
-export const NAV_ITEMS: NavItemConfig[] = [
-  ...NAV_CATEGORIES.flatMap((category) => category.items),
-  {
-    label: 'Settings',
-    icon: IconSettings,
-    to: ROUTES.SETTINGS,
-    color: 'gray',
-    // An Admin holds every permission; a Manager gets in for the sections their permissions grant.
-    requiredPermissions: SETTINGS_PERMISSIONS,
   },
 ];
