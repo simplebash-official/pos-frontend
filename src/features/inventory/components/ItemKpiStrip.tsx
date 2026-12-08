@@ -2,13 +2,18 @@ import { t } from '@/shared/i18n/t';
 import { IconBoxSeam, IconCoin, IconReceipt2, IconTrendingUp } from '@tabler/icons-react';
 import { useIsAdmin } from '@/shared/hooks/usePermissions';
 import { Figure, KpiStrip, KpiTile, RangeFigure } from '@/shared/components/drawer';
-import { adminCostRange, profitRange, sellingPriceRange } from '../lib/priceTiers';
+import { shopCostRange, shopLastDelivery, profitRange, sellingPriceRange } from '../lib/priceTiers';
 import { stockStatus } from '../lib/stockStatus';
 import type { Product } from '../types';
 
 const STATUS_COLOR = { out: 'red', low: 'orange', ok: 'green' } as const;
 
-/** The four numbers that matter at a glance: stock, selling price, and for an Admin cost and profit. */
+const single = (cents: number) => ({ min: cents, max: cents });
+
+/**
+ * The four numbers that matter at a glance: stock, selling price, and for an Admin cost and profit.
+ * Out of stock, the money figures are those of the last delivery and say so.
+ */
 export const ItemKpiStrip = ({ product }: { product: Product }) => {
   const isAdmin = useIsAdmin();
   const status = stockStatus(product.stockQuantity, product.minStockThreshold);
@@ -25,6 +30,8 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
     );
   }
 
+  const last = isAdmin ? shopLastDelivery(product) : null;
+
   return (
     <KpiStrip>
       <KpiTile icon={<IconBoxSeam size={16} />} color={STATUS_COLOR[status]} label={t('Stock')}>
@@ -39,16 +46,35 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
         />
       </KpiTile>
       <KpiTile icon={<IconCoin size={16} />} color="blue" label={t('Selling')}>
-        <RangeFigure range={sellingPriceRange(product)} color="blue" {...range} />
+        <RangeFigure
+          range={sellingPriceRange(product)}
+          color="blue"
+          {...range}
+          singleHint={product.lastDelivery === null ? t('per unit') : t('Last price')}
+        />
       </KpiTile>
       {isAdmin && (
         <KpiTile icon={<IconReceipt2 size={16} />} color="gray" label={t('Cost')}>
-          <RangeFigure range={adminCostRange(product)} color="gray" {...range} />
+          <RangeFigure
+            range={last === null ? shopCostRange(product) : single(last.unitCostCents)}
+            color="gray"
+            {...range}
+            singleHint={last === null ? t('per unit') : t('Last cost')}
+          />
         </KpiTile>
       )}
       {isAdmin && (
         <KpiTile icon={<IconTrendingUp size={16} />} color="teal" label={t('Profit per unit')}>
-          <RangeFigure range={profitRange(product)} color="teal" {...range} />
+          <RangeFigure
+            range={
+              last === null
+                ? profitRange(product)
+                : single(last.sellingPriceCents - last.unitCostCents)
+            }
+            color="teal"
+            {...range}
+            singleHint={last === null ? t('per unit') : t('At last price')}
+          />
         </KpiTile>
       )}
     </KpiStrip>

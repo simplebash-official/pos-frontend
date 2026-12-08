@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { formatMoney } from '@/shared/lib/money';
 import {
   sellingPriceRange,
-  adminCostRange,
+  shopCostRange,
   availableTiers,
 } from '@/features/inventory/lib/priceTiers';
 import type { Product } from '@/features/inventory/types';
@@ -23,6 +23,7 @@ describe('Catalog card layout & price formatting', () => {
     categoryKey: 'cat_smartphones',
     subcategory: 'Audio',
     subcategoryKey: 'sub_audio',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 2499,
@@ -59,6 +60,7 @@ describe('Catalog card layout & price formatting', () => {
     categoryKey: 'cat_comp',
     subcategory: 'Networking',
     subcategoryKey: 'sub_net',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 1500,
@@ -89,7 +91,7 @@ describe('Catalog card layout & price formatting', () => {
   });
 
   it('determines the multi-tier cost range accurately for admin view', () => {
-    const costRange = adminCostRange(multiPriceProduct);
+    const costRange = shopCostRange(multiPriceProduct);
     expect(costRange).not.toBeNull();
     expect(costRange?.min).toBe(900);
     expect(costRange?.max).toBe(362000);

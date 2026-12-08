@@ -54,6 +54,7 @@ const itemA: Product = {
   category: 'Cat',
   subcategoryKey: 'sub_1',
   subcategory: 'Sub',
+  lastDelivery: null,
   priceTiers: [
     {
       sellingPriceCents: 120_000,

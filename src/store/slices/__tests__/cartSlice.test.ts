@@ -504,7 +504,7 @@ describe('cartSlice reducer & selectors', () => {
               subcategoryKey: 'sub_1',
               subcategory: 'Slim',
               priceTiers: [],
-              lastSellingPriceCents: 1500,
+              lastDelivery: { sellingPriceCents: 1500 },
               stockQuantity: 0,
               minStockThreshold: 5,
               isSerialized: false,

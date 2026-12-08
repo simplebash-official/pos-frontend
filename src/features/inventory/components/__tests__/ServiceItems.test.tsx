@@ -22,6 +22,7 @@ const service = {
   category: 'Services',
   subcategoryKey: 'sub_1',
   subcategory: 'Copies',
+  lastDelivery: null,
   priceTiers: [{ sellingPriceCents: 1000, quantity: 0, minUnitCostCents: 0, maxUnitCostCents: 0 }],
   stockQuantity: 0,
   minStockThreshold: null,

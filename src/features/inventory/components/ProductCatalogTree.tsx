@@ -5,24 +5,22 @@ import {
   ActionIcon,
   Badge,
   Box,
-  Checkbox,
   Group,
   Paper,
   Stack,
   Table,
   Text,
   ThemeIcon,
-  Tooltip,
 } from '@mantine/core';
 import { IconChevronDown, IconChevronRight, IconPackage } from '@tabler/icons-react';
-import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import type { SearchTerm } from '@/shared/lib/search';
-import { formatDateTime } from '@/shared/lib/date';
 import type { TablerIconMap } from '@/shared/lib/tablerIcons';
+import { useSeesCost } from '@/shared/hooks/usePermissions';
 import { resolveCategoryIcon } from '../constants';
 import type { Category, Product } from '../types';
-import { priceText } from '../lib/priceTiers';
-import { isAtOrBelowAlert } from '../lib/stockStatus';
+import { matchesStatus } from '../lib/inventoryView';
+import { ProductRow, ProductTableHead } from './ProductRow';
+import { selectAllState, toggleAll, toggleOne } from '../lib/selection';
 
 /** categoryKey -> subcategoryKey -> the products in it. */
 export type ProductHierarchy = Map<string, Map<string, Product[]>>;
@@ -40,6 +38,26 @@ export interface ProductCatalogTreeProps {
   iconMap: TablerIconMap | null;
   searchTerms: readonly SearchTerm[];
 }
+
+/** How many of these items are low and how many are out, as small coloured badges. */
+const StockAlertBadges = ({ items }: { items: readonly Product[] }) => {
+  const low = items.filter((item) => matchesStatus(item, 'low')).length;
+  const out = items.filter((item) => matchesStatus(item, 'out')).length;
+  return (
+    <>
+      {low > 0 && (
+        <Badge color="orange" variant="light" size="sm">
+          {low} {t('low')}
+        </Badge>
+      )}
+      {out > 0 && (
+        <Badge color="red" variant="light" size="sm">
+          {out} {t('out of stock')}
+        </Badge>
+      )}
+    </>
+  );
+};
 
 /**
  * The inventory accordion tree, split out of `ProductTable` and memoized.
@@ -72,6 +90,9 @@ export const ProductCatalogTree = memo(
     // A Set, not the array: `array.includes` per row turned selection checks
     // into O(rows²), which is felt long before the catalog gets large.
     const selectedIds = useMemo(() => new Set(selectedProductIds), [selectedProductIds]);
+    const seesCost = useSeesCost();
+    const toggleProduct = (product: Product) =>
+      onSelectionChange(toggleOne(selectedProductIds, product.id));
 
     return (
       <Accordion
@@ -81,51 +102,33 @@ export const ProductCatalogTree = memo(
         variant="separated"
       >
         {Array.from(hierarchy.entries()).map(([categoryKey, subcategoriesMap]) => {
-          const firstProduct = Array.from(subcategoriesMap.values())[0]?.[0];
-          const categoryName = firstProduct?.category ?? 'Uncategorized';
+          const categoryItems = Array.from(subcategoriesMap.values()).flat();
           const categoryMeta = getCategory(categoryKey);
           const CatIcon = categoryMeta
             ? resolveCategoryIcon(iconMap, categoryMeta.icon)
             : IconPackage;
-          const catColor = categoryMeta?.color ?? 'blue';
-
-          let catTotalItems = 0;
-          let catLowStockCount = 0;
-
-          subcategoriesMap.forEach((prods) => {
-            catTotalItems += prods.length;
-            catLowStockCount += prods.filter((p) =>
-              isAtOrBelowAlert(p.stockQuantity, p.minStockThreshold)
-            ).length;
-          });
+          const catColor = categoryMeta === undefined ? 'blue' : categoryMeta.color;
 
           return (
             <Accordion.Item key={categoryKey} value={categoryKey}>
               <Accordion.Control>
                 <Group justify="space-between" wrap="nowrap" pr="md">
-                  <Group gap="sm">
+                  <Group gap="sm" wrap="nowrap">
                     <ThemeIcon color={catColor} variant="light" size="lg">
                       <CatIcon size={20} />
                     </ThemeIcon>
                     <div>
                       <Text fw={700} size="md">
-                        {categoryName}
+                        {categoryItems[0].category}
                       </Text>
                       <Text size="xs" c="dimmed">
-                        {subcategoriesMap.size} {t('Subcategories •')} {catTotalItems} {t('Items')}
+                        {subcategoriesMap.size} {t('Subcategories •')} {categoryItems.length}{' '}
+                        {t('Items')}
                       </Text>
                     </div>
                   </Group>
-
-                  <Group gap="xs">
-                    {catLowStockCount > 0 && (
-                      <Badge color="red" variant="light" size="sm">
-                        {catLowStockCount} {t('Low Stock')}
-                      </Badge>
-                    )}
-                    <Badge color={catColor} variant="outline" size="sm">
-                      {catTotalItems} {t('units total')}
-                    </Badge>
+                  <Group gap="xs" wrap="nowrap">
+                    <StockAlertBadges items={categoryItems} />
                   </Group>
                 </Group>
               </Accordion.Control>
@@ -133,29 +136,9 @@ export const ProductCatalogTree = memo(
               <Accordion.Panel>
                 <Stack gap="md" pt="xs">
                   {Array.from(subcategoriesMap.entries()).map(([subcategoryKey, items]) => {
-                    const subCatName = items[0]?.subcategory ?? 'Uncategorized';
                     const subKey = `${categoryKey}::${subcategoryKey}`;
-                    const isSubExpanded = !!expandedSubcategories[subKey];
-                    const subLowStock = items.filter((i) =>
-                      isAtOrBelowAlert(i.stockQuantity, i.minStockThreshold)
-                    ).length;
-
-                    const subItemIds = items.map((i) => i.id);
-                    const isAllSubSelected =
-                      subItemIds.length > 0 && subItemIds.every((id) => selectedIds.has(id));
-                    const isSomeSubSelected =
-                      subItemIds.some((id) => selectedIds.has(id)) && !isAllSubSelected;
-
-                    const toggleSubAll = () => {
-                      if (isAllSubSelected) {
-                        const removed = new Set(subItemIds);
-                        onSelectionChange(selectedProductIds.filter((id) => !removed.has(id)));
-                      } else {
-                        onSelectionChange(
-                          Array.from(new Set([...selectedProductIds, ...subItemIds]))
-                        );
-                      }
-                    };
+                    const isSubExpanded = expandedSubcategories[subKey] === true;
+                    const subItemIds = items.map((item) => item.id);
 
                     return (
                       <Paper key={subcategoryKey} withBorder p="sm" bg="var(--bg-card)">
@@ -186,19 +169,17 @@ export const ProductCatalogTree = memo(
                             </ActionIcon>
 
                             <Text fw={700} size="sm">
-                              {subCatName}
+                              {items[0].subcategory}
                             </Text>
 
                             <Badge color="gray" variant="light" size="xs">
-                              {items.length} {items.length === 1 ? 'item' : 'items'}
+                              {items.length} {items.length === 1 ? t('item') : t('items')}
                             </Badge>
                           </Group>
 
-                          {subLowStock > 0 && (
-                            <Badge color="red" variant="filled" size="xs">
-                              {subLowStock} {t('Low Stock Alert')}
-                            </Badge>
-                          )}
+                          <Group gap="xs">
+                            <StockAlertBadges items={items} />
+                          </Group>
                         </Group>
 
                         {/* Collapsible Subcategory Table */}
@@ -210,149 +191,29 @@ export const ProductCatalogTree = memo(
                               highlightOnHover
                               striped
                             >
-                              <Table.Thead>
-                                <Table.Tr>
-                                  <Table.Th style={{ width: 40, textAlign: 'center' }}>
-                                    <Checkbox
-                                      size="xs"
-                                      aria-label={t('Select all subcategory items')}
-                                      checked={isAllSubSelected}
-                                      indeterminate={isSomeSubSelected}
-                                      onChange={toggleSubAll}
-                                    />
-                                  </Table.Th>
-                                  <Table.Th style={{ width: 160 }}>{t('SKU')}</Table.Th>
-                                  <Table.Th>{t('Product / Material Name')}</Table.Th>
-                                  <Table.Th style={{ width: 130 }}>{t('Selling Price')}</Table.Th>
-                                  <Table.Th style={{ textAlign: 'center', width: 150 }}>
-                                    {t('Stock Level')}
-                                  </Table.Th>
-                                  <Table.Th style={{ width: 170 }}>{t('Updated At')}</Table.Th>
-                                  <Table.Th
-                                    style={{ width: 40, textAlign: 'right' }}
-                                    aria-label={t('View Details')}
-                                  />
-                                </Table.Tr>
-                              </Table.Thead>
-
+                              <ProductTableHead
+                                seesCost={seesCost}
+                                showCategory={false}
+                                selectAll={{
+                                  ...selectAllState(selectedIds, subItemIds),
+                                  onChange: () =>
+                                    onSelectionChange(toggleAll(selectedProductIds, subItemIds)),
+                                  ariaLabel: t('Select all subcategory items'),
+                                }}
+                              />
                               <Table.Tbody>
-                                {items.map((prod) => {
-                                  const isLow = isAtOrBelowAlert(
-                                    prod.stockQuantity,
-                                    prod.minStockThreshold
-                                  );
-                                  const isSelected = selectedIds.has(prod.id);
-
-                                  return (
-                                    <Table.Tr
-                                      key={prod.id}
-                                      className="data-table-row"
-                                      bg={
-                                        isSelected ? 'var(--mantine-color-blue-light)' : undefined
-                                      }
-                                      onClick={() => onOpenProduct(prod)}
-                                      style={{ cursor: 'pointer' }}
-                                    >
-                                      <Table.Td
-                                        style={{ textAlign: 'center' }}
-                                        onClick={(e) => e.stopPropagation()}
-                                      >
-                                        <Checkbox
-                                          size="xs"
-                                          checked={isSelected}
-                                          onChange={() => {
-                                            if (isSelected) {
-                                              onSelectionChange(
-                                                selectedProductIds.filter((id) => id !== prod.id)
-                                              );
-                                            } else {
-                                              onSelectionChange([...selectedProductIds, prod.id]);
-                                            }
-                                          }}
-                                        />
-                                      </Table.Td>
-                                      <Table.Td>
-                                        {prod.sku ? (
-                                          <Text size="xs" fw={700} c="blue">
-                                            <SearchHighlight text={prod.sku} terms={searchTerms} />
-                                          </Text>
-                                        ) : (
-                                          // Created on this device; the server
-                                          // assigns the SKU when it syncs.
-                                          <Tooltip
-                                            label={t(
-                                              'Waiting to sync — the SKU is assigned by the server'
-                                            )}
-                                          >
-                                            <Badge size="xs" color="orange" variant="light">
-                                              {t('Pending')}
-                                            </Badge>
-                                          </Tooltip>
-                                        )}
-                                      </Table.Td>
-                                      <Table.Td>
-                                        <Text size="sm" fw={600}>
-                                          <SearchHighlight text={prod.name} terms={searchTerms} />
-                                        </Text>
-                                        {prod.barcode && (
-                                          <Text size="10px" c="dimmed" ff="monospace">
-                                            <SearchHighlight
-                                              text={prod.barcode}
-                                              terms={searchTerms}
-                                            />
-                                          </Text>
-                                        )}
-                                      </Table.Td>
-                                      <Table.Td>
-                                        <Text size="sm" fw={700}>
-                                          {priceText(prod)}
-                                        </Text>
-                                      </Table.Td>
-                                      <Table.Td style={{ textAlign: 'center' }}>
-                                        {prod.isService ? (
-                                          <Badge color="blue" variant="light" size="sm">
-                                            {t('Service')}
-                                          </Badge>
-                                        ) : (
-                                          <Badge
-                                            color={isLow ? 'red' : 'green'}
-                                            variant="light"
-                                            size="sm"
-                                          >
-                                            {prod.stockQuantity} {t('units')} {isLow ? '(Low)' : ''}
-                                          </Badge>
-                                        )}
-                                      </Table.Td>
-                                      <Table.Td>
-                                        <Text size="xs" c="dimmed">
-                                          {formatDateTime(prod.updatedAt || '')}
-                                        </Text>
-                                      </Table.Td>
-                                      <Table.Td
-                                        style={{
-                                          width: 40,
-                                          textAlign: 'right',
-                                          verticalAlign: 'middle',
-                                        }}
-                                      >
-                                        <ActionIcon
-                                          variant="subtle"
-                                          color="gray"
-                                          size="sm"
-                                          aria-label={t('View product details')}
-                                          className="data-table-row-chevron"
-                                          tabIndex={-1}
-                                          style={{
-                                            opacity: 0.45,
-                                            marginInlineStart: 'auto',
-                                          }}
-                                        >
-                                          <IconChevronRight size={16} />
-                                        </ActionIcon>
-                                      </Table.Td>
-                                    </Table.Tr>
-                                  );
-                                })}
+                                {items.map((product) => (
+                                  <ProductRow
+                                    key={product.id}
+                                    product={product}
+                                    selected={selectedIds.has(product.id)}
+                                    onToggleSelected={toggleProduct}
+                                    onOpen={onOpenProduct}
+                                    searchTerms={searchTerms}
+                                    seesCost={seesCost}
+                                    showCategory={false}
+                                  />
+                                ))}
                               </Table.Tbody>
                             </Table>
                           </Box>

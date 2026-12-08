@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  adminCostRange,
+  shopCostRange,
+  shopCostText,
   availableTiers,
   formatCentsRange,
   profitRange,
@@ -26,6 +27,7 @@ const product = (priceTiers: PriceTier[]): Product => ({
   categoryKey: 'cat_1',
   subcategory: 'Sub',
   subcategoryKey: 'sub_1',
+  lastDelivery: null,
   priceTiers,
   stockQuantity: priceTiers.reduce((sum, t) => sum + t.quantity, 0),
   minStockThreshold: 1,
@@ -50,14 +52,27 @@ describe('price tiers', () => {
   });
 
   it('spans every delivery cost for an Admin and refuses to guess one', () => {
-    expect(adminCostRange(itemA)).toEqual({ min: 100_000, max: 110_000 });
-    expect(adminCostRange(product([]))).toBeNull();
-    expect(() => adminCostRange(product([tier(120_000, 1)]))).toThrow(/Admin-only/);
+    expect(shopCostRange(itemA)).toEqual({ min: 100_000, max: 110_000 });
+    expect(shopCostRange(product([]))).toBeNull();
+    expect(() => shopCostRange(product([tier(120_000, 1)]))).toThrow(/not for Staff/);
   });
 
   it('spans the profit of every delivery for an Admin', () => {
     expect(profitRange(itemA)).toEqual({ min: 20_000, max: 40_000 });
     expect(profitRange(product([]))).toBeNull();
+  });
+
+  it('answers for an out-of-stock product from its last delivery, saying so', () => {
+    const out = { ...product([]), lastDelivery: { sellingPriceCents: 4999, unitCostCents: 2200 } };
+    expect(sellingPriceRange(out)).toEqual({ min: 4999, max: 4999 });
+    expect(shopCostText(out)).toBe('Rs. 22.00 (last)');
+    expect(shopCostText(product([]))).toBe('No stock');
+    // The cost ranges stay about stock on the shelf, so no screen shows a last cost by accident.
+    expect(shopCostRange(out)).toBeNull();
+    expect(profitRange(out)).toBeNull();
+    expect(() =>
+      shopCostText({ ...product([]), lastDelivery: { sellingPriceCents: 4999 } })
+    ).toThrow(/not for Staff/);
   });
 
   it('subtracts what the sale already holds at each price', () => {

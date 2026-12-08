@@ -165,7 +165,7 @@ describe('the Jobs screen', () => {
     await vi.waitFor(() => expect(button('Cancelled')).toBeDefined());
     await act(async () => button('Cancelled')?.click());
     expect(where()).toBe('/jobs?stage=cancelled');
-    const chosen = document.querySelector('.jobs-stage-tab[aria-pressed="true"]');
+    const chosen = document.querySelector('.filter-tab[aria-pressed="true"]');
     expect(chosen?.textContent).toBe('Cancelled');
   });
 

@@ -1,4 +1,3 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Button, Group, Menu, Paper, Select } from '@mantine/core';
 import {
   IconAlarm,
@@ -15,25 +14,16 @@ import {
   IconUser,
   type Icon,
 } from '@tabler/icons-react';
-import { motion } from 'framer-motion';
+import { FilterTabButton, FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
+import { toneText } from '@/shared/lib/tone';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { useAllEmployees } from '@/features/employees/hooks/useEmployees';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { useMotionPresets } from '@/shared/motion';
 import { JOB_KIND_LIST, JOB_KINDS, type JobKindSpec } from '../lib/jobKinds';
 import { moreStageOptions } from '../lib/jobPresentation';
 import type { JobKind, JobsView, JobStage, JobStats } from '../types';
-
-type StageTab = {
-  value: JobStage | 'all';
-  label: string;
-  count: number | undefined;
-  icon: Icon;
-  /** The stage's own colour: its icon, its count and the highlight behind it. */
-  tone: string;
-};
 
 interface JobsToolbarProps {
   view: JobsView;
@@ -44,55 +34,6 @@ interface JobsToolbarProps {
   /** Whether this person may read the staff list, which the technician filter needs. */
   canFilterTechnician: boolean;
 }
-
-/** A colour that stays a colour on dark: the theme's `-light-color` turns near white there. */
-const accent = (tone: string) =>
-  `light-dark(var(--mantine-color-${tone}-7), var(--mantine-color-${tone}-4))`;
-
-/** Hands a stage's colour to `.jobs-stage-tab` in global.css. */
-const toneVars = (tone: string) =>
-  ({
-    '--stage': `var(--mantine-color-${tone}-filled)`,
-    '--stage-soft': `var(--mantine-color-${tone}-light)`,
-    '--stage-text': accent(tone),
-  }) as CSSProperties;
-
-/** The coloured highlight behind the chosen stage; it glides from tab to tab. */
-const StageHighlight = () => {
-  const { transition } = useMotionPresets();
-  return (
-    <motion.span
-      layoutId="jobs-stage-highlight"
-      className="jobs-stage-highlight"
-      // framer keeps the corners true while it stretches only when the radius is set here.
-      style={{ borderRadius: 'var(--mantine-radius-default)' }}
-      transition={transition}
-    />
-  );
-};
-
-const StageButton = ({
-  active,
-  tone,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  tone: string;
-  onClick: () => void;
-  children: ReactNode;
-}) => (
-  <button
-    type="button"
-    className="jobs-stage-tab"
-    style={toneVars(tone)}
-    aria-pressed={active}
-    onClick={onClick}
-  >
-    {active && <StageHighlight />}
-    {children}
-  </button>
-);
 
 /** One choice of the kind filter: the kind's own icon and colour, as on its jobs. */
 const KindLabel = ({
@@ -108,7 +49,7 @@ const KindLabel = ({
     <span
       style={{
         display: 'flex',
-        color: color ? accent(color) : undefined,
+        color: color ? toneText(color) : undefined,
       }}
     >
       <KindIcon size={16} />
@@ -164,7 +105,7 @@ export const JobsToolbar = ({
 }: JobsToolbarProps) => {
   const isMobile = useIsMobile();
   const height = isMobile ? 44 : 36;
-  const tabs: StageTab[] = [
+  const tabs: FilterTab<JobStage | 'all'>[] = [
     { value: 'all', label: t('All jobs'), count: undefined, icon: IconList, tone: 'violet' },
     {
       value: 'open',
@@ -201,53 +142,26 @@ export const JobsToolbar = ({
   );
   const moreStage = moreOptions.find((option) => option.value === activeTab);
 
-  // On a narrow screen the tabs scroll sideways; the chosen one stays in view.
-  const stagesRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const chosen = stagesRef.current?.querySelector('[aria-pressed="true"]');
-    // jsdom has no scrollIntoView.
-    chosen?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [activeTab]);
-
   return (
     <Paper p={0} withBorder style={{ backgroundColor: 'var(--bg-card)', overflow: 'hidden' }}>
-      {/* `layoutScroll` keeps the gliding underline right when this row is scrolled. */}
-      <motion.div
-        layoutScroll
-        ref={stagesRef}
-        className="jobs-stage-tabs"
-        role="group"
-        aria-label={t('Stage')}
+      <FilterTabs
+        tabs={tabs}
+        value={activeTab}
+        onChange={(value) => onChange({ stage: value === 'all' ? null : value })}
+        ariaLabel={t('Stage')}
+        layoutId="jobs-stage-highlight"
       >
-        {tabs.map((tab) => (
-          <StageButton
-            key={tab.value}
-            tone={tab.tone}
-            active={tab.value === activeTab}
-            onClick={() => onChange({ stage: tab.value === 'all' ? null : tab.value })}
-          >
-            <tab.icon size={18} className="jobs-stage-icon" />
-            <span>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span className="jobs-stage-count" data-empty={tab.count === 0 || undefined}>
-                {tab.count}
-              </span>
-            )}
-          </StageButton>
-        ))}
         <Menu position="bottom-start" shadow="md" width={230}>
           <Menu.Target>
-            <button
-              type="button"
-              className="jobs-stage-tab"
-              style={toneVars('orange')}
-              aria-pressed={moreStage !== undefined}
+            <FilterTabButton
+              tone="orange"
+              layoutId="jobs-stage-highlight"
+              active={moreStage !== undefined}
             >
-              {moreStage !== undefined && <StageHighlight />}
-              <IconDots size={18} className="jobs-stage-icon" />
+              <IconDots size={18} className="filter-tab-icon" />
               <span>{moreStage === undefined ? t('More') : moreStage.label}</span>
               <IconChevronDown size={14} style={{ position: 'relative', opacity: 0.6 }} />
-            </button>
+            </FilterTabButton>
           </Menu.Target>
           <Menu.Dropdown>
             {moreOptions.map((option) => (
@@ -262,7 +176,7 @@ export const JobsToolbar = ({
             ))}
           </Menu.Dropdown>
         </Menu>
-      </motion.div>
+      </FilterTabs>
 
       <Group gap="sm" wrap="wrap" align="center" p="sm">
         <SearchHistoryInput

@@ -113,9 +113,7 @@ export const QuotationFormModal = ({
         const isOutOfStock = !p.isService && p.stockQuantity <= 0;
         const range = sellingPriceRange(p);
         if (isOutOfStock) {
-          const priceLabel = p.lastSellingPriceCents
-            ? ` · ${formatMoney(p.lastSellingPriceCents)}`
-            : '';
+          const priceLabel = range === null ? '' : ` · ${formatCentsRange(range)}`;
           return {
             value: p.key,
             label: `${p.name} · ${p.sku} [${t('Out of Stock')}${priceLabel}]`,
@@ -212,8 +210,9 @@ export const QuotationFormModal = ({
       // In stock at several prices: ask which one this offer is at.
       setTierPickerProduct(product);
     } else {
-      // Out of stock product: add with lastSellingPriceCents or 0
-      const unitPriceCents = product.lastSellingPriceCents ?? 0;
+      // Out of stock: the last delivery's price, or an empty price box if never delivered.
+      const prices = sellingPriceRange(product);
+      const unitPriceCents = prices === null ? emptyLine().unitPriceCents : prices.min;
       setDraft((d) => ({
         ...d,
         lines: [

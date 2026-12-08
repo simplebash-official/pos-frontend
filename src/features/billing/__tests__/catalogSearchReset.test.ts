@@ -14,6 +14,7 @@ const sampleProducts: Product[] = [
     categoryKey: 'cat_cables',
     subcategory: 'USB',
     subcategoryKey: 'sub_usb',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 1200,
@@ -42,6 +43,7 @@ const sampleProducts: Product[] = [
     categoryKey: 'cat_acc',
     subcategory: 'Mice',
     subcategoryKey: 'sub_mice',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 3500,
@@ -70,6 +72,7 @@ const sampleProducts: Product[] = [
     categoryKey: 'cat_acc',
     subcategory: 'Keyboards',
     subcategoryKey: 'sub_keyboards',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 8500,
@@ -98,6 +101,7 @@ const sampleProducts: Product[] = [
     categoryKey: 'cat_cables',
     subcategory: 'HDMI',
     subcategoryKey: 'sub_hdmi',
+    lastDelivery: null,
     priceTiers: [],
     stockQuantity: 0, // Out of stock
     minStockThreshold: 3,

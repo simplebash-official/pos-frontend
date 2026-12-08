@@ -142,7 +142,9 @@ describe('CreditNoteModal', () => {
   });
 
   it('only refunds a service: no condition to choose, sent as resalable', async () => {
-    PRODUCTS = [{ key: 'prod_1', name: 'Photocopy A4', isService: true, priceTiers: [] }];
+    PRODUCTS = [
+      { key: 'prod_1', name: 'Photocopy A4', isService: true, priceTiers: [], lastDelivery: null },
+    ];
     await open();
     const labels = Array.from(document.body.querySelectorAll('label'), (l) => l.textContent);
     expect(labels).toContain('Reason');

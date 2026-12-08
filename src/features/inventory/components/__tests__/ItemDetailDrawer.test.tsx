@@ -108,6 +108,7 @@ const makeProduct = (stockQuantity: number): Product =>
     subcategory: 'Sub',
     barcode: '880123456717',
     barcodeSource: 'manual',
+    lastDelivery: null,
     priceTiers: [
       {
         sellingPriceCents: 4_800,

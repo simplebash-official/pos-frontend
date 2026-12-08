@@ -2341,10 +2341,10 @@ body.app-restarting {
   }
 }
 
-/* Jobs screen stage tabs (features/jobs/components/JobsToolbar.tsx): a recessed strip of
-   stages, each in its own colour (`--stage*`, set per button), with one tinted highlight that
-   glides behind the chosen one. The strip scrolls sideways when narrow. */
-.jobs-stage-tabs {
+/* Filter tabs (shared/components/FilterTabs.tsx): a recessed strip of choices, each in its own
+   colour (`--tab*`, set per button), with one tinted highlight that glides behind the chosen
+   one. The strip scrolls sideways when narrow. Used by the Jobs and Inventory screens. */
+.filter-tabs {
   display: flex;
   gap: 4px;
   padding: 6px;
@@ -2354,7 +2354,7 @@ body.app-restarting {
   border-bottom: 1px solid var(--border);
 }
 
-.jobs-stage-tab {
+.filter-tab {
   position: relative;
   /* Its own stacking layer, so the highlight stays behind the words and above the strip. */
   isolation: isolate;
@@ -2378,37 +2378,37 @@ body.app-restarting {
     background-color 0.15s ease;
 }
 
-.jobs-stage-tab:hover {
+.filter-tab:hover {
   color: var(--text-primary);
 }
 
-.jobs-stage-tab:hover:not([aria-pressed='true']) {
+.filter-tab:hover:not([aria-pressed='true']) {
   background: var(--bg-hover);
 }
 
-.jobs-stage-tab[aria-pressed='true'] {
+.filter-tab[aria-pressed='true'] {
   color: var(--text-primary);
 }
 
-.jobs-stage-tab:focus-visible {
+.filter-tab:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }
 
-.jobs-stage-highlight {
+.filter-tab-highlight {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--stage-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stage) 55%, transparent);
+  background: var(--tab-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tab) 55%, transparent);
 }
 
-.jobs-stage-icon {
+.filter-tab-icon {
   flex-shrink: 0;
-  color: var(--stage-text);
+  color: var(--tab-text);
 }
 
-.jobs-stage-count {
+.filter-tab-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2418,18 +2418,18 @@ body.app-restarting {
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--stage-text);
-  background: var(--stage-soft);
+  color: var(--tab-text);
+  background: var(--tab-soft);
   border-radius: 999px;
   corner-shape: round;
 }
 
-.jobs-stage-tab[aria-pressed='true'] .jobs-stage-count {
+.filter-tab[aria-pressed='true'] .filter-tab-count {
   color: var(--mantine-color-white);
-  background: var(--stage);
+  background: var(--tab);
 }
 
-.jobs-stage-count[data-empty] {
+.filter-tab-count[data-empty] {
   color: var(--text-secondary);
   background: var(--bg-hover);
 }

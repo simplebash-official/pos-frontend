@@ -164,7 +164,6 @@ export const queryKeys = {
       ['inventory', 'products', 'by-barcode', barcode] as const,
     lowStock: () => ['inventory', 'lowStock'] as const,
     movements: (productId?: string) => ['inventory', 'movements', productId] as const,
-    stats: () => ['inventory', 'stats'] as const,
     serials: (productKey: string, status?: string) =>
       ['inventory', 'products', productKey, 'serials', status] as const,
     batches: (productKey: string) => ['inventory', 'products', productKey, 'batches'] as const,

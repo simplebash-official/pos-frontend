@@ -1,28 +1,23 @@
 import { t } from '@/shared/i18n/t';
-import { useState, useMemo, useCallback, lazy, Suspense } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
-import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
-import { MetricCardRow } from '@/shared/components/MetricCard';
-import { useBackendFilteredList } from '@/shared/hooks/useBackendFilteredList';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { BackToTop } from '@/shared/components/BackToTop';
+import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
-import { tokenizeQuery } from '@/shared/lib/search';
-import { isAtOrBelowAlert } from '../lib/stockStatus';
 import { queryKeys } from '@/api/queryKeys';
-import { Button, Badge, Group, Text, Paper, Stack, Skeleton } from '@mantine/core';
+import { Button, Badge, Group, Paper, Stack, Skeleton } from '@mantine/core';
 import {
   IconPlus,
   IconRefresh,
-  IconSearch,
-  IconAlertTriangle,
-  IconArrowsMaximize,
-  IconArrowsMinimize,
-  IconPackage,
-  IconBuildingStore,
   IconTrash,
   IconCategory,
   IconFileSpreadsheet,
   IconTags,
+  IconFilterOff,
+  IconPackage,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/notify';
@@ -33,15 +28,27 @@ import {
   useUpdateProduct,
   useDeleteProducts,
 } from '../hooks/useProducts';
-import { useInventoryStats } from '../hooks/useInventoryStats';
-import { fetchProducts } from '../api/productsApi';
-import { useCategoryIcons, useCategoryLookup } from '../hooks/useCategories';
+import { useCategories, useCategoryIcons, useCategoryLookup } from '../hooks/useCategories';
 import { PERMISSIONS } from '@/constants/permissions';
 import { ItemDetailDrawer } from './ItemDetailDrawer';
 import { useHasPermission, useIsAdmin } from '@/shared/hooks/usePermissions';
 import type { DataImportModalProps } from '@/features/imports';
 import { inventoryImportConfig } from '../config/inventoryImportConfig';
-import { ProductCatalogTree } from './ProductCatalogTree';
+import { ProductCatalogTree, type ProductHierarchy } from './ProductCatalogTree';
+import { ProductListTable } from './ProductListTable';
+import { InventoryToolbar, type ViewChange } from './InventoryToolbar';
+import {
+  activeFilterChips,
+  clearedFilters,
+  inventoryViewParams,
+  isFiltering,
+  matchesStatus,
+  matchesView,
+  parseInventoryView,
+  sortProducts,
+  statusCounts,
+  type CategoryNames,
+} from '../lib/inventoryView';
 import { newRow, offerLabelPrint, type LabelRow } from '@/features/labels';
 
 const ProductFormModal = lazy(() =>
@@ -63,15 +70,8 @@ const LabelPrintModal = lazy(() =>
  */
 const AUTO_EXPAND_ROW_LIMIT = 300;
 
-interface ProductFilters {
-  search: string;
-  lowStock: boolean;
-}
-
-const isProductFilterActive = (f: ProductFilters) => f.search.trim() !== '' || f.lowStock;
-
-const applyLocalProductFilters = (items: Product[], f: ProductFilters) =>
-  items.filter((p) => !f.lowStock || isAtOrBelowAlert(p.stockQuantity, p.minStockThreshold));
+/** The address follows the search box once typing pauses. */
+const SEARCH_DELAY_MS = 300;
 
 export const ProductTable = () => {
   const queryClient = useQueryClient();
@@ -79,13 +79,123 @@ export const ProductTable = () => {
   const canWriteInventory = useHasPermission(PERMISSIONS.INVENTORY_WRITE);
   const canImport = isAdmin || canWriteInventory;
 
-  const { data: initialProducts, isLoading, isFetching } = useAllProducts();
-  const { data: stats, isLoading: statsLoading, staleAsOf } = useInventoryStats();
+  const { data: products, isLoading, isFetching } = useAllProducts();
+  const { data: categories, isSuccess: categoriesLoaded } = useCategories();
   const { getCategory } = useCategoryLookup();
   const iconMap = useCategoryIcons();
 
-  const [search, setSearch] = useState('');
-  const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const { view, invalid } = useMemo(() => parseInventoryView(params), [params]);
+  // The router applies an address change in a transition, so a second change made before the
+  // page re-renders (Low, then List) would build on the old view and undo the first. Each change
+  // builds on the last address written instead; the effect follows Back, Forward and the drops.
+  const latestParams = useRef(params);
+  useEffect(() => {
+    latestParams.current = params;
+  }, [params]);
+  const change: ViewChange = useCallback(
+    (patch, history) => {
+      const next = inventoryViewParams({
+        ...parseInventoryView(latestParams.current).view,
+        ...patch,
+      });
+      latestParams.current = next;
+      setParams(next, { replace: history === 'replace' });
+    },
+    [setParams]
+  );
+
+  // The search box types freely and filters at once; the address follows once typing pauses.
+  const [searchText, setSearchText] = useState(view.search);
+  useEffect(() => {
+    if (searchText === view.search) return undefined;
+    const timer = window.setTimeout(
+      () => change({ search: searchText }, 'replace'),
+      SEARCH_DELAY_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [searchText, view.search, change]);
+  useEffect(() => {
+    // The address changed from outside (Clear all, the back button): the box follows it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSearchText(view.search);
+  }, [view.search]);
+
+  // Parameters that cannot be read are dropped, never guessed at.
+  useEffect(() => {
+    if (invalid.length === 0) return;
+    const next = new URLSearchParams(params);
+    for (const name of invalid) next.delete(name);
+    setParams(next, { replace: true });
+  }, [invalid, params, setParams]);
+
+  // Category keys the shop no longer has (a deleted category, an old link) are dropped too.
+  const knownKeys = useMemo(
+    () =>
+      categoriesLoaded
+        ? {
+            categories: new Map(categories.map((category) => [category.key, category.name])),
+            subcategories: new Map(
+              categories.flatMap((category) =>
+                category.subcategories.map((sub) => [sub.key, sub.name] as const)
+              )
+            ),
+          }
+        : null,
+    [categories, categoriesLoaded]
+  );
+  const keysSettled =
+    knownKeys !== null &&
+    view.categoryKeys.every((key) => knownKeys.categories.has(key)) &&
+    view.subcategoryKeys.every((key) => knownKeys.subcategories.has(key));
+  useEffect(() => {
+    if (knownKeys === null || keysSettled) return;
+    change(
+      {
+        categoryKeys: view.categoryKeys.filter((key) => knownKeys.categories.has(key)),
+        subcategoryKeys: view.subcategoryKeys.filter((key) => knownKeys.subcategories.has(key)),
+      },
+      'replace'
+    );
+  }, [knownKeys, keysSettled, view.categoryKeys, view.subcategoryKeys, change]);
+
+  const chips = useMemo(() => {
+    if (knownKeys === null || !keysSettled) return [];
+    const nameIn = (names: Map<string, string>) => (key: string) => {
+      const name = names.get(key);
+      if (name === undefined) throw new Error(`No category name for ${key}`);
+      return name;
+    };
+    const names: CategoryNames = {
+      category: nameIn(knownKeys.categories),
+      subcategory: nameIn(knownKeys.subcategories),
+    };
+    return activeFilterChips(view, names);
+  }, [view, knownKeys, keysSettled]);
+
+  // "Added in the last N days" counts back from when the page was opened.
+  const [openedAtMs] = useState(() => Date.now());
+  const inView = useMemo(
+    () => products.filter((product) => matchesView(product, view, openedAtMs)),
+    [products, view, openedAtMs]
+  );
+  const counts = useMemo(() => statusCounts(inView), [inView]);
+  const inStatus = useMemo(
+    () => inView.filter((product) => matchesStatus(product, view.status)),
+    [inView, view.status]
+  );
+  const { results: searched, terms: searchTerms } = useEntitySearch(
+    inStatus,
+    PRODUCT_SEARCH_FIELDS,
+    searchText,
+    null
+  );
+  // A search lists the best matches first; otherwise the chosen order applies.
+  const visibleProducts = useMemo(
+    () => (searchText.trim() === '' ? sortProducts(searched, view.sort) : searched),
+    [searched, searchText, view.sort]
+  );
+
   const [importModalOpen, setImportModalOpen] = useState(false);
 
   // Multi-selection state & delete modal
@@ -118,7 +228,7 @@ export const ProductTable = () => {
     setLabelRows(products.map((product) => newRow(product, 1)));
   const handlePrintSelectedLabels = () => {
     const selected = new Set(selectedProductIds);
-    printLabelsFor((initialProducts ?? []).filter((product) => selected.has(product.id)));
+    printLabelsFor(products.filter((product) => selected.has(product.id)));
   };
 
   // Product create/edit form modal
@@ -180,40 +290,11 @@ export const ProductTable = () => {
     }));
   }, []);
 
-  const productFilters: ProductFilters = useMemo(
-    () => ({ search, lowStock: showLowStockOnly }),
-    [search, showLowStockOnly]
-  );
-
-  // Search and the low-stock toggle hit the backend; an instant local pass
-  // over the already-loaded list covers the gap while that request is in
-  // flight — see `useBackendFilteredList`. Category/subcategory browsing
-  // stays the accordion tree below, untouched by this.
-  const { results: filteredProducts, isSearching } = useBackendFilteredList(
-    initialProducts,
-    PRODUCT_SEARCH_FIELDS,
-    productFilters,
-    isProductFilterActive,
-    applyLocalProductFilters,
-    (f) =>
-      fetchProducts({
-        search: f.search.trim() || undefined,
-        lowStock: f.lowStock || undefined,
-        limit: 200,
-      }).then((r) => r.items),
-    (f) => queryKeys.inventory.products({ ...f, search: f.search.trim() })
-  );
-  // `tokenizeQuery` is a pure function of the search text — computing it
-  // directly here (rather than threading it out of the search hook) means
-  // the tree's match-highlighting stays correct regardless of whether
-  // `filteredProducts` came from the backend or the local fallback.
-  const searchTerms = useMemo(() => tokenizeQuery(search), [search]);
-
   // Group products hierarchically: categoryKey -> subcategoryKey -> Product[]
   const hierarchy = useMemo(() => {
-    const map = new Map<string, Map<string, Product[]>>();
+    const map: ProductHierarchy = new Map();
 
-    filteredProducts.forEach((prod) => {
+    visibleProducts.forEach((prod) => {
       const cat = prod.categoryKey;
       const sub = prod.subcategoryKey;
 
@@ -228,17 +309,15 @@ export const ProductTable = () => {
     });
 
     return map;
-  }, [filteredProducts]);
+  }, [visibleProducts]);
 
   const categoryKeys = useMemo(() => Array.from(hierarchy.keys()), [hierarchy]);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
 
   // Open every matching group while a filter is active, and close everything
   // again when it clears.
-  const isFilterActive = search.trim().length > 0 || showLowStockOnly;
-  const [prevHierarchy, setPrevHierarchy] = useState<Map<string, Map<string, Product[]>> | null>(
-    null
-  );
+  const isFilterActive = isFiltering({ ...view, search: searchText });
+  const [prevHierarchy, setPrevHierarchy] = useState<ProductHierarchy | null>(null);
   const [prevFilterActive, setPrevFilterActive] = useState(false);
 
   if (prevHierarchy !== hierarchy || prevFilterActive !== isFilterActive) {
@@ -255,7 +334,7 @@ export const ProductTable = () => {
       // groups still open, so the user sees where their matches are and can
       // narrow down, but the rows stay folded.
       const allSubKeys: Record<string, boolean> = {};
-      if (filteredProducts.length <= AUTO_EXPAND_ROW_LIMIT) {
+      if (visibleProducts.length <= AUTO_EXPAND_ROW_LIMIT) {
         hierarchy.forEach((subMap, cat) => {
           subMap.forEach((_, sub) => {
             allSubKeys[`${cat}::${sub}`] = true;
@@ -338,131 +417,21 @@ export const ProductTable = () => {
         }
       />
 
-      {/* Summary KPI Bar */}
-      <MetricCardRow
-        staleAsOf={staleAsOf}
-        cards={[
-          {
-            key: 'total',
-            label: 'TOTAL ITEMS',
-            value: stats?.totalItems ?? 0,
-            color: 'blue',
-            icon: <IconPackage size={20} />,
-            loading: statsLoading,
-            skeletonWidth: 60,
-          },
-          {
-            key: 'categories',
-            label: 'CATEGORIES & SUBCATEGORIES',
-            value: `${stats?.totalCategories ?? 0} Categories`,
-            color: 'grape',
-            icon: <IconBuildingStore size={20} />,
-            loading: statsLoading,
-            skeletonWidth: 110,
-          },
-          {
-            key: 'lowStock',
-            label: 'LOW STOCK ALERTS',
-            value: `${stats?.lowStockAlerts ?? 0} ${stats?.lowStockAlerts === 1 ? 'Item' : 'Items'}`,
-            color: (stats?.lowStockAlerts ?? 0) > 0 ? 'red' : 'green',
-            icon: <IconAlertTriangle size={20} />,
-            loading: statsLoading,
-            skeletonWidth: 80,
-          },
-        ]}
+      <InventoryToolbar
+        view={view}
+        counts={counts}
+        resultCount={visibleProducts.length}
+        searchText={searchText}
+        onSearchText={setSearchText}
+        onChange={change}
+        categories={categories}
+        chips={chips}
+        expandAll={
+          view.layout === 'tree'
+            ? { expanded: isAllCategoriesExpanded, onToggle: handleToggleExpandAll }
+            : null
+        }
       />
-
-      {/* Filter and Control Bar */}
-      <Paper p="sm" withBorder>
-        {/* Mobile: search full-width, buttons split evenly below */}
-        <Stack gap="sm" hiddenFrom="sm">
-          <SearchHistoryInput
-            namespace="inventory"
-            placeholder={t('Search by product name, SKU, or barcode...')}
-            leftSection={<IconSearch size={16} />}
-            value={search}
-            onValueChange={setSearch}
-            wrapperStyle={{ width: '100%' }}
-            size="sm"
-          />
-          <Group gap="xs" wrap="nowrap">
-            <Button
-              variant={showLowStockOnly ? 'filled' : 'light'}
-              color={showLowStockOnly ? 'red' : 'gray'}
-              size="sm"
-              onClick={() => setShowLowStockOnly((prev) => !prev)}
-              leftSection={<IconAlertTriangle size={16} />}
-              style={{ flex: 1 }}
-            >
-              {showLowStockOnly ? 'Showing Low Stock' : 'Low Stock Only'}
-            </Button>
-            <Button
-              variant="subtle"
-              color="gray"
-              size="sm"
-              onClick={handleToggleExpandAll}
-              leftSection={
-                isAllCategoriesExpanded ? (
-                  <IconArrowsMinimize size={16} />
-                ) : (
-                  <IconArrowsMaximize size={16} />
-                )
-              }
-              style={{ flex: 1 }}
-            >
-              {isAllCategoriesExpanded ? 'Collapse All' : 'Expand All'}
-            </Button>
-          </Group>
-        </Stack>
-
-        {/* Tablet/desktop: single row */}
-        <Group justify="space-between" align="center" visibleFrom="sm">
-          <Group gap="sm" style={{ flex: 1 }}>
-            <SearchHistoryInput
-              namespace="inventory"
-              placeholder={t('Search by product name, SKU, or barcode...')}
-              leftSection={<IconSearch size={16} />}
-              value={search}
-              onValueChange={setSearch}
-              wrapperStyle={{ minWidth: 280, flex: 1 }}
-              size="sm"
-            />
-
-            <Button
-              variant={showLowStockOnly ? 'filled' : 'light'}
-              color={showLowStockOnly ? 'red' : 'gray'}
-              size="sm"
-              onClick={() => setShowLowStockOnly((prev) => !prev)}
-              leftSection={<IconAlertTriangle size={16} />}
-              style={{ width: 180, flexShrink: 0 }}
-            >
-              {showLowStockOnly ? 'Showing Low Stock' : 'Low Stock Only'}
-            </Button>
-          </Group>
-
-          <Button
-            variant="subtle"
-            color="gray"
-            size="sm"
-            onClick={handleToggleExpandAll}
-            leftSection={
-              isAllCategoriesExpanded ? (
-                <IconArrowsMinimize size={16} />
-              ) : (
-                <IconArrowsMaximize size={16} />
-              )
-            }
-            style={{ width: 140, flexShrink: 0 }}
-          >
-            {isAllCategoriesExpanded ? 'Collapse All' : 'Expand All'}
-          </Button>
-        </Group>
-        {search.trim() !== '' && isSearching && (
-          <Text size="xs" c="dimmed" mt="xs">
-            {t('Searching…')}
-          </Text>
-        )}
-      </Paper>
 
       {/* Batch Action Bar when items are selected */}
       {selectedProductIds.length > 0 && (
@@ -508,10 +477,9 @@ export const ProductTable = () => {
         </Paper>
       )}
 
-      {/* Accordion Tree Table View — memoized, see ProductCatalogTree */}
-      {hierarchy.size === 0 ? (
-        <Paper p="xl" withBorder>
-          {isLoading ? (
+      {visibleProducts.length === 0 ? (
+        isLoading ? (
+          <Paper p="xl" withBorder>
             <Stack gap="sm">
               <Skeleton height={36} />
               <Skeleton height={24} width="85%" style={{ marginLeft: 16 }} />
@@ -519,13 +487,29 @@ export const ProductTable = () => {
               <Skeleton height={36} mt="sm" />
               <Skeleton height={24} width="60%" style={{ marginLeft: 16 }} />
             </Stack>
-          ) : (
-            <Text ta="center" c="dimmed" size="sm">
-              {t('No inventory items match your search or filter criteria.')}
-            </Text>
-          )}
-        </Paper>
-      ) : (
+          </Paper>
+        ) : isFilterActive ? (
+          <Paper withBorder>
+            <EmptyState
+              icon={<IconFilterOff size={28} />}
+              title={t('No items match these filters')}
+              description={t('Try another word, or clear the filters to see every item.')}
+              actionLabel={t('Clear all filters')}
+              onAction={() => change(clearedFilters(view), 'push')}
+            />
+          </Paper>
+        ) : (
+          <Paper withBorder>
+            <EmptyState
+              icon={<IconPackage size={28} />}
+              title={t('No items yet')}
+              description={t('Add your first product, or import a spreadsheet of them.')}
+              actionLabel={t('Add Product / Material')}
+              onAction={handleOpenAddProduct}
+            />
+          </Paper>
+        )
+      ) : view.layout === 'tree' ? (
         <ProductCatalogTree
           hierarchy={hierarchy}
           expandedCategories={expandedCategories}
@@ -537,6 +521,14 @@ export const ProductTable = () => {
           onOpenProduct={setSelectedProduct}
           getCategory={getCategory}
           iconMap={iconMap}
+          searchTerms={searchTerms}
+        />
+      ) : (
+        <ProductListTable
+          products={visibleProducts}
+          selectedProductIds={selectedProductIds}
+          onSelectionChange={setSelectedProductIds}
+          onOpenProduct={setSelectedProduct}
           searchTerms={searchTerms}
         />
       )}
@@ -592,11 +584,11 @@ export const ProductTable = () => {
             config={inventoryImportConfig}
             onSuccess={() => {
               void queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all });
-              void queryClient.invalidateQueries({ queryKey: queryKeys.inventory.stats() });
             }}
           />
         )}
       </Suspense>
+      <BackToTop />
     </Stack>
   );
 };

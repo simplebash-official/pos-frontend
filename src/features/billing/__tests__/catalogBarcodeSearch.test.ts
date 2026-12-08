@@ -13,6 +13,7 @@ const p = (over: Partial<Product>): Product => ({
   categoryKey: 'cat_1',
   subcategory: 'Cases',
   subcategoryKey: 'sub_1',
+  lastDelivery: null,
   priceTiers: [
     {
       sellingPriceCents: 1750,
