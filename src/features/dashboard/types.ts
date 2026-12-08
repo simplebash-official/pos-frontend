@@ -1,19 +1,12 @@
 import type { PrintJobType } from '@/features/print-jobs';
 
 export interface DashboardPulseKpis {
-  todaySalesCents: number;
   todayInvoicesCount: number;
   avgBasketCents: number;
   activeRepairsCount: number;
   readyRepairsCount: number;
   uncollectedReadyValueCents: number;
   activePrintJobsCount: number;
-  cashDrawerBalanceCents: number;
-  openingFloatCents: number;
-  cashSalesCents: number;
-  cardSalesCents: number;
-  onlineSalesCents: number;
-  creditSalesCents: number;
 }
 
 export type UrgentItemType =
@@ -51,7 +44,6 @@ export interface PipelineStageCount {
   stage: string;
   label: string;
   count: number;
-  color: string;
   percentage?: number;
 }
 
@@ -101,14 +93,43 @@ export interface CashDrawerShiftSummary {
 
 export interface DashboardData {
   kpis: DashboardPulseKpis;
+  /** Today's sales, the week behind them and the shop's daily goal. */
+  day: DashboardDayReply;
   urgentActions: UrgentActionItem[];
   repairPipeline: PipelineStageCount[];
   printPipeline: PipelineStageCount[];
   technicians: TechnicianWorkload[];
   fastMovingItems: FastMovingItem[];
   recentActivities: ActivityEvent[];
-  shiftSummary: CashDrawerShiftSummary;
-  lastRefreshed: string;
+  /** `null` when no shift is open on this computer: no drawer to report. */
+  shiftSummary: CashDrawerShiftSummary | null;
+}
+
+/** Sales of one shop day. */
+export interface DaySales {
+  /** `YYYY-MM-DD`, the shop's own calendar day. */
+  date: string;
+  salesCents: number;
+}
+
+/** `GET /reports/dashboard-day`: every figure worked out by the server. */
+export interface DashboardDayReply {
+  /** The shop day the figures are for, `YYYY-MM-DD`. */
+  today: string;
+  todaySalesCents: number;
+  /** The last seven shop days, oldest first and ending with today. */
+  last7Days: DaySales[];
+  sameWeekdayLastWeekSalesCents: number;
+  /** Today less the same weekday last week; negative when today is behind. */
+  changeVsLastWeekCents: number;
+  /** The owner's goal; `null` when none is set. */
+  goalCents: number | null;
+  /** From the last four same weekdays; `null` when they sold nothing. */
+  suggestedGoalCents: number | null;
+  /** 10000 is the goal reached; may pass it. `null` exactly when there is no goal. */
+  progressBasisPoints: number | null;
+  /** Still to sell; 0 once reached. `null` exactly when there is no goal. */
+  remainingCents: number | null;
 }
 
 /** The server's grouping of the shop's records (`GET /reports/dashboard-pulse`). */
@@ -124,7 +145,7 @@ export interface DashboardPulseReply {
   lowStock: PulseLowStock[];
   readyRepairs: PulseReadyRepair[];
   recentActivity: PulseActivity[];
-  pendingStockQuotations?: PulseQuotation[];
+  pendingStockQuotations: PulseQuotation[];
 }
 
 export interface PulseQuotationItem {

@@ -1,221 +1,168 @@
 import { t } from '@/shared/i18n/t';
+import { Box, Button, Group, Progress, SimpleGrid, Stack, Text } from '@mantine/core';
 import {
-  Paper,
-  Stack,
-  Group,
-  Text,
-  Badge,
-  Progress,
-  SimpleGrid,
-  ThemeIcon,
-  Divider,
-} from '@mantine/core';
-import {
+  IconBuildingBank,
+  IconCash,
   IconCoin,
   IconCreditCard,
-  IconBuildingBank,
   IconReceipt,
-  IconChecklist,
+  type Icon,
 } from '@tabler/icons-react';
-import { CashDrawerShiftSummary } from '../types';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes';
+import type { CashDrawerShiftSummary } from '../types';
 import { formatMoney } from '@/shared/lib/money';
-import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { shareOf, useShares } from '@/shared/hooks/useShares';
+import { DashboardSection } from './DashboardSection';
 
-const BAR_SECTIONS = [
-  { key: 'cash', color: 'blue', label: 'Cash' },
-  { key: 'card', color: 'blue.4', label: 'Card' },
-  { key: 'online', color: 'cyan.6', label: 'Online' },
-  { key: 'credit', color: 'gray.5', label: 'Credit' },
+interface Method {
+  key: 'cash' | 'card' | 'online' | 'credit';
+  label: string;
+  icon: Icon;
+  accent: string;
+  cents: (shift: CashDrawerShiftSummary) => number;
+}
+
+const METHODS: Method[] = [
+  {
+    key: 'cash',
+    label: 'Cash',
+    icon: IconCoin,
+    accent: '--dash-accent-teal',
+    cents: (s) => s.cashSalesCents,
+  },
+  {
+    key: 'card',
+    label: 'Card',
+    icon: IconCreditCard,
+    accent: '--dash-accent-blue',
+    cents: (s) => s.cardSalesCents,
+  },
+  {
+    key: 'online',
+    label: 'Online',
+    icon: IconBuildingBank,
+    accent: '--dash-accent-violet',
+    cents: (s) => s.onlineSalesCents,
+  },
+  {
+    key: 'credit',
+    label: 'On credit',
+    icon: IconReceipt,
+    accent: '--dash-accent-orange',
+    cents: (s) => s.creditSalesCents,
+  },
 ];
 
+const Money = ({ cents, size }: { cents: number; size: 'sm' | 'lg' }) => (
+  <Text fz={size} fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
+    {formatMoney(cents)}
+  </Text>
+);
+
+const OpenShift = ({ shift }: { shift: CashDrawerShiftSummary }) => {
+  const shares = useShares(
+    METHODS.map((m) => ({ key: m.key, cents: m.cents(shift), wholeCents: null })),
+    true
+  ).data;
+
+  return (
+    <Stack gap="md">
+      <Progress.Root size="md" aria-label={t('How customers paid this shift')}>
+        {METHODS.map(({ key, accent }) => {
+          const percent = shareOf(shares, key)?.percent;
+          return percent === undefined ? null : (
+            <Progress.Section key={key} value={percent} color={`var(${accent})`} />
+          );
+        })}
+      </Progress.Root>
+      <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
+        {METHODS.map(({ key, label, icon: MethodIcon, accent, cents }) => {
+          const percent = shareOf(shares, key)?.percent;
+          return (
+            <Box
+              key={key}
+              p="sm"
+              style={{
+                borderRadius: 'var(--mantine-radius-default)',
+                background: 'var(--bg-app)',
+              }}
+            >
+              <Group gap={6} c={`var(${accent})`} mb={4}>
+                <MethodIcon size={16} stroke={1.8} />
+                <Text size="xs" fw={700} c="dimmed">
+                  {t(label)}
+                </Text>
+              </Group>
+              <Money cents={cents(shift)} size="sm" />
+              {percent !== undefined && (
+                <Text size="xs" c="dimmed">
+                  {percent}
+                  {t('% of sales')}
+                </Text>
+              )}
+            </Box>
+          );
+        })}
+      </SimpleGrid>
+      <Group
+        justify="space-between"
+        gap="sm"
+        p="sm"
+        wrap="wrap"
+        style={{ borderRadius: 'var(--mantine-radius-default)', background: 'var(--bg-app)' }}
+      >
+        <Group gap="lg" wrap="wrap">
+          <div>
+            <Text size="xs" c="dimmed">
+              {t('Started with')}
+            </Text>
+            <Money cents={shift.openingFloatCents} size="sm" />
+          </div>
+          <div>
+            <Text size="xs" c="dimmed">
+              {t('Cash sales')}
+            </Text>
+            <Money cents={shift.cashSalesCents} size="sm" />
+          </div>
+        </Group>
+        <div style={{ textAlign: 'right' }}>
+          <Text size="xs" c="dimmed">
+            {t('Should be in the drawer')}
+          </Text>
+          <Money cents={shift.expectedDrawerCashCents} size="lg" />
+        </div>
+      </Group>
+    </Stack>
+  );
+};
+
 export interface CashShiftSummaryWidgetProps {
-  shiftSummary: CashDrawerShiftSummary;
+  /** `null` when no shift is open on this computer. */
+  shiftSummary: CashDrawerShiftSummary | null;
 }
 
 export const CashShiftSummaryWidget = ({ shiftSummary }: CashShiftSummaryWidgetProps) => {
-  const isMobile = useIsMobile();
-
-  const shares = useShares(
-    [
-      { key: 'cash', cents: shiftSummary.cashSalesCents, wholeCents: null },
-      { key: 'card', cents: shiftSummary.cardSalesCents, wholeCents: null },
-      { key: 'online', cents: shiftSummary.onlineSalesCents, wholeCents: null },
-      { key: 'credit', cents: shiftSummary.creditSalesCents, wholeCents: null },
-    ],
-    true
-  ).data;
-  const pct = (key: string) => shareOf(shares, key)?.percent;
-  const cashPct = pct('cash');
-  const cardPct = pct('card');
-  const onlinePct = pct('online');
-  const creditPct = pct('credit');
-
+  const navigate = useNavigate();
   return (
-    <Paper
-      p={isMobile ? 'md' : 'lg'}
-      withBorder
-      style={{
-        backgroundColor: 'var(--bg-card)',
-        borderColor: 'var(--border)',
-      }}
+    <DashboardSection
+      title={t('Cash drawer')}
+      description={t('How customers paid this shift, and the cash that should be in the drawer.')}
+      icon={IconCash}
+      accent="--dash-accent-teal"
     >
-      <Stack gap="md">
-        <Group justify="space-between" align="center">
-          <Group gap="xs">
-            <ThemeIcon color="green" variant="light" size="lg" radius="md">
-              <IconCoin size={20} />
-            </ThemeIcon>
-            <div>
-              <Text fw={700} size="md">
-                {t('Cash Register & Shift Summary')}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {t('Live cash in till reconciliation and payment method distribution')}
-              </Text>
-            </div>
-          </Group>
-
-          <Badge variant="outline" color="gray" size="sm">
-            {t('Total Inflow:')} {shares === undefined ? '' : formatMoney(shares.totalCents)}
-          </Badge>
-        </Group>
-
-        {/* Multi-segment Payment Method Bar */}
-        <Progress.Root size="lg" radius="xl">
-          {BAR_SECTIONS.map(({ key, color, label }) => {
-            const percent = pct(key);
-            return percent === undefined ? null : (
-              <Progress.Section key={key} value={percent} color={color}>
-                <Progress.Label>{percent > 15 ? label : ''}</Progress.Label>
-              </Progress.Section>
-            );
-          })}
-        </Progress.Root>
-
-        {/* 4-Box Payment Methods Grid */}
-        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
-          <Paper p="xs" withBorder radius="md" bg="var(--mantine-color-body)">
-            <Group gap="xs" align="center" mb={4}>
-              <ThemeIcon color="gray" variant="light" size="sm">
-                <IconCoin size={14} />
-              </ThemeIcon>
-              <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                {t('Cash Sales')}
-              </Text>
-            </Group>
-            <Text size="sm" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {formatMoney(shiftSummary.cashSalesCents)}
-            </Text>
-            <Text size="3xs" c="dimmed">
-              {cashPct}
-              {t('% of sales')}
-            </Text>
-          </Paper>
-
-          <Paper p="xs" withBorder radius="md" bg="var(--mantine-color-body)">
-            <Group gap="xs" align="center" mb={4}>
-              <ThemeIcon color="gray" variant="light" size="sm">
-                <IconCreditCard size={14} />
-              </ThemeIcon>
-              <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                {t('Card Swipes')}
-              </Text>
-            </Group>
-            <Text size="sm" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {formatMoney(shiftSummary.cardSalesCents)}
-            </Text>
-            <Text size="3xs" c="dimmed">
-              {cardPct}
-              {t('% of sales')}
-            </Text>
-          </Paper>
-
-          <Paper p="xs" withBorder radius="md" bg="var(--mantine-color-body)">
-            <Group gap="xs" align="center" mb={4}>
-              <ThemeIcon color="gray" variant="light" size="sm">
-                <IconBuildingBank size={14} />
-              </ThemeIcon>
-              <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                {t('Bank Transfer')}
-              </Text>
-            </Group>
-            <Text size="sm" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {formatMoney(shiftSummary.onlineSalesCents)}
-            </Text>
-            <Text size="3xs" c="dimmed">
-              {onlinePct}
-              {t('% of sales')}
-            </Text>
-          </Paper>
-
-          <Paper p="xs" withBorder radius="md" bg="var(--mantine-color-body)">
-            <Group gap="xs" align="center" mb={4}>
-              <ThemeIcon color="gray" variant="light" size="sm">
-                <IconReceipt size={14} />
-              </ThemeIcon>
-              <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                {t('Store Credit')}
-              </Text>
-            </Group>
-            <Text size="sm" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-              {formatMoney(shiftSummary.creditSalesCents)}
-            </Text>
-            <Text size="3xs" c="dimmed">
-              {creditPct}
-              {t('% of sales')}
-            </Text>
-          </Paper>
-        </SimpleGrid>
-
-        <Divider />
-
-        {/* Drawer Math Reconciliation Row */}
-        <Paper p="xs" px="md" withBorder radius="md" bg="var(--mantine-color-body)">
-          <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-            <Group gap="md" wrap="wrap">
-              <div>
-                <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                  {t('Opening Float')}
-                </Text>
-                <Text size="xs" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatMoney(shiftSummary.openingFloatCents)}
-                </Text>
-              </div>
-
-              <Text size="xs" c="dimmed">
-                +
-              </Text>
-
-              <div>
-                <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                  {t('Cash In')}
-                </Text>
-                <Text size="xs" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatMoney(shiftSummary.cashSalesCents)}
-                </Text>
-              </div>
-
-              <Text size="xs" c="dimmed">
-                =
-              </Text>
-
-              <div>
-                <Text size="3xs" c="dimmed" fw={700} tt="uppercase">
-                  {t('Expected in Drawer')}
-                </Text>
-                <Text size="sm" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatMoney(shiftSummary.expectedDrawerCashCents)}
-                </Text>
-              </div>
-            </Group>
-
-            <Badge color="teal" variant="light" size="xs" leftSection={<IconChecklist size={12} />}>
-              {t('Till Reconciled')}
-            </Badge>
-          </Group>
-        </Paper>
-      </Stack>
-    </Paper>
+      {shiftSummary === null ? (
+        <Stack gap="xs" align="flex-start">
+          <Text size="sm" c="dimmed">
+            {t('No shift is open on this computer yet.')}
+          </Text>
+          <Button variant="light" h={44} onClick={() => navigate(ROUTES.BILLING)}>
+            {t('Open a shift at the till')}
+          </Button>
+        </Stack>
+      ) : (
+        <OpenShift shift={shiftSummary} />
+      )}
+    </DashboardSection>
   );
 };

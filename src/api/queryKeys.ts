@@ -231,6 +231,7 @@ export const queryKeys = {
     outstanding: (filters?: Record<string, unknown>) =>
       ['reports', 'outstanding', filters] as const,
     dashboardPulse: () => ['reports', 'dashboardPulse'] as const,
+    dashboardDay: () => ['reports', 'dashboardDay'] as const,
     reminders: (filters?: Record<string, unknown>) => ['reports', 'reminders', filters] as const,
     inventoryValuation: () => ['reports', 'inventoryValuation'] as const,
     receivablesAging: (asOf?: string) => ['reports', 'receivablesAging', asOf] as const,

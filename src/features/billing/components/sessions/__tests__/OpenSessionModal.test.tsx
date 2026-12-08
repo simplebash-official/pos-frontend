@@ -101,6 +101,7 @@ const makeProfile = (allowShared: boolean, allowStaffMulti = false): ShopProfile
   uncollectedAfterDays: null,
   allowSharedUserSessions: allowShared,
   allowStaffMultiDeviceSessions: allowStaffMulti,
+  dailySalesGoalCents: null,
 });
 
 const existingSharedSession: RegisterSession = {

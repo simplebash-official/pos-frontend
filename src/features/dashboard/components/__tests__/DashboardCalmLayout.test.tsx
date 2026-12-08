@@ -3,67 +3,80 @@ import { renderToString } from 'react-dom/server';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
-import { UrgentActionCenter } from '../UrgentActionCenter';
+import { TodaysPlan } from '../TodaysPlan';
 import { ServicePipelineWidget } from '../ServicePipelineWidget';
-import { INITIAL_DASHBOARD_DATA } from '../../hooks/useDashboardLivePulse';
 import type { UrgentActionItem } from '../../types';
 
 const render = (node: ReactNode) =>
+  // React marks text joins with `<!-- -->`; the screen reads them as one line.
   renderToString(
     <MantineProvider>
-      <LayoutTierProvider>
-        <MemoryRouter>{node}</MemoryRouter>
-      </LayoutTierProvider>
+      <MemoryRouter>{node}</MemoryRouter>
     </MantineProvider>
-  );
+  ).replaceAll('<!-- -->', '');
 
-const item: UrgentActionItem = {
-  id: 'act-1',
+const task = (n: number, severity: UrgentActionItem['severity']): UrgentActionItem => ({
+  id: `act-${n}`,
   type: 'overdue_repair',
-  title: 'Repair Ticket TKT-1',
-  subtitle: 'Overdue by 3 days',
-  severity: 'warning',
+  title: `Finish repair ${n}`,
+  subtitle: `REP-${n}`,
+  severity,
   timestamp: '3 days overdue',
   rawDate: '2026-09-01T10:00:00.000Z',
-  referenceId: 'REF-1',
-  daysWaiting: 3,
+  referenceId: `REF-${n}`,
+  daysWaiting: n,
   amountCents: 5000,
-  actionLabel: 'Open Job',
-};
+  actionLabel: 'Open job',
+});
 
-describe('UrgentActionCenter empty vs active', () => {
-  it('collapses to one quiet row with no filters when nothing needs attention', () => {
-    const html = render(<UrgentActionCenter items={[]} />);
+const noop = () => undefined;
 
-    expect(html).toContain('All caught up!');
-    expect(html).toContain('Nothing needs your attention right now.');
-    expect(html).not.toContain('Urgent Action Center');
-    expect(html).not.toContain('mantine-SegmentedControl-root');
-    expect(html).not.toContain('mantine-Select-root');
+describe("Today's plan", () => {
+  it('is a calm all-clear with nothing to do, without filters', () => {
+    const html = render(<TodaysPlan open={[]} doneCount={0} total={0} putOffTask={noop} />);
+
+    expect(html).toContain('All clear!');
+    expect(html).not.toContain('mantine-Chip-root');
+    expect(html).not.toContain('of today');
   });
 
-  it('shows the full card with filters and the item when there is work', () => {
-    const html = render(<UrgentActionCenter items={[item]} />);
+  it('keeps the done count on show once everything is done', () => {
+    const html = render(<TodaysPlan open={[]} doneCount={4} total={4} putOffTask={noop} />);
 
-    expect(html).toContain('Urgent Action Center');
-    expect(html).toContain('Repair Ticket TKT-1');
-    expect(html).toContain('mantine-SegmentedControl-root');
-    expect(html).not.toContain('Nothing needs your attention right now.');
+    expect(html).toContain('All clear!');
+    expect(html).toMatch(/4 of 4/);
+  });
+
+  it('shows the three most important tasks first and offers the rest', () => {
+    const open = [task(1, 'info'), task(2, 'critical'), task(3, 'warning'), task(4, 'warning')];
+    const html = render(<TodaysPlan open={open} doneCount={1} total={5} putOffTask={noop} />);
+
+    expect(html).toContain('Finish repair 1');
+    expect(html).toContain('Finish repair 2');
+    expect(html).toContain('Finish repair 3');
+    expect(html).not.toContain('Finish repair 4');
+    expect(html).toMatch(/Show 1 more/);
+    expect(html).toContain('Not today');
+    // Calm tones, never an alarm colour.
+    expect(html).not.toContain('--mantine-color-red');
   });
 });
 
 describe('ServicePipelineWidget', () => {
-  it('renders stage cards without the "Step n / n%" header row', () => {
+  it('renders each stage as a card with its count', () => {
     const html = render(
       <ServicePipelineWidget
-        repairPipeline={INITIAL_DASHBOARD_DATA.repairPipeline}
-        printPipeline={INITIAL_DASHBOARD_DATA.printPipeline}
+        repairPipeline={[
+          { stage: 'diagnosing', label: 'Diagnosing', count: 2 },
+          { stage: 'ready', label: 'Ready', count: 1 },
+        ]}
+        printPipeline={[{ stage: 'delivered', label: 'Delivered Today', count: 4 }]}
       />
     );
 
     expect(html).toContain('Diagnosing');
     expect(html).toContain('Delivered Today');
-    expect(html).not.toContain('Step');
+    expect(html).toContain('Repairs in the workshop');
+    expect(html).toContain('Print orders');
   });
 });

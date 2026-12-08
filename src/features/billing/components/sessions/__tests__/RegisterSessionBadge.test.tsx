@@ -85,6 +85,7 @@ const makeProfile = (over: Partial<ShopProfile> = {}): ShopProfile => ({
   uncollectedAfterDays: null,
   allowSharedUserSessions: false,
   allowStaffMultiDeviceSessions: false,
+  dailySalesGoalCents: null,
   ...over,
 });
 

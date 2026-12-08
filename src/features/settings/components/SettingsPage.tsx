@@ -24,6 +24,7 @@ import { FrameSizesSection, PrintServicesSection } from '@/features/print-jobs';
 import { RepairServicesSection } from '@/features/repairs';
 import { NotificationHistorySection } from '@/features/notifications';
 import { CashRulesSection } from './sections/CashRulesSection';
+import { DailyGoalSection } from './sections/DailyGoalSection';
 import { AboutSection } from './sections/AboutSection';
 import { BackupSection } from './sections/BackupSection';
 import { BenchmarkSection } from './sections/BenchmarkSection';
@@ -75,6 +76,8 @@ const renderSection = (
   switch (id) {
     case 'shop-profile':
       return <ShopProfileSection onDirtyChange={onDirtyChange} />;
+    case 'daily-goal':
+      return <DailyGoalSection onDirtyChange={onDirtyChange} />;
     case 'register-shifts':
       return <RegisterShiftsSection onDirtyChange={onDirtyChange} />;
     case 'cash-rules':

@@ -1,14 +1,13 @@
 /**
  * @vitest-environment jsdom
- * @jest-environment jsdom
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
-import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
-import { UrgentActionCenter } from '../UrgentActionCenter';
+import { MotionGlobalConfig } from 'framer-motion';
+import { TodaysPlan } from '../TodaysPlan';
 import type { UrgentActionItem } from '../../types';
 
 const item = (over: Partial<UrgentActionItem> & Pick<UrgentActionItem, 'id' | 'type' | 'title'>) =>
@@ -22,8 +21,8 @@ const item = (over: Partial<UrgentActionItem> & Pick<UrgentActionItem, 'id' | 't
   }) satisfies UrgentActionItem;
 
 const ITEMS: UrgentActionItem[] = [
-  item({ id: 'c1', type: 'credit_overdue', title: 'Payment overdue: Kamal' }),
-  item({ id: 'w1', type: 'warranty_claim_late', title: 'Supplier is late: Galaxy A55' }),
+  item({ id: 'c1', type: 'credit_overdue', title: 'Collect Rs. 500.00 from Kamal' }),
+  item({ id: 'w1', type: 'warranty_claim_late', title: 'Chase the supplier for Galaxy A55' }),
   item({
     id: 'w2',
     type: 'warranties_ending',
@@ -32,11 +31,12 @@ const ITEMS: UrgentActionItem[] = [
   }),
 ];
 
-describe('warranty rows in the urgent action center', () => {
+describe("warranty tasks in today's plan", () => {
   let container: HTMLDivElement;
   let root: Root;
 
   beforeEach(() => {
+    MotionGlobalConfig.skipAnimations = true;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -51,16 +51,14 @@ describe('warranty rows in the urgent action center', () => {
     await act(async () => {
       root.render(
         <MantineProvider>
-          <LayoutTierProvider>
-            <MemoryRouter>
-              <UrgentActionCenter items={ITEMS} />
-            </MemoryRouter>
-          </LayoutTierProvider>
+          <MemoryRouter>
+            <TodaysPlan open={ITEMS} doneCount={0} total={3} putOffTask={() => undefined} />
+          </MemoryRouter>
         </MantineProvider>
       );
     });
-    expect(document.body.textContent).toContain('Payment overdue: Kamal');
-    expect(document.body.textContent).toContain('Supplier is late: Galaxy A55');
+    expect(document.body.textContent).toContain('Collect Rs. 500.00 from Kamal');
+    expect(document.body.textContent).toContain('Chase the supplier for Galaxy A55');
 
     const filter = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].find(
       (input) => input.value === 'warranties'
@@ -68,8 +66,27 @@ describe('warranty rows in the urgent action center', () => {
     expect(filter).toBeDefined();
     await act(async () => filter?.click());
 
-    expect(document.body.textContent).not.toContain('Payment overdue: Kamal');
-    expect(document.body.textContent).toContain('Supplier is late: Galaxy A55');
+    expect(document.body.textContent).not.toContain('Collect Rs. 500.00 from Kamal');
+    expect(document.body.textContent).toContain('Chase the supplier for Galaxy A55');
     expect(document.body.textContent).toContain('3 warranties end this week');
+  });
+
+  it('puts a task off with "Not today"', async () => {
+    const putOff: string[] = [];
+    await act(async () => {
+      root.render(
+        <MantineProvider>
+          <MemoryRouter>
+            <TodaysPlan open={ITEMS} doneCount={0} total={3} putOffTask={(id) => putOff.push(id)} />
+          </MemoryRouter>
+        </MantineProvider>
+      );
+    });
+    const buttons = [...document.querySelectorAll('button')].filter(
+      (b) => b.textContent === 'Not today'
+    );
+    expect(buttons).toHaveLength(3);
+    await act(async () => buttons[0].click());
+    expect(putOff).toEqual(['c1']);
   });
 });

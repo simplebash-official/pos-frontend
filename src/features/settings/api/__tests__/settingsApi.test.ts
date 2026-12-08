@@ -31,6 +31,7 @@ describe('settingsApi', () => {
     uncollectedAfterDays: null,
     allowSharedUserSessions: false,
     allowStaffMultiDeviceSessions: false,
+    dailySalesGoalCents: null,
   };
 
   it('calls GET /settings/shop-profile and returns data', async () => {

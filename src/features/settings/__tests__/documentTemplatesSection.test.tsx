@@ -72,6 +72,7 @@ const PROFILE: ShopProfile = {
   uncollectedAfterDays: 30,
   allowSharedUserSessions: false,
   allowStaffMultiDeviceSessions: false,
+  dailySalesGoalCents: null,
 };
 
 const getProfile = vi.mocked(settingsApi.getShopProfileApi);
