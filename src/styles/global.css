@@ -2341,6 +2341,99 @@ body.app-restarting {
   }
 }
 
+/* Jobs screen stage tabs (features/jobs/components/JobsToolbar.tsx): a recessed strip of
+   stages, each in its own colour (`--stage*`, set per button), with one tinted highlight that
+   glides behind the chosen one. The strip scrolls sideways when narrow. */
+.jobs-stage-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border);
+}
+
+.jobs-stage-tab {
+  position: relative;
+  /* Its own stacking layer, so the highlight stays behind the words and above the strip. */
+  isolation: isolate;
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  border-radius: var(--mantine-radius-default);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.jobs-stage-tab:hover {
+  color: var(--text-primary);
+}
+
+.jobs-stage-tab:hover:not([aria-pressed='true']) {
+  background: var(--bg-hover);
+}
+
+.jobs-stage-tab[aria-pressed='true'] {
+  color: var(--text-primary);
+}
+
+.jobs-stage-tab:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.jobs-stage-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stage-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stage) 55%, transparent);
+}
+
+.jobs-stage-icon {
+  flex-shrink: 0;
+  color: var(--stage-text);
+}
+
+.jobs-stage-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--stage-text);
+  background: var(--stage-soft);
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.jobs-stage-tab[aria-pressed='true'] .jobs-stage-count {
+  color: var(--mantine-color-white);
+  background: var(--stage);
+}
+
+.jobs-stage-count[data-empty] {
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
 /* Tappable cards press like buttons (see `.app-press` near the top): they shrink the moment the
    pointer goes down and spring back on release. Last in the file so it beats the hover lift. */
 .product-catalog-card:active,

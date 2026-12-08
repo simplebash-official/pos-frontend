@@ -11,7 +11,8 @@ import { MantineProvider } from '@mantine/core';
 import { MotionGlobalConfig } from 'framer-motion';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import type { Employee } from '../../types';
-import { AssigneeSection, type AssigneeValues } from '../AssigneeSection';
+import type { AssigneeValues } from '../../lib/assignee';
+import { AssigneeSection } from '../AssigneeSection';
 
 MotionGlobalConfig.skipAnimations = true;
 

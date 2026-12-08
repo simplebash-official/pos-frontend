@@ -1,3 +1,4 @@
+import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import type { JobStatus } from '@/constants';
 import type { SplitType } from '@/features/employees/types';
 import type { ProductWarranty } from '@/features/warranties/types';
@@ -92,6 +93,8 @@ export interface RepairJob {
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
   createdAt: string;
+  /** Set when the customer reads one line with one warranty instead of the items. */
+  oneLine?: JobOneLine;
 }
 
 export interface RepairJobInput {
@@ -104,6 +107,8 @@ export interface RepairJobInput {
   status: JobStatus;
   /** The whole list of items; left out of an update to keep them as they are. */
   items?: RepairItemInput[];
+  /** Omitted keeps it as it is; `null` switches it off. */
+  oneLine?: JobOneLine | null;
 }
 
 /** A shop's ready-made repair service. */

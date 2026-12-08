@@ -2,8 +2,6 @@ import { DataTable, type Column } from '@/shared/components/DataTable';
 import {
   AmountCell,
   CustomerCell,
-  JobSlipAction,
-  RowActions,
   StatusCell,
   TechnicianCell,
   TicketCell,
@@ -15,7 +13,7 @@ import type { SearchTerm } from '@/shared/lib/search';
 import { Group, Text } from '@mantine/core';
 import { jobAmount, jobStatusLabel, jobSummary, reworkOf } from '../lib/jobPresentation';
 import { PAGE_SIZES } from '../lib/jobsView';
-import type { Job, JobKind } from '../types';
+import type { Job } from '../types';
 import { JobKindBadge } from './JobKindBadge';
 
 interface JobsTableProps {
@@ -29,9 +27,6 @@ interface JobsTableProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
   onOpen: (job: Job) => void;
-  /** Kinds whose job slip this person may print. */
-  slipKinds: readonly JobKind[];
-  onSlip: (job: Job) => void;
   /** `null` when this person may delete no kind of job. */
   onDelete: ((keys: string[]) => void) | null;
 }
@@ -48,8 +43,6 @@ export const JobsTable = ({
   onPageChange,
   onPageSizeChange,
   onOpen,
-  slipKinds,
-  onSlip,
   onDelete,
 }: JobsTableProps) => {
   const columns: Column<Job>[] = [
@@ -133,21 +126,6 @@ export const JobsTable = ({
       align: 'right',
       render: (job) => <AmountCell {...jobAmount(job)} />,
     },
-    ...(slipKinds.length > 0
-      ? [
-          {
-            key: 'actions',
-            width: 96,
-            header: t('Actions'),
-            align: 'right' as const,
-            render: (job: Job) => (
-              <RowActions>
-                {slipKinds.includes(job.kind) && <JobSlipAction onClick={() => onSlip(job)} />}
-              </RowActions>
-            ),
-          },
-        ]
-      : []),
   ];
 
   return (

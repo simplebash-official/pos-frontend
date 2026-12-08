@@ -37,6 +37,7 @@ import { printJobTypeLabel } from '../lib/jobTypeLabels';
 import type { PrintJob, PrintJobType } from '../types';
 import { PrintItemsEditor } from './PrintItemsEditor';
 import { WantedFrames } from './WantedFrames';
+import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
 
 /** The form's id, so the panel's pinned Save button can submit it from outside. */
 export const PRINT_JOB_FORM_ID = 'print-job-form';
@@ -250,6 +251,13 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                 <Text size="sm" c="red" role="alert">
                   {workProblem}
                 </Text>
+              )}
+              {!rework && !workLocked && (drafts.length > 0 || editor.oneLine !== null) && (
+                <JobOneLineField
+                  value={editor.oneLine}
+                  onChange={editor.setOneLine}
+                  showProblem={tried}
+                />
               )}
               {job !== null && job.billedInvoiceNumber !== undefined && (
                 <Alert color="teal" icon={<IconReceipt size={16} />} p="sm">

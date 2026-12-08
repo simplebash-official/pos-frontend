@@ -12,7 +12,6 @@ import {
 } from '@tabler/icons-react';
 import { queryKeys } from '@/api/queryKeys';
 import { EmptyState } from '@/shared/components/EmptyState';
-import { JobReceiptModal, useJobSlips } from '@/features/job-receipts';
 import { MetricCardRow } from '@/shared/components/MetricCard';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -68,7 +67,6 @@ export const JobsPage = () => {
   const canFilterTechnician = permissions.includes(PERMISSIONS.EMPLOYEES_READ);
 
   const [active, setActive] = useState<ActivePanel>({ kind: 'repair', panel: CLOSED_PANEL });
-  const slips = useJobSlips(false, writableKinds.length > 0);
   const { deleteJobs } = useDeleteJobs();
 
   const jobsQuery = useJobs(view);
@@ -295,8 +293,6 @@ export const JobsPage = () => {
           onPageChange={(next) => change({ page: next })}
           onPageSizeChange={(pageSize) => change({ pageSize })}
           onOpen={openJob}
-          slipKinds={writableKinds}
-          onSlip={(job) => slips.print(job.job)}
           onDelete={deletable === null ? null : (keys) => void deletable(keys)}
         />
       )}
@@ -324,7 +320,6 @@ export const JobsPage = () => {
           return found !== undefined && found.kind === 'print' ? found.job : undefined;
         })()}
       />
-      <JobReceiptModal target={slips.target} onClose={slips.close} />
     </Stack>
   );
 };

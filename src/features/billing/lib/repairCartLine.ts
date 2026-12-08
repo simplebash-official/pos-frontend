@@ -6,7 +6,8 @@ import { randomUuid } from '@/shared/lib/id';
 export const repairCartLine = (job: RepairJob): CartItem => ({
   id: `svc-repair-${job.id}-${randomUuid()}`,
   productId: job.id,
-  name: `${job.ticketNumber}: ${job.deviceModel} repair`,
+  name:
+    job.oneLine === undefined ? `${job.ticketNumber}: ${job.deviceModel} repair` : job.oneLine.name,
   sku: job.ticketNumber,
   unitPriceCents: job.priceCents,
   quantity: 1,

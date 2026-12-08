@@ -73,13 +73,13 @@ describe('moneyFormUtils conversions', () => {
           warranty: { coverage: { kind: 'none' as const } },
         },
       ];
-      const input = toRepairInput(values, items);
+      const input = toRepairInput(values, items, undefined);
 
       expect(input.customer).toEqual({ customerKey: 'cus_test' });
       expect(input.serialNumber).toBeUndefined();
       expect(input.items).toEqual(items);
       // A handed-back job sends no items, so the saved ones stay as they are.
-      expect(toRepairInput(values, undefined).items).toBeUndefined();
+      expect(toRepairInput(values, undefined, undefined).items).toBeUndefined();
       expect(input.assignment?.splitValue).toBe(2000); // 20 rupees -> 2000 cents
       expect(input.promisedReadyAt).toBe('2026-09-15');
     });
@@ -147,7 +147,12 @@ describe('moneyFormUtils conversions', () => {
           warranty: { coverage: { kind: 'none' as const } },
         },
       ];
-      const input = toPrintJobInput(values, { items, frames: undefined, note: true });
+      const input = toPrintJobInput(values, {
+        items,
+        frames: undefined,
+        note: true,
+        oneLine: undefined,
+      });
 
       expect(input.customer).toEqual({ customerKey: 'cus_test' });
       expect(input.jobType).toBe('t-shirt');
@@ -161,15 +166,22 @@ describe('moneyFormUtils conversions', () => {
         items: undefined,
         frames: undefined,
         note: false,
+        oneLine: undefined,
       });
       expect(() =>
-        toPrintJobInput({ ...values, jobType: null }, { items, frames: undefined, note: true })
+        toPrintJobInput(
+          { ...values, jobType: null },
+          { items, frames: undefined, note: true, oneLine: undefined }
+        )
       ).toThrow('without its type');
       expect(unchanged.items).toBeUndefined();
       expect(unchanged.note).toBeUndefined();
       // A typed note that was wiped is sent empty, which removes it.
       expect(
-        toPrintJobInput({ ...values, note: '   ' }, { items, frames: undefined, note: true }).note
+        toPrintJobInput(
+          { ...values, note: '   ' },
+          { items, frames: undefined, note: true, oneLine: undefined }
+        ).note
       ).toBe('');
     });
   });

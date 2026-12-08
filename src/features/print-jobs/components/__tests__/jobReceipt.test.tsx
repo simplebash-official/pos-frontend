@@ -162,9 +162,6 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
   );
 };
 
-const receiptButtons = () => [
-  ...document.querySelectorAll<HTMLButtonElement>('button[aria-label="Job slip"]'),
-];
 const receipt = () => document.querySelector('[data-testid="receipt"]')?.textContent;
 const button = (text: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
@@ -257,22 +254,10 @@ describe('the receipt on the print job list', () => {
     expect(receipt()).toContain('prn_1:');
   });
 
-  it('prints the receipt again from a row without opening the edit window', async () => {
-    await render();
-    await vi.waitFor(() => expect(receiptButtons()).toHaveLength(1));
-
-    await act(async () => receiptButtons()[0].click());
-
-    expect(receipt()).toBe('prn_1:PRN-000001');
-    expect(button('save edit')).toBeUndefined();
-  });
-
   it('offers no receipt to someone who cannot take in print jobs', async () => {
     createJob.mockResolvedValue(NEW_JOB);
     await render(['warranties:view']);
     await vi.waitFor(() => expect(document.body.textContent).toContain('PRN-000001'));
-    expect(receiptButtons()).toHaveLength(0);
-
     expect(button('New print job')).toBeUndefined();
     expect(receipt()).toBeUndefined();
   });

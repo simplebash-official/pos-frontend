@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
+import { useOwnerSelfAssignment } from '@/features/employees/hooks/useOwnerSelfAssignment';
 import { JOB_STATUS, JOB_STATUS_LABELS, ROUTES, type JobStatus } from '@/constants';
 import { toSplit, useJobEarnings } from '@/shared/hooks/useJobEarnings';
 import { t } from '@/shared/i18n/t';
@@ -19,6 +20,12 @@ import {
   type ItemDraft,
 } from '../lib/repairItems';
 import type { RepairJob, RepairJobInput } from '../types';
+import {
+  oneLineDraft,
+  oneLineProblem,
+  toOneLine,
+  type OneLineDraft,
+} from '@/shared/components/ticket-items/jobOneLine';
 
 export interface RepairEditorOptions {
   /** The job being changed; `null` for a new ticket. */
@@ -66,9 +73,16 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
 
   const [drafts, setDrafts] = useState<ItemDraft[]>([]);
   const [tried, setTried] = useState(false);
+  const [oneLine, setOneLine] = useState<OneLineDraft>(null);
+  /** "Print as one line" as the form opened with it. */
+  const [loadedOneLine, setLoadedOneLine] = useState(() => snapshot(null));
   const [nestedOpen, setNestedOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [baseline, setBaseline] = useState('');
+  /** The values and rows as the form opened with them. */
+  const [baseline, setBaseline] = useState<[RepairFormValues, ItemDraft[]]>(() => [
+    fromRepairJob(null),
+    [],
+  ]);
 
   // Reload when the form is shown or another job is chosen. Keyed on the job's key, not the
   // object: a background refresh of the list must not wipe what is being typed.
@@ -81,11 +95,16 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       // Loading the job being edited into local state when the form opens.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setDrafts(items);
-      setBaseline(snapshot([values, items]));
+      setBaseline([values, items]);
+      const saved = oneLineDraft(job === null ? undefined : job.oneLine);
+      setOneLine(saved);
+      setLoadedOneLine(snapshot(saved));
     } else {
       form.reset();
       setDrafts([]);
-      setBaseline('');
+      setBaseline([fromRepairJob(null), []]);
+      setOneLine(null);
+      setLoadedOneLine(snapshot(null));
     }
     setTried(false);
     setNestedOpen(false);
@@ -93,7 +112,13 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, jobKey]);
 
-  const dirty = active && snapshot([form.values, drafts]) !== baseline;
+  useOwnerSelfAssignment(active && job === null, form, (changes) =>
+    setBaseline(([values, items]) => [{ ...values, ...changes }, items])
+  );
+
+  const oneLineChanged = snapshot(oneLine) !== loadedOneLine;
+  const dirty =
+    active && (snapshot([form.values, drafts]) !== snapshot(baseline) || oneLineChanged);
 
   const kind = job === null ? ({ kind: 'standard' } as const) : job.kind;
   const rework = isRework(kind);
@@ -142,7 +167,18 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       notify.error({ title: t('Cannot save repair'), message: workProblem });
       return false;
     }
-    await onSubmit(toRepairInput(values, workLocked ? undefined : toItemInputs(drafts, rework)));
+    const lineProblem = oneLineChanged ? oneLineProblem(oneLine) : null;
+    if (lineProblem !== null) {
+      notify.error({ title: t('Cannot save repair'), message: lineProblem });
+      return false;
+    }
+    await onSubmit(
+      toRepairInput(
+        values,
+        workLocked ? undefined : toItemInputs(drafts, rework),
+        !workLocked && oneLineChanged ? toOneLine(oneLine) : undefined
+      )
+    );
     return true;
   };
 
@@ -170,7 +206,9 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     form.setValues(next);
     form.clearErrors();
     setDrafts([]);
-    setBaseline(snapshot([next, []]));
+    setBaseline([next, []]);
+    setOneLine(null);
+    setLoadedOneLine(snapshot(null));
     setTried(false);
     form.getInputNode('deviceModel')?.focus();
   };
@@ -205,6 +243,8 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     form,
     drafts,
     setDrafts,
+    oneLine,
+    setOneLine,
     tried,
     nestedOpen,
     setNestedOpen,
