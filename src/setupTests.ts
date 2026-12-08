@@ -48,6 +48,11 @@ if (typeof window !== 'undefined') {
   window.ResizeObserver = ResizeObserverMock;
 }
 
+// jsdom has no scrollIntoView; a delayed scroll would otherwise throw after a test and fail the run.
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollIntoView = () => {};
+}
+
 // Synchronously initialize WASM for tests
 let wasmPath = path.resolve(process.cwd(), 'src/wasm/pos-calc/pos_calc_wasm_bg.wasm');
 if (typeof __dirname !== 'undefined') {
