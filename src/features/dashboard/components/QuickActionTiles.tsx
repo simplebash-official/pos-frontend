@@ -58,10 +58,15 @@ const TILES: Tile[] = [
 ];
 
 /** The four things a shop starts most often, as large tiles; New sale is the main one. */
-export const QuickActionTiles = () => {
+export const QuickActionTiles = ({ besideGoal }: { besideGoal: boolean }) => {
   const navigate = useNavigate();
   return (
-    <SimpleGrid cols={{ base: 2, md: 4 }} spacing={{ base: 'sm', sm: 'md' }}>
+    <SimpleGrid
+      h="100%"
+      // One column while the tiles sit next to the goal card (see .dash-top).
+      cols={besideGoal ? { base: 2, sm: 1, lg: 4 } : { base: 2, md: 4 }}
+      spacing={{ base: 'sm', sm: 'md' }}
+    >
       {TILES.map((tile) => {
         const TileIcon = tile.icon;
         return (
@@ -100,12 +105,7 @@ export const QuickActionTiles = () => {
                   </Kbd>
                 )}
               </Text>
-              <Text
-                size="xs"
-                mt={2}
-                c={tile.primary ? 'var(--dash-on-primary-soft)' : 'dimmed'}
-                lineClamp={1}
-              >
+              <Text size="xs" mt={2} c={tile.primary ? 'var(--dash-on-primary-soft)' : 'dimmed'}>
                 {t(tile.hint)}
               </Text>
             </Box>

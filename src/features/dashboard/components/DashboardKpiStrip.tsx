@@ -75,7 +75,7 @@ const KpiCard = ({
         fw={700}
         c="dimmed"
         tt="uppercase"
-        lineClamp={1}
+        lh={1.3}
         style={{ letterSpacing: '0.06em' }}
       >
         {label}

@@ -2585,9 +2585,74 @@ body.app-restarting {
   }
 }
 
-/* The dashboard hero spans two of three columns only where the grid has three. */
-@media (max-width: 74.99em) {
-  .dash-hero {
-    grid-column: auto !important;
+/* Dashboard top: hero, goal card and action tiles. Narrow: stacked. Middle: tiles left, goal
+   right. Wide: goal beside the hero, tiles in one row below. Breakpoints are Mantine's sm and lg. */
+.dash-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'hero' 'actions';
+  gap: var(--mantine-spacing-lg);
+}
+
+.dash-top[data-goal] {
+  grid-template-areas: 'hero' 'goal' 'actions';
+}
+
+.dash-hero {
+  grid-area: hero;
+}
+
+.dash-goal {
+  grid-area: goal;
+}
+
+.dash-actions {
+  grid-area: actions;
+}
+
+@media (min-width: 48em) {
+  .dash-top[data-goal] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'hero hero' 'actions goal';
   }
+}
+
+@media (min-width: 75em) {
+  .dash-top[data-goal] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: 'hero hero goal' 'actions actions actions';
+  }
+}
+
+/* Top bar: brand, clock, actions. The clock stays centred while there is room and moves aside
+   instead of covering its neighbours when the actions need more than their third. */
+.shell-header {
+  display: grid;
+  /* max-content: the actions are never squeezed; the brand truncates instead. */
+  grid-template-columns: 1fr auto minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: var(--mantine-spacing-xs);
+}
+
+.shell-header-clock {
+  grid-column: 2;
+}
+
+.shell-header-end {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* The medium-width menu opts out of the card look the other drawers get above. */
+.mantine-Drawer-content.sidebar-drawer-content {
+  margin: 0 !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  background-color: var(--bg-sidebar) !important;
+}
+
+.mantine-Drawer-body.sidebar-drawer-body {
+  padding: 0 !important;
+  background-color: var(--bg-sidebar) !important;
+  overflow: hidden !important;
 }

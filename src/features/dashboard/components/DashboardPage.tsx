@@ -78,8 +78,8 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
   return (
     <Stack gap="xl" pb="xl">
       <FadeIn index={0}>
-        <SimpleGrid cols={{ base: 1, lg: hasGoalSlot ? 3 : 1 }} spacing="lg">
-          <Box style={{ gridColumn: hasGoalSlot ? 'span 2' : undefined }} className="dash-hero">
+        <Box className="dash-top" data-goal={hasGoalSlot || undefined}>
+          <Box className="dash-hero">
             <SkyHero
               phase={phase}
               firstName={firstName}
@@ -92,11 +92,15 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
               cheer={cheer}
             />
           </Box>
-          {hasGoalSlot && <GoalSlot data={data} />}
-        </SimpleGrid>
-      </FadeIn>
-      <FadeIn index={1}>
-        <QuickActionTiles />
+          {hasGoalSlot && (
+            <Box className="dash-goal">
+              <GoalSlot data={data} />
+            </Box>
+          )}
+          <Box className="dash-actions">
+            <QuickActionTiles besideGoal={hasGoalSlot} />
+          </Box>
+        </Box>
       </FadeIn>
       <FadeIn index={2}>
         <DashboardKpiStrip kpis={data.kpis} day={data.day} shift={data.shiftSummary} />
@@ -133,15 +137,15 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
 
 const DashboardSkeleton = () => (
   <Stack gap="xl" pb="xl" aria-busy="true" aria-label={t('Loading your shop today')}>
-    <SimpleGrid cols={{ base: 1, lg: 3 }} spacing="lg">
-      <Skeleton h={260} style={{ gridColumn: 'span 2' }} className="dash-hero" />
-      <Skeleton h={260} />
-    </SimpleGrid>
-    <SimpleGrid cols={{ base: 2, md: 4 }} spacing="md">
-      {[0, 1, 2, 3].map((n) => (
-        <Skeleton key={n} h={96} />
-      ))}
-    </SimpleGrid>
+    <Box className="dash-top" data-goal>
+      <Skeleton h={260} className="dash-hero" />
+      <Skeleton h={260} className="dash-goal" />
+      <SimpleGrid cols={{ base: 2, sm: 1, lg: 4 }} spacing="md" className="dash-actions">
+        {[0, 1, 2, 3].map((n) => (
+          <Skeleton key={n} h={96} />
+        ))}
+      </SimpleGrid>
+    </Box>
     <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
       {[0, 1, 2, 3].map((n) => (
         <Skeleton key={n} h={132} />
