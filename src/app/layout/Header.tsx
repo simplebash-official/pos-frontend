@@ -46,7 +46,6 @@ export interface HeaderProps {
   opened: boolean;
   toggle: () => void;
   focusMode?: boolean;
-  heroClockVisible?: boolean;
   onToggleFocusMode?: () => void;
   onOpenHeldDrawer?: () => void;
   onOpenShortcuts?: () => void;
@@ -57,7 +56,6 @@ export const Header = ({
   opened,
   toggle,
   focusMode = false,
-  heroClockVisible = false,
   onToggleFocusMode,
   onOpenHeldDrawer,
   onOpenShortcuts,
@@ -65,11 +63,9 @@ export const Header = ({
 }: HeaderProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const isDashboard = location.pathname === ROUTES.DASHBOARD || location.pathname === '/';
   const isBillingPage = location.pathname === ROUTES.BILLING;
   const isMobile = useIsMobile();
   const reduceMotion = useReducedMotion();
-  const showHeaderClock = isDashboard ? !heroClockVisible : true;
 
   const user = useAppSelector(selectAuthUser);
   const userName = user?.name || user?.username || 'Operator';
@@ -91,16 +87,16 @@ export const Header = ({
 
   if (isBillingPage) {
     return (
-      <Group
-        h="100%"
-        px="sm"
-        justify="space-between"
-        align="center"
-        style={{ userSelect: 'none', position: 'relative' }}
-      >
+      <Box h="100%" px="sm" className="shell-header" style={{ userSelect: 'none' }}>
         {/* Left: Brand */}
         <Group gap="xs" align="center" wrap="nowrap" style={{ minWidth: 0 }}>
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="xs" />
+          <Burger
+            opened={opened}
+            onClick={toggle}
+            hiddenFrom="lg"
+            size="xs"
+            aria-label={t('Menu')}
+          />
           <Title
             order={5}
             style={{
@@ -121,21 +117,12 @@ export const Header = ({
         </Group>
 
         {/* Center: Styled Compact Clock */}
-        <Box
-          visibleFrom="sm"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            pointerEvents: 'auto',
-            zIndex: 1,
-          }}
-        >
+        <Box visibleFrom="sm" className="shell-header-clock">
           <ModernClock variant="compact" />
         </Box>
 
         {/* Right: Cashier, Held Sales, Sound, Focus Mode, Shortcuts */}
-        <Group gap="xs" align="center" wrap="nowrap">
+        <Group gap="xs" align="center" wrap="nowrap" className="shell-header-end">
           <RegisterSessionBadge />
           <AnimatePresence initial={false}>
             {heldCarts.length > 0 && (
@@ -243,22 +230,15 @@ export const Header = ({
             </Group>
           </Tooltip>
         </Group>
-      </Group>
+      </Box>
     );
   }
 
   // Non-billing standard header
   return (
-    <Group
-      h="100%"
-      px="md"
-      justify="space-between"
-      wrap="nowrap"
-      align="center"
-      style={{ position: 'relative' }}
-    >
+    <Box h="100%" px="md" className="shell-header">
       <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, overflow: 'hidden' }}>
-        <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+        <Burger opened={opened} onClick={toggle} hiddenFrom="lg" size="sm" aria-label={t('Menu')} />
         <Title
           order={isMobile ? 5 : 3}
           style={{
@@ -275,27 +255,16 @@ export const Header = ({
         </Title>
       </Group>
 
-      {/* Dynamic Header Clock: centered in header bar, smoothly shown on scroll or on other screens */}
-      <Box
-        visibleFrom="sm"
-        style={{
-          position: 'absolute',
-          left: '50%',
-          transform: showHeaderClock
-            ? 'translateX(-50%) translateY(0) scale(1)'
-            : 'translateX(-50%) translateY(-6px) scale(0.96)',
-          opacity: showHeaderClock ? 1 : 0,
-          pointerEvents: showHeaderClock ? 'auto' : 'none',
-          transition: 'opacity 220ms ease, transform 220ms ease, visibility 220ms ease',
-          visibility: showHeaderClock ? 'visible' : 'hidden',
-          flexShrink: 0,
-          zIndex: 1,
-        }}
-      >
-        <ModernClock variant="header" />
+      <Box visibleFrom="sm" className="shell-header-clock">
+        <Box visibleFrom="md">
+          <ModernClock variant="header" />
+        </Box>
+        <Box hiddenFrom="md">
+          <ModernClock variant="compact" />
+        </Box>
       </Box>
 
-      <Group gap="xs" wrap="nowrap" align="center">
+      <Group gap="xs" wrap="nowrap" align="center" className="shell-header-end">
         <RegisterSessionBadge />
         <Tooltip label={t('Calculator (Alt+C)')}>
           <ActionIcon
@@ -364,6 +333,6 @@ export const Header = ({
           </Button>
         )}
       </Group>
-    </Group>
+    </Box>
   );
 };

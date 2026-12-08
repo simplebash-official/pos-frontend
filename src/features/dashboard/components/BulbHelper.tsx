@@ -148,11 +148,14 @@ export const BulbHelper = ({ mood, cheer }: { mood: HelperMood; cheer: boolean }
       style={{ lineHeight: 0 }}
     >
       <motion.svg
-        width={118}
-        height={125}
         viewBox="0 0 180 190"
         aria-hidden
-        style={{ overflow: 'visible', originY: 1 }}
+        style={{
+          width: 'clamp(130px, 25cqw, 200px)',
+          height: 'auto',
+          overflow: 'visible',
+          originY: 1,
+        }}
         animate={move({ scale: hovered ? 1.09 : 1, transition: WINDOW_SPRING })}
       >
         <ellipse cx="90" cy="178" rx="36" ry="5" fill="#000" opacity=".14" />

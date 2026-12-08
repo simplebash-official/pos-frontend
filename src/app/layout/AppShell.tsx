@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
-import { AppShell as MantineAppShell } from '@mantine/core';
+import { AppShell as MantineAppShell, Drawer } from '@mantine/core';
 import { useDisclosure, useLocalStorage } from '@mantine/hooks';
 import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
+import { t } from '@/shared/i18n/t';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { useShellWidthTransition } from './useShellWidthTransition';
@@ -90,6 +91,8 @@ export const AppShell = () => {
   const { state: cloudState } = useCloudState();
   const isBillingPage = location.pathname === ROUTES.BILLING;
   const tier = useLayoutTier();
+  // A menu left open must not carry over into another layout.
+  useEffect(() => close(), [tier, close]);
   const reduceMotion = useReducedMotion();
   const navbarRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -161,45 +164,6 @@ export const AppShell = () => {
     canCheckWarranties
   );
 
-  const isDashboard = location.pathname === ROUTES.DASHBOARD || location.pathname === '/';
-  const [heroClockVisible, setHeroClockVisible] = useState(isDashboard);
-
-  // Dynamic observer for hero clock on Dashboard
-  useEffect(() => {
-    if (!isDashboard) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHeroClockVisible(false);
-      return;
-    }
-
-    let observer: IntersectionObserver | null = null;
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
-
-    const setupObserver = () => {
-      const heroClockEl = document.getElementById('cockpit-hero-clock');
-      if (heroClockEl) {
-        observer = new IntersectionObserver(
-          ([entry]) => {
-            setHeroClockVisible(entry.isIntersecting);
-          },
-          {
-            threshold: 0.1,
-          }
-        );
-        observer.observe(heroClockEl);
-      } else {
-        timeoutId = setTimeout(setupObserver, 50);
-      }
-    };
-
-    setupObserver();
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-      if (observer) observer.disconnect();
-    };
-  }, [isDashboard, location.pathname]);
-
   const headerHeight = isBillingPage ? BILLING_HEADER_HEIGHT : SHELL_HEADER_HEIGHT;
   // The user's collapse choice only applies where the bar could be full: Billing and tablet are
   // already forced to the rail, and a phone uses a drawer.
@@ -241,7 +205,6 @@ export const AppShell = () => {
           opened={opened}
           toggle={toggle}
           focusMode={focusMode}
-          heroClockVisible={heroClockVisible}
           onToggleFocusMode={() => setFocusMode((prev) => !prev)}
           onOpenHeldDrawer={() => setHeldDrawerOpen(true)}
           onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -291,6 +254,25 @@ export const AppShell = () => {
           />
         </div>
       </MantineAppShell.Main>
+
+      {/* Medium widths keep the icon strip; the burger lays the named menu over the page. */}
+      {tier === 'tablet' && (
+        <Drawer
+          opened={opened}
+          onClose={close}
+          size={SHELL_NAVBAR_WIDTH}
+          padding={0}
+          withCloseButton={false}
+          aria-label={t('Menu')}
+          // The theme's drawers float in from the right; the menu sits flush on the left.
+          position="left"
+          offset={0}
+          radius={0}
+          classNames={{ content: 'sidebar-drawer-content', body: 'sidebar-drawer-body' }}
+        >
+          <Sidebar closeMobile={close} drawerOpen={opened} />
+        </Drawer>
+      )}
 
       <GlobalQuickSearchModal />
       <UpdateSpotlight />
