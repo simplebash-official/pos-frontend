@@ -433,7 +433,7 @@ export const RegisterShiftsPage = () => {
   return (
     <Stack gap="md">
       <PageHeader
-        title={t('Register Shifts & Reports')}
+        title={t('Cash Shifts')}
         description={t(
           'Reconcile cash registers, monitor shift drawer movements, and access historical Z-Reports.'
         )}

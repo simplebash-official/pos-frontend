@@ -78,7 +78,7 @@ describe('Sidebar mounts in a browser', () => {
       root.render(
         <Provider store={store}>
           <MantineProvider>
-            <MemoryRouter initialEntries={['/dashboard']}>
+            <MemoryRouter initialEntries={['/invoices']}>
               <Sidebar isRail={false} />
             </MemoryRouter>
           </MantineProvider>
@@ -88,29 +88,30 @@ describe('Sidebar mounts in a browser', () => {
     const headers = () => [...container.querySelectorAll<HTMLElement>('.sidebar-section')];
     const links = () => container.querySelectorAll('nav a').length;
     const before = links();
-    const first = headers()[0]; // Overview: holds the open /dashboard page
+    const first = headers()[0]; // Sales: holds the open /invoices page
     expect(first.getAttribute('aria-expanded')).toBe('true');
     // Items sit in the indented wrapper, one step in from their header.
-    expect(container.querySelector('#sidebar-section-overview')?.className).toContain(
+    expect(container.querySelector('#sidebar-section-sales')?.className).toContain(
       'sidebar-section-items'
     );
 
     act(() => first.click());
     expect(headers()[0].getAttribute('aria-expanded')).toBe('false');
-    expect(links()).toBe(before - 1);
-    expect(localStorage.getItem('pos-sidebar-folded')).toContain('overview');
+    expect(links()).toBe(before - 2);
+    expect(localStorage.getItem('pos-sidebar-folded')).toContain('sales');
     // A folded section says how many items it hides, and points at the open page when it holds it.
-    expect(headers()[0].querySelector('.sidebar-section-count')?.textContent).toBe('1');
+    expect(headers()[0].querySelector('.sidebar-section-count')?.textContent).toBe('2');
     expect(headers()[0].getAttribute('data-holds-active')).toBe('true');
     expect(headers()[0].querySelector('[aria-label="Current page is in here"]')).not.toBeNull();
     expect(headers()[1].querySelector('.sidebar-section-count')).toBeNull();
-    expect(headers()[0].getAttribute('aria-controls')).toBe('sidebar-section-overview');
+    expect(headers()[0].getAttribute('aria-controls')).toBe('sidebar-section-sales');
 
     const button = (label: string) =>
       container.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!;
     act(() => button('Collapse All').click());
     expect(headers().every((h) => h.getAttribute('aria-expanded') === 'false')).toBe(true);
-    expect(links()).toBe(0);
+    // The pinned Dashboard, Billing and Jobs belong to no section, so they stay.
+    expect(links()).toBe(3);
 
     act(() => button('Expand All').click());
     expect(links()).toBe(before);

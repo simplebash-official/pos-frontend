@@ -283,7 +283,7 @@ export const Header = ({
         <NotificationCenter />
 
         {isMobile ? (
-          <Tooltip label={t('Billing Counter')}>
+          <Tooltip label={t('Billing')}>
             <Indicator
               inline
               label={cartItemsCount}
@@ -309,7 +309,7 @@ export const Header = ({
                 variant="filled"
                 color="blue"
                 size={44}
-                aria-label={t('Billing Counter')}
+                aria-label={t('Billing')}
                 onClick={() => navigate(ROUTES.BILLING)}
               >
                 <IconShoppingCart size={20} />
@@ -324,7 +324,7 @@ export const Header = ({
             size="sm"
             onClick={() => navigate(ROUTES.BILLING)}
           >
-            {t('Billing Counter')}
+            {t('Billing')}
             {cartItemsCount > 0 && (
               <Badge color="white" c="blue" size="xs" ml="xs">
                 {cartItemsCount}

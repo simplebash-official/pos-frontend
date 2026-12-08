@@ -12,6 +12,6 @@ describe('shortLabel', () => {
 
   it('leaves labels without brackets alone', () => {
     expect(shortLabel('බිල් කවුන්ටරය')).toBe('බිල් කවුන්ටරය');
-    expect(shortLabel('Register Shifts')).toBe('Register Shifts');
+    expect(shortLabel('Cash Shifts')).toBe('Cash Shifts');
   });
 });

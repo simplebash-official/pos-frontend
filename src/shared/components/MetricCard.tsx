@@ -16,7 +16,7 @@ export interface MetricCardDef {
 
 /**
  * One dashboard KPI card — the shared visual for the metric strip at the top
- * of the Sales & Invoices History, Repair Jobs and Print Jobs screens. Reuse
+ * of the Invoices, Repair Jobs and Print Jobs screens. Reuse
  * this rather than hand-rolling another `Paper`/`Group`/`ThemeIcon` block.
  */
 export const MetricCard = ({

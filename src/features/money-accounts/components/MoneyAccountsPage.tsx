@@ -39,7 +39,7 @@ export const MoneyAccountsPage = () => {
     <>
       <Stack gap="md">
         <PageHeader
-          title={t('Money Accounts')}
+          title={t('Cash & Bank')}
           description={t(
             'What the shop holds in the cash drawer, the bank, cards and online, worked out from every sale, payment and cash movement.'
           )}
