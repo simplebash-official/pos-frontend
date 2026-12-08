@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
+import { useOwnerSelfAssignment } from '@/features/employees/hooks/useOwnerSelfAssignment';
 import {
   PRINT_JOB_STATUS,
   PRINT_JOB_STATUS_LABELS,
@@ -85,7 +86,12 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const [nestedOpen, setNestedOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   /** The values, rows and wanted frames as the form opened with them. */
-  const [loaded, setLoaded] = useState({ values: '', rows: '', frames: '', note: '' });
+  const [loaded, setLoaded] = useState(() => ({
+    values: fromPrintJob(null),
+    rows: '',
+    frames: '',
+    note: '',
+  }));
 
   const form = useForm<PrintJobFormValues>({
     initialValues: fromPrintJob(null),
@@ -122,7 +128,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       setOneLine(saved);
       setLoadedOneLine(snapshot(saved));
       setLoaded({
-        values: snapshot(values),
+        values,
         rows: rowsSignature(rows),
         frames: snapshot(wanted),
         note: values.note,
@@ -133,7 +139,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       setFrames([]);
       setOneLine(null);
       setLoadedOneLine(snapshot(null));
-      setLoaded({ values: '', rows: '', frames: '', note: '' });
+      setLoaded({ values: fromPrintJob(null), rows: '', frames: '', note: '' });
     }
     setTried(false);
     setNestedOpen(false);
@@ -141,12 +147,19 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, jobKey]);
 
+  useOwnerSelfAssignment(active && job === null, form, (changes) =>
+    setLoaded((previous) => ({ ...previous, values: { ...previous.values, ...changes } }))
+  );
+
   const rowsChanged = rowsSignature(drafts) !== loaded.rows;
   const framesChanged = snapshot(frames) !== loaded.frames;
   const oneLineChanged = snapshot(oneLine) !== loadedOneLine;
   const dirty =
     active &&
-    (snapshot(form.values) !== loaded.values || rowsChanged || framesChanged || oneLineChanged);
+    (snapshot(form.values) !== snapshot(loaded.values) ||
+      rowsChanged ||
+      framesChanged ||
+      oneLineChanged);
 
   const kind = job === null ? ({ kind: 'standard' } as const) : job.kind;
   const rework = isRework(kind);
@@ -249,7 +262,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     setDrafts([]);
     setFrames([]);
     setLoaded({
-      values: snapshot(next),
+      values: next,
       rows: rowsSignature([]),
       frames: snapshot([]),
       note: next.note,

@@ -19,16 +19,9 @@ import { USER_ROLES } from '@/constants/roles';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { useAllEmployees } from '../hooks/useEmployees';
-import type { Employee, SplitType } from '../types';
+import { findMyEmployee, toAssigneeValues, type AssigneeValues } from '../lib/assignee';
+import type { SplitType } from '../types';
 import { OwnerProfileModal } from './OwnerProfileModal';
-
-/** The form fields this section owns (a repair and a print job share them). */
-export interface AssigneeValues {
-  assignedEmployeeId?: string;
-  assignedEmployeeName?: string;
-  splitType?: SplitType;
-  splitValueRupeesOrPercent?: number | string;
-}
 
 /** What the server worked out for the job as typed so far. */
 export interface AssigneeFigures {
@@ -58,26 +51,6 @@ export interface AssigneeSectionProps {
 /** The list's own entry for an admin without an employee profile yet; never a real key. */
 const ADD_ME = 'add-me';
 
-/** What the form holds once someone is picked: an owner takes no split, anyone else their usual one. */
-const selection = (employee: Employee): AssigneeValues =>
-  employee.role === 'owner'
-    ? {
-        assignedEmployeeId: employee.key,
-        assignedEmployeeName: employee.name,
-        splitType: undefined,
-        splitValueRupeesOrPercent: undefined,
-      }
-    : {
-        // The server finds an employee by this business key, not the local id.
-        assignedEmployeeId: employee.key,
-        assignedEmployeeName: employee.name,
-        splitType: employee.defaultSplitType,
-        splitValueRupeesOrPercent:
-          employee.defaultSplitType === 'fixed'
-            ? employee.defaultSplitValue / 100
-            : employee.defaultSplitValue,
-      };
-
 /** Picks who does the job, with the owner able to pick themselves and no commission for them. */
 export const AssigneeSection = ({
   label,
@@ -95,8 +68,7 @@ export const AssigneeSection = ({
   // Bumped when the list was used to open a window, so it forgets the entry it was left showing.
   const [listKey, setListKey] = useState(0);
 
-  const mine =
-    user === null ? undefined : employees.find((e) => e.login?.username === user.username);
+  const mine = findMyEmployee(employees, user);
   const canAddMe = user !== null && user.role === USER_ROLES.ADMIN && mine === undefined;
   const chosen = employees.find((e) => e.key === values.assignedEmployeeId);
   const chosenIsOwner = chosen !== undefined && chosen.role === 'owner';
@@ -117,7 +89,7 @@ export const AssigneeSection = ({
     onChange(
       employee === undefined
         ? { assignedEmployeeId: '', assignedEmployeeName: '' }
-        : selection(employee)
+        : toAssigneeValues(employee)
     );
   };
 
@@ -296,7 +268,7 @@ export const AssigneeSection = ({
       <OwnerProfileModal
         opened={adding}
         onClose={() => setWindowOpen(false)}
-        onCreated={(employee) => onChange(selection(employee))}
+        onCreated={(employee) => onChange(toAssigneeValues(employee))}
       />
     </div>
   );

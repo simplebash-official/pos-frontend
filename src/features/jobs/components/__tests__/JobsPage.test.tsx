@@ -158,6 +158,26 @@ describe('the Jobs screen', () => {
     expect(where()).toBe('/jobs?kind=repair&stage=overdue');
   });
 
+  it('picks a rarer stage from More, which then carries its name', async () => {
+    await render();
+    await vi.waitFor(() => expect(button('More')).toBeDefined());
+    await act(async () => button('More')?.click());
+    await vi.waitFor(() => expect(button('Cancelled')).toBeDefined());
+    await act(async () => button('Cancelled')?.click());
+    expect(where()).toBe('/jobs?stage=cancelled');
+    const chosen = document.querySelector('.jobs-stage-tab[aria-pressed="true"]');
+    expect(chosen?.textContent).toBe('Cancelled');
+  });
+
+  it('switches Today on and off', async () => {
+    await render();
+    await vi.waitFor(() => expect(button('Today')).toBeDefined());
+    await act(async () => button('Today')?.click());
+    expect(where()).toBe('/jobs?today=1');
+    await act(async () => button('Today')?.click());
+    expect(where()).toBe('/jobs');
+  });
+
   it('says nothing matches, and clears the filters, when a search finds no job', async () => {
     fetchJobs.mockResolvedValue(EMPTY);
     await render('/jobs?stage=all&q=zzz');
