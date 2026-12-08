@@ -10,6 +10,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { useDashboardLivePulse } from '../hooks/useDashboardLivePulse';
 import { useTodaysPlan } from '../hooks/useTodaysPlan';
+import { useGoalCheer } from '../hooks/useGoalCheer';
 import { dayPhase, type DayPhase } from '../lib/dayPhase';
 import { pickInsight } from '../lib/insight';
 import { FULL_GOAL } from '../lib/goal';
@@ -65,6 +66,9 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
   const isAdmin = useIsAdmin();
   const canSeeWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
   const plan = useTodaysPlan(data.urgentActions, data.day.today);
+  const goalReached =
+    data.day.progressBasisPoints !== null && data.day.progressBasisPoints >= FULL_GOAL;
+  const cheer = useGoalCheer(goalReached, data.day.today);
   if (user === null) {
     throw new Error('The dashboard is only shown to a signed-in person.');
   }
@@ -83,6 +87,9 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
               billsToday={data.kpis.todayInvoicesCount}
               readyToHandBack={data.kpis.readyRepairsCount}
               doneToday={plan.doneCount}
+              goalReached={goalReached}
+              shiftOpen={data.shiftSummary !== null}
+              cheer={cheer}
             />
           </Box>
           {hasGoalSlot && <GoalSlot data={data} />}

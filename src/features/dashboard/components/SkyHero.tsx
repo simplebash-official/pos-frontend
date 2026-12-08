@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Text, Title } from '@mantine/core';
+import { Box, Group, Stack, Text, Title } from '@mantine/core';
+import { useElementSize } from '@mantine/hooks';
 import { IconChecks, IconDeviceMobileCheck, IconReceipt } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
@@ -8,6 +9,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { GREETING, type DayPhase } from '../lib/dayPhase';
 import type { InsightPart } from '../lib/insight';
 import { PhaseMark } from './PhaseMark';
+import { ShopHelper } from './ShopHelper';
 
 export interface SkyHeroProps {
   phase: DayPhase;
@@ -16,7 +18,13 @@ export interface SkyHeroProps {
   billsToday: number;
   readyToHandBack: number;
   doneToday: number;
+  goalReached: boolean;
+  shiftOpen: boolean;
+  cheer: boolean;
 }
+
+/** From this content width the big clock fits beside the greeting. */
+const WIDE_CARD_PX = 700;
 
 const InsightText = ({ parts, ink }: { parts: InsightPart[]; ink: string }) => (
   <Text fz={{ base: 'md', sm: 'lg' }} lh={1.5} maw={640} mt="sm">
@@ -51,12 +59,18 @@ export const SkyHero = ({
   billsToday,
   readyToHandBack,
   doneToday,
+  goalReached,
+  shiftOpen,
+  cheer,
 }: SkyHeroProps) => {
   const ink = `var(--dash-ink-${phase})`;
-  // The hero-size clock is wider than a phone's hero card.
   const isMobile = useIsMobile();
+  // The card's own width decides, since the sidebar and the goal card share the screen with it.
+  const { ref, width } = useElementSize();
+  const wide = width >= WIDE_CARD_PX;
   return (
     <Box
+      ref={ref}
       className="dash-sky"
       p={{ base: 'lg', sm: 32 }}
       h="100%"
@@ -102,18 +116,32 @@ export const SkyHero = ({
             <InsightText parts={insight} ink={ink} />
           </Box>
         </Box>
-        <ModernClock id="dashboard-hero-clock" variant={isMobile ? 'header' : 'hero'} />
+        {wide && <ModernClock id="dashboard-hero-clock" variant="hero" />}
       </Group>
-      <Group gap={10} wrap="wrap">
-        <Pill icon={<IconReceipt size={16} stroke={1.8} />}>
-          {billsToday} {t(billsToday === 1 ? 'bill today' : 'bills today')}
-        </Pill>
-        <Pill icon={<IconDeviceMobileCheck size={16} stroke={1.8} />}>
-          {readyToHandBack} {t('ready to hand back')}
-        </Pill>
-        <Pill icon={<IconChecks size={16} stroke={1.8} />}>
-          {doneToday} {t(doneToday === 1 ? 'task done' : 'tasks done')}
-        </Pill>
+      <Group justify="space-between" align="flex-end" gap="md" wrap="nowrap">
+        <Stack gap="sm" align="flex-start" style={{ minWidth: 0 }}>
+          {!wide && <ModernClock id="dashboard-hero-clock" variant="header" />}
+          <Group gap={10} wrap="wrap">
+            <Pill icon={<IconReceipt size={16} stroke={1.8} />}>
+              {billsToday} {t(billsToday === 1 ? 'bill today' : 'bills today')}
+            </Pill>
+            <Pill icon={<IconDeviceMobileCheck size={16} stroke={1.8} />}>
+              {readyToHandBack} {t('ready to hand back')}
+            </Pill>
+            <Pill icon={<IconChecks size={16} stroke={1.8} />}>
+              {doneToday} {t(doneToday === 1 ? 'task done' : 'tasks done')}
+            </Pill>
+          </Group>
+        </Stack>
+        {!isMobile && (
+          <ShopHelper
+            phase={phase}
+            doneToday={doneToday}
+            goalReached={goalReached}
+            shiftOpen={shiftOpen}
+            cheer={cheer}
+          />
+        )}
       </Group>
     </Box>
   );

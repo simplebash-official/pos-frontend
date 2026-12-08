@@ -35,4 +35,6 @@ export const STORAGE_KEYS = {
   DASHBOARD_PLAN: 'pos-dashboard-plan',
   /** The shop day the daily-goal celebration last played, so it plays once a day. */
   DASHBOARD_GOAL_CELEBRATED: 'pos-dashboard-goal-celebrated',
+  /** `'true'` when the dashboard's shop helper was hidden on this computer. */
+  DASHBOARD_HELPER_HIDDEN: 'pos-dashboard-helper-hidden',
 } as const;
