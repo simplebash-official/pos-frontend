@@ -27,6 +27,7 @@ import {
   IconTool,
   IconPrinter,
   IconSearch,
+  IconPackages,
   IconPlus,
   IconX,
   IconArrowsSort,
@@ -63,6 +64,7 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { Product } from '@/features/inventory/types';
 import type { CartItem } from '@/store/slices/cartSlice';
 import { useCartItems, useCartSound } from '../hooks/useCart';
+import { cartItemFromProduct } from '../lib/cartItemFromProduct';
 import { useCatalogSort } from '../hooks/useCatalogSort';
 import { CATALOG_SORTS, catalogSortParams } from '../lib/catalogSort';
 import { playScanSuccessSound, playErrorSound } from '../lib/audio';
@@ -157,6 +159,11 @@ const findTicket = async (ticket: string): Promise<ScannedTicket | null> => {
     : { notice: printBillBlockerNotice(blocker, printJob) };
 };
 
+const BundlePickerModal = lazy(() =>
+  import('@/features/bundles/components/BundlePickerModal').then((m) => ({
+    default: m.BundlePickerModal,
+  }))
+);
 const QuickAddItemModal = lazy(() =>
   import('./QuickAddItemModal').then((m) => ({ default: m.QuickAddItemModal }))
 );
@@ -192,6 +199,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   const isAdmin = useIsAdmin();
   // The quick-add window adds a stock item (inventory) or a one-time charge (billing); a cashier
   // with only one of the two sees just that one.
+  const canUseBundles = useHasPermission(PERMISSIONS.BUNDLES_USE);
+  const [bundlesOpen, setBundlesOpen] = useState(false);
   const canQuickAddItem = useHasPermission(PERMISSIONS.INVENTORY_WRITE);
   const canQuickAddCharge = useHasPermission(PERMISSIONS.BILLING_WRITE);
   const canQuickAdd = canQuickAddItem || canQuickAddCharge;
@@ -401,28 +410,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     quantity: number,
     serialNumber?: string
   ) => {
-    add({
-      id: `item-${Date.now()}-${Math.random()}`,
-      productId: p.id,
-      productKey: p.key,
-      name: p.name,
-      sku: p.sku,
-      category: p.category,
-      subcategory: p.subcategory,
-      unitPriceCents: tier.sellingPriceCents,
-      originalUnitPriceCents: tier.sellingPriceCents,
-      costRangeCents:
-        tier.minUnitCostCents !== undefined && tier.maxUnitCostCents !== undefined
-          ? { min: tier.minUnitCostCents, max: tier.maxUnitCostCents }
-          : undefined,
-      quantity,
-      discount: null,
-      sourceType: 'retail',
-      // A service has no units to run out of and carries no warranty.
-      stockQuantity: p.isService ? undefined : tier.quantity,
-      serialNumbers: serialNumber ? [serialNumber] : undefined,
-      warranty: p.isService ? undefined : p.warranty,
-    });
+    add(cartItemFromProduct(p, tier, quantity, serialNumber));
     playScanSuccessSound(soundEnabled);
     setShakeError(null);
     if (keepScanInputFocused) {
@@ -910,6 +898,26 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                         style={{ flexShrink: 0, height: 44 }}
                       >
                         {isMobile ? undefined : canQuickAddItem ? t('New item') : t('New charge')}
+                      </Button>
+                    </Tooltip>
+                  )}
+
+                  {canUseBundles && (
+                    <Tooltip label={t('Add a bundle')}>
+                      <Button
+                        type="button"
+                        variant="default"
+                        leftSection={<IconPackages size={18} />}
+                        aria-label={t('Add a bundle')}
+                        data-log-id="billing.bundles-open"
+                        onMouseDown={(e) => {
+                          // Prevent barcode scanner input blur on desktop
+                          e.preventDefault();
+                        }}
+                        onClick={() => setBundlesOpen(true)}
+                        style={{ flexShrink: 0, height: 44 }}
+                      >
+                        {isMobile ? undefined : t('Bundles')}
                       </Button>
                     </Tooltip>
                   )}
@@ -1671,6 +1679,18 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
             seed={quickAddSeed}
             onCreated={handleQuickAdded}
             onChargeAdded={handleChargeAdded}
+          />
+        </Suspense>
+      )}
+
+      {canUseBundles && bundlesOpen && (
+        <Suspense fallback={null}>
+          <BundlePickerModal
+            opened
+            onClose={() => {
+              setBundlesOpen(false);
+              if (keepScanInputFocused) setTimeout(() => scanInputRef.current?.focus(), 50);
+            }}
           />
         </Suspense>
       )}

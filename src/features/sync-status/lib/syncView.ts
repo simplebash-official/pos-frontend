@@ -159,6 +159,7 @@ export interface ModuleDef {
 export const MODULES: readonly ModuleDef[] = [
   { id: 'sales', label: 'Sales & Invoices', resources: ['invoices', 'payments', 'creditNotes'] },
   { id: 'quotations', label: 'Quotations', resources: ['quotations'] },
+  { id: 'bundles', label: 'Bundles', resources: ['bundles'] },
   { id: 'repairs', label: 'Repair Jobs', resources: ['repairs', 'repairServices'] },
   {
     id: 'printJobs',
@@ -211,6 +212,7 @@ const RECORD_NAMES: Record<string, string> = {
   payments: 'Payment',
   creditNotes: 'Credit note',
   quotations: 'Quotation',
+  bundles: 'Bundle',
   warranties: 'Warranty',
   warrantyEvents: 'Warranty history',
   warrantyClaims: 'Warranty claim',

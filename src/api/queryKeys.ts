@@ -150,6 +150,10 @@ export const queryKeys = {
     list: (filters?: Record<string, unknown>) => ['printJobs', 'list', filters] as const,
     detail: (id: string) => ['printJobs', 'detail', id] as const,
   },
+  bundles: {
+    all: ['bundles'] as const,
+    list: (filters?: Record<string, unknown>) => ['bundles', 'list', filters] as const,
+  },
   quotations: {
     all: ['quotations'] as const,
     list: (filters?: Record<string, unknown>) => ['quotations', 'list', filters] as const,

@@ -57,6 +57,7 @@ const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.BILLING]: `Billing · ${PRODUCT_NAME}`,
   [ROUTES.INVOICES]: `Invoices · ${PRODUCT_NAME}`,
   [ROUTES.JOBS]: `Jobs · ${PRODUCT_NAME}`,
+  [ROUTES.INVENTORY_BUNDLES]: `Bundles · ${PRODUCT_NAME}`,
   [ROUTES.SHIFTS]: `Cash Shifts · ${PRODUCT_NAME}`,
   [ROUTES.WARRANTIES]: `Warranties · ${PRODUCT_NAME}`,
   [ROUTES.EXPENSES]: `Expenses · ${PRODUCT_NAME}`,

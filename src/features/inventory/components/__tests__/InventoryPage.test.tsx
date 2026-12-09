@@ -148,12 +148,21 @@ const LocationProbe = () => {
   return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
 };
 
-const Harness = ({ entry, children }: { entry: string; children: ReactNode }) => {
+const Harness = ({
+  entry,
+  children,
+  permissions,
+}: {
+  entry: string;
+  children: ReactNode;
+  permissions: string[];
+}) => {
   const [store] = useState(() =>
     configureStore({
       reducer: {
         auth: () => ({
-          user: { id: 'u1', name: 'T', username: 't', role: 'admin', permissions: [] },
+          user: { id: 'u1', name: 'T', username: 't', role: 'admin', permissions },
+          permissions,
         }),
       },
     })
@@ -203,15 +212,24 @@ describe('the Inventory screen', () => {
     container.remove();
   });
 
-  const render = async (entry: string) => {
+  const render = async (entry: string, permissions: string[] = []) => {
     await act(async () => {
       root.render(
-        <Harness entry={entry}>
+        <Harness entry={entry} permissions={permissions}>
           <ProductTable />
         </Harness>
       );
     });
   };
+
+  it('shows the Items and Bundles tabs only to people who manage bundles', async () => {
+    await render('/inventory');
+    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('/inventory', ['bundles:manage']);
+    expect(document.querySelector('[role="tablist"]')?.textContent).toBe('ItemsBundles');
+  });
 
   it('counts every stock tab and shows only out-of-stock items on that tab', async () => {
     await render('/inventory');

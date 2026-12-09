@@ -38,6 +38,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { focusBarcodeScanner } from '../lib/focusScanner';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { SaveCartAsBundleButton } from '@/features/bundles';
 import { draftFromCart, type QuotationDraft } from '@/features/quotations/lib/quotationForm';
 import type { Quotation } from '@/features/quotations/types';
 
@@ -281,6 +282,8 @@ export const CartPanel = memo(function CartPanel({
               {t('Quotation')}
             </Button>
           )}
+
+          <SaveCartAsBundleButton />
 
           <Button
             size="xs"

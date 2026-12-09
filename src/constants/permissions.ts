@@ -40,6 +40,8 @@ export const PERMISSIONS = {
   PRINT_SERVICES_MANAGE: 'print_services:manage',
   PRINT_FRAME_SIZES_MANAGE: 'print_frame_sizes:manage',
   QUOTATIONS_MANAGE: 'quotations:manage',
+  BUNDLES_USE: 'bundles:use',
+  BUNDLES_MANAGE: 'bundles:manage',
   REPORTS_VIEW: 'reports:view',
   EMPLOYEES_READ: 'employees:read',
   EMPLOYEES_WRITE: 'employees:write',

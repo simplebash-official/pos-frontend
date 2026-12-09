@@ -37,6 +37,7 @@ import { inventoryImportConfig } from '../config/inventoryImportConfig';
 import { ProductCatalogTree, type ProductHierarchy } from './ProductCatalogTree';
 import { ProductListTable } from './ProductListTable';
 import { InventoryToolbar, type ViewChange } from './InventoryToolbar';
+import { InventorySectionTabs } from './InventorySectionTabs';
 import {
   activeFilterChips,
   clearedFilters,
@@ -416,6 +417,8 @@ export const ProductTable = () => {
           </Group>
         }
       />
+
+      <InventorySectionTabs active="items" />
 
       <InventoryToolbar
         view={view}
