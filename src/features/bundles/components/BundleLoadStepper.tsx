@@ -1,13 +1,13 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { Box, Button, Group, Paper, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Table, Text, UnstyledButton } from '@mantine/core';
 import { motion } from 'framer-motion';
-import { IconCheck } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatMoney } from '@/shared/lib/money';
 import { formatDate } from '@/shared/lib/date';
-import { StepSwitch, useMotionPresets } from '@/shared/motion';
+import { staggerDelay, StepSwitch, useMotionPresets } from '@/shared/motion';
 import type { Product } from '@/features/inventory/types';
 import {
   planBundleLoad,
@@ -18,6 +18,8 @@ import {
   type TierDecision,
 } from '../lib/planBundleLoad';
 import type { BundleItem } from '../types';
+
+const MotionRow = motion.create(Table.Tr);
 
 export interface BundleLoadStepperProps {
   items: BundleItem[];
@@ -50,7 +52,7 @@ export const BundleLoadStepper = ({
   onCancel,
 }: BundleLoadStepperProps) => {
   const isMobile = useIsMobile();
-  const { reduced, transition } = useMotionPresets();
+  const { reduced, transition, fadeUp } = useMotionPresets();
   const [step, setStep] = useState(0);
   const [choices, setChoices] = useState<ReadonlyMap<string, number>>(new Map());
   const total = decisions.length + 1;
@@ -81,34 +83,36 @@ export const BundleLoadStepper = ({
 
   return (
     <Stack gap="md">
-      <Box>
-        <Text size="xs" c="dimmed" mb={6}>
-          {t('Step')} {step + 1} {t('of')} {total}
-        </Text>
-        <Box
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={total}
-          aria-valuenow={step + 1}
-          style={{
-            height: 6,
-            borderRadius: 999,
-            background: 'var(--bg-hover)',
-            overflow: 'hidden',
-          }}
-        >
-          <motion.div
-            initial={false}
-            animate={{ scaleX: (step + 1) / total }}
-            transition={reduced ? { duration: 0 } : transition}
+      {total > 1 && (
+        <Box>
+          <Text size="xs" c="dimmed" mb={6}>
+            {t('Step')} {step + 1} {t('of')} {total}
+          </Text>
+          <Box
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={step + 1}
             style={{
-              height: '100%',
-              transformOrigin: 'left',
-              background: 'var(--mantine-color-blue-filled)',
+              height: 6,
+              borderRadius: 999,
+              background: 'var(--bg-hover)',
+              overflow: 'hidden',
             }}
-          />
+          >
+            <motion.div
+              initial={false}
+              animate={{ scaleX: (step + 1) / total }}
+              transition={reduced ? { duration: 0 } : transition}
+              style={{
+                height: '100%',
+                transformOrigin: 'left',
+                background: 'var(--mantine-color-blue-filled)',
+              }}
+            />
+          </Box>
         </Box>
-      </Box>
+      )}
 
       <StepSwitch step={step}>
         {decision !== null ? (
@@ -166,32 +170,89 @@ export const BundleLoadStepper = ({
           </Stack>
         ) : (
           <Stack gap="sm">
-            <Text fw={700}>{t('Ready to add')}</Text>
-            {plan.lines.length === 0 && (
+            {plan.skipped.map((item) => {
+              const tone = item.reason === 'partly_available' ? 'warn' : 'error';
+              return (
+                <Group
+                  key={item.productKey}
+                  gap="xs"
+                  p="sm"
+                  wrap="nowrap"
+                  style={{
+                    background: `var(--status-${tone}-bg)`,
+                    borderRadius: 'var(--mantine-radius-default)',
+                  }}
+                >
+                  <IconAlertTriangle
+                    size={18}
+                    color={`var(--status-${tone})`}
+                    style={{ flexShrink: 0 }}
+                  />
+                  <Text size="sm">{skippedText(item)}</Text>
+                </Group>
+              );
+            })}
+            {plan.lines.length === 0 ? (
               <Text size="sm" c="dimmed">
                 {t('Nothing from this bundle can be added right now.')}
               </Text>
-            )}
-            {plan.lines.map((line, index) => (
-              <Group key={`${line.product.key}-${index}`} justify="space-between" wrap="nowrap">
-                <Text size="sm" lineClamp={2} style={{ flex: 1, minWidth: 0 }}>
-                  {line.product.name}
-                </Text>
-                <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
-                  {line.quantity} × {formatMoney(line.tier.sellingPriceCents)}
-                </Text>
-              </Group>
-            ))}
-            {plan.skipped.length > 0 && (
-              <Paper p="sm" withBorder>
-                <Stack gap={2}>
-                  {plan.skipped.map((item) => (
-                    <Text key={item.productKey} size="sm" c="orange">
-                      {skippedText(item)}
-                    </Text>
-                  ))}
-                </Stack>
-              </Paper>
+            ) : (
+              <>
+                <Group justify="space-between">
+                  <Text fw={700}>{t('Ready to add')}</Text>
+                  <Text size="sm" c="dimmed">
+                    {plan.lines.length} {t('items')}
+                  </Text>
+                </Group>
+                <Box
+                  mah="50dvh"
+                  style={{
+                    overflowY: 'auto',
+                    flexShrink: 0,
+                    border: '1px solid var(--border)',
+                    borderRadius: 'var(--mantine-radius-default)',
+                  }}
+                >
+                  <Table stickyHeader verticalSpacing="xs" horizontalSpacing="sm">
+                    <Table.Thead style={{ background: 'var(--bg-hover)' }}>
+                      <Table.Tr>
+                        <Table.Th w={44}>#</Table.Th>
+                        <Table.Th>{t('Item')}</Table.Th>
+                        <Table.Th ta="right">{t('Qty')}</Table.Th>
+                        <Table.Th ta="right">{t('Price each')}</Table.Th>
+                      </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                      {plan.lines.map((line, index) => (
+                        <MotionRow
+                          key={`${line.product.key}-${index}`}
+                          initial={fadeUp.initial}
+                          animate={fadeUp.animate}
+                          transition={{
+                            ...transition,
+                            delay: reduced ? 0 : staggerDelay(index),
+                          }}
+                          style={{ height: 44 }}
+                        >
+                          <Table.Td c="dimmed">{index + 1}</Table.Td>
+                          <Table.Td fw={600}>{line.product.name}</Table.Td>
+                          <Table.Td ta="right" ff="monospace">
+                            {line.quantity}
+                          </Table.Td>
+                          <Table.Td
+                            ta="right"
+                            fw={700}
+                            ff="monospace"
+                            style={{ whiteSpace: 'nowrap' }}
+                          >
+                            {formatMoney(line.tier.sellingPriceCents)}
+                          </Table.Td>
+                        </MotionRow>
+                      ))}
+                    </Table.Tbody>
+                  </Table>
+                </Box>
+              </>
             )}
           </Stack>
         )}

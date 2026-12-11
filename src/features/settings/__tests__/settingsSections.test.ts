@@ -98,8 +98,9 @@ describe('settingsSections access', () => {
   const manager = { isAdmin: false, permissions: ['payees:manage', 'expenses:manage'] };
   const cashier = { isAdmin: false, permissions: ['cash_movements:create'] };
 
-  it('gives only notifications, payees and the service lists a permission; the rest stay Admin-only', () => {
+  it('gives only the billing screen, notifications, payees and the service lists a permission; the rest stay Admin-only', () => {
     expect(SETTINGS_SECTIONS.filter((s) => s.permission !== undefined).map((s) => s.id)).toEqual([
+      'billing-screen',
       'notifications',
       'payees',
       'repair-services',
@@ -107,12 +108,19 @@ describe('settingsSections access', () => {
       'frame-sizes',
     ]);
     expect(SETTINGS_PERMISSIONS).toEqual([
+      'billing:write',
       'notifications:view',
       'payees:manage',
       'repair_services:manage',
       'print_services:manage',
       'print_frame_sizes:manage',
     ]);
+  });
+
+  it('shows someone who bills only their billing screen layout', () => {
+    expect(
+      sectionsForAccess(web(), { isAdmin: false, permissions: ['billing:write'] }).map((s) => s.id)
+    ).toEqual(['billing-screen']);
   });
 
   it('shows someone with print_frame_sizes:manage only the frame sizes section', () => {

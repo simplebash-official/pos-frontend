@@ -20,6 +20,7 @@ import { DocumentTemplatesSection } from './sections/DocumentTemplatesSection';
 import { LabelsSection } from '@/features/labels/components/LabelsSection';
 import { CashCategoriesSection } from './sections/CashCategoriesSection';
 import { PayeesSection } from './sections/PayeesSection';
+import { BillingScreenSection } from './sections/BillingScreenSection';
 import { FrameSizesSection, PrintServicesSection } from '@/features/print-jobs';
 import { RepairServicesSection } from '@/features/repairs';
 import { NotificationHistorySection } from '@/features/notifications';
@@ -84,6 +85,8 @@ const renderSection = (
       return <CashRulesSection onDirtyChange={onDirtyChange} />;
     case 'cash-categories':
       return <CashCategoriesSection />;
+    case 'billing-screen':
+      return <BillingScreenSection />;
     case 'payees':
       return <PayeesSection />;
     case 'notifications':

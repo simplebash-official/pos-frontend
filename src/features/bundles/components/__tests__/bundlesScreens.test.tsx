@@ -12,12 +12,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { MotionGlobalConfig } from 'framer-motion';
 import { PERMISSIONS } from '@/constants/permissions';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
-import cartReducer, { addItem } from '@/store/slices/cartSlice';
+import cartReducer, { addItem, clearCart } from '@/store/slices/cartSlice';
 import { product, tier } from '../../lib/__tests__/productFixture';
 import type { Bundle } from '../../types';
 import { BundleFormModal } from '../BundleFormModal';
 import { BundlesPage } from '../BundlesPage';
-import { SaveCartAsBundleButton } from '../SaveCartAsBundleButton';
+import { BundlePickerModal } from '../BundlePickerModal';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 MotionGlobalConfig.skipAnimations = true;
@@ -134,6 +134,7 @@ describe('bundle screens', () => {
         </Provider>
       );
     });
+    return store;
   };
 
   const button = (label: string) =>
@@ -205,11 +206,73 @@ describe('bundle screens', () => {
     expect(document.body.textContent).toContain('Someone else changed this bundle');
   });
 
-  it('shows Save as bundle only to people who can manage bundles', async () => {
-    await render(<SaveCartAsBundleButton />, [PERMISSIONS.BUNDLES_USE]);
-    expect(container.textContent).not.toContain('Save as bundle');
-    await render(<SaveCartAsBundleButton />, [PERMISSIONS.BUNDLES_MANAGE]);
-    expect(container.textContent).toContain('Save as bundle');
-    expect(button('Save as bundle').disabled).toBe(false);
+  const SAVE = 'Save this bill as a bundle';
+  const NOTHING = 'Nothing on this bill can go in a bundle.';
+
+  const picker = (permissions: string[], onClose: () => void = () => undefined) =>
+    render(<BundlePickerModal opened onClose={onClose} />, permissions);
+
+  const manager = [PERMISSIONS.BUNDLES_USE, PERMISSIONS.BUNDLES_MANAGE];
+
+  it('offers saving the bill only to people who can manage bundles', async () => {
+    await picker([PERMISSIONS.BUNDLES_USE]);
+    expect(document.body.textContent).toContain('Starter pack');
+    expect(button(SAVE)).toBeUndefined();
+    await picker(manager);
+    expect(button(SAVE).disabled).toBe(false);
+    expect(button(SAVE).textContent).toContain('1 items');
+  });
+
+  it('cannot save a bill with nothing that can go in a bundle', async () => {
+    const store = await picker(manager);
+    await act(async () => {
+      store.dispatch(clearCart());
+    });
+    expect(button(SAVE).disabled).toBe(true);
+    expect(document.body.textContent).toContain(NOTHING);
+  });
+
+  it('swaps the list for the new-bundle form, and Cancel goes back', async () => {
+    const onClose = vi.fn();
+    await picker(manager, onClose);
+    await act(async () => button(SAVE).click());
+    expect(document.body.textContent).toContain('New bundle');
+    expect(document.body.textContent).toContain('Name a');
+    expect(document.body.textContent).not.toContain('Starter pack');
+    await act(async () => button('Cancel').click());
+    expect(document.body.textContent).toContain('Starter pack');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('saves the bill as a bundle and closes', async () => {
+    hooks.create.mockResolvedValue(starter);
+    const onClose = vi.fn();
+    await picker(manager, onClose);
+    await act(async () => button(SAVE).click());
+    const name = document.body.querySelector(
+      'input[placeholder="For example: New shop starter pack"]'
+    ) as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(name, 'Kit');
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button('Create Bundle').click());
+    expect(hooks.create).toHaveBeenCalledWith({
+      name: 'Kit',
+      items: [{ productKey: 'a', quantity: 2 }],
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the window only after it has animated away', async () => {
+    const onClose = vi.fn();
+    await picker(manager, onClose);
+    await act(async () =>
+      (document.body.querySelector('button[aria-label="Close"]') as HTMLElement).click()
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
   });
 });

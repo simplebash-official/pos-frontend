@@ -13,6 +13,7 @@ import {
   IconFileText,
   IconFlag,
   IconFrame,
+  IconLayoutBoard,
   IconListDetails,
   IconPalette,
   IconTags,
@@ -27,6 +28,7 @@ import { PERMISSIONS, type Permission } from '@/constants/permissions';
 export type SettingsSectionId =
   | 'shop-profile'
   | 'daily-goal'
+  | 'billing-screen'
   | 'notifications'
   | 'register-shifts'
   | 'cash-rules'
@@ -84,6 +86,14 @@ export const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
     shortLabel: 'Daily goal',
     description: 'The amount to aim for each day, shown on the dashboard',
     icon: IconFlag,
+  },
+  {
+    id: 'billing-screen',
+    label: 'Billing Screen',
+    shortLabel: 'Billing',
+    description: 'Classic or Counter layout for your billing screen',
+    icon: IconLayoutBoard,
+    permission: PERMISSIONS.BILLING_WRITE,
   },
   {
     id: 'notifications',

@@ -103,6 +103,29 @@ describe('BundleLoadStepper', () => {
     expect(lines.map((l) => l.quantity)).toEqual([2, 2, 1]);
   });
 
+  it('shows no step bar when there is no price to choose', async () => {
+    await act(async () => {
+      root.render(
+        <MantineProvider>
+          <LayoutTierProvider>
+            <BundleLoadStepper
+              key="no-choice"
+              items={[{ productKey: 'b', quantity: 1 }, gone]}
+              productsByKey={byKey}
+              reserved={reserved}
+              decisions={[]}
+              onConfirm={onConfirm}
+              onCancel={onCancel}
+            />
+          </LayoutTierProvider>
+        </MantineProvider>
+      );
+    });
+    expect(document.querySelector('[role="progressbar"]')).toBeNull();
+    expect(document.body.textContent).toContain('is no longer sold');
+    expect(document.body.textContent).toContain('Name b');
+  });
+
   it('goes back a step and leaves from the first', async () => {
     await act(async () => button('Rs. 1.00').click());
     await act(async () => button('Next').click());

@@ -1,44 +1,19 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, Box, Group, Modal, Stack, Text, type ModalProps } from '@mantine/core';
+import { ActionIcon, Box, Group, Modal, Stack, Text } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
-import { AnimatePresence, motion, type Transition, type Variants } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import {
   DURATION,
   EASE,
+  HOLD_WHILE_LEAVING,
   StepSwitch,
   useMotionPresets,
-  WINDOW_EXIT_SECONDS,
-  WINDOW_SPRING,
+  WINDOW_POP,
+  WINDOW_SHEET,
 } from '@/shared/motion';
 import { SpotlightSteps } from './SpotlightParts';
-
-/** Leaving speeds up as it goes. */
-const LEAVE: Transition = { duration: WINDOW_EXIT_SECONDS, ease: [0.4, 0, 1, 1] };
-
-/** On a computer the window pops up and shrinks away. */
-const POP: Variants = {
-  hidden: { opacity: 0, scale: 0.92, y: 28 },
-  shown: { opacity: 1, scale: 1, y: 0, transition: WINDOW_SPRING },
-  closed: { opacity: 0, scale: 0.95, y: 16, transition: LEAVE },
-};
-
-/** On a phone it fills the screen, so it slides up and down (no bounce, which would show a gap). */
-const SHEET: Variants = {
-  hidden: { y: '100%' },
-  shown: { y: '0%', transition: { duration: 0.35, ease: EASE } },
-  closed: { y: '100%', transition: LEAVE },
-};
-
-/**
- * No CSS movement of Mantine's own: it only keeps the window (and fades the backdrop) long enough
- * for framer-motion to play the way out.
- */
-const HOLD_WHILE_LEAVING: ModalProps['transitionProps'] = {
-  transition: { in: {}, out: {}, transitionProperty: 'none' },
-  duration: WINDOW_EXIT_SECONDS * 1000 + 20,
-};
 
 export interface SpotlightModalProps {
   opened: boolean;
@@ -177,7 +152,7 @@ export const SpotlightModal = ({
       <motion.div
         className="spotlight-window"
         data-sheet={isMobile ? true : undefined}
-        variants={isMobile ? SHEET : POP}
+        variants={isMobile ? WINDOW_SHEET : WINDOW_POP}
         initial={reduced ? false : 'hidden'}
         animate={opened ? 'shown' : 'closed'}
       >

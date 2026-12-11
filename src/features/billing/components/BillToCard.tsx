@@ -80,11 +80,12 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
 
   return (
     <Paper
+      className="billing-card"
       p="xs"
       withBorder
       data-testid="bill-to-card"
       style={{
-        backgroundColor: asking ? 'var(--status-warn-bg)' : 'var(--mantine-color-body)',
+        backgroundColor: asking ? 'var(--status-warn-bg)' : 'var(--bg-card)',
         borderColor: asking ? 'var(--status-warn)' : undefined,
       }}
     >

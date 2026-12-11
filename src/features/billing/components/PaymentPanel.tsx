@@ -503,6 +503,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
       return (
         <Paper
+          className="billing-card"
           radius="var(--mantine-radius-default)"
           style={{
             height: '100%',
@@ -744,6 +745,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
     return (
       <Paper
+        className="billing-card"
         radius="var(--mantine-radius-default)"
         style={{
           height: '100%',
@@ -894,14 +896,26 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             )}
 
             {/* 3. Divider */}
-            <Divider my={4} color="var(--border-strong)" />
+            <Divider my={4} color="var(--border-strong)" lightHidden />
 
             {/* 4. Total Due Hero Section */}
-            <Box py={2}>
+            <Box
+              style={{
+                padding: 'var(--billing-total-pad)',
+                backgroundColor: 'var(--billing-total-bg)',
+                borderRadius: 'var(--mantine-radius-default)',
+              }}
+            >
               <Text
                 size="xs"
                 fw={700}
-                c={isRefundDue ? 'orange.8' : isEvenExchange ? 'blue.6' : 'dimmed'}
+                c={
+                  isRefundDue
+                    ? 'var(--billing-total-refund)'
+                    : isEvenExchange
+                      ? 'var(--billing-total-ink)'
+                      : 'var(--billing-total-label)'
+                }
                 tt="uppercase"
                 ta="right"
                 style={{ fontSize: 11, letterSpacing: '0.04em' }}
@@ -917,12 +931,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 ta="right"
                 c={
                   isRefundDue
-                    ? 'orange.8'
-                    : isEvenExchange
-                      ? 'blue.6'
-                      : isCredit
-                        ? 'amber.7'
-                        : 'blue.6'
+                    ? 'var(--billing-total-refund)'
+                    : isCredit && !isEvenExchange
+                      ? 'var(--billing-total-credit)'
+                      : 'var(--billing-total-ink)'
                 }
                 style={{
                   fontSize: 34,

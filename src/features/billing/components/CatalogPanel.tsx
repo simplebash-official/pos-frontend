@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { useState, useRef, useEffect, useMemo, memo, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useMemo, memo } from 'react';
 import {
   Stack,
   Paper,
@@ -11,22 +11,15 @@ import {
   ActionIcon,
   Button,
   Box,
-  Anchor,
   Skeleton,
-  ThemeIcon,
-  Center,
   Menu,
   Tooltip,
 } from '@mantine/core';
 import {
   IconBarcode,
-  IconAlertTriangle,
   IconLayoutGrid,
   IconShoppingCart,
   IconTools,
-  IconTool,
-  IconPrinter,
-  IconSearch,
   IconPackages,
   IconPlus,
   IconX,
@@ -34,60 +27,38 @@ import {
   IconCheck,
   IconStack2,
 } from '@tabler/icons-react';
-import { useQuery } from '@tanstack/react-query';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { notify } from '@/shared/notify';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
-import { getMatchRanges, type SearchField } from '@/shared/lib/search';
+import { getMatchRanges } from '@/shared/lib/search';
 
-import { queryKeys } from '@/api/queryKeys';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
-import { fetchProductByBarcode, fetchSerialByNumber } from '@/features/inventory/api/productsApi';
-import { resolveSerialScan } from '@/features/inventory/lib/serialScan';
-import { looksLikeBarcode, resolveProductByBarcode } from '@/features/inventory/lib/barcode';
 import { isAtOrBelowAlert } from '@/features/inventory/lib/stockStatus';
 import {
   useCategories,
   useCategoryIcons,
   useCategoryLookup,
 } from '@/features/inventory/hooks/useCategories';
-import { fetchRepairs } from '@/features/repairs/api/repairsApi';
-import { billBlocker, billBlockerNotice } from '@/features/repairs';
-import { printBillBlockerNotice } from '@/features/print-jobs';
-import { fetchPrintJobs } from '@/features/print-jobs/api/printJobsApi';
 import { formatMoney } from '@/shared/lib/money';
-import { getErrorMessage } from '@/shared/lib/error';
-import { Product } from '@/features/inventory/types';
-import type { CartItem } from '@/store/slices/cartSlice';
-import { useCartItems, useCartSound } from '../hooks/useCart';
-import { cartItemFromProduct } from '../lib/cartItemFromProduct';
+import { useCartItems } from '../hooks/useCart';
 import { useCatalogSort } from '../hooks/useCatalogSort';
+import { useProductAdder } from '../hooks/useProductAdder';
+import { useBillableJobs } from '../hooks/useBillableJobs';
 import { CATALOG_SORTS, catalogSortParams } from '../lib/catalogSort';
-import { playScanSuccessSound, playErrorSound } from '../lib/audio';
 import { useCatalogColumns } from '../hooks/useCatalogColumns';
 import { getCategoryIconInfo, buildCatalogCategoryFilters } from '../lib/categoryIcons';
-import { printCartLine, printJobTitle } from '../lib/printCartLine';
-import { repairCartLine } from '../lib/repairCartLine';
 import { useLayoutTier } from '@/shared/hooks/useResponsive';
-import { useHasPermission, useIsAdmin } from '@/shared/hooks/usePermissions';
-import { PERMISSIONS } from '@/constants/permissions';
-import { seedFromTerm, type QuickAddSeed } from '@/features/inventory/lib/quickAddItem';
-import type { ChargeLine } from '../lib/quickAddCharge';
-import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
-import { SerialNumberPickerModal } from '@/features/inventory/components/SerialNumberPickerModal';
-import { PriceTierPickerModal } from '@/features/inventory/components/PriceTierPickerModal';
+import { useIsAdmin } from '@/shared/hooks/usePermissions';
 import {
   shopCostRange,
   sellingPriceRange,
   availableTiers,
 } from '@/features/inventory/lib/priceTiers';
-import type { PriceTier } from '@/features/inventory/types';
-
-// Top frequent items section removed per request
+import { BillableJobList } from './BillableJobList';
+import { ScanMissNotice } from './ScanMissNotice';
 
 // Matches the product card's own fixed height so the virtualizer's size estimate is exact rather
 // than approximate.
@@ -104,70 +75,6 @@ const chunk = <T,>(items: T[], size: number): T[][] => {
 
 export type CatalogMode = 'goods' | 'jobs';
 
-export interface CombinedServiceJob {
-  id: string;
-  ticketNumber: string;
-  type: 'repair' | 'print';
-  title: string;
-  description: string;
-  customerName: string;
-  customerPhone: string;
-  costCents: number;
-  assignedEmployeeId?: string;
-  assignedEmployeeName?: string;
-  /** The bill line this job becomes. */
-  line: CartItem;
-}
-
-/**
- * Repairs and print jobs are merged into one shape here, so this config lives
- * with the component rather than in the shared `searchFields.ts`.
- */
-const SERVICE_JOB_SEARCH_FIELDS: readonly SearchField<CombinedServiceJob>[] = [
-  { get: (j) => j.ticketNumber, weight: 3, kind: 'text' },
-  { get: (j) => j.customerName, weight: 3, kind: 'text' },
-  { get: (j) => j.customerPhone, weight: 2, kind: 'digits' },
-  { get: (j) => j.title, weight: 2, kind: 'text' },
-  { get: (j) => j.description, weight: 1, kind: 'text' },
-];
-
-/** A full ticket number, as typed or read from a job slip's QR code. */
-const TICKET_NUMBER = /^(rep|prn|prt)-[\d-]+$/;
-
-type ScannedTicket = { line: CartItem } | { notice: { title: string; message: string } };
-
-/**
- * The job a ticket number names, as its bill line or why it cannot be billed; `null` when there is
- * no such job. Asked of the server per scan: a scanner presses Enter before a lazy list arrives,
- * and the list stops at 200 jobs.
- */
-const findTicket = async (ticket: string): Promise<ScannedTicket | null> => {
-  const isNamed = (job: { ticketNumber: string }) => job.ticketNumber.toLowerCase() === ticket;
-  if (ticket.startsWith('rep')) {
-    const repair = (await fetchRepairs({ search: ticket })).find(isNamed);
-    if (!repair) return null;
-    const blocker = billBlocker(repair);
-    return blocker === null
-      ? { line: repairCartLine(repair) }
-      : { notice: billBlockerNotice(blocker, repair) };
-  }
-  const printJob = (await fetchPrintJobs({ search: ticket })).find(isNamed);
-  if (!printJob) return null;
-  const blocker = billBlocker(printJob);
-  return blocker === null
-    ? { line: printCartLine(printJob) }
-    : { notice: printBillBlockerNotice(blocker, printJob) };
-};
-
-const BundlePickerModal = lazy(() =>
-  import('@/features/bundles/components/BundlePickerModal').then((m) => ({
-    default: m.BundlePickerModal,
-  }))
-);
-const QuickAddItemModal = lazy(() =>
-  import('./QuickAddItemModal').then((m) => ({ default: m.QuickAddItemModal }))
-);
-
 export interface CatalogPanelProps {
   mode: CatalogMode;
   onModeChange: (mode: CatalogMode) => void;
@@ -180,35 +87,36 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [shakeError, setShakeError] = useState<string | null>(null);
-  const [serialPickerProduct, setSerialPickerProduct] = useState<Product | null>(null);
-  const [pricePickerProduct, setPricePickerProduct] = useState<Product | null>(null);
-  // Set while the quick-add window is open: what the scan bar held when it was opened.
-  const [quickAddSeed, setQuickAddSeed] = useState<QuickAddSeed | null>(null);
 
-  const {
-    add,
-    activeItems,
-    reservedQuantityByProductId,
-    reservedQuantityByProductPrice,
-    items,
-    updateQty,
-  } = useCartItems();
-  const { soundEnabled } = useCartSound();
+  const { reservedQuantityByProductId, reservedQuantityByProductPrice, items, updateQty } =
+    useCartItems();
 
   const tier = useLayoutTier();
   const isAdmin = useIsAdmin();
-  // The quick-add window adds a stock item (inventory) or a one-time charge (billing); a cashier
-  // with only one of the two sees just that one.
-  const canUseBundles = useHasPermission(PERMISSIONS.BUNDLES_USE);
-  const [bundlesOpen, setBundlesOpen] = useState(false);
-  const canQuickAddItem = useHasPermission(PERMISSIONS.INVENTORY_WRITE);
-  const canQuickAddCharge = useHasPermission(PERMISSIONS.BILLING_WRITE);
-  const canQuickAdd = canQuickAddItem || canQuickAddCharge;
   const isMobile = tier === 'mobile';
 
   // On a phone the scan bar is a soft-keyboard trigger, not a barcode target — stealing focus would
   // bury half the catalog behind the keyboard on every load and every tap.
   const keepScanInputFocused = !isMobile;
+
+  // An exact scan empties the box so the next scan isn't appended to this one; a plain search
+  // keeps its text and list after an add.
+  const clearScan = () => {
+    setScanQuery('');
+    setSearch('');
+    setSelectedIndex(null);
+  };
+
+  const adder = useProductAdder({
+    text: scanQuery,
+    quickAddKeyActive: mode === 'goods',
+    clear: clearScan,
+    restore: (text) => {
+      setScanQuery((current) => current || text);
+      setSearch((current) => current || text);
+    },
+    dismissMiss: () => setShakeError(null),
+  });
 
   // Inventory Products Query
   const [catalogSort, setCatalogSort] = useCatalogSort();
@@ -259,112 +167,14 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   }, [catalogCategoryFilters, loadingCategories]);
 
   const isJobsMode = mode === 'jobs';
-
-  const { data: repairs = [], isLoading: loadingRepairs } = useQuery({
-    queryKey: queryKeys.repairs.all,
-    queryFn: () => fetchRepairs(),
-    enabled: isJobsMode,
-  });
-
-  const { data: printJobs = [], isLoading: loadingPrintJobs } = useQuery({
-    queryKey: queryKeys.printJobs.all,
-    queryFn: () => fetchPrintJobs(),
-    enabled: isJobsMode,
-  });
+  const { jobs: billableJobs } = useBillableJobs(isJobsMode);
+  const activeJobsCount = billableJobs.length;
 
   // Permanently auto-focus scanner input
   useEffect(() => {
     if (!keepScanInputFocused) return;
     scanInputRef.current?.focus();
   }, [keepScanInputFocused]);
-
-  // Jobs mode: type filter (All jobs / Repairs / Print jobs), a dedicated search box, and the
-  // merged repair+print list, ported from the old ServiceJobPickerModal.
-  const jobSearchInputRef = useRef<HTMLInputElement>(null);
-  const [jobFilterType, setJobFilterType] = useState<'all' | 'repair' | 'print'>('all');
-  const [jobSearch, setJobSearch] = useState('');
-  const isLoadingJobs = loadingRepairs || loadingPrintJobs;
-
-  const { combinedJobs, repairJobsCount, printJobsCount } = useMemo(() => {
-    const list: CombinedServiceJob[] = [];
-    let repairsCount = 0;
-    let printCount = 0;
-
-    // Only jobs that can go on a bill now are listed: ready for pickup and not billed yet.
-    for (const r of repairs) {
-      if (billBlocker(r) !== null) continue;
-      list.push({
-        id: r.id,
-        ticketNumber: r.ticketNumber,
-        type: 'repair',
-        title: `${r.deviceModel} repair`,
-        description: r.issueDescription,
-        customerName: r.customerName,
-        customerPhone: r.customerPhone,
-        costCents: r.priceCents,
-        assignedEmployeeId: r.assignedEmployeeId,
-        assignedEmployeeName: r.assignedEmployeeName,
-        line: repairCartLine(r),
-      });
-      repairsCount += 1;
-    }
-
-    for (const p of printJobs) {
-      if (billBlocker(p) !== null) continue;
-      list.push({
-        id: p.id,
-        ticketNumber: p.ticketNumber,
-        type: 'print',
-        title: printJobTitle(p),
-        description: '',
-        customerName: p.customerName,
-        customerPhone: p.customerPhone,
-        costCents: p.priceCents,
-        assignedEmployeeId: p.assignedEmployeeId,
-        assignedEmployeeName: p.assignedEmployeeName,
-        line: printCartLine(p),
-      });
-      printCount += 1;
-    }
-
-    return {
-      combinedJobs: list,
-      repairJobsCount: repairsCount,
-      printJobsCount: printCount,
-    };
-  }, [repairs, printJobs]);
-
-  const activeJobsCount = combinedJobs.length;
-
-  const typeFilteredJobs = useMemo(() => {
-    if (jobFilterType === 'all') return combinedJobs;
-    return combinedJobs.filter((job) => job.type === jobFilterType);
-  }, [combinedJobs, jobFilterType]);
-
-  const { results: filteredJobs, terms: jobSearchTerms } = useEntitySearch(
-    typeFilteredJobs,
-    SERVICE_JOB_SEARCH_FIELDS,
-    jobSearch,
-    null
-  );
-
-  const handleBillJob = (job: CombinedServiceJob) => {
-    add(job.line);
-
-    playScanSuccessSound(soundEnabled);
-    if (!isMobile) {
-      setTimeout(() => jobSearchInputRef.current?.focus(), 50);
-    }
-  };
-
-  // Switching into Jobs mode moves the cashier's attention to its own search box — but only on
-  // desktop, same reasoning as `keepScanInputFocused` above: on mobile this would bury the list
-  // behind the soft keyboard on every tab switch.
-  useEffect(() => {
-    if (isJobsMode && !isMobile) {
-      jobSearchInputRef.current?.focus();
-    }
-  }, [isJobsMode, isMobile]);
 
   const [showInStockOnly, setShowInStockOnly] = useState(false);
 
@@ -403,254 +213,14 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     overscan: 4,
   });
 
-  /** Adds `quantity` units of `p` at the price tier `tier` (its own line per price). */
-  const addProductToCart = (
-    p: Product,
-    tier: PriceTier,
-    quantity: number,
-    serialNumber?: string
-  ) => {
-    add(cartItemFromProduct(p, tier, quantity, serialNumber));
-    playScanSuccessSound(soundEnabled);
-    setShakeError(null);
-    if (keepScanInputFocused) {
-      setTimeout(() => scanInputRef.current?.focus(), 50);
-    }
-  };
-
-  const handleAddProduct = (p: Product) => {
-    if (p.isService) {
-      addProductToCart(p, p.priceTiers[0], 1);
-      return;
-    }
-    const remainingStock = p.stockQuantity - (reservedQuantityByProductId.get(p.id) ?? 0);
-    if (remainingStock <= 0) {
-      // The cheapest price on the shelf (all of it already in the cart), or the last delivery's.
-      const prices = sellingPriceRange(p);
-      if (prices !== null) {
-        const unitPriceCents = prices.min;
-        add({
-          id: `item-${Date.now()}-${Math.random()}`,
-          productId: p.id,
-          productKey: p.key,
-          name: p.name,
-          sku: p.sku,
-          category: p.category,
-          subcategory: p.subcategory,
-          unitPriceCents,
-          originalUnitPriceCents: unitPriceCents,
-          quantity: 1,
-          discount: null,
-          sourceType: 'retail',
-          stockQuantity: p.stockQuantity,
-          warranty: p.warranty,
-        });
-        playScanSuccessSound(soundEnabled);
-        notify.info({
-          title: t('Added (Out of Stock)'),
-          message: `"${p.name}" added to cart for quotation.`,
-        });
-        return;
-      }
-      playErrorSound(soundEnabled);
-      notify.warning({
-        title: t('Price Required'),
-        message: `"${p.name}" has never been received and has no historical price. Create a quotation in the Quotations screen to set a custom price.`,
-      });
-      return;
-    }
-
-    if (p.isSerialized) {
-      // Every unit of a serial-tracked product needs an explicit pick, so
-      // this opens the picker instead of adding straight away — the picker's
-      // own onSelect callback is what actually adds the line (at that unit's
-      // own price).
-      setSerialPickerProduct(p);
-      return;
-    }
-
-    // A product in stock at one price goes straight in; at several, the
-    // cashier picks which price this sale is at.
-    const withRoom = availableTiers(
-      p.priceTiers,
-      reservedQuantityByProductPrice.get(p.id) ?? new Map()
-    );
-    if (withRoom.length === 1) {
-      addProductToCart(p, withRoom[0], 1);
-      return;
-    }
-    setPricePickerProduct(p);
-  };
-
-  const alreadyPickedSerialsForProduct = (productKey: string): string[] =>
-    activeItems.filter((i) => i.productKey === productKey).flatMap((i) => i.serialNumbers ?? []);
-
-  // An exact scan empties the box so the next scan isn't appended to this one; a plain search
-  // keeps its text and list after an add.
-  const clearScan = () => {
-    setScanQuery('');
-    setSearch('');
-    setSelectedIndex(null);
-  };
-
-  const openQuickAdd = (term: string) => {
-    setQuickAddSeed(seedFromTerm(term));
-    setShakeError(null);
-  };
-
-  const closeQuickAdd = () => {
-    setQuickAddSeed(null);
-    if (keepScanInputFocused) {
-      setTimeout(() => scanInputRef.current?.focus(), 50);
-    }
-  };
-
-  // A freshly saved item is in stock at exactly one price, so it goes straight into the cart.
-  const handleQuickAdded = (product: Product) => {
-    const newTier = product.priceTiers[0];
-    if (newTier === undefined) {
-      notify.warning({
-        title: t('Item saved'),
-        message: `"${product.name}" ${t('was saved but could not be added to the cart. Search for it to add it.')}`,
-      });
-      return;
-    }
-    addProductToCart(product, newTier, 1);
-    clearScan();
-    notify.success({
-      title: t('Item added'),
-      message: `"${product.name}" ${t('was saved and added to the cart.')}`,
-    });
-  };
-
-  // A charge is not tracked in stock, so it goes straight into the cart as its own line.
-  const handleChargeAdded = (charge: ChargeLine) => {
-    const id = `item-${Date.now()}-${Math.random()}`;
-    add({
-      id,
-      productId: `charge-${id}`,
-      name: charge.name,
-      unitPriceCents: charge.unitPriceCents,
-      originalUnitPriceCents: charge.unitPriceCents,
-      quantity: charge.quantity,
-      discount: null,
-      sourceType: 'charge',
-    });
-    playScanSuccessSound(soundEnabled);
-    clearScan();
-    notify.success({
-      title: t('Charge added'),
-      message: `"${charge.name}" ${t('was added to the cart.')}`,
-    });
-  };
-
-  useAppShortcuts(
-    [{ key: ['Alt+N'], ignoreInput: true, handler: () => openQuickAdd(scanQuery) }],
-    canQuickAdd && mode === 'goods' && quickAddSeed === null
-  );
-
   // Handle direct barcode or SKU scan
   const handleScanSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const term = scanQuery.trim().toLowerCase();
+    const term = scanQuery.trim();
     if (!term) return;
-
-    // 1. A ticket number (e.g. REP-000004). A SKU spelled the same way stays a product.
-    if (TICKET_NUMBER.test(term) && !products.some((p) => p.sku.toLowerCase() === term)) {
-      const scannedTicket = scanQuery.trim();
-      // Empty the box before asking, so the next scan isn't appended to this one.
-      clearScan();
-      setShakeError(null);
-      let found: ScannedTicket | null;
-      try {
-        found = await findTicket(term);
-      } catch (error) {
-        playErrorSound(soundEnabled);
-        notify.error({
-          title: term.startsWith('rep')
-            ? t('Could not add the repair')
-            : t('Could not add the print job'),
-          message: `${scannedTicket}: ${getErrorMessage(error)}`,
-        });
-        return;
-      }
-      if (found !== null) {
-        if ('line' in found) {
-          add(found.line);
-          playScanSuccessSound(soundEnabled);
-        } else {
-          playErrorSound(soundEnabled);
-          notify.error(found.notice);
-        }
-        return;
-      }
-      // No such job: put the text back (unless more was typed) and treat it as any other scan.
-      setScanQuery((current) => current || scannedTicket);
-      setSearch((current) => current || scannedTicket);
-    }
-
-    // 2a. Exact SKU match (a SKU isn't purely digits, so compare it as typed).
-    const skuMatch = products.find((p) => p.sku.toLowerCase() === term);
-    if (skuMatch) {
-      handleAddProduct(skuMatch);
-      clearScan();
-      return;
-    }
-
-    // 2b. Exact barcode match — digit-normalized (so "890 123" finds "890123"),
-    // with a server lookup for a product that isn't in the loaded catalog.
-    if (looksLikeBarcode(term)) {
-      const byBarcode = await resolveProductByBarcode(term, products, fetchProductByBarcode);
-      if (byBarcode) {
-        handleAddProduct(byBarcode);
-        clearScan();
-        return;
-      }
-    }
-
-    // 3. Flow B: If search in grid yields exactly 1 result, Enter key adds it directly!
-    if (filteredProducts.length === 1) {
-      handleAddProduct(filteredProducts[0]);
-      return;
-    }
-
-    // 3b. A serial number from a serial label: adds that exact unit at its own price.
-    // The scanned text as typed: serial numbers match exactly, and `term` is lowercased.
-    const scanned = scanQuery.trim();
-    const unit = await resolveSerialScan(scanned, fetchSerialByNumber);
-    if (unit.kind === 'found') {
-      const { product, serial, sellingPriceCents } = unit.lookup;
-      if (alreadyPickedSerialsForProduct(product.key).includes(serial.serialNumber)) {
-        playErrorSound(soundEnabled);
-        notify.warning({
-          title: 'Already in this sale',
-          message: `${serial.serialNumber} is already on the bill.`,
-        });
-        clearScan();
-        return;
-      }
-      const tier = product.priceTiers.find(
-        (candidate) => candidate.sellingPriceCents === sellingPriceCents
-      );
-      if (tier) {
-        addProductToCart(product, tier, 1, serial.serialNumber);
-        clearScan();
-        return;
-      }
-    }
-    if (unit.kind === 'sold') {
-      playErrorSound(soundEnabled);
-      notify.error({
-        title: 'Already sold',
-        message: `${scanned} is not in stock any more.`,
-      });
-      clearScan();
-      return;
-    }
-
-    // 4. Otherwise scan failed - trigger error feedback (shake, red flash, sound, error helper text)
-    setShakeError(scanQuery.trim());
-    playErrorSound(soundEnabled);
+    const matched = await adder.submitScan(scanQuery, products, filteredProducts);
+    // Nothing matched: shake, red flash and the "not found" helper.
+    if (!matched) setShakeError(term);
   };
 
   // Grid arrow key navigation & selection, plus Arrow Up/Down quantity toggles when search is empty
@@ -696,7 +266,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     } else if (e.key === 'Enter' && e.target !== scanInputRef.current) {
       e.preventDefault();
       if (selectedIndex !== null && filteredProducts[selectedIndex]) {
-        handleAddProduct(filteredProducts[selectedIndex]);
+        adder.addProduct(filteredProducts[selectedIndex]);
       }
     }
   };
@@ -707,7 +277,6 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
     if (selectedIndex === null) return;
     rowVirtualizer.scrollToIndex(Math.floor(selectedIndex / columnsPerRow));
   }, [selectedIndex, columnsPerRow, rowVirtualizer]);
-
   return (
     <>
       <Stack gap="xs" style={{ height: '100%', overflow: 'hidden' }}>
@@ -811,6 +380,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
           <>
             {/* 2. Barcode & Product Search Bar (permanently focused) */}
             <Paper
+              className="billing-card"
               p="xs"
               withBorder
               style={{
@@ -880,41 +450,47 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                     />
                   </Box>
 
-                  {canQuickAdd && (
+                  {adder.canQuickAdd && (
                     <Tooltip
-                      label={`${canQuickAddItem ? t('Add a new item') : t('Add a new charge')}${isMobile ? '' : ' (Alt+N)'}`}
+                      label={`${adder.canQuickAddItem ? t('Add a new item') : t('Add a new charge')}${isMobile ? '' : ' (Alt+N)'}`}
                     >
                       <Button
                         type="button"
                         variant="default"
                         leftSection={<IconPlus size={18} />}
-                        aria-label={canQuickAddItem ? t('Add a new item') : t('Add a new charge')}
+                        aria-label={
+                          adder.canQuickAddItem ? t('Add a new item') : t('Add a new charge')
+                        }
                         data-log-id="billing.quick-add-open"
                         onMouseDown={(e) => {
                           // Prevent barcode scanner input blur on desktop
                           e.preventDefault();
                         }}
-                        onClick={() => openQuickAdd(scanQuery)}
+                        onClick={() => adder.openQuickAdd(scanQuery)}
                         style={{ flexShrink: 0, height: 44 }}
                       >
-                        {isMobile ? undefined : canQuickAddItem ? t('New item') : t('New charge')}
+                        {isMobile
+                          ? undefined
+                          : adder.canQuickAddItem
+                            ? t('New item')
+                            : t('New charge')}
                       </Button>
                     </Tooltip>
                   )}
 
-                  {canUseBundles && (
-                    <Tooltip label={t('Add a bundle')}>
+                  {adder.canUseBundles && (
+                    <Tooltip label={t('Bundles')}>
                       <Button
                         type="button"
                         variant="default"
                         leftSection={<IconPackages size={18} />}
-                        aria-label={t('Add a bundle')}
+                        aria-label={t('Bundles')}
                         data-log-id="billing.bundles-open"
                         onMouseDown={(e) => {
                           // Prevent barcode scanner input blur on desktop
                           e.preventDefault();
                         }}
-                        onClick={() => setBundlesOpen(true)}
+                        onClick={adder.openBundles}
                         style={{ flexShrink: 0, height: 44 }}
                       >
                         {isMobile ? undefined : t('Bundles')}
@@ -985,35 +561,18 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
               </form>
 
               {shakeError && (
-                <Group gap={4} mt={4} px="xs" align="center">
-                  <IconAlertTriangle size={14} color="var(--status-error)" />
-                  <Text size="xs" c="red" fw={600}>
-                    {t('No product found for "')}
-                    {shakeError}".
-                  </Text>
-                  <Anchor
-                    size="xs"
-                    c="blue"
-                    underline="always"
-                    onClick={() => {
-                      setSearch(shakeError);
-                      setShakeError(null);
-                    }}
-                  >
-                    {t('Search manually')}
-                  </Anchor>
-                  {canQuickAdd && (
-                    <Anchor
-                      size="xs"
-                      c="blue"
-                      underline="always"
-                      data-log-id="billing.quick-add-from-miss"
-                      onClick={() => openQuickAdd(shakeError)}
-                    >
-                      {canQuickAddItem ? t('Add as new item') : t('Add as a charge')}
-                    </Anchor>
-                  )}
-                </Group>
+                <ScanMissNotice
+                  term={shakeError}
+                  quickAdd={
+                    adder.canQuickAdd
+                      ? { asItem: adder.canQuickAddItem, open: adder.openQuickAdd }
+                      : null
+                  }
+                  onSearch={() => {
+                    setSearch(shakeError);
+                    setShakeError(null);
+                  }}
+                />
               )}
             </Paper>
 
@@ -1185,7 +744,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           isAtOrBelowAlert(remainingStock, p.minStockThreshold);
                         const isSelected = selectedIndex !== null && index === selectedIndex;
                         const priceRange = sellingPriceRange(p);
-                        // Same test handleAddProduct uses to open the price picker.
+                        // Same test the adder uses to open the price picker.
                         const priceCount = availableTiers(
                           p.priceTiers,
                           reservedQuantityByProductPrice.get(p.id) ?? new Map()
@@ -1293,7 +852,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                 ? '0 0 0 2px var(--mantine-color-blue-4)'
                                 : undefined,
                             }}
-                            onClick={() => handleAddProduct(p)}
+                            onClick={() => adder.addProduct(p)}
                           >
                             <Stack justify="space-between" h="100%" gap={4}>
                               {/* Top Row: Category Badge with Icon. It gets the whole line (SKU sits under the
@@ -1415,296 +974,10 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
           </>
         )}
 
-        {mode === 'jobs' && (
-          <>
-            {/* 2. Jobs Search Bar — filters by ticket #, customer name, or device. Mirrors the
-          Goods & Inventory ordering: mode toggle, then search, then filter chips, then list. */}
-            <Paper p="xs" withBorder>
-              <SearchHistoryInput
-                namespace="service_jobs"
-                ref={jobSearchInputRef}
-                trigger="button"
-                showHistoryButton
-                placeholder={t('Search ticket #, customer name, phone, device…')}
-                leftSection={<IconSearch size={18} color="var(--text-secondary)" />}
-                rightSection={
-                  jobSearch ? (
-                    <ActionIcon
-                      variant="subtle"
-                      size={isMobile ? 'lg' : 'sm'}
-                      color="gray"
-                      aria-label={t('Clear job search')}
-                      onClick={() => {
-                        setJobSearch('');
-                        jobSearchInputRef.current?.focus();
-                      }}
-                    >
-                      <IconX size={14} />
-                    </ActionIcon>
-                  ) : undefined
-                }
-                value={jobSearch}
-                onValueChange={setJobSearch}
-                size="md"
-                styles={{
-                  input: {
-                    height: 44,
-                    fontSize: isMobile ? 16 : 15,
-                    fontWeight: 600,
-                    border: 'none',
-                    paddingRight: jobSearch ? 36 : undefined,
-                    textOverflow: 'ellipsis',
-                  },
-                }}
-              />
-            </Paper>
-
-            {/* 3. Jobs Type Sub-filter (All jobs / Repairs / Print jobs) — same filter-pill
-          style as the Goods & Inventory category chips above, so both catalog modes read
-          as one visual family. */}
-            <Group gap={6} wrap="nowrap" grow>
-              <Button
-                size="xs"
-                variant={jobFilterType === 'all' ? 'filled' : 'light'}
-                color="blue"
-                leftSection={<IconLayoutGrid size={15} />}
-                onClick={() => setJobFilterType('all')}
-                radius="var(--mantine-radius-default)"
-                style={{ height: isMobile ? 44 : undefined }}
-              >
-                {t('All Jobs (')}
-                {activeJobsCount})
-              </Button>
-              <Button
-                size="xs"
-                variant={jobFilterType === 'repair' ? 'filled' : 'light'}
-                color="orange"
-                leftSection={<IconTools size={15} />}
-                onClick={() => setJobFilterType('repair')}
-                radius="var(--mantine-radius-default)"
-                style={{ height: isMobile ? 44 : undefined }}
-              >
-                {t('Repairs (')}
-                {repairJobsCount})
-              </Button>
-              <Button
-                size="xs"
-                variant={jobFilterType === 'print' ? 'filled' : 'light'}
-                color="teal"
-                leftSection={<IconPrinter size={15} />}
-                onClick={() => setJobFilterType('print')}
-                radius="var(--mantine-radius-default)"
-                style={{ height: isMobile ? 44 : undefined }}
-              >
-                {t('Print Jobs (')}
-                {printJobsCount})
-              </Button>
-            </Group>
-
-            {/* 4. Jobs List */}
-            <ScrollArea style={{ flex: 1 }} offsetScrollbars styles={{ viewport: { padding: 0 } }}>
-              <Stack gap="xs" pt={4} pb={4} px={2}>
-                {isLoadingJobs ? (
-                  Array.from({ length: 4 }, (_, i) => (
-                    <Paper
-                      key={`job-skel-${i}`}
-                      p="md"
-                      radius="var(--mantine-radius-default)"
-                      withBorder
-                    >
-                      <Group justify="space-between" align="center">
-                        <Group gap="md">
-                          <Skeleton height={36} width={36} />
-                          <div>
-                            <Skeleton height={16} width={140} mb={4} />
-                            <Skeleton height={12} width={90} />
-                          </div>
-                        </Group>
-                        <Skeleton height={20} width={60} />
-                      </Group>
-                    </Paper>
-                  ))
-                ) : filteredJobs.length === 0 ? (
-                  <Paper
-                    p="xl"
-                    withBorder
-                    radius="var(--mantine-radius-default)"
-                    bg="var(--mantine-color-body)"
-                  >
-                    <Center>
-                      <Stack gap="xs" align="center">
-                        <IconTool size={32} style={{ opacity: 0.3 }} />
-                        <Text c="dimmed" size="sm" ta="center">
-                          {typeFilteredJobs.length === 0
-                            ? t(
-                                'No jobs are ready to bill. A job shows here once it is marked ready for pickup.'
-                              )
-                            : t('No ready jobs match your search.')}
-                        </Text>
-                      </Stack>
-                    </Center>
-                  </Paper>
-                ) : (
-                  filteredJobs.map((job) => {
-                    const iconInfo = getCategoryIconInfo({ sourceType: job.type });
-                    const JobIcon = iconInfo.Icon;
-                    const isRepair = job.type === 'repair';
-                    const jobColor = isRepair ? 'orange' : 'teal';
-
-                    const metaText = [job.description, job.customerName, job.customerPhone]
-                      .filter(Boolean)
-                      .join(' · ');
-
-                    return (
-                      <Paper
-                        key={`${job.type}-${job.id}`}
-                        p="md"
-                        radius="var(--mantine-radius-default)"
-                        className="picker-card"
-                        style={{ backgroundColor: 'var(--bg-card)' }}
-                        onClick={() => handleBillJob(job)}
-                      >
-                        <Group
-                          justify="space-between"
-                          align="center"
-                          wrap={isMobile ? 'wrap' : 'nowrap'}
-                          gap="md"
-                        >
-                          {/* Left Icon & Info */}
-                          <Group
-                            gap="md"
-                            wrap="nowrap"
-                            style={{ minWidth: 0, flex: 1 }}
-                            align="flex-start"
-                          >
-                            <ThemeIcon
-                              color={jobColor}
-                              variant="light"
-                              size="xl"
-                              radius="var(--mantine-radius-default)"
-                              style={{ flexShrink: 0, marginTop: 2 }}
-                            >
-                              <JobIcon size={22} />
-                            </ThemeIcon>
-
-                            <div style={{ minWidth: 0 }}>
-                              <Group gap={6} align="center" wrap="wrap">
-                                <Badge
-                                  size="xs"
-                                  variant="filled"
-                                  color="blue"
-                                  radius="var(--mantine-radius-default)"
-                                >
-                                  <SearchHighlight text={job.ticketNumber} terms={jobSearchTerms} />
-                                </Badge>
-                              </Group>
-
-                              <Text size="sm" fw={700} lineClamp={1} mt={4}>
-                                <SearchHighlight text={job.title} terms={jobSearchTerms} />
-                              </Text>
-
-                              {metaText && (
-                                <Text size="xs" c="dimmed" lineClamp={1} mt={2}>
-                                  <SearchHighlight text={metaText} terms={jobSearchTerms} />
-                                </Text>
-                              )}
-
-                              {job.assignedEmployeeName && (
-                                <Text size="xs" c="dimmed" mt={2}>
-                                  {t('Tech:')} {job.assignedEmployeeName}
-                                </Text>
-                              )}
-                            </div>
-                          </Group>
-
-                          {/* Right: Cost & Bill Action */}
-                          <Group gap="md" wrap="nowrap" style={{ flexShrink: 0 }} align="center">
-                            <Box style={{ textAlign: isMobile ? 'left' : 'right' }}>
-                              <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
-                                {t('Estimated Total')}
-                              </Text>
-                              <Text size="sm" fw={800} c="blue" style={{ fontFamily: 'monospace' }}>
-                                {formatMoney(job.costCents)}
-                              </Text>
-                            </Box>
-
-                            <Button
-                              size="xs"
-                              variant="light"
-                              color="blue"
-                              leftSection={<IconPlus size={14} />}
-                              radius="var(--mantine-radius-default)"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleBillJob(job);
-                              }}
-                            >
-                              {t('Bill ticket')}
-                            </Button>
-                          </Group>
-                        </Group>
-                      </Paper>
-                    );
-                  })
-                )}
-              </Stack>
-            </ScrollArea>
-          </>
-        )}
+        {mode === 'jobs' && <BillableJobList autoFocusSearch={!isMobile} />}
       </Stack>
 
-      <SerialNumberPickerModal
-        opened={serialPickerProduct !== null}
-        onClose={() => setSerialPickerProduct(null)}
-        productName={serialPickerProduct?.name ?? ''}
-        productKey={serialPickerProduct?.key ?? ''}
-        warranty={serialPickerProduct === null ? null : serialPickerProduct.warranty}
-        excludeSerialNumbers={
-          serialPickerProduct ? alreadyPickedSerialsForProduct(serialPickerProduct.key) : []
-        }
-        onSelect={(serialNumber, sellingPriceCents) => {
-          if (!serialPickerProduct) return;
-          const tier = serialPickerProduct.priceTiers.find(
-            (candidate) => candidate.sellingPriceCents === sellingPriceCents
-          );
-          if (tier) addProductToCart(serialPickerProduct, tier, 1, serialNumber);
-        }}
-      />
-
-      {quickAddSeed !== null && (
-        <Suspense fallback={null}>
-          <QuickAddItemModal
-            opened
-            onClose={closeQuickAdd}
-            seed={quickAddSeed}
-            onCreated={handleQuickAdded}
-            onChargeAdded={handleChargeAdded}
-          />
-        </Suspense>
-      )}
-
-      {canUseBundles && bundlesOpen && (
-        <Suspense fallback={null}>
-          <BundlePickerModal
-            opened
-            onClose={() => {
-              setBundlesOpen(false);
-              if (keepScanInputFocused) setTimeout(() => scanInputRef.current?.focus(), 50);
-            }}
-          />
-        </Suspense>
-      )}
-
-      {pricePickerProduct !== null && (
-        <PriceTierPickerModal
-          key={pricePickerProduct.id}
-          opened
-          onClose={() => setPricePickerProduct(null)}
-          product={pricePickerProduct}
-          reservedByPrice={reservedQuantityByProductPrice.get(pricePickerProduct.id) ?? new Map()}
-          onSelect={(tier, quantity) => addProductToCart(pricePickerProduct, tier, quantity)}
-        />
-      )}
+      {adder.modals}
     </>
   );
 });

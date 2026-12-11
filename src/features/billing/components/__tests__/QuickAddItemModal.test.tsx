@@ -152,7 +152,9 @@ describe('QuickAddItemModal', () => {
     expect(draft.costPrice).toBe(250);
     expect(draft.sellingPrice).toBe(400);
     expect(onCreated).toHaveBeenCalledWith(product);
-    expect(onClose).toHaveBeenCalled();
+    await act(async () => {
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
   });
 
   it('shows what to fix and saves nothing while the form is incomplete', async () => {
@@ -245,7 +247,9 @@ describe('QuickAddItemModal', () => {
         quantity: 2,
       });
       expect(save).not.toHaveBeenCalled();
-      expect(onClose).toHaveBeenCalled();
+      await act(async () => {
+        await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+      });
     });
 
     it('says what is missing and adds nothing', async () => {

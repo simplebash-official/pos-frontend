@@ -1,5 +1,8 @@
 import { Grid, Paper, Skeleton, Stack } from '@mantine/core';
 import { useLayoutTier } from '@/shared/hooks/useResponsive';
+import { useAppSelector } from '@/store/hooks';
+import { selectAuthUser } from '@/store/slices/authSlice';
+import { layoutForTier } from '@/features/billing/lib/billingLayout';
 
 const FILL: React.CSSProperties = { height: '100%', minHeight: 0 };
 
@@ -16,12 +19,40 @@ const RegionPlaceholder = () => (
 );
 
 /**
- * Mirrors `BillingRegions`' tier-based column spans with placeholder content, so the
- * `Suspense` fallback for the billing route doesn't jump from a generic list-shaped
- * skeleton to the real 3-column grid once the lazy chunk resolves.
+ * Mirrors the billing layout (Counter, the chooser, or `BillingRegions`' tier-based column
+ * spans) with placeholder content, so the `Suspense` fallback for the billing route doesn't jump
+ * from a generic list-shaped skeleton to the real layout once the lazy chunk resolves.
  */
 export const BillingPageSkeleton = () => {
   const tier = useLayoutTier();
+  const layout = layoutForTier(tier, useAppSelector(selectAuthUser)?.preferences?.billingLayout);
+
+  if (layout === 'choose') {
+    return <Paper h="100%" withBorder />;
+  }
+
+  if (layout === 'counter') {
+    return (
+      <Grid h="100%" styles={{ inner: { height: '100%' } }}>
+        <Grid.Col span={9} style={FILL}>
+          <Stack gap="xs" h="100%">
+            <Skeleton height={62} />
+            <Skeleton height={56} />
+            <Paper p="md" withBorder style={{ flex: 1 }}>
+              <Stack gap="sm">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <Skeleton key={i} height={36} />
+                ))}
+              </Stack>
+            </Paper>
+          </Stack>
+        </Grid.Col>
+        <Grid.Col span={3} style={FILL}>
+          <RegionPlaceholder />
+        </Grid.Col>
+      </Grid>
+    );
+  }
 
   if (tier === 'desktop') {
     return (

@@ -15,6 +15,7 @@ import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { CatalogPanel } from '../CatalogPanel';
+import { BillableJobList } from '../BillableJobList';
 
 installDrawerTestEnv();
 
@@ -147,5 +148,34 @@ describe('the till’s job list', () => {
 
     expect(text()).toContain(NO_JOBS_READY);
     expect(billButtons()).toHaveLength(0);
+  });
+
+  it('marks its search for a window to focus only when asked', async () => {
+    vi.mocked(repairsApi.fetchRepairs).mockResolvedValue([] as never);
+    vi.mocked(printJobsApi.fetchPrintJobs).mockResolvedValue([] as never);
+    const search = () =>
+      container.querySelector<HTMLInputElement>('input[placeholder^="Search ticket #"]')!;
+    const renderList = async (autoFocusSearch: boolean) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      await act(async () => {
+        root.render(
+          <Provider store={store}>
+            <QueryClientProvider client={client}>
+              <MantineProvider>
+                <LayoutTierProvider>
+                  <BillableJobList autoFocusSearch={autoFocusSearch} />
+                </LayoutTierProvider>
+              </MantineProvider>
+            </QueryClientProvider>
+          </Provider>
+        );
+      });
+      await settle();
+    };
+
+    await renderList(true);
+    expect(search().hasAttribute('data-autofocus')).toBe(true);
+    await renderList(false);
+    expect(search().hasAttribute('data-autofocus')).toBe(false);
   });
 });
