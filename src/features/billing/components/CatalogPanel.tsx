@@ -391,8 +391,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
               }}
             >
               <form onSubmit={(e) => void handleScanSubmit(e)}>
-                <Group gap={8} wrap="nowrap" align="center">
-                  <Box style={{ flex: 1, minWidth: 0 }}>
+                <Group gap={8} justify="flex-end" align="center">
+                  <Box style={{ flex: '1 1 200px', minWidth: 0 }}>
                     <SearchHistoryInput
                       data-barcode-scanner="true"
                       namespace="billing"
@@ -410,7 +410,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           <ActionIcon
                             variant="subtle"
                             color="gray"
-                            size="sm"
+                            size={isMobile ? 44 : 'sm'}
                             aria-label={t('Clear scan search')}
                             onClick={() => {
                               setScanQuery('');

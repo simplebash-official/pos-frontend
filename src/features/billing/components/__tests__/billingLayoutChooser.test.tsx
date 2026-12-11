@@ -95,7 +95,6 @@ describe('choosing the billing layout', () => {
     store.dispatch(setUserPreferences({ billingLayout: 'counter' }));
     await render(<BillingScreenSection />);
     expect(card('Counter').getAttribute('aria-checked')).toBe('true');
-    expect(container.textContent).toContain('On a tablet or phone, billing always uses Classic.');
     await act(async () => card('Classic').click());
     await settle();
     expect(card('Classic').getAttribute('aria-checked')).toBe('true');

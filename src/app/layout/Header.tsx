@@ -99,6 +99,7 @@ export const Header = ({
           />
           <Title
             order={5}
+            className="billing-header-title"
             style={{
               cursor: 'pointer',
               letterSpacing: '-0.3px',

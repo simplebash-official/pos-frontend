@@ -141,13 +141,15 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
       {/* 3. Jobs Type Sub-filter (All jobs / Repairs / Print jobs) — same filter-pill
       style as the Goods & Inventory category chips above, so both catalog modes read
       as one visual family. */}
-      <Group gap={6} wrap="nowrap" grow>
+      <Group gap={6} grow>
         <Button
           size="xs"
           variant={jobFilterType === 'all' ? 'filled' : 'light'}
           color="blue"
           leftSection={<IconLayoutGrid size={15} />}
           onClick={() => setJobFilterType('all')}
+          className="billing-wrap-btn"
+          styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
           style={{ height: isMobile ? 44 : undefined }}
         >
@@ -160,6 +162,8 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           color="orange"
           leftSection={<IconTools size={15} />}
           onClick={() => setJobFilterType('repair')}
+          className="billing-wrap-btn"
+          styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
           style={{ height: isMobile ? 44 : undefined }}
         >
@@ -172,6 +176,8 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           color="teal"
           leftSection={<IconPrinter size={15} />}
           onClick={() => setJobFilterType('print')}
+          className="billing-wrap-btn"
+          styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
           style={{ height: isMobile ? 44 : undefined }}
         >
@@ -238,17 +244,12 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
                   style={{ backgroundColor: 'var(--bg-card)' }}
                   onClick={() => handleBillJob(job)}
                 >
-                  <Group
-                    justify="space-between"
-                    align="center"
-                    wrap={isMobile ? 'wrap' : 'nowrap'}
-                    gap="md"
-                  >
+                  <Group justify="space-between" align="center" gap="md">
                     {/* Left Icon & Info */}
                     <Group
                       gap="md"
                       wrap="nowrap"
-                      style={{ minWidth: 0, flex: 1 }}
+                      style={{ minWidth: 0, flex: '1 1 200px' }}
                       align="flex-start"
                     >
                       <ThemeIcon
@@ -292,8 +293,8 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
                     </Group>
 
                     {/* Right: Cost & Bill Action */}
-                    <Group gap="md" wrap="nowrap" style={{ flexShrink: 0 }} align="center">
-                      <Box style={{ textAlign: isMobile ? 'left' : 'right' }}>
+                    <Group gap="md" wrap="nowrap" ml="auto" align="center">
+                      <Box style={{ textAlign: 'right' }}>
                         <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
                           {t('Estimated Total')}
                         </Text>

@@ -8,6 +8,7 @@ import {
   IconPlus,
   IconSearch,
   IconStack2,
+  IconTools,
 } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
@@ -15,6 +16,7 @@ import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import { formatMoney } from '@/shared/lib/money';
 import { HIGHLIGHT_SPRING, useMotionPresets } from '@/shared/motion';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { useCategoryIcons, useCategoryLookup } from '@/features/inventory/hooks/useCategories';
 import { isAtOrBelowAlert } from '@/features/inventory/lib/stockStatus';
@@ -33,13 +35,16 @@ const optionId = (index: number) => `counter-scan-option-${index}`;
 export interface CounterScanBarProps {
   /** ↑ / ↓ on an empty box change the newest line's quantity by one. */
   onNudgeNewestQty: (delta: 1 | -1) => void;
+  onOpenJobs: () => void;
 }
 
 /**
  * The Counter layout's scan box: a scanner's Enter goes straight to exact matching (ticket, SKU,
  * barcode, serial), and typing shows a short list of matches to pick with ↑ / ↓ and Enter.
  */
-export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
+export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarProps) {
+  // A phone has no keyboard to hint at.
+  const isMobile = useIsMobile();
   const [query, setQuery] = useState('');
   // Nothing is highlighted until ↓ is pressed, so a scanner's Enter never adds a fuzzy match.
   const [highlight, setHighlight] = useState<number | null>(null);
@@ -110,7 +115,7 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
   const open = focused && hasQuery && miss === null;
 
   return (
-    <Box style={{ position: 'relative', flexShrink: 0 }}>
+    <Box className="counter-scan" style={{ position: 'relative', flexShrink: 0 }}>
       <Paper
         className="billing-card"
         p={6}
@@ -123,7 +128,7 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
         }}
       >
         <form onSubmit={(e) => void handleSubmit(e)}>
-          <Group gap={8} wrap="nowrap" align="center">
+          <Group gap={8} justify="flex-end" align="center">
             <TextInput
               data-barcode-scanner="true"
               role="combobox"
@@ -133,7 +138,11 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
               aria-autocomplete="list"
               aria-activedescendant={open && highlight !== null ? optionId(highlight) : undefined}
               autoComplete="off"
-              placeholder={`${t('Scan a barcode, or type a name, SKU or ticket number')} (F1)`}
+              placeholder={
+                isMobile
+                  ? t('Scan or search for an item')
+                  : `${t('Scan a barcode, or type a name, SKU or ticket number')} (F1)`
+              }
               value={query}
               onChange={(e) => {
                 setQuery(e.currentTarget.value);
@@ -149,7 +158,7 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                 </ThemeIcon>
               }
               leftSectionWidth={48}
-              style={{ flex: 1, minWidth: 0 }}
+              style={{ flex: '1 1 200px', minWidth: 0 }}
               styles={{
                 input: {
                   height: 48,
@@ -161,32 +170,46 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                 },
               }}
             />
-            {adder.canQuickAdd && (
+            <Group gap={8} wrap="nowrap" className="counter-scan-actions">
+              {adder.canQuickAdd && (
+                <Button
+                  type="button"
+                  variant="default"
+                  leftSection={<IconPlus size={18} />}
+                  data-log-id="billing.quick-add-open"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => adder.openQuickAdd(query)}
+                  style={{ flexShrink: 0, height: 44 }}
+                >
+                  {adder.canQuickAddItem ? t('New item') : t('New charge')}
+                  {!isMobile && <span className="counter-kbd">&nbsp;(Alt+N)</span>}
+                </Button>
+              )}
+              {adder.canUseBundles && (
+                <Button
+                  type="button"
+                  variant="default"
+                  leftSection={<IconPackages size={18} />}
+                  data-log-id="billing.bundles-open"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={adder.openBundles}
+                  style={{ flexShrink: 0, height: 44 }}
+                >
+                  {t('Bundles')}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="default"
-                leftSection={<IconPlus size={18} />}
-                data-log-id="billing.quick-add-open"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => adder.openQuickAdd(query)}
+                leftSection={<IconTools size={18} />}
+                data-log-id="billing.jobs-open"
+                onClick={onOpenJobs}
                 style={{ flexShrink: 0, height: 44 }}
               >
-                {`${adder.canQuickAddItem ? t('New item') : t('New charge')} (Alt+N)`}
+                {t('Jobs')}
+                {!isMobile && <span className="counter-kbd">&nbsp;(F4)</span>}
               </Button>
-            )}
-            {adder.canUseBundles && (
-              <Button
-                type="button"
-                variant="default"
-                leftSection={<IconPackages size={18} />}
-                data-log-id="billing.bundles-open"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={adder.openBundles}
-                style={{ flexShrink: 0, height: 44 }}
-              >
-                {t('Bundles')}
-              </Button>
-            )}
+            </Group>
           </Group>
         </form>
         {miss !== null && (
@@ -247,12 +270,9 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                         onMouseDown={(e) => e.preventDefault()}
                         onMouseEnter={() => setHighlight(index)}
                         onClick={() => addSuggestion(product)}
+                        className="counter-suggestion"
                         style={{
                           position: 'relative',
-                          display: 'grid',
-                          gridTemplateColumns: '36px minmax(0, 1fr) auto 128px',
-                          alignItems: 'center',
-                          gap: 12,
                           padding: '8px 10px',
                           cursor: 'pointer',
                           borderRadius: 'var(--mantine-radius-default)',
@@ -281,11 +301,11 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                           variant="light"
                           color={outOfStock ? 'gray' : color}
                           size={36}
-                          style={{ zIndex: 1 }}
+                          style={{ gridArea: 'icon', zIndex: 1 }}
                         >
                           <Icon size={18} />
                         </ThemeIcon>
-                        <Box style={{ minWidth: 0, zIndex: 1 }}>
+                        <Box style={{ gridArea: 'name', minWidth: 0, zIndex: 1 }}>
                           <Text size="sm" fw={700} truncate>
                             <SearchHighlight text={product.name} terms={terms} />
                           </Text>
@@ -293,7 +313,7 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                             <SearchHighlight text={product.sku} terms={terms} />
                           </Text>
                         </Box>
-                        <Group gap={4} wrap="nowrap" style={{ zIndex: 1 }}>
+                        <Group gap={4} wrap="nowrap" style={{ gridArea: 'badges', zIndex: 1 }}>
                           {product.isSerialized && (
                             <Badge
                               size="xs"
@@ -349,7 +369,7 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                           ff="monospace"
                           ta="right"
                           c={outOfStock ? 'dimmed' : 'blue.7'}
-                          style={{ zIndex: 1 }}
+                          style={{ gridArea: 'price', zIndex: 1 }}
                         >
                           {prices === null
                             ? t('No price yet')
@@ -362,23 +382,25 @@ export function CounterScanBar({ onNudgeNewestQty }: CounterScanBarProps) {
                   })
                 )}
               </Box>
-              <Group
-                gap="md"
-                px="sm"
-                pt={6}
-                mt={4}
-                style={{ borderTop: '1px solid var(--border)' }}
-              >
-                <Text size="xs" c="dimmed">
-                  <Kbd size="xs">↑</Kbd> <Kbd size="xs">↓</Kbd> {t('to choose')}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  <Kbd size="xs">Enter</Kbd> {t('to add')}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  <Kbd size="xs">Esc</Kbd> {t('to clear')}
-                </Text>
-              </Group>
+              {!isMobile && (
+                <Group
+                  gap="md"
+                  px="sm"
+                  pt={6}
+                  mt={4}
+                  style={{ borderTop: '1px solid var(--border)' }}
+                >
+                  <Text size="xs" c="dimmed">
+                    <Kbd size="xs">↑</Kbd> <Kbd size="xs">↓</Kbd> {t('to choose')}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    <Kbd size="xs">Enter</Kbd> {t('to add')}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    <Kbd size="xs">Esc</Kbd> {t('to clear')}
+                  </Text>
+                </Group>
+              )}
             </Paper>
           </motion.div>
         )}

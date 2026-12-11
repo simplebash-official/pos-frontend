@@ -1,5 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { Modal, Text } from '@mantine/core';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { BillableJobList } from '../BillableJobList';
 
 export interface CounterJobsModalProps {
@@ -7,8 +8,9 @@ export interface CounterJobsModalProps {
   onClose: () => void;
 }
 
-/** F4 on the Counter layout: the repair and print jobs ready to bill. Stays open to add several. */
+/** The Counter layout's Jobs button (F4): the repair and print jobs ready to bill. Stays open to add several. */
 export function CounterJobsModal({ opened, onClose }: CounterJobsModalProps) {
+  const isMobile = useIsMobile();
   return (
     <Modal
       opened={opened}
@@ -20,9 +22,16 @@ export function CounterJobsModal({ opened, onClose }: CounterJobsModalProps) {
       }
       size="xl"
       centered
-      styles={{ body: { height: 'min(640px, 70dvh)', display: 'flex', flexDirection: 'column' } }}
+      fullScreen={isMobile}
+      styles={{
+        body: {
+          height: isMobile ? 'calc(100dvh - 60px)' : 'min(640px, 70dvh)',
+          display: 'flex',
+          flexDirection: 'column',
+        },
+      }}
     >
-      <BillableJobList autoFocusSearch />
+      <BillableJobList autoFocusSearch={!isMobile} />
     </Modal>
   );
 }

@@ -8,6 +8,7 @@ import { AnimatedNumber, MOVE_SPRING, useMotionPresets } from '@/shared/motion';
 import { LineWarrantyBadge } from '@/features/warranties/components/LineWarrantyControl';
 import type { CartItem } from '@/store/slices/cartSlice';
 import type { CalcDiscount } from '@/shared/types/discount';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useCartItems } from '../../hooks/useCart';
 import { useCheckout } from '../../hooks/useCheckout';
 import { useBillTo } from '../../hooks/useBillTo';
@@ -23,10 +24,13 @@ import {
 } from '../cartLineParts';
 import { ScanScene } from './ScanScene';
 
-/** One template for the header and every row, so the columns always line up. */
-// Money columns fit Rs. 999,999.00 on one line.
-const COLUMNS = '28px minmax(0, 1fr) 104px 120px 116px 128px 76px';
-const RAIL: React.CSSProperties = { width: 36, height: 36 };
+const RAIL: React.CSSProperties = {
+  width: 36,
+  height: 36,
+  minWidth: 36,
+  flexShrink: 0,
+  borderRadius: 'var(--mantine-radius-default)',
+};
 
 interface RowProps {
   item: CartItem;
@@ -53,28 +57,32 @@ const CounterRow = memo(function CounterRow({
   onUpdateLineDiscount,
   onRemove,
 }: RowProps) {
+  const isMobile = useIsMobile();
   const short = isStockShort(item);
   const hasDiscount = item.discount !== null;
   return (
     <Box
       role="row"
-      className={isNewest ? 'cart-line-flash' : undefined}
+      className={isNewest ? 'counter-row cart-line-flash' : 'counter-row'}
       style={{
         position: 'relative',
-        display: 'grid',
-        gridTemplateColumns: COLUMNS,
-        alignItems: 'center',
-        columnGap: 12,
         padding: '10px 12px',
         borderBottom: '1px solid var(--border)',
         background: short ? 'var(--status-error-bg)' : undefined,
       }}
     >
-      <Text role="cell" size="sm" c="dimmed" ff="monospace" ta="right">
+      <Text
+        role="cell"
+        className="counter-cell-index"
+        size="sm"
+        c="dimmed"
+        ff="monospace"
+        ta="right"
+      >
         {index + 1}
       </Text>
 
-      <Box role="cell" style={{ minWidth: 0 }}>
+      <Box role="cell" className="counter-cell-item">
         <Group gap={6} wrap="wrap" style={{ rowGap: 2 }}>
           <Text fw={600} size="sm" lineClamp={2} title={item.name} c={short ? 'red.7' : undefined}>
             {item.name}
@@ -122,15 +130,22 @@ const CounterRow = memo(function CounterRow({
         </Group>
       </Box>
 
-      <Box role="cell" style={{ display: 'flex', justifyContent: 'center' }}>
+      <Box role="cell" className="counter-cell-qty">
         <LineQuantity item={item} isNewest={isNewest} size="xs" onUpdateQty={onUpdateQty} />
       </Box>
 
-      <Text role="cell" size="sm" ff="monospace" ta="right" style={{ whiteSpace: 'nowrap' }}>
+      <Text
+        role="cell"
+        className="counter-cell-price"
+        size="sm"
+        ff="monospace"
+        ta="right"
+        style={{ whiteSpace: 'nowrap' }}
+      >
         {formatMoney(item.unitPriceCents)}
       </Text>
 
-      <Box role="cell" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <Box role="cell" className="counter-cell-discount">
         <LineDiscount
           item={item}
           lineGrossCents={answer === undefined ? null : answer.grossCents}
@@ -139,12 +154,15 @@ const CounterRow = memo(function CounterRow({
           {(open) => (
             <Button
               size="compact-xs"
+              style={{
+                minHeight: isMobile ? 44 : undefined,
+                fontFamily: hasDiscount ? 'monospace' : undefined,
+              }}
               variant={hasDiscount ? 'light' : 'subtle'}
               color={hasDiscount ? 'red' : 'gray'}
               leftSection={<IconTag size={12} />}
               onClick={open}
               aria-label={t('Line discount')}
-              style={{ fontFamily: hasDiscount ? 'monospace' : undefined }}
             >
               {hasDiscount && answer !== undefined
                 ? `-${formatMoney(answer.discountCents)}`
@@ -154,7 +172,7 @@ const CounterRow = memo(function CounterRow({
         </LineDiscount>
       </Box>
 
-      <Box role="cell" style={{ textAlign: 'right' }}>
+      <Box role="cell" className="counter-cell-total">
         {hasDiscount && answer !== undefined && (
           <Text size="xs" c="dimmed" td="line-through" ff="monospace">
             {formatMoney(answer.grossCents)}
@@ -165,7 +183,7 @@ const CounterRow = memo(function CounterRow({
         </Text>
       </Box>
 
-      <Group role="cell" gap={4} justify="flex-end" wrap="nowrap">
+      <Group role="cell" className="counter-cell-actions" gap={4} justify="flex-end" wrap="nowrap">
         <LineWarrantyButton item={item} style={RAIL} />
         <Tooltip label={t('Remove Line (Delete)')}>
           <ActionIcon
@@ -182,7 +200,7 @@ const CounterRow = memo(function CounterRow({
 
       {/* Under the whole row, so it keeps its width however narrow the item column gets. */}
       {isTicketLine(item) && (
-        <Box style={{ gridColumn: '2 / -1', marginTop: 6, maxWidth: 420 }}>
+        <Box className="counter-cell-handover">
           <LineHandover item={item} isCredit={isCredit} locked={locked} />
         </Box>
       )}
@@ -191,6 +209,7 @@ const CounterRow = memo(function CounterRow({
 });
 
 function EmptyBill() {
+  const isMobile = useIsMobile();
   return (
     <Box
       p="md"
@@ -212,7 +231,9 @@ function EmptyBill() {
         {t('Ready to scan')}
       </Text>
       <Text c="dimmed" fw={600} mt={4} style={{ fontSize: 'clamp(14px, 2.8cqh, 20px)' }}>
-        {t('Scan an item, or press F4 for jobs ready to bill.')}
+        {isMobile
+          ? t('Scan or search for an item, or tap Jobs.')
+          : t('Scan an item, or press F4 for jobs ready to bill.')}
       </Text>
     </Box>
   );
@@ -236,18 +257,18 @@ export function CounterCartTable() {
   };
 
   const header = [
-    { label: '#', align: 'right' as const },
-    { label: t('Item'), align: 'left' as const },
-    { label: t('Qty'), align: 'center' as const },
-    { label: t('Unit price'), align: 'right' as const },
-    { label: t('Discount'), align: 'right' as const },
-    { label: t('Line total'), align: 'right' as const },
-    { label: '', align: 'right' as const },
+    { area: 'index', label: '#', align: 'right' as const },
+    { area: 'item', label: t('Item'), align: 'left' as const },
+    { area: 'qty', label: t('Qty'), align: 'center' as const },
+    { area: 'price', label: t('Unit price'), align: 'right' as const },
+    { area: 'discount', label: t('Discount'), align: 'right' as const },
+    { area: 'total', label: t('Line total'), align: 'right' as const },
+    { area: 'actions', label: '', align: 'right' as const },
   ];
 
   return (
     <Paper
-      className="billing-card"
+      className="billing-card counter-bill"
       withBorder
       role="table"
       aria-label={t('Current Sale')}
@@ -265,10 +286,8 @@ export function CounterCartTable() {
     >
       <Box
         role="row"
+        className="counter-row counter-head"
         style={{
-          display: 'grid',
-          gridTemplateColumns: COLUMNS,
-          columnGap: 12,
           padding: '8px 12px',
           borderBottom: '1px solid var(--border-strong)',
           background: 'var(--billing-table-head)',
@@ -279,6 +298,7 @@ export function CounterCartTable() {
           <Text
             key={i}
             role="columnheader"
+            className={`counter-cell-${col.area}`}
             size="xs"
             fw={700}
             c="dimmed"
@@ -346,8 +366,11 @@ export function CounterCartTable() {
               {t('Bill discount')} -{formatMoney(checkout.orderDiscountCents)}
             </Text>
           )}
-          <Text size="lg" fw={800} ff="monospace">
-            {t('Subtotal')} <AnimatedNumber value={checkout.subtotalCents} format={formatMoney} />
+          <Text size="lg" fw={800} ff="monospace" ta="right">
+            {t('Subtotal')}{' '}
+            <span style={{ whiteSpace: 'nowrap' }}>
+              <AnimatedNumber value={checkout.subtotalCents} format={formatMoney} />
+            </span>
           </Text>
         </Group>
       )}

@@ -274,6 +274,62 @@ fieldset:disabled .app-press:active {
 .billing-root {
   height: calc(100vh - var(--billing-header-h));
   height: calc(100dvh - var(--billing-header-h));
+  /* Below this the regions have no room left (a phone held sideways), so the page scrolls. */
+  min-height: 560px;
+}
+
+/* The payment panel is as narrow as 280px: its figures and buttons follow its own width. */
+.billing-pay {
+  container-type: inline-size;
+}
+
+.billing-pay-total {
+  font-size: clamp(18px, 7.4cqi, 34px);
+  white-space: nowrap;
+}
+
+.billing-wrap-btn.mantine-Button-root {
+  height: auto;
+  min-height: var(--wrap-btn-h);
+  padding-block: 4px;
+}
+
+.billing-wrap-btn .mantine-Button-label {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.billing-quick-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+
+/* A narrow cart gives the item name the room the category icon would take. */
+.billing-line {
+  container-type: inline-size;
+}
+
+@container (max-width: 359px) {
+  .billing-line-icon {
+    display: none;
+  }
+}
+
+/* Short screens keep the cash fields in view by dropping the explanatory lines. */
+@media (max-height: 700px) {
+  .billing-breakdown,
+  .billing-pay-hint {
+    display: none;
+  }
+}
+
+/* The shop name is dropped where the header has no room for more than a letter or two of it. */
+@media (max-width: 479px), (min-width: 768px) and (max-width: 991px) {
+  .billing-header-title {
+    display: none;
+  }
 }
 
 /* Top-level cards on the billing screen; the shadow is `none` in dark mode. */
@@ -2702,4 +2758,169 @@ body.app-restarting {
   padding: 0 !important;
   background-color: var(--bg-sidebar) !important;
   overflow: hidden !important;
+}
+
+/* Counter layout from the tablet tier up: bill beside payment, payment never under 280px. */
+.billing-counter {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+  height: 100%;
+}
+
+/* The Counter bill follows the table's own width: seven columns, or each line stacked. */
+.counter-bill {
+  container-type: inline-size;
+}
+
+/* One template for the header and every row, so the columns always line up. Money columns fit
+   Rs. 999,999.00 on one line. */
+.counter-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 104px 120px 116px 128px 76px;
+  grid-template-areas:
+    'index item qty price discount total actions'
+    '. handover handover handover handover handover handover';
+  align-items: center;
+  column-gap: 12px;
+}
+
+.counter-cell-index {
+  grid-area: index;
+}
+.counter-cell-item {
+  grid-area: item;
+  min-width: 0;
+}
+.counter-cell-qty {
+  grid-area: qty;
+  display: flex;
+  justify-content: center;
+}
+.counter-cell-price {
+  grid-area: price;
+}
+.counter-cell-discount {
+  grid-area: discount;
+  display: flex;
+  justify-content: flex-end;
+}
+.counter-cell-total {
+  grid-area: total;
+  text-align: right;
+}
+.counter-cell-actions {
+  grid-area: actions;
+}
+.counter-cell-handover {
+  grid-area: handover;
+  margin-top: 6px;
+  max-width: 420px;
+}
+
+/* The rows measure the scroll area they sit in, 790px wide on a 1200px screen. */
+@container (max-width: 759px) {
+  .counter-head {
+    display: none;
+  }
+
+  .counter-row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'index item actions'
+      '. qty price'
+      '. discount total'
+      '. handover handover';
+    row-gap: 6px;
+    column-gap: 8px;
+  }
+
+  .counter-cell-qty,
+  .counter-cell-discount {
+    justify-content: flex-start;
+  }
+
+  /* Stacked, a unit price and a line total look alike without it. */
+  .counter-cell-price::before {
+    content: '@ ';
+  }
+}
+
+@container (min-width: 520px) and (max-width: 759px) {
+  .counter-row {
+    grid-template-columns: 20px auto auto 1fr auto 76px;
+    grid-template-areas:
+      'index item item item item actions'
+      '. qty price discount total total'
+      '. handover handover handover handover handover';
+    column-gap: 16px;
+  }
+
+  .counter-head {
+    display: none;
+  }
+}
+
+.counter-scan {
+  container-type: inline-size;
+}
+
+@container (max-width: 719px) {
+  .counter-kbd {
+    display: none;
+  }
+}
+
+/* Three labelled buttons fit a 360px phone only without their icons. */
+@container (max-width: 359px) {
+  .counter-scan-actions .mantine-Button-section {
+    display: none;
+  }
+}
+
+@container (max-width: 559px) {
+  .counter-scan-actions {
+    flex: 1 1 100%;
+  }
+
+  .counter-scan-actions > * {
+    flex: 1 1 0;
+    padding-inline: 8px;
+    height: auto;
+    min-height: 44px;
+  }
+
+  .counter-scan-actions .mantine-Button-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+}
+
+/* The bill pane scrolls as a whole when the screen is too short to give the table this much. */
+.counter-bill-pane {
+  overflow-y: auto;
+}
+
+.counter-bill-pane > .counter-bill {
+  min-height: 300px;
+}
+
+.counter-suggestion {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 128px;
+  grid-template-areas: 'icon name badges price';
+  align-items: center;
+  gap: 12px;
+}
+
+@container (max-width: 559px) {
+  .counter-suggestion {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon name price'
+      'icon badges price';
+    row-gap: 2px;
+  }
 }

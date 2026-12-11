@@ -47,7 +47,7 @@ export function CartActions({ inline }: CartActionsProps) {
 
   return (
     <>
-      <Group gap={4} wrap={inline ? 'nowrap' : 'wrap'} style={{ flexShrink: inline ? 0 : 1 }}>
+      <Group gap={4} wrap="wrap">
         {canQuote && (
           <Button
             size="xs"

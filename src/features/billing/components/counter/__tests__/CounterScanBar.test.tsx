@@ -87,6 +87,7 @@ describe('the Counter scan bar', () => {
     configureStore({ reducer: { cart: cartReducer, auth: () => ({ user: null }) } });
   let store: ReturnType<typeof makeStore>;
   const nudge = vi.fn();
+  const openJobs = vi.fn();
 
   const settle = () =>
     act(async () => {
@@ -149,7 +150,7 @@ describe('the Counter scan bar', () => {
           <QueryClientProvider client={client}>
             <MantineProvider>
               <LayoutTierProvider>
-                <CounterScanBar onNudgeNewestQty={nudge} />
+                <CounterScanBar onNudgeNewestQty={nudge} onOpenJobs={openJobs} />
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>
@@ -161,6 +162,13 @@ describe('the Counter scan bar', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('opens the jobs window from its button, for screens without F4', async () => {
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[data-log-id="billing.jobs-open"]')!.click();
+    });
+    expect(openJobs).toHaveBeenCalledOnce();
   });
 
   it('is the scanner field and a combobox', () => {

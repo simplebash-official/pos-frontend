@@ -6,6 +6,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
+import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { CounterJobsModal } from '../CounterJobsModal';
 
 installDrawerTestEnv();
@@ -31,7 +32,9 @@ describe('the jobs window on the Counter layout', () => {
     await act(async () => {
       root.render(
         <MantineProvider>
-          <CounterJobsModal opened={opened} onClose={onClose} />
+          <LayoutTierProvider>
+            <CounterJobsModal opened={opened} onClose={onClose} />
+          </LayoutTierProvider>
         </MantineProvider>
       );
     });

@@ -291,7 +291,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
               withCalculator ? (
                 <Tooltip label="Calculator (Alt+C)" withArrow position="top">
                   <ActionIcon
-                    size={size === 'xs' ? 'xs' : 'sm'}
+                    size={isMobile ? 44 : size === 'xs' ? 'xs' : 'sm'}
                     variant="subtle"
                     color="gray"
                     onClick={handleOpenCalculator}

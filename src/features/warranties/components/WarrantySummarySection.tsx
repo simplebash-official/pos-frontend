@@ -51,8 +51,8 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
           e.currentTarget.style.backgroundColor = 'transparent';
         }}
       >
-        <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
-          <Group gap={8} wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+        <Group justify="space-between" align="center" gap="xs">
+          <Group gap={8} wrap="nowrap" style={{ minWidth: 0, flex: '1 1 150px' }}>
             <ThemeIcon size={22} radius="sm" variant="light" color="teal" style={{ flexShrink: 0 }}>
               <IconShieldCheck size={13} />
             </ThemeIcon>
@@ -60,18 +60,14 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
               size="xs"
               fw={700}
               tt="uppercase"
-              lineClamp={1}
-              style={{
-                fontSize: 11,
-                letterSpacing: '0.04em',
-                whiteSpace: 'nowrap',
-              }}
+              lineClamp={2}
+              style={{ fontSize: 11, letterSpacing: '0.04em' }}
             >
               {t('Warranty on this sale')}
             </Text>
           </Group>
 
-          <Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+          <Group gap={6} wrap="nowrap" ml="auto" style={{ flexShrink: 0 }}>
             <Badge
               size="xs"
               variant="light"

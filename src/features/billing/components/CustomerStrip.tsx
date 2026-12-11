@@ -37,10 +37,10 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
         borderColor: asking ? 'var(--status-warn)' : undefined,
       }}
     >
-      <Group gap={0} wrap="nowrap" align="center">
+      <Group gap={0} align="center">
         <Box
           p="xs"
-          style={{ flex: 1, minWidth: 0, cursor: walkIn ? 'pointer' : undefined }}
+          style={{ flex: '1 1 260px', minWidth: 0, cursor: walkIn ? 'pointer' : undefined }}
           onClick={walkIn ? onOpenCustomerPicker : undefined}
         >
           {billTo.status !== 'none' ? (
@@ -129,13 +129,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
           )}
         </Box>
         {hasActions && (
-          <Group
-            data-testid="bill-actions"
-            gap="xs"
-            wrap="nowrap"
-            pr="xs"
-            style={{ flexShrink: 0 }}
-          >
+          <Group data-testid="bill-actions" gap="xs" wrap="wrap" px="xs" pb={4} pt={4} ml="auto">
             {billActions}
           </Group>
         )}

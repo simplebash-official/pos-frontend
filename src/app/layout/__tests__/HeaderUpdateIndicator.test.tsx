@@ -10,6 +10,7 @@ import { HeaderUpdateIndicator } from '../HeaderUpdateIndicator';
 
 let mockUpdate: AppUpdate = { phase: 'idle' };
 let mockIsMobile = false;
+let mockCartCount = 0;
 const open = vi.fn();
 
 vi.mock('@/app/update/AppUpdateContext', () => ({
@@ -21,6 +22,10 @@ vi.mock('@/app/update/AppUpdateContext', () => ({
 
 vi.mock('@/shared/hooks/useResponsive', () => ({
   useIsMobile: () => mockIsMobile,
+}));
+
+vi.mock('@/store/hooks', () => ({
+  useAppSelector: () => mockCartCount,
 }));
 
 vi.mock('@/store', () => ({
@@ -49,6 +54,7 @@ describe('HeaderUpdateIndicator', () => {
   beforeEach(() => {
     mockUpdate = { phase: 'idle' };
     mockIsMobile = false;
+    mockCartCount = 0;
     open.mockReset();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -97,6 +103,17 @@ describe('HeaderUpdateIndicator', () => {
     expect(html()).toContain('Update ready');
     act(() => button('Update now')?.click());
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Update now visible but disabled while the bill has items', () => {
+    mockCartCount = 2;
+    mockUpdate = { phase: 'ready', version: '1.16.0', restart: vi.fn() };
+    render();
+    expect(html()).toContain('Update ready');
+    const update = button('Update now');
+    expect(update?.disabled).toBe(true);
+    act(() => update?.click());
+    expect(open).not.toHaveBeenCalled();
   });
 
   it('uses an icon-only control on a phone', () => {

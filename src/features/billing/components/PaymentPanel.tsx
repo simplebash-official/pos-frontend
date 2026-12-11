@@ -745,7 +745,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
     return (
       <Paper
-        className="billing-card"
+        className="billing-card billing-pay"
         radius="var(--mantine-radius-default)"
         style={{
           height: '100%',
@@ -866,7 +866,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     </Group>
                   </Group>
 
-                  <Group justify="space-between" align="center" wrap={isMobile ? 'wrap' : 'nowrap'}>
+                  <Group justify="space-between" align="center">
                     <AmountInput
                       size="sm"
                       mode={discountMode}
@@ -886,7 +886,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       fw={700}
                       c="red.7"
                       ta="right"
-                      style={{ fontFamily: 'monospace', flex: 3, minWidth: 0 }}
+                      style={{ fontFamily: 'monospace', flex: 3, whiteSpace: 'nowrap' }}
                     >
                       - {formatMoney(discountCents)}
                     </Text>
@@ -936,8 +936,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       ? 'var(--billing-total-credit)'
                       : 'var(--billing-total-ink)'
                 }
+                className="billing-pay-total"
                 style={{
-                  fontSize: 34,
                   fontFamily: 'monospace',
                   lineHeight: 1.1,
                   fontVariantNumeric: 'tabular-nums',
@@ -1354,8 +1354,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           color="blue"
                           radius="var(--mantine-radius-default)"
                           onClick={() => setTenderedRupees(fromCents(totalCents))}
+                          className="billing-wrap-btn"
                           style={{
-                            height: isMobile ? 48 : 40,
+                            ['--wrap-btn-h' as string]: `${isMobile ? 48 : 40}px`,
                             fontWeight: 700,
                             fontSize: 13,
                           }}
@@ -1364,7 +1365,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         </Button>
 
                         {quickChips.filter((c) => c !== totalCents).length > 0 && (
-                          <Group gap={6} grow>
+                          <Box className="billing-quick-chips">
                             {quickChips
                               .filter((c) => c !== totalCents)
                               .slice(0, 3)
@@ -1386,7 +1387,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                   {formatMoney(chipCents)}
                                 </Button>
                               ))}
-                          </Group>
+                          </Box>
                         )}
                       </Stack>
 
@@ -1836,8 +1837,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             }
             loading={isProcessing}
             onClick={handlePrimaryAction}
+            className="billing-wrap-btn"
             style={{
-              height: isMobile ? 56 : 48,
+              ['--wrap-btn-h' as string]: `${isMobile ? 56 : 48}px`,
               fontSize: 16,
               fontWeight: 700,
               borderRadius: 'var(--mantine-radius-default)',
@@ -1875,6 +1877,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                   : `Complete · ${formatMoney(totalCents)}`}
           </Button>
           <Text
+            className="billing-pay-hint"
             size="xs"
             c={isClosingSession && !isCartEmpty ? 'orange' : 'dimmed'}
             ta="center"

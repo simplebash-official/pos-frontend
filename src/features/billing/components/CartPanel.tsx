@@ -307,7 +307,12 @@ export const CartPanel = memo(function CartPanel({
 
       {/* 5. Mixed Cart Breakdown Footer (rendered when >1 source type present) */}
       {sourceBreakdown !== null && hasMixedSources && (
-        <Box pt="xs" mt="xs" style={{ borderTop: '1px dashed var(--border-strong)' }}>
+        <Box
+          pt="xs"
+          mt="xs"
+          className="billing-breakdown"
+          style={{ borderTop: '1px dashed var(--border-strong)' }}
+        >
           <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={2} style={{ fontSize: 10 }}>
             {t('Mixed Cart Source Breakdown')}
           </Text>

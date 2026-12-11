@@ -4401,14 +4401,13 @@
   "Could not save your billing layout to your account. Try again from Settings.": "ඔයාගේ billing layout එක account එකට save කරන්න බැරි වුණා. Settings වලින් ආයෙ try කරන්න.",
   "Counter": "Counter",
   "How do you want the billing screen?": "Billing screen එක ඕනේ කොහොමද?",
-  "How the billing screen looks for you on a computer.": "Computer එකේ ඔයාට billing screen එක පේන විදිහ.",
+  "How the billing screen looks for you.": "ඔයාට billing screen එක පේන විදිහ.",
   "Jobs ready to bill": "Bill කරන්න ලෑස්ති jobs",
   "Layout not saved": "Layout එක save වුණේ නෑ",
   "Line discount": "Line discount",
   "Line total": "Line එකේ එකතුව",
   "Matching items": "ගැළපෙන items",
   "No item name matches. Press Enter to look it up as a barcode, serial number or ticket.": "නමට ගැළපෙන item එකක් නෑ. Barcode, serial number හෝ ticket එකක් විදිහට හොයන්න Enter ඔබන්න.",
-  "On a tablet or phone, billing always uses Classic.": "Tablet හෝ phone එකේ billing හැමවෙලේම Classic.",
   "Pick the one that suits how you sell. You can change it later in Settings.": "ඔයා විකුණන විදිහට ගැළපෙන එක තෝරන්න. පස්සේ Settings වලින් වෙනස් කරන්න පුළුවන්.",
   "Product cards to tap, the bill beside them. Good for touch screens.": "Tap කරන්න product cards, ඒ ළඟම bill එක. Touch screen වලට හොඳයි.",
   "Remove Line (Delete)": "Line එක අයින් කරන්න (Delete)",
@@ -4425,5 +4424,6 @@
   "None ready for pickup yet": "තවම ගන්න සූදානම් වැඩ නැත",
   "Ready for pickup": "ගන්න සූදානම්",
   "about": "ආසන්න වශයෙන්",
-  "No bundles match your search.": "සෙවුමට ගැළපෙන Bundle නැහැ."
+  "No bundles match your search.": "සෙවුමට ගැළපෙන Bundle නැහැ.",
+  "Scan or search for an item, or tap Jobs.": "Item එකක් scan හෝ search කරන්න, නැත්නම් Jobs tap කරන්න."
 }

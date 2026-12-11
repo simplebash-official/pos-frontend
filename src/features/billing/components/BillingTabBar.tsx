@@ -11,6 +11,8 @@ import { formatMoney } from '@/shared/lib/money';
 export type BillingPane = 'catalog' | 'cart' | 'pay';
 
 export interface BillingTabBarProps {
+  /** The tabs this layout has, in the order shown. */
+  panes: BillingPane[];
   active: BillingPane;
   onChange: (pane: BillingPane) => void;
 }
@@ -62,7 +64,7 @@ export const BillingSummaryStrip = ({ onOpenCart }: { onOpenCart: () => void }) 
  * Bottom tab bar for the mobile billing layout. Sits below the summary strip and pads itself past the
  * iPhone home indicator so the tap targets are never partly under it.
  */
-export const BillingTabBar = ({ active, onChange }: BillingTabBarProps) => {
+export const BillingTabBar = ({ panes, active, onChange }: BillingTabBarProps) => {
   const { itemCount } = useCartItems();
 
   return (
@@ -75,7 +77,7 @@ export const BillingTabBar = ({ active, onChange }: BillingTabBarProps) => {
         paddingBottom: 'env(safe-area-inset-bottom)',
       }}
     >
-      {TABS.map(({ pane, label, Icon: TabIcon }) => {
+      {TABS.filter(({ pane }) => panes.includes(pane)).map(({ pane, label, Icon: TabIcon }) => {
         const isActive = active === pane;
         return (
           <UnstyledButton

@@ -85,7 +85,7 @@ export const CartLineItem = memo(function CartLineItem({
     <Paper
       p={0}
       withBorder
-      className={isNewest ? 'cart-line-flash' : undefined}
+      className={isNewest ? 'billing-line cart-line-flash' : 'billing-line'}
       style={{
         borderLeft: `4px solid ${stripeColor}`,
         backgroundColor: 'var(--bg-hover)',
@@ -98,6 +98,7 @@ export const CartLineItem = memo(function CartLineItem({
         {/* Left Info Area */}
         <Group gap="xs" style={{ flex: 1, minWidth: 0, padding: '8px 10px' }} wrap="nowrap">
           <ThemeIcon
+            className="billing-line-icon"
             size={34}
             radius="var(--mantine-radius-default)"
             color={isStockNegative ? 'red' : catColor}
@@ -112,7 +113,7 @@ export const CartLineItem = memo(function CartLineItem({
               <Text
                 fw={600}
                 size="sm"
-                lineClamp={1}
+                lineClamp={2}
                 c={isStockNegative ? 'red.7' : undefined}
                 style={{ flexShrink: 1, minWidth: 0 }}
                 title={item.name}
@@ -217,9 +218,9 @@ export const CartLineItem = memo(function CartLineItem({
       <Box style={{ borderTop: '1px solid var(--border)' }} />
 
       {/* 3. BOTTOM ROW: Quantity Counter & Warranty (Left) & Price (Right) */}
-      <Group justify="space-between" align="center" px="xs" py={6} wrap="nowrap">
+      <Group justify="space-between" align="center" px="xs" py={6}>
         {/* Left: Quantity Counter & Warranty Badge */}
-        <Group gap="xs" align="center" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+        <Group gap="xs" align="center" wrap="wrap" style={{ minWidth: 0 }}>
           <LineQuantity
             item={item}
             isNewest={isNewest}
@@ -233,7 +234,7 @@ export const CartLineItem = memo(function CartLineItem({
         </Group>
 
         {/* Right: Price Display */}
-        <Group gap="xs" align="center" style={{ flexShrink: 0 }}>
+        <Group gap="xs" align="center" ml="auto" style={{ flexShrink: 0 }}>
           {!isServiceJob && item.quantity > 1 && (
             <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
               {formatMoney(item.unitPriceCents)} {t('each')}

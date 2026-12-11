@@ -2,7 +2,6 @@ import { Grid, Paper, Skeleton, Stack } from '@mantine/core';
 import { useLayoutTier } from '@/shared/hooks/useResponsive';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
-import { layoutForTier } from '@/features/billing/lib/billingLayout';
 
 const FILL: React.CSSProperties = { height: '100%', minHeight: 0 };
 
@@ -25,32 +24,32 @@ const RegionPlaceholder = () => (
  */
 export const BillingPageSkeleton = () => {
   const tier = useLayoutTier();
-  const layout = layoutForTier(tier, useAppSelector(selectAuthUser)?.preferences?.billingLayout);
+  const layout = useAppSelector(selectAuthUser)?.preferences?.billingLayout;
 
-  if (layout === 'choose') {
+  if (layout === undefined) {
     return <Paper h="100%" withBorder />;
   }
 
   if (layout === 'counter') {
-    return (
-      <Grid h="100%" styles={{ inner: { height: '100%' } }}>
-        <Grid.Col span={9} style={FILL}>
-          <Stack gap="xs" h="100%">
-            <Skeleton height={62} />
-            <Skeleton height={56} />
-            <Paper p="md" withBorder style={{ flex: 1 }}>
-              <Stack gap="sm">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <Skeleton key={i} height={36} />
-                ))}
-              </Stack>
-            </Paper>
+    const bill = (
+      <Stack gap="xs" h="100%">
+        <Skeleton height={62} />
+        <Skeleton height={56} />
+        <Paper p="md" withBorder style={{ flex: 1 }}>
+          <Stack gap="sm">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} height={36} />
+            ))}
           </Stack>
-        </Grid.Col>
-        <Grid.Col span={3} style={FILL}>
-          <RegionPlaceholder />
-        </Grid.Col>
-      </Grid>
+        </Paper>
+      </Stack>
+    );
+    if (tier === 'mobile') return <div style={{ height: '100%' }}>{bill}</div>;
+    return (
+      <div className="billing-counter">
+        {bill}
+        <RegionPlaceholder />
+      </div>
     );
   }
 

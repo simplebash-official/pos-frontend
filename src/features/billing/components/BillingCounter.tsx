@@ -19,7 +19,7 @@ import { BillingLayoutChooser } from './BillingLayoutChooser';
 import { CounterLayout } from './counter/CounterLayout';
 import { CounterJobsModal } from './counter/CounterJobsModal';
 import { useBillingLayout } from '../hooks/useBillingLayout';
-import { layoutForTier, type BillingLayout } from '../lib/billingLayout';
+import type { BillingLayout } from '../lib/billingLayout';
 import type { BillingPane } from './BillingTabBar';
 import type { CatalogMode } from './CatalogPanel';
 import { CustomerPickerModal } from '@/features/customers/components/CustomerPickerModal';
@@ -42,7 +42,7 @@ import { selectShopProfile } from '@/store/slices/settingsSlice';
 import { loadQuotationIntoCart, selectActiveQuotationKey } from '@/store/slices/cartSlice';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { getQuotationRaw } from '@/features/quotations/api/quotationsApi';
-import { useIsMobile, useLayoutTier } from '@/shared/hooks/useResponsive';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useAppShortcuts, type Shortcut } from '@/shared/hooks/useShortcuts';
 import { BILLING_HEADER_HEIGHT } from '@/app/layout/constants';
 import { getDeviceId } from '@/api/deviceId';
@@ -57,14 +57,12 @@ import type { ApiError } from '@/shared/types/common';
 import type { Invoice } from '../types';
 
 /**
- * The billing page. On a computer a login first picks its layout (`BillingLayoutChooser`); until
- * then nothing of the sale runs. Tablets and phones always use the classic regions.
+ * The billing page. A login first picks its layout (`BillingLayoutChooser`); until then nothing of
+ * the sale runs. Both layouts arrange themselves for every screen size.
  */
 export const BillingCounter = () => {
-  const tier = useLayoutTier();
-  const [chosen, setLayout] = useBillingLayout();
-  const layout = layoutForTier(tier, chosen);
-  if (layout === 'choose') {
+  const [layout, setLayout] = useBillingLayout();
+  if (layout === undefined) {
     return (
       <Box
         className="billing-root"
@@ -143,6 +141,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   // BillingCounter re-rendered for an unrelated reason (e.g. a Notes/Card-Ref keystroke).
   const openCustomerPicker = useCallback(() => setCustomerModalOpen(true), []);
   const openOrderDiscount = useCallback(() => setOrderDiscountOpen(true), []);
+  const openJobs = useCallback(() => setJobsOpen(true), []);
 
   // Processing & Last completed invoice state
   const [isProcessing, setIsProcessing] = useState(false);
@@ -685,6 +684,9 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     >
       {layout === 'counter' ? (
         <CounterLayout
+          activePane={activePane}
+          onChangePane={setActivePane}
+          onOpenJobs={openJobs}
           isProcessing={isProcessing}
           onCompleteCheckout={handleCompleteCheckout}
           onOpenCustomerPicker={openCustomerPicker}
