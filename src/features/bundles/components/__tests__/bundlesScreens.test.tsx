@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { MotionGlobalConfig } from 'framer-motion';
 import { PERMISSIONS } from '@/constants/permissions';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { formatMoney } from '@/shared/lib/money';
 import cartReducer, { addItem, clearCart } from '@/store/slices/cartSlice';
 import { product, tier } from '../../lib/__tests__/productFixture';
 import type { Bundle } from '../../types';
@@ -221,6 +222,25 @@ describe('bundle screens', () => {
     await picker(manager);
     expect(button(SAVE).disabled).toBe(false);
     expect(button(SAVE).textContent).toContain('1 items');
+  });
+
+  it('shows what a bundle would cost before it is picked', async () => {
+    await picker(manager);
+    // 2 × 100 cents; the cart already holds 2 of the 5 in stock.
+    expect(document.body.textContent).toContain(formatMoney(200));
+  });
+
+  it('swaps to the review for a bundle with a missing item, and Cancel goes back', async () => {
+    hooks.bundles = [withGone];
+    await picker(manager);
+    await act(async () => button('Starter pack').click());
+    await act(async () => {
+      await vi.waitFor(() => expect(document.body.textContent).toContain('Ready to add'));
+    });
+    await act(async () => button('Cancel').click());
+    await act(async () => {
+      await vi.waitFor(() => expect(button(SAVE)).toBeDefined());
+    });
   });
 
   it('cannot save a bill with nothing that can go in a bundle', async () => {

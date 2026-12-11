@@ -1,28 +1,36 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
 import {
-  Box,
+  Badge,
   Button,
+  Divider,
   Group,
   Loader,
   Stack,
   Text,
   TextInput,
-  ThemeIcon,
   UnstyledButton,
 } from '@mantine/core';
-import { IconChevronRight, IconPackage, IconPackages, IconSearch } from '@tabler/icons-react';
+import { motion } from 'framer-motion';
+import { IconChevronRight, IconPackage, IconSearch } from '@tabler/icons-react';
 import { cartItemFromProduct } from '@/features/billing/lib/cartItemFromProduct';
 import { useCartItems } from '@/features/billing/hooks/useCart';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { MotionModal } from '@/shared/components/MotionModal';
+import { AutoHeight, StepSwitch } from '@/shared/motion';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { notify } from '@/shared/notify';
+import { formatMoney } from '@/shared/lib/money';
 import { useAllBundles } from '../hooks/useBundles';
 import { bundleDraftFromCart } from '../lib/bundleDraft';
-import { planBundleLoad, type PlannedLine } from '../lib/planBundleLoad';
+import {
+  planBundleLoad,
+  splitAcrossTiers,
+  type BundleLoadPlan,
+  type PlannedLine,
+} from '../lib/planBundleLoad';
 import type { Bundle } from '../types';
 import { BundleFormModal } from './BundleFormModal';
 import { BundleLoadStepper } from './BundleLoadStepper';
@@ -31,6 +39,15 @@ export interface BundlePickerModalProps {
   opened: boolean;
   onClose: () => void;
 }
+
+const CHIPS_SHOWN = 3;
+
+/** What a tap would add, taking the oldest stock first where the cashier has yet to pick a price. */
+const planTotalCents = (plan: BundleLoadPlan): number =>
+  [
+    ...plan.lines,
+    ...plan.decisions.flatMap((d) => splitAcrossTiers(d.tiers, d.quantity, -1)),
+  ].reduce((sum, line) => sum + line.tier.sellingPriceCents * line.quantity, 0);
 
 /** Adds one of the shop's bundles to the current bill, or saves the bill as a new one. */
 export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) => {
@@ -106,75 +123,86 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
       opened={opened && !closing}
       onClose={dismiss}
       onClosed={onClose}
-      title={chosen === null ? t('Bundles') : chosen.name}
+      title={
+        <motion.span
+          key={chosen === null ? '' : chosen.key}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          {chosen === null ? t('Bundles') : chosen.name}
+        </motion.span>
+      }
       size="lg"
     >
-      {chosen !== null && plan !== null ? (
-        <BundleLoadStepper
-          items={chosen.items}
-          productsByKey={byKey}
-          reserved={reservedQuantityByProductPrice}
-          decisions={plan.decisions}
-          onConfirm={finish}
-          onCancel={() => setChosen(null)}
-        />
-      ) : (
-        <Stack gap="sm">
-          {canManage && (
-            <Stack gap={4}>
-              <Button
-                variant="light"
-                h={44}
-                leftSection={<IconPackage size={16} />}
-                disabled={draft.items.length === 0}
-                onClick={() => setSaving(true)}
-                data-log-id="billing.save-as-bundle"
-              >
-                {t('Save this bill as a bundle')}
-                {draft.items.length > 0 && ` · ${draft.items.length} ${t('items')}`}
-              </Button>
-              {draft.items.length === 0 && (
-                <Text size="xs" c="dimmed">
-                  {t('Nothing on this bill can go in a bundle.')}
+      <AutoHeight>
+        <StepSwitch step={chosen === null ? 0 : 1}>
+          {chosen !== null && plan !== null ? (
+            <BundleLoadStepper
+              items={chosen.items}
+              productsByKey={byKey}
+              reserved={reservedQuantityByProductPrice}
+              decisions={plan.decisions}
+              onConfirm={finish}
+              onCancel={() => setChosen(null)}
+            />
+          ) : (
+            <Stack gap="sm">
+              <TextInput
+                placeholder={t('Search bundles')}
+                leftSection={<IconSearch size={16} />}
+                value={search}
+                onChange={(e) => setSearch(e.currentTarget.value)}
+                data-autofocus={isMobile ? undefined : true}
+                styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+              />
+              {isLoading && <Loader size="sm" />}
+              {!isLoading && shown.length === 0 && (
+                <Text size="sm" c="dimmed" ta="center" py="md">
+                  {search.trim() === ''
+                    ? t('No bundles yet. A manager can make one from the Bundles page.')
+                    : t('No bundles match your search.')}
                 </Text>
               )}
-            </Stack>
-          )}
-          <TextInput
-            placeholder={t('Search bundles')}
-            leftSection={<IconSearch size={16} />}
-            value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)}
-            data-autofocus={isMobile ? undefined : true}
-            styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
-          />
-          {isLoading && <Loader size="sm" />}
-          {!isLoading && shown.length === 0 && (
-            <Text size="sm" c="dimmed">
-              {t('No bundles yet. A manager can make one from the Bundles page.')}
-            </Text>
-          )}
-          {shown.map((bundle) => {
-            const outOfStock = planBundleLoad(
-              bundle.items,
-              byKey,
-              reservedQuantityByProductPrice,
-              new Map()
-            ).skipped.filter((item) => item.reason === 'out_of_stock').length;
-            return (
-              <UnstyledButton
-                key={bundle.key}
-                className="picker-card"
-                p="sm"
-                onClick={() => handlePick(bundle)}
-                style={{ borderRadius: 'var(--mantine-radius-default)' }}
-              >
-                <Group gap="sm" wrap="nowrap">
-                  <ThemeIcon variant="light" color="blue" size={44}>
-                    <IconPackages size={22} />
-                  </ThemeIcon>
-                  <Box style={{ flex: 1, minWidth: 0 }}>
-                    <Text fw={700}>{bundle.name}</Text>
+              {shown.map((bundle) => {
+                const quick = planBundleLoad(
+                  bundle.items,
+                  byKey,
+                  reservedQuantityByProductPrice,
+                  new Map()
+                );
+                const unavailable = new Set(
+                  quick.skipped
+                    .filter((item) => item.reason !== 'partly_available')
+                    .map((item) => item.productKey)
+                );
+                const outOfStock = quick.skipped.filter(
+                  (item) => item.reason === 'out_of_stock'
+                ).length;
+                const total = planTotalCents(quick);
+                const more = bundle.items.length - CHIPS_SHOWN;
+                return (
+                  <UnstyledButton
+                    key={bundle.key}
+                    className="picker-card"
+                    p="md"
+                    onClick={() => handlePick(bundle)}
+                    style={{ borderRadius: 'var(--mantine-radius-default)' }}
+                  >
+                    <Group justify="space-between" align="baseline" gap="sm" wrap="nowrap">
+                      <Text fw={700} size="md" truncate>
+                        {bundle.name}
+                      </Text>
+                      {total > 0 && (
+                        <Text fw={700} size="md" ff="monospace" style={{ whiteSpace: 'nowrap' }}>
+                          {quick.decisions.length > 0 && (
+                            <Text span size="xs" c="dimmed">
+                              {t('about')}{' '}
+                            </Text>
+                          )}
+                          {formatMoney(total)}
+                        </Text>
+                      )}
+                    </Group>
                     <Text size="xs" fw={600} c="dimmed">
                       {bundle.items.length} {t('items')}
                       {outOfStock > 0 && (
@@ -184,22 +212,65 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
                         </Text>
                       )}
                     </Text>
-                    <Text size="xs" c="dimmed" lineClamp={2}>
-                      {bundle.items
-                        .map((item) => {
+                    <Group justify="space-between" align="flex-end" gap="sm" mt="xs" wrap="nowrap">
+                      <Group gap={6} style={{ minWidth: 0 }}>
+                        {bundle.items.slice(0, CHIPS_SHOWN).map((item) => {
                           const product = byKey.get(item.productKey);
-                          return product === undefined ? t('Removed item') : product.name;
-                        })
-                        .join(', ')}
+                          return (
+                            <Badge
+                              key={item.productKey}
+                              variant={unavailable.has(item.productKey) ? 'light' : 'default'}
+                              color="red"
+                              tt="none"
+                              fw={500}
+                              maw={200}
+                            >
+                              {product === undefined ? t('Removed item') : product.name}
+                            </Badge>
+                          );
+                        })}
+                        {more > 0 && (
+                          <Text size="xs" c="dimmed">
+                            +{more} {t('more')}
+                          </Text>
+                        )}
+                      </Group>
+                      <Group gap={2} wrap="nowrap" c="blue">
+                        <Text size="sm" fw={700}>
+                          {t('Add')}
+                        </Text>
+                        <IconChevronRight size={16} />
+                      </Group>
+                    </Group>
+                  </UnstyledButton>
+                );
+              })}
+              {canManage && (
+                <Stack gap={4}>
+                  <Divider />
+                  <Button
+                    variant="filled"
+                    className="bundle-save"
+                    h={44}
+                    leftSection={<IconPackage size={16} />}
+                    disabled={draft.items.length === 0}
+                    onClick={() => setSaving(true)}
+                    data-log-id="billing.save-as-bundle"
+                  >
+                    {t('Save this bill as a bundle')}
+                    {draft.items.length > 0 && ` · ${draft.items.length} ${t('items')}`}
+                  </Button>
+                  {draft.items.length === 0 && (
+                    <Text size="xs" c="dimmed" ta="center">
+                      {t('Nothing on this bill can go in a bundle.')}
                     </Text>
-                  </Box>
-                  <IconChevronRight size={18} color="var(--text-muted)" />
-                </Group>
-              </UnstyledButton>
-            );
-          })}
-        </Stack>
-      )}
+                  )}
+                </Stack>
+              )}
+            </Stack>
+          )}
+        </StepSwitch>
+      </AutoHeight>
     </MotionModal>
   );
 };

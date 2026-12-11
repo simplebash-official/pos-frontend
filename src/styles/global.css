@@ -149,6 +149,10 @@ fieldset:disabled .app-press:active {
   transform: translateY(-1px);
 }
 
+.bundle-save:active:not([data-disabled]) {
+  background-color: var(--mantine-color-blue-9);
+}
+
 .product-catalog-card {
   cursor: pointer;
   transition: all 150ms var(--ease-spring);
