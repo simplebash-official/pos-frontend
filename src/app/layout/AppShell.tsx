@@ -81,7 +81,8 @@ export const AppShell = () => {
     defaultValue: false,
   });
   const [focusMode, setFocusMode] = useState(false);
-  const [heldDrawerOpen, setHeldDrawerOpen] = useState(false);
+  // `null` until first opened; after that the drawer stays mounted so it can slide out.
+  const [heldDrawerOpen, setHeldDrawerOpen] = useState<boolean | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { openCalculator, closeCalculator, toggleCalculator } = useGlobalCalculator();
 
@@ -284,7 +285,7 @@ export const AppShell = () => {
       </Suspense>
 
       <Suspense fallback={null}>
-        {heldDrawerOpen && (
+        {heldDrawerOpen !== null && (
           <HeldSalesDrawer opened={heldDrawerOpen} onClose={() => setHeldDrawerOpen(false)} />
         )}
         {shortcutsOpen && (

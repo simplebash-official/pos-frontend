@@ -85,7 +85,15 @@ const useFollowPointer = (reduced: boolean) => {
  * The shop's bulb. It watches the mouse, perks up under it and wriggles with hearts when petted;
  * left alone it shows the mood of the day.
  */
-export const BulbHelper = ({ mood, cheer }: { mood: HelperMood; cheer: boolean }) => {
+export const BulbHelper = ({
+  mood,
+  cheer,
+  width = 'clamp(130px, 25cqw, 200px)',
+}: {
+  mood: HelperMood;
+  cheer: boolean;
+  width?: string;
+}) => {
   const reduced = useReducedMotion() === true;
   const { ref, x, y } = useFollowPointer(reduced);
   // The eyes travel a little further than the rest of the face, so the head seems to turn.
@@ -151,7 +159,7 @@ export const BulbHelper = ({ mood, cheer }: { mood: HelperMood; cheer: boolean }
         viewBox="0 0 180 190"
         aria-hidden
         style={{
-          width: 'clamp(130px, 25cqw, 200px)',
+          width,
           height: 'auto',
           overflow: 'visible',
           originY: 1,

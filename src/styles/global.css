@@ -984,6 +984,44 @@ th.mantine-Table-th {
   background-color: var(--bg-app) !important;
 }
 
+/* The panel framer-motion slides (`RichDrawer slide`). Mantine's box only holds its place, so the
+   frame goes on the moving one. */
+.mantine-Drawer-content:has(> * > .rich-drawer-slide) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* The still body must paint nothing, or an empty panel shows before the sliding one arrives. */
+.mantine-Drawer-content.rich-drawer:has(.rich-drawer-slide) .mantine-Drawer-body {
+  background: transparent !important;
+}
+
+@media (min-width: 48em) {
+  .rich-drawer-slide {
+    border: 1px solid var(--border);
+    border-radius: var(--mantine-radius-default);
+    overflow: hidden;
+  }
+}
+
+.rich-drawer-slide {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xl);
+}
+
+.rich-drawer-slide-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--bg-app);
+}
+
 .rich-drawer-scroll {
   flex: 1 1 auto;
   min-height: 0;

@@ -9,6 +9,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import cartReducer, { addItem, type CartItem } from '@/store/slices/cartSlice';
+import { STORAGE_KEYS } from '@/constants/storage';
 import { formatMoney } from '@/shared/lib/money';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
@@ -81,6 +82,14 @@ describe('the Counter bill table', () => {
     await render([]);
     expect(container.textContent).toContain('Scan an item, or press F4 for jobs ready to bill.');
     expect(rows()).toHaveLength(0);
+    expect(container.querySelector('[aria-label="Pet the helper"]')).not.toBeNull();
+  });
+
+  it('keeps the helper away when it was hidden on the dashboard', async () => {
+    localStorage.setItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN, 'true');
+    await render([]);
+    expect(container.querySelector('[aria-label="Pet the helper"]')).toBeNull();
+    localStorage.removeItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN);
   });
 
   it('shows the newest line on top, numbered in the order added', async () => {

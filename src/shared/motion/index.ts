@@ -1,5 +1,5 @@
 export * from './presets';
-export { HOLD_WHILE_LEAVING, WINDOW_POP, WINDOW_SHEET } from './windowMotion';
+export { DRAWER_SLIDE, HOLD_WHILE_LEAVING, WINDOW_POP, WINDOW_SHEET } from './windowMotion';
 export { SPRING_EASE, SPRING_EASE_BOUNCE, springLinear } from './springEasing';
 export { useMotionPresets } from './useMotionPresets';
 export { FadeIn } from './FadeIn';

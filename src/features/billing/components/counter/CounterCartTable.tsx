@@ -5,6 +5,8 @@ import { IconAlertTriangle, IconBarcode, IconTag, IconTrash, IconUser } from '@t
 import { AnimatePresence, motion } from 'framer-motion';
 import { formatMoney } from '@/shared/lib/money';
 import { AnimatedNumber, MOVE_SPRING, useMotionPresets } from '@/shared/motion';
+import { BulbHelper } from '@/features/dashboard/components/BulbHelper';
+import { STORAGE_KEYS } from '@/constants/storage';
 import { LineWarrantyBadge } from '@/features/warranties/components/LineWarrantyControl';
 import type { CartItem } from '@/store/slices/cartSlice';
 import type { CalcDiscount } from '@/shared/types/discount';
@@ -189,6 +191,37 @@ const CounterRow = memo(function CounterRow({
   );
 });
 
+/** The shop helper keeps the empty bill company, unless it was hidden on the dashboard. */
+function EmptyBill() {
+  const hidden = localStorage.getItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN) === 'true';
+  return (
+    <Box
+      p="md"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        overflow: 'hidden',
+        containerType: 'size',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+      }}
+    >
+      {hidden ? (
+        <IconBarcode size={44} color="var(--text-muted)" style={{ opacity: 0.4 }} />
+      ) : (
+        <BulbHelper mood="idle" cheer={false} width="clamp(90px, 38cqh, 220px)" />
+      )}
+      {/* Grows with the table, like the helper above it. */}
+      <Text c="dimmed" fw={600} mt="md" style={{ fontSize: 'clamp(15px, 3.4cqh, 24px)' }}>
+        {t('Scan an item, or press F4 for jobs ready to bill.')}
+      </Text>
+    </Box>
+  );
+}
+
 /** The Counter layout's bill: one row per line, newest on top, figures straight from the server. */
 export function CounterCartTable() {
   const { items, updateQty, updateLineDisc, remove, isCredit, completedSale } = useCartItems();
@@ -262,20 +295,15 @@ export function CounterCartTable() {
         ))}
       </Box>
 
-      <ScrollArea
-        style={{ flex: 1 }}
-        type="auto"
-        scrollbars="y"
-        classNames={{ viewport: 'scrollarea-fluid-content' }}
-      >
-        {items.length === 0 ? (
-          <Box p="xl" style={{ textAlign: 'center' }}>
-            <IconBarcode size={44} color="var(--text-muted)" style={{ opacity: 0.4 }} />
-            <Text size="sm" c="dimmed" fw={600} mt="xs">
-              {t('Scan an item, or press F4 for jobs ready to bill.')}
-            </Text>
-          </Box>
-        ) : (
+      {items.length === 0 ? (
+        <EmptyBill />
+      ) : (
+        <ScrollArea
+          style={{ flex: 1 }}
+          type="auto"
+          scrollbars="y"
+          classNames={{ viewport: 'scrollarea-fluid-content' }}
+        >
           <AnimatePresence initial={false}>
             {items.map((item, index) => (
               <motion.div
@@ -301,8 +329,8 @@ export function CounterCartTable() {
               </motion.div>
             ))}
           </AnimatePresence>
-        )}
-      </ScrollArea>
+        </ScrollArea>
+      )}
 
       {checkout !== undefined && items.length > 0 && (
         <Group

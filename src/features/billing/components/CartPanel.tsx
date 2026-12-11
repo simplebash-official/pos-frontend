@@ -162,7 +162,6 @@ export const CartPanel = memo(function CartPanel({
         justify="space-between"
         align="center"
         pb="xs"
-        wrap={isMobile ? 'wrap' : 'nowrap'}
         style={{ borderBottom: '1px solid var(--border)' }}
       >
         <Group gap={6} align="center" wrap="nowrap" style={{ minWidth: 0, flexShrink: 1 }}>
@@ -205,14 +204,16 @@ export const CartPanel = memo(function CartPanel({
           )}
         </Group>
 
-        <CartActions />
+        <CartActions inline={false} />
       </Group>
 
       {/* 2. Customer Strip (Always present directly below header). With several job owners it
           scrolls by itself, so the bill's lines always keep room. */}
       <Box py="xs" style={{ flexShrink: 0, maxHeight: '50%', overflowY: 'auto' }}>
-        <CustomerStrip onOpenCustomerPicker={onOpenCustomerPicker} />
-        <OtherCustomerJobs />
+        <Stack gap={6}>
+          <CustomerStrip onOpenCustomerPicker={onOpenCustomerPicker} billActions={null} />
+          <OtherCustomerJobs />
+        </Stack>
       </Box>
 
       {/* 3. 4-Second Line Removal Undo Banner */}

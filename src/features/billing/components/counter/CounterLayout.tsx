@@ -1,5 +1,5 @@
 import { memo, type Ref } from 'react';
-import { Box, Grid, Group, Stack } from '@mantine/core';
+import { Box, Grid, Stack } from '@mantine/core';
 import { useCartItems } from '../../hooks/useCart';
 import { focusBarcodeScanner } from '../../lib/focusScanner';
 import { CartActions } from '../CartActions';
@@ -39,17 +39,17 @@ export const CounterLayout = memo(function CounterLayout({
       <Grid.Col span={9} style={FILL}>
         <Stack gap="xs" h="100%" style={{ minHeight: 0 }}>
           <CounterScanBar onNudgeNewestQty={onNudgeNewestQty} />
-          <Group align="flex-start" gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-            <Box style={{ flex: 1, minWidth: 0 }}>
-              <CustomerStrip onOpenCustomerPicker={onOpenCustomerPicker} />
-            </Box>
-            <Box style={{ flexShrink: 0 }}>
-              <OtherCustomerJobs />
-            </Box>
-            <Box pt={4} style={{ flexShrink: 0 }}>
-              <CartActions />
-            </Box>
-          </Group>
+          <Box style={{ flexShrink: 0 }}>
+            <CustomerStrip
+              onOpenCustomerPicker={onOpenCustomerPicker}
+              billActions={
+                <>
+                  <OtherCustomerJobs />
+                  <CartActions inline />
+                </>
+              }
+            />
+          </Box>
           {lastRemovedItem && (
             <UndoRemoveBanner
               itemName={lastRemovedItem.item.name}

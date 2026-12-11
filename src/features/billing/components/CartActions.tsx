@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState, lazy, Suspense } from 'react';
-import { Group, Button } from '@mantine/core';
+import { Group, Button, Divider } from '@mantine/core';
 import { IconPlayerPause, IconTrash, IconFileText } from '@tabler/icons-react';
 import { useCartItems, useCartCustomer, useHeldCarts } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
@@ -25,8 +25,13 @@ const QuotationPreviewModal = lazy(() =>
   }))
 );
 
+export interface CartActionsProps {
+  /** One row with a divider before Clear, for inside the Counter's customer card. */
+  inline: boolean;
+}
+
 /** What can be done with the whole bill: quote it, hold it, clear it. */
-export function CartActions() {
+export function CartActions({ inline }: CartActionsProps) {
   const { items, itemCount, clear, completedSale } = useCartItems();
   const { data: checkout, isCurrent, discountType, discountValue } = useCheckout();
   const { customerId, customerName, customerPhone, customerAddress } = useCartCustomer();
@@ -42,7 +47,7 @@ export function CartActions() {
 
   return (
     <>
-      <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+      <Group gap={4} wrap={inline ? 'nowrap' : 'wrap'} style={{ flexShrink: inline ? 0 : 1 }}>
         {canQuote && (
           <Button
             size="xs"
@@ -97,6 +102,8 @@ export function CartActions() {
             ? t('Hold')
             : `${t('Hold')} (${getActionShortcut('holdSale').formattedPrimary})`}
         </Button>
+
+        {inline && <Divider orientation="vertical" my={4} />}
 
         <Button
           size="xs"

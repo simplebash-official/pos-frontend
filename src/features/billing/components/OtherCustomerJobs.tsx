@@ -32,7 +32,7 @@ export const OtherCustomerJobs = () => {
   if (completedSale || customerId === null) return null;
   if (isError) {
     return (
-      <Group justify="space-between" gap="xs" wrap="nowrap" mt={6} role="alert">
+      <Group justify="space-between" gap="xs" wrap="nowrap" role="alert">
         <Text size="xs" c="dimmed">
           {t('Could not load this customer’s other jobs.')}
         </Text>
@@ -75,7 +75,6 @@ export const OtherCustomerJobs = () => {
         variant="light"
         color={ready.length > 0 ? 'green' : 'blue'}
         size={isMobile ? 'sm' : 'xs'}
-        mt={6}
         leftSection={<IconClipboardList size={16} />}
         onClick={() => setOpened(true)}
         aria-haspopup="dialog"
