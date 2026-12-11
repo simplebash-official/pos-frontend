@@ -5,8 +5,6 @@ import { IconAlertTriangle, IconBarcode, IconTag, IconTrash, IconUser } from '@t
 import { AnimatePresence, motion } from 'framer-motion';
 import { formatMoney } from '@/shared/lib/money';
 import { AnimatedNumber, MOVE_SPRING, useMotionPresets } from '@/shared/motion';
-import { BulbHelper } from '@/features/dashboard/components/BulbHelper';
-import { STORAGE_KEYS } from '@/constants/storage';
 import { LineWarrantyBadge } from '@/features/warranties/components/LineWarrantyControl';
 import type { CartItem } from '@/store/slices/cartSlice';
 import type { CalcDiscount } from '@/shared/types/discount';
@@ -23,6 +21,7 @@ import {
   LineSourceBadge,
   LineWarrantyButton,
 } from '../cartLineParts';
+import { ScanScene } from './ScanScene';
 
 /** One template for the header and every row, so the columns always line up. */
 // Money columns fit Rs. 999,999.00 on one line.
@@ -191,9 +190,7 @@ const CounterRow = memo(function CounterRow({
   );
 });
 
-/** The shop helper keeps the empty bill company, unless it was hidden on the dashboard. */
 function EmptyBill() {
-  const hidden = localStorage.getItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN) === 'true';
   return (
     <Box
       p="md"
@@ -209,13 +206,12 @@ function EmptyBill() {
         textAlign: 'center',
       }}
     >
-      {hidden ? (
-        <IconBarcode size={44} color="var(--text-muted)" style={{ opacity: 0.4 }} />
-      ) : (
-        <BulbHelper mood="idle" cheer={false} width="clamp(90px, 38cqh, 220px)" />
-      )}
-      {/* Grows with the table, like the helper above it. */}
-      <Text c="dimmed" fw={600} mt="md" style={{ fontSize: 'clamp(15px, 3.4cqh, 24px)' }}>
+      <ScanScene />
+      {/* Both lines grow with the table, like the drawing above them. */}
+      <Text fw={800} mt="md" style={{ fontSize: 'clamp(18px, 4.2cqh, 30px)' }}>
+        {t('Ready to scan')}
+      </Text>
+      <Text c="dimmed" fw={600} mt={4} style={{ fontSize: 'clamp(14px, 2.8cqh, 20px)' }}>
         {t('Scan an item, or press F4 for jobs ready to bill.')}
       </Text>
     </Box>
