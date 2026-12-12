@@ -11,6 +11,7 @@ import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { QuotationsPage } from '../QuotationsPage';
 import type { Quotation } from '../../types';
 
@@ -103,7 +104,9 @@ describe('QuotationsPage', () => {
             <QueryClientProvider client={queryClient}>
               <MantineProvider>
                 <LayoutTierProvider>
-                  <QuotationsPage />
+                  <UiScaleProvider>
+                    <QuotationsPage />
+                  </UiScaleProvider>
                 </LayoutTierProvider>
               </MantineProvider>
             </QueryClientProvider>

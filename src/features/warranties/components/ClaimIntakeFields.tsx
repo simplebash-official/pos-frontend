@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   Textarea,
+  rem,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
@@ -253,7 +254,7 @@ export const ConditionsField = <T extends Story>({
               aria-pressed={isChosen}
               onClick={() => onChange(withDamage(value, damage))}
               style={{
-                minHeight: isMobile ? 44 : 40,
+                minHeight: isMobile ? rem(44) : rem(40),
                 borderColor: isChosen ? `var(--mantine-color-${color}-filled)` : undefined,
                 fontWeight: isChosen ? 600 : 500,
               }}
@@ -284,7 +285,7 @@ export const ConditionsField = <T extends Story>({
                   leftSection={isSelected ? <IconCheck size={14} /> : undefined}
                   onClick={() => toggleCondition(name)}
                   style={{
-                    minHeight: 36,
+                    minHeight: rem(36),
                     borderColor: isSelected ? 'var(--mantine-color-orange-filled)' : undefined,
                     fontWeight: isSelected ? 600 : 500,
                   }}

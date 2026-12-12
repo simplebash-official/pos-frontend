@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Box, Flex } from '@mantine/core';
+import { Box, Flex, rem } from '@mantine/core';
 import { useLocation } from 'react-router-dom';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
@@ -33,7 +33,7 @@ export const AuthLayout = ({ children, forceMobileCard }: AuthLayoutProps) => {
             minHeight: '100dvh',
             height: 'auto',
             overflowY: 'auto',
-            padding: 16,
+            padding: rem(16),
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -48,9 +48,9 @@ export const AuthLayout = ({ children, forceMobileCard }: AuthLayoutProps) => {
               position: 'relative',
               zIndex: 5,
               width: '100%',
-              maxWidth: 420,
+              maxWidth: rem(420),
               margin: 'auto',
-              padding: '24px 16px',
+              padding: rem('24px 16px'),
             }}
           >
             {children}
@@ -75,7 +75,15 @@ export const AuthLayout = ({ children, forceMobileCard }: AuthLayoutProps) => {
         transition: 'background-color 0.3s ease',
       }}
     >
-      <Box style={{ width: '100%', minHeight: '100%', display: 'flex', padding: 16, gap: 16 }}>
+      <Box
+        style={{
+          width: '100%',
+          minHeight: '100%',
+          display: 'flex',
+          padding: rem(16),
+          gap: rem(16),
+        }}
+      >
         <Flex
           style={{ flex: '1 1 48%', minWidth: 0 }}
           direction="column"

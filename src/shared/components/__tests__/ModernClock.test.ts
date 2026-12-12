@@ -61,7 +61,7 @@ describe('ModernClock component', () => {
       React.createElement(ModernClock, { variant: 'hero', id: 'test-hero-clock' })
     );
     expect(html).toContain('id="test-hero-clock"');
-    expect(html).toContain('height:64px');
+    expect(html).toContain('height:calc(4rem * var(--mantine-scale))');
     expect(html).toContain('font-size:2rem');
   });
 

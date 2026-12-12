@@ -14,6 +14,7 @@ import {
   Paper,
   Divider,
   Button,
+  rem,
 } from '@mantine/core';
 import {
   IconMinus,
@@ -128,7 +129,7 @@ const PdfPageCanvas = ({
         flexShrink: 0,
         width: targetWidth ? `${targetWidth}px` : undefined,
         height: targetHeight ? `${targetHeight}px` : undefined,
-        minHeight: targetHeight ? `${targetHeight}px` : 200,
+        minHeight: targetHeight ? `${targetHeight}px` : rem(200),
       }}
     >
       <canvas
@@ -409,12 +410,12 @@ export const PdfCanvasViewer = ({
           shadow="xs"
           style={{
             position: 'absolute',
-            top: isMobile ? 8 : 14,
-            right: isMobile ? 8 : 14,
+            top: isMobile ? rem(8) : rem(14),
+            right: isMobile ? rem(8) : rem(14),
             zIndex: 10,
             backgroundColor: 'var(--bg-card)',
             backdropFilter: 'blur(8px)',
-            padding: isMobile ? '4px' : '2px',
+            padding: isMobile ? rem('4px') : '2px',
           }}
         >
           <Stack gap={2} align="center">
@@ -441,11 +442,11 @@ export const PdfCanvasViewer = ({
                 size="compact-xs"
                 onClick={resetTo100}
                 style={{
-                  fontSize: 11,
+                  fontSize: rem(11),
                   fontWeight: 600,
-                  padding: '0 4px',
-                  minWidth: 36,
-                  height: isMobile ? 36 : 20,
+                  padding: rem('0 4px'),
+                  minWidth: rem(36),
+                  height: isMobile ? rem(36) : rem(20),
                   color: 'var(--text-primary)',
                 }}
               >
@@ -494,7 +495,7 @@ export const PdfCanvasViewer = ({
                 <Text
                   size="xs"
                   fw={600}
-                  style={{ fontSize: 11, textAlign: 'center', whiteSpace: 'nowrap' }}
+                  style={{ fontSize: rem(11), textAlign: 'center', whiteSpace: 'nowrap' }}
                 >
                   {activePage} / {pageCount}
                 </Text>
@@ -579,8 +580,8 @@ export const PdfCanvasViewer = ({
               alignItems: 'center',
               minWidth: '100%',
               minHeight: '100%',
-              padding: isMobile ? 16 : 32,
-              gap: isMobile ? 16 : 24,
+              padding: isMobile ? rem(16) : rem(32),
+              gap: isMobile ? rem(16) : rem(24),
               boxSizing: 'border-box',
             }}
           >

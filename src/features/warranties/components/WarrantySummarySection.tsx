@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Badge, Box, Collapse, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Collapse,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconChevronDown, IconShieldCheck } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
@@ -40,7 +50,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
           width: '100%',
           display: 'block',
           borderRadius: 'var(--mantine-radius-sm)',
-          padding: '2px 4px',
+          padding: rem('2px 4px'),
           transition: 'background-color 0.15s ease',
         }}
         onMouseEnter={(e) => {
@@ -51,8 +61,8 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
           e.currentTarget.style.backgroundColor = 'transparent';
         }}
       >
-        <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
-          <Group gap={8} wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
+        <Group justify="space-between" align="center" gap="xs">
+          <Group gap={8} wrap="nowrap" style={{ minWidth: 0, flex: '1 1 150px' }}>
             <ThemeIcon size={22} radius="sm" variant="light" color="teal" style={{ flexShrink: 0 }}>
               <IconShieldCheck size={13} />
             </ThemeIcon>
@@ -60,18 +70,14 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
               size="xs"
               fw={700}
               tt="uppercase"
-              lineClamp={1}
-              style={{
-                fontSize: 11,
-                letterSpacing: '0.04em',
-                whiteSpace: 'nowrap',
-              }}
+              lineClamp={2}
+              style={{ fontSize: rem(11), letterSpacing: '0.04em' }}
             >
               {t('Warranty on this sale')}
             </Text>
           </Group>
 
-          <Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+          <Group gap={6} wrap="nowrap" ml="auto" style={{ flexShrink: 0 }}>
             <Badge
               size="xs"
               variant="light"
@@ -116,7 +122,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
                       {line.name}
                     </Text>
                     {endsOn !== null && (
-                      <Text size="2xs" c="dimmed" mt={1} style={{ fontSize: 11 }}>
+                      <Text size="2xs" c="dimmed" mt={1} style={{ fontSize: rem(11) }}>
                         {t('until')} {formatDate(endsOn)}
                       </Text>
                     )}

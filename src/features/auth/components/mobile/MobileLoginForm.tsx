@@ -9,6 +9,7 @@ import {
   Anchor,
   Group,
   Stack,
+  rem,
 } from '@mantine/core';
 import { IconChevronLeft, IconLock } from '@tabler/icons-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -228,7 +229,7 @@ export const MobileLoginForm = ({ onBack }: MobileLoginFormProps) => {
                 fw={600}
                 c="blue"
                 // 44px touch target.
-                style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center' }}
+                style={{ minHeight: rem(44), display: 'inline-flex', alignItems: 'center' }}
               >
                 {t('Forgot password?')}
               </Anchor>

@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { ProductWarranty, Warranty, WarrantyDetail, WarrantyLookupResult } from '../../types';
 import { WarrantiesPage } from '../WarrantiesPage';
@@ -133,7 +134,9 @@ const Harness = ({
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+            <UiScaleProvider>
+              <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+            </UiScaleProvider>
           </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>

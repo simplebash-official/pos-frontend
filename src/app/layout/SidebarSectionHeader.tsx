@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Text, UnstyledButton } from '@mantine/core';
+import { Text, UnstyledButton, rem } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 
 import { t } from '@/shared/i18n/t';
@@ -43,7 +43,7 @@ export const SidebarSectionHeader = ({
       aria-label={`${title}, ${count}`}
       style={
         {
-          minHeight: isMobile ? 44 : undefined,
+          minHeight: isMobile ? rem(44) : undefined,
           '--cat-color': `var(--mantine-color-${color}-filled)`,
         } as React.CSSProperties
       }

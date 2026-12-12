@@ -15,6 +15,7 @@ import * as printJobsApi from '@/features/print-jobs/api/printJobsApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { CatalogPanel } from '../CatalogPanel';
 
 installDrawerTestEnv();
@@ -166,7 +167,9 @@ describe('scanning a job ticket at the till', () => {
           <QueryClientProvider client={client}>
             <MantineProvider>
               <LayoutTierProvider>
-                <CatalogPanel mode="goods" onModeChange={() => undefined} />
+                <UiScaleProvider>
+                  <CatalogPanel mode="goods" onModeChange={() => undefined} />
+                </UiScaleProvider>
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>

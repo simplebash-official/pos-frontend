@@ -12,6 +12,7 @@ import {
   Paper,
   Stack,
   Text,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -74,7 +75,7 @@ const ConflictRow = ({
         </Group>
       </Group>
       <Collapse expanded={open}>
-        <Code block mt="sm" style={{ maxHeight: 220, overflow: 'auto' }}>
+        <Code block mt="sm" style={{ maxHeight: rem(220), overflow: 'auto' }}>
           {JSON.stringify(conflict.detail, null, 2)}
         </Code>
       </Collapse>

@@ -1,4 +1,4 @@
-import { Stack, Paper, Group, ThemeIcon, Text, Badge, Loader, Box } from '@mantine/core';
+import { Stack, Paper, Group, ThemeIcon, Text, Badge, Loader, Box, rem } from '@mantine/core';
 import {
   IconCheck,
   IconDatabase,
@@ -76,7 +76,7 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
                     <IconCheck size={20} stroke={2.5} />
                   </ThemeIcon>
                 ) : isRunning ? (
-                  <Box style={{ position: 'relative', width: 36, height: 36 }}>
+                  <Box style={{ position: 'relative', width: rem(36), height: rem(36) }}>
                     <ThemeIcon
                       size={36}
                       radius="xl"

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Box, Group, Text, ThemeIcon } from '@mantine/core';
+import { Box, Group, Text, ThemeIcon, rem } from '@mantine/core';
 import {
   IconArrowDown,
   IconPrinter,
@@ -27,7 +27,10 @@ const FarTile = ({ icon, style }: { icon: ReactNode; style: CSSProperties }) => 
     bobDuration={5.5}
     style={{ position: 'absolute', ...style }}
   >
-    <div className="spotlight-card" style={{ padding: 8, display: 'grid', placeItems: 'center' }}>
+    <div
+      className="spotlight-card"
+      style={{ padding: rem(8), display: 'grid', placeItems: 'center' }}
+    >
       {icon}
     </div>
   </SpotlightFloat>
@@ -49,12 +52,17 @@ const Label = ({ children }: { children: ReactNode }) => (
 
 /** The POS as a little window: three dots on top, then the given content. */
 const AppWindow = ({ children }: { children: ReactNode }) => (
-  <div className="spotlight-card" style={{ width: CARD_WIDTH, padding: 14 }}>
+  <div className="spotlight-card" style={{ width: CARD_WIDTH, padding: rem(14) }}>
     <Group gap={5} mb={12} aria-hidden>
       {[0, 1, 2].map((dot) => (
         <span
           key={dot}
-          style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--border)' }}
+          style={{
+            width: rem(7),
+            height: rem(7),
+            borderRadius: '50%',
+            background: 'var(--border)',
+          }}
         />
       ))}
     </Group>
@@ -105,7 +113,7 @@ const DownloadBar = ({ percent }: { percent: number | null }) => {
     <Box
       style={{
         position: 'relative',
-        height: 8,
+        height: rem(8),
         overflow: 'hidden',
         borderRadius: 'var(--mantine-radius-xl)',
         background: 'var(--border)',
@@ -217,7 +225,7 @@ export const ReadyScene = ({
           <motion.div
             aria-hidden
             data-testid="restart-spinner"
-            style={{ position: 'absolute', inset: -12 }}
+            style={{ position: 'absolute', inset: rem(-12) }}
             initial={reduced ? false : { opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={reduced ? { duration: 0 } : SPRING}
@@ -230,8 +238,8 @@ export const ReadyScene = ({
           animate={{ scale: 1, opacity: 1 }}
           transition={reduced ? { duration: 0 } : SPRING}
           style={{
-            width: 92,
-            height: 92,
+            width: rem(92),
+            height: rem(92),
             borderRadius: '50%',
             display: 'grid',
             placeItems: 'center',

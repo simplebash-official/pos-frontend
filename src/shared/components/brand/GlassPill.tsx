@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Box } from '@mantine/core';
+import { Box, rem } from '@mantine/core';
 
 /** Price-tag label for short text sitting on the brand gradient. */
 export const GlassPill = ({ children }: { children: ReactNode }) => (
@@ -9,13 +9,13 @@ export const GlassPill = ({ children }: { children: ReactNode }) => (
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 8,
-        paddingLeft: 12,
-        paddingRight: 16,
+        gap: rem(8),
+        paddingLeft: rem(12),
+        paddingRight: rem(16),
         borderRadius: '6px 999px 999px 6px',
         background: 'var(--brand-accent)',
         color: 'var(--brand-accent-on)',
-        fontSize: 14,
+        fontSize: rem(14),
         fontWeight: 700,
         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
       }}
@@ -24,8 +24,8 @@ export const GlassPill = ({ children }: { children: ReactNode }) => (
       <Box
         aria-hidden
         style={{
-          width: 7,
-          height: 7,
+          width: rem(7),
+          height: rem(7),
           borderRadius: '50%',
           background: 'var(--brand-grad-from)',
         }}

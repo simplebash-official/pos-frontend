@@ -1,5 +1,5 @@
 import React from 'react';
-import { Group, Kbd, Text, type MantineSize } from '@mantine/core';
+import { Group, Kbd, Text, type MantineSize, rem } from '@mantine/core';
 import { type OperatingSystem } from '../lib/platform';
 import { getShortcutKeyParts, getActionShortcut, type ShortcutActionId } from '../lib/shortcuts';
 
@@ -29,7 +29,7 @@ export const KbdShortcut: React.FC<KbdShortcutProps> = ({
             style={{
               fontFamily: 'monospace',
               fontWeight: 600,
-              padding: '2px 5px',
+              padding: rem('2px 5px'),
             }}
           >
             {part.text}
@@ -39,7 +39,7 @@ export const KbdShortcut: React.FC<KbdShortcutProps> = ({
               size="xs"
               c="dimmed"
               style={{
-                fontSize: 10,
+                fontSize: rem(10),
                 lineHeight: 1,
                 userSelect: 'none',
                 opacity: 0.65,
@@ -93,7 +93,7 @@ export const KbdAction: React.FC<KbdActionProps> = ({
         size="xs"
         c="dimmed"
         style={{
-          fontSize: 11,
+          fontSize: rem(11),
           lineHeight: 1,
           userSelect: 'none',
           opacity: 0.65,

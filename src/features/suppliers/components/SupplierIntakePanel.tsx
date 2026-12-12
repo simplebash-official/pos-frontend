@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { Button, Center, Group, ScrollArea, Skeleton, Stack, Text } from '@mantine/core';
+import { Button, Center, Group, ScrollArea, Skeleton, Stack, Text, rem } from '@mantine/core';
 import { IconCoin, IconPlus, IconReceipt, IconReceiptRefund } from '@tabler/icons-react';
 import { IconAction, ListRow } from '@/shared/components/drawer';
 import { formatDate } from '@/shared/lib/date';
@@ -132,8 +132,8 @@ export const SupplierIntakePanel = ({
                       <span
                         aria-hidden
                         style={{
-                          width: 8,
-                          height: 8,
+                          width: rem(8),
+                          height: rem(8),
                           borderRadius: '50%',
                           background: `var(--mantine-color-${look.color}-6)`,
                         }}

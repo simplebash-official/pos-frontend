@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { Badge, Button, Group, Paper, Select, Stack, Text } from '@mantine/core';
+import { Badge, Button, Group, Paper, Select, Stack, Text, rem } from '@mantine/core';
 import {
   IconCash,
   IconCashRegister,
@@ -493,8 +493,8 @@ export const RegisterShiftsPage = () => {
 
       <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
         <Group justify="space-between" wrap="wrap" gap="sm">
-          <Group gap="sm" style={{ flex: 1, minWidth: 260 }} wrap="wrap">
-            <div style={{ flex: '1 1 220px', minWidth: 180 }}>
+          <Group gap="sm" style={{ flex: 1, minWidth: rem(260) }} wrap="wrap">
+            <div style={{ flex: '1 1 220px', minWidth: rem(180) }}>
               <SearchHistoryInput
                 namespace="shifts"
                 placeholder={t('Search session #, cashier, notes...')}
@@ -511,7 +511,7 @@ export const RegisterShiftsPage = () => {
               value={statusFilter}
               onChange={(val) => setStatusFilter(val ?? 'all')}
               size="sm"
-              style={{ width: isMobile ? '100%' : 140 }}
+              style={{ width: isMobile ? '100%' : rem(140) }}
               allowDeselect={false}
             />
 
@@ -521,7 +521,7 @@ export const RegisterShiftsPage = () => {
               value={datePreset}
               onChange={(val) => setDatePreset(val ?? 'all')}
               size="sm"
-              style={{ width: isMobile ? '100%' : 140 }}
+              style={{ width: isMobile ? '100%' : rem(140) }}
               allowDeselect={false}
             />
 
@@ -532,7 +532,7 @@ export const RegisterShiftsPage = () => {
                 value={terminalFilter}
                 onChange={(val) => setTerminalFilter(val ?? 'all')}
                 size="sm"
-                style={{ width: isMobile ? '100%' : 160 }}
+                style={{ width: isMobile ? '100%' : rem(160) }}
                 allowDeselect={false}
               />
             )}

@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { ActionIcon, Badge, Checkbox, Table, Text, Tooltip } from '@mantine/core';
+import { ActionIcon, Badge, Checkbox, Table, Text, Tooltip, rem } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import type { SearchTerm } from '@/shared/lib/search';
@@ -20,7 +20,7 @@ interface ProductTableHeadProps {
 export const ProductTableHead = ({ seesCost, showCategory, selectAll }: ProductTableHeadProps) => (
   <Table.Thead>
     <Table.Tr>
-      <Table.Th style={{ width: 40, textAlign: 'center' }}>
+      <Table.Th style={{ width: rem(40), textAlign: 'center' }}>
         <Checkbox
           size="xs"
           aria-label={selectAll.ariaLabel}
@@ -29,14 +29,14 @@ export const ProductTableHead = ({ seesCost, showCategory, selectAll }: ProductT
           onChange={selectAll.onChange}
         />
       </Table.Th>
-      <Table.Th style={{ width: 160 }}>{t('SKU')}</Table.Th>
+      <Table.Th style={{ width: rem(160) }}>{t('SKU')}</Table.Th>
       <Table.Th>{t('Product / Material Name')}</Table.Th>
-      {showCategory && <Table.Th style={{ width: 220 }}>{t('Category')}</Table.Th>}
-      {seesCost && <Table.Th style={{ width: 130 }}>{t('Cost Price')}</Table.Th>}
-      <Table.Th style={{ width: 130 }}>{t('Selling Price')}</Table.Th>
-      <Table.Th style={{ textAlign: 'center', width: 150 }}>{t('Stock Level')}</Table.Th>
-      <Table.Th style={{ width: 170 }}>{t('Updated At')}</Table.Th>
-      <Table.Th style={{ width: 40, textAlign: 'right' }} aria-label={t('View Details')} />
+      {showCategory && <Table.Th style={{ width: rem(220) }}>{t('Category')}</Table.Th>}
+      {seesCost && <Table.Th style={{ width: rem(130) }}>{t('Cost Price')}</Table.Th>}
+      <Table.Th style={{ width: rem(130) }}>{t('Selling Price')}</Table.Th>
+      <Table.Th style={{ textAlign: 'center', width: rem(150) }}>{t('Stock Level')}</Table.Th>
+      <Table.Th style={{ width: rem(170) }}>{t('Updated At')}</Table.Th>
+      <Table.Th style={{ width: rem(40), textAlign: 'right' }} aria-label={t('View Details')} />
     </Table.Tr>
   </Table.Thead>
 );
@@ -157,7 +157,7 @@ export const ProductRow = ({
         {product.updatedAt === undefined ? '—' : formatDateTime(product.updatedAt)}
       </Text>
     </Table.Td>
-    <Table.Td style={{ width: 40, textAlign: 'right', verticalAlign: 'middle' }}>
+    <Table.Td style={{ width: rem(40), textAlign: 'right', verticalAlign: 'middle' }}>
       <ActionIcon
         variant="subtle"
         color="gray"

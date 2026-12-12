@@ -1,6 +1,14 @@
 import { memo, type ComponentType, type CSSProperties } from 'react';
 import { NavLink as RouterNavLink } from 'react-router-dom';
-import { ActionIcon, Badge, Indicator, NavLink, Tooltip, type NavLinkProps } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Indicator,
+  NavLink,
+  Tooltip,
+  rem,
+  type NavLinkProps,
+} from '@mantine/core';
 import { motion, useReducedMotion } from 'framer-motion';
 import { shortLabel } from './shortLabel';
 
@@ -151,7 +159,10 @@ export const FullNavItem = memo(function FullNavItem({
 }: FullItemProps) {
   const reduceMotion = useReducedMotion();
   const slideIn = enterIndex !== undefined && !reduceMotion;
-  const style: CSSProperties = { borderRadius: 'var(--mantine-radius-default)', minHeight };
+  const style: CSSProperties = {
+    borderRadius: 'var(--mantine-radius-default)',
+    minHeight: rem(minHeight),
+  };
   return (
     <motion.div
       className="sidebar-item"

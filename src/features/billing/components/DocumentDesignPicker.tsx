@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Box, Group, Select, Text } from '@mantine/core';
+import { Box, Group, Select, Text, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { designSelectData } from '@/features/settings/lib/designOptions';
 import type { DocumentKindSettings } from '@/features/settings/types';
@@ -20,7 +20,7 @@ export const DocumentDesignPicker = ({ kind, value, onChange }: DocumentDesignPi
     <Box
       style={{
         flexShrink: 0,
-        padding: isMobile ? '8px 12px' : '8px 20px',
+        padding: isMobile ? rem('8px 12px') : rem('8px 20px'),
         borderBottom: '1px solid var(--border)',
         backgroundColor: 'var(--bg-card)',
       }}

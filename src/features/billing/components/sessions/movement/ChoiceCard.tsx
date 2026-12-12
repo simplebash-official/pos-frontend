@@ -1,5 +1,5 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { Text } from '@mantine/core';
+import { Text, rem } from '@mantine/core';
 import { IconCheck, IconLock } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { useMotionPresets } from '@/shared/motion';
@@ -92,7 +92,10 @@ export const ChoiceCard = ({
       disabled={!allowed}
       className="choice-card"
       // A footer lifts the name to the top of the card, beside the tick, so room is kept for it.
-      style={{ minHeight: tall ? 56 : 44, paddingRight: footer && !hideTick ? 28 : undefined }}
+      style={{
+        minHeight: tall ? rem(56) : rem(44),
+        paddingRight: footer && !hideTick ? rem(28) : undefined,
+      }}
       onClick={onSelect}
     >
       {icon && (
@@ -116,7 +119,7 @@ export const ChoiceCard = ({
           </Text>
         )}
         {footer && (
-          <span id={footerId} style={{ display: 'block', marginTop: 4 }}>
+          <span id={footerId} style={{ display: 'block', marginTop: rem(4) }}>
             {footer}
           </span>
         )}
@@ -128,8 +131,8 @@ export const ChoiceCard = ({
         aria-hidden
         style={{
           position: 'absolute',
-          top: 6,
-          right: 6,
+          top: rem(6),
+          right: rem(6),
           display: 'flex',
           color: 'var(--mantine-primary-color-filled)',
         }}

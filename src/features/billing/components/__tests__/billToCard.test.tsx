@@ -90,7 +90,7 @@ describe('the till’s bill-to card and other jobs', () => {
       root.render(
         <Provider store={store}>
           <QueryClientProvider client={client}>
-            <MantineProvider>
+            <MantineProvider env="test">
               <LayoutTierProvider>
                 <Screen />
               </LayoutTierProvider>
@@ -101,10 +101,10 @@ describe('the till’s bill-to card and other jobs', () => {
     });
     await settle();
   };
-  const text = () => container.textContent ?? '';
+  const text = () => document.body.textContent ?? '';
   const radios = () => [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
   const button = (label: string) =>
-    [...container.querySelectorAll('button')].find(
+    [...document.body.querySelectorAll('button')].find(
       (b) => b.getAttribute('aria-label') === label || b.textContent?.includes(label)
     ) as HTMLButtonElement;
   const click = async (element: HTMLElement) => {
@@ -198,19 +198,21 @@ describe('the till’s bill-to card and other jobs', () => {
       repair('rep_6', { billedInvoiceNumber: 'INV-1' }),
     ] as never);
     await render();
+    await click(button('Open jobs'));
     expect(text()).toContain('3 more open jobs for Kamal Silva');
-
-    await click(button('Show the jobs'));
     expect(button('Add REP-2').disabled).toBe(false);
-    expect(button('Add REP-3').disabled).toBe(true);
-    expect(button('Add REP-4').disabled).toBe(true);
+    expect(text()).toContain('REP-3');
+    expect(text()).toContain('REP-4');
+    expect(document.querySelector('[aria-label="Add REP-3"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Add REP-4"]')).toBeNull();
+    expect(text()).toContain('Ready for pickup: 1 / 3');
     expect(text()).toContain('Only jobs marked ready for pickup can be added.');
     expect(text()).not.toContain('REP-5');
     expect(text()).not.toContain('REP-6');
 
     await click(button('Add ready (1)'));
     expect(store.getState().cart.items.map((item) => item.productId)).toEqual(['rep_2', 'rep_1']);
-    expect(text()).toContain('2 more open jobs for Kamal Silva');
+    expect(text()).toContain('Open jobs (2)');
   });
 
   it('says nothing about readiness when every other job is ready', async () => {
@@ -220,7 +222,7 @@ describe('the till’s bill-to card and other jobs', () => {
       repair('rep_2'),
     ] as never);
     await render();
-    await click(button('Show the jobs'));
+    await click(button('Open jobs'));
     expect(button('Add REP-2').disabled).toBe(false);
     expect(text()).not.toContain('Only jobs marked ready for pickup can be added.');
   });

@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { RepairJob } from '@/features/repairs/types';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
@@ -91,10 +92,12 @@ const Harness = ({
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={[entry]}>
-              {children}
-              <LocationProbe />
-            </MemoryRouter>
+            <UiScaleProvider>
+              <MemoryRouter initialEntries={[entry]}>
+                {children}
+                <LocationProbe />
+              </MemoryRouter>
+            </UiScaleProvider>
           </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>

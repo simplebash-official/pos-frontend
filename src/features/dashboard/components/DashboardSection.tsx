@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Paper, Text, Title } from '@mantine/core';
+import { Box, Group, Paper, Text, Title, rem } from '@mantine/core';
 import type { Icon } from '@tabler/icons-react';
 
 export interface DashboardSectionProps {
@@ -38,8 +38,8 @@ export const DashboardSection = ({
         <Box
           aria-hidden
           style={{
-            width: 36,
-            height: 36,
+            width: rem(36),
+            height: rem(36),
             flexShrink: 0,
             display: 'grid',
             placeItems: 'center',

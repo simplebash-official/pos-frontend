@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Button, Group, Stack, Text, ThemeIcon, type ButtonProps } from '@mantine/core';
+import { Box, Button, Group, Stack, Text, ThemeIcon, type ButtonProps, rem } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { t } from '@/shared/i18n/t';
@@ -59,9 +59,9 @@ export const SpotlightSteps = ({ step, count }: { step: number; count: number })
           data-active={index === step || undefined}
           style={{
             display: 'block',
-            height: 6,
-            width: index === step ? 22 : 6,
-            borderRadius: 3,
+            height: rem(6),
+            width: index === step ? rem(22) : rem(6),
+            borderRadius: rem(3),
             background:
               index <= step ? 'var(--mantine-primary-color-filled)' : 'var(--border-strong)',
           }}

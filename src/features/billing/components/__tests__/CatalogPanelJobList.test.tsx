@@ -14,7 +14,9 @@ import * as printJobsApi from '@/features/print-jobs/api/printJobsApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { CatalogPanel } from '../CatalogPanel';
+import { BillableJobList } from '../BillableJobList';
 
 installDrawerTestEnv();
 
@@ -78,7 +80,9 @@ describe('the till’s job list', () => {
           <QueryClientProvider client={client}>
             <MantineProvider>
               <LayoutTierProvider>
-                <CatalogPanel mode="jobs" onModeChange={() => undefined} />
+                <UiScaleProvider>
+                  <CatalogPanel mode="jobs" onModeChange={() => undefined} />
+                </UiScaleProvider>
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>
@@ -147,5 +151,36 @@ describe('the till’s job list', () => {
 
     expect(text()).toContain(NO_JOBS_READY);
     expect(billButtons()).toHaveLength(0);
+  });
+
+  it('marks its search for a window to focus only when asked', async () => {
+    vi.mocked(repairsApi.fetchRepairs).mockResolvedValue([] as never);
+    vi.mocked(printJobsApi.fetchPrintJobs).mockResolvedValue([] as never);
+    const search = () =>
+      container.querySelector<HTMLInputElement>('input[placeholder^="Search ticket #"]')!;
+    const renderList = async (autoFocusSearch: boolean) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      await act(async () => {
+        root.render(
+          <Provider store={store}>
+            <QueryClientProvider client={client}>
+              <MantineProvider>
+                <LayoutTierProvider>
+                  <UiScaleProvider>
+                    <BillableJobList autoFocusSearch={autoFocusSearch} />
+                  </UiScaleProvider>
+                </LayoutTierProvider>
+              </MantineProvider>
+            </QueryClientProvider>
+          </Provider>
+        );
+      });
+      await settle();
+    };
+
+    await renderList(true);
+    expect(search().hasAttribute('data-autofocus')).toBe(true);
+    await renderList(false);
+    expect(search().hasAttribute('data-autofocus')).toBe(false);
   });
 });

@@ -18,6 +18,7 @@ import {
   Table,
   Text,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import { BarChart } from '@mantine/charts';
 import {
@@ -378,7 +379,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                 <ThemeIcon color="blue" variant="light" size={56} radius="xl">
                   <IconGauge size={32} />
                 </ThemeIcon>
-                <div style={{ textAlign: 'center', maxWidth: 500 }}>
+                <div style={{ textAlign: 'center', maxWidth: rem(500) }}>
                   <Text fw={700} size="md">
                     {t('Evaluate Your Computer Hardware for POS Readiness')}
                   </Text>
@@ -539,7 +540,9 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                           )}
                         </Text>
                       </div>
-                      <Box style={{ overflow: 'hidden', minWidth: 0, width: '100%', height: 240 }}>
+                      <Box
+                        style={{ overflow: 'hidden', minWidth: 0, width: '100%', height: rem(240) }}
+                      >
                         <BarChart
                           h={240}
                           data={latencyChartData}
@@ -573,7 +576,9 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                           {t('Throughput capacity across system engines')}
                         </Text>
                       </div>
-                      <Box style={{ overflow: 'hidden', minWidth: 0, width: '100%', height: 240 }}>
+                      <Box
+                        style={{ overflow: 'hidden', minWidth: 0, width: '100%', height: rem(240) }}
+                      >
                         <BarChart
                           h={240}
                           data={throughputChartData}
@@ -697,19 +702,21 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                     <Table verticalSpacing="sm">
                       <Table.Thead>
                         <Table.Tr>
-                          <Table.Th style={{ width: '22%', minWidth: 150 }}>
+                          <Table.Th style={{ width: '22%', minWidth: rem(150) }}>
                             {t('Component')}
                           </Table.Th>
-                          <Table.Th style={{ width: '22%', minWidth: 150 }}>
+                          <Table.Th style={{ width: '22%', minWidth: rem(150) }}>
                             {t('Measured Result')}
                           </Table.Th>
-                          <Table.Th style={{ width: '18%', minWidth: 120 }}>
+                          <Table.Th style={{ width: '18%', minWidth: rem(120) }}>
                             {t('Baseline Target')}
                           </Table.Th>
-                          <Table.Th style={{ width: 120, minWidth: 110, whiteSpace: 'nowrap' }}>
+                          <Table.Th
+                            style={{ width: rem(120), minWidth: rem(110), whiteSpace: 'nowrap' }}
+                          >
                             {t('Status')}
                           </Table.Th>
-                          <Table.Th style={{ minWidth: 200 }}>
+                          <Table.Th style={{ minWidth: rem(200) }}>
                             {t('Store Operational Impact')}
                           </Table.Th>
                         </Table.Tr>
@@ -746,7 +753,13 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                                   {diag.baseline}
                                 </Text>
                               </Table.Td>
-                              <Table.Td style={{ width: 120, minWidth: 110, whiteSpace: 'nowrap' }}>
+                              <Table.Td
+                                style={{
+                                  width: rem(120),
+                                  minWidth: rem(110),
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
                                 <Badge
                                   color={statusColor}
                                   size="sm"

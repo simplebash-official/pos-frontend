@@ -10,6 +10,7 @@ import {
   SegmentedControl,
   Badge,
   Divider,
+  rem,
 } from '@mantine/core';
 
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -76,7 +77,7 @@ export const KeyboardShortcutsModal = ({ opened, onClose }: KeyboardShortcutsMod
     >
       <Stack gap="md">
         <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-          <Text size="xs" c="dimmed" style={{ flex: 1, minWidth: 200 }}>
+          <Text size="xs" c="dimmed" style={{ flex: 1, minWidth: rem(200) }}>
             {t(
               'Billing counter functions are keyboard-first for maximum cashier speed and muscle memory.'
             )}

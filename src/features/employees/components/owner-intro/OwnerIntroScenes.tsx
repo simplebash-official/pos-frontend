@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { Box, Group, Text, ThemeIcon } from '@mantine/core';
+import { Box, Group, Text, ThemeIcon, rem } from '@mantine/core';
 import {
   IconCoin,
   IconDeviceMobile,
@@ -35,8 +35,8 @@ const Avatar = ({ name, size }: { name: string; size: number }) => {
   return (
     <Box
       style={{
-        width: size,
-        height: size,
+        width: rem(size),
+        height: rem(size),
         flexShrink: 0,
         display: 'grid',
         placeItems: 'center',
@@ -70,7 +70,10 @@ const FarTile = ({
     bobDuration={5.5}
     style={{ position: 'absolute', ...style }}
   >
-    <div className="spotlight-card" style={{ padding: 8, display: 'grid', placeItems: 'center' }}>
+    <div
+      className="spotlight-card"
+      style={{ padding: rem(8), display: 'grid', placeItems: 'center' }}
+    >
       {icon}
     </div>
   </SpotlightFloat>
@@ -122,7 +125,10 @@ export const TechnicianScene = ({ name }: { name: string }) => {
 
       <SceneBox>
         <SpotlightFloat enter="rise" bob={3} bobDuration={6}>
-          <div className="spotlight-card" style={{ width: 264, padding: 14, position: 'relative' }}>
+          <div
+            className="spotlight-card"
+            style={{ width: rem(264), padding: rem(14), position: 'relative' }}
+          >
             <Group justify="space-between" wrap="nowrap" gap="xs">
               <Group gap={8} wrap="nowrap">
                 <ThemeIcon variant="light" size={30}>
@@ -165,7 +171,7 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                     <span
                       className="spotlight-chip"
                       style={{
-                        padding: '4px 12px 4px 4px',
+                        padding: rem('4px 12px 4px 4px'),
                         borderColor: 'var(--mantine-primary-color-filled)',
                         background: 'var(--mantine-primary-color-light)',
                       }}
@@ -191,7 +197,7 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                         boxShadow: 'none',
                         color: 'var(--text-muted)',
                         background: 'transparent',
-                        padding: '8px 14px',
+                        padding: rem('8px 14px'),
                       }}
                     >
                       {t('Choose who does this job')}
@@ -206,8 +212,8 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                   aria-hidden
                   style={{
                     position: 'absolute',
-                    left: 74,
-                    top: 12,
+                    left: rem(74),
+                    top: rem(12),
                     zIndex: 2,
                     pointerEvents: 'none',
                   }}
@@ -228,10 +234,10 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                   <motion.span
                     style={{
                       position: 'absolute',
-                      left: -10,
-                      top: -10,
-                      width: 22,
-                      height: 22,
+                      left: rem(-10),
+                      top: rem(-10),
+                      width: rem(22),
+                      height: rem(22),
                       borderRadius: '50%',
                       background: 'var(--mantine-primary-color-filled)',
                     }}
@@ -259,9 +265,9 @@ export const TechnicianScene = ({ name }: { name: string }) => {
               enter="right"
               bob={5}
               bobDuration={4.2}
-              style={{ position: 'absolute', right: -74, top: 58 }}
+              style={{ position: 'absolute', right: rem(-74), top: rem(58) }}
             >
-              <span className="spotlight-chip" style={{ padding: '6px 12px 6px 6px' }}>
+              <span className="spotlight-chip" style={{ padding: rem('6px 12px 6px 6px') }}>
                 <ThemeIcon variant="light" color="green" size={26} radius="xl">
                   <IconCoin size={15} />
                 </ThemeIcon>
@@ -285,7 +291,7 @@ export const TechnicianScene = ({ name }: { name: string }) => {
               delay={0.15}
               bob={4}
               bobDuration={4.8}
-              style={{ position: 'absolute', left: -72, bottom: -18 }}
+              style={{ position: 'absolute', left: rem(-72), bottom: rem(-18) }}
             >
               <span className="spotlight-chip">
                 <IconReceipt2 size={15} style={{ color: 'var(--text-secondary)' }} />
@@ -310,8 +316,13 @@ const PlaceholderRow = ({ widths }: { widths: [number, number] }) => (
       style={{ borderRadius: '50%', background: 'var(--bg-active)', flexShrink: 0 }}
     />
     <div style={{ flex: 1 }}>
-      <Box h={8} w={widths[0]} style={{ borderRadius: 4, background: 'var(--bg-active)' }} />
-      <Box mt={6} h={6} w={widths[1]} style={{ borderRadius: 4, background: 'var(--bg-active)' }} />
+      <Box h={8} w={widths[0]} style={{ borderRadius: rem(4), background: 'var(--bg-active)' }} />
+      <Box
+        mt={6}
+        h={6}
+        w={widths[1]}
+        style={{ borderRadius: rem(4), background: 'var(--bg-active)' }}
+      />
     </div>
   </Group>
 );
@@ -335,12 +346,12 @@ export const ProfileScene = ({ name, phone }: { name: string; phone: string }) =
 
       <SceneBox>
         <SpotlightFloat enter="rise" bob={3} bobDuration={6}>
-          <div className="spotlight-card" style={{ width: 272, padding: 14 }}>
+          <div className="spotlight-card" style={{ width: rem(272), padding: rem(14) }}>
             <Group justify="space-between" mb={10}>
               <Label>{t('Your staff')}</Label>
               <IconUsers size={14} style={{ color: 'var(--text-muted)' }} />
             </Group>
-            <motion.div layout transition={layout} style={{ display: 'grid', gap: 10 }}>
+            <motion.div layout transition={layout} style={{ display: 'grid', gap: rem(10) }}>
               <AnimatePresence initial={false}>
                 {joined && (
                   <motion.div
@@ -350,8 +361,8 @@ export const ProfileScene = ({ name, phone }: { name: string; phone: string }) =
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={layout}
                     style={{
-                      padding: 8,
-                      margin: -8,
+                      padding: rem(8),
+                      margin: rem(-8),
                       marginBottom: 0,
                       borderRadius: 'var(--mantine-radius-default)',
                       background: 'var(--mantine-primary-color-light)',
@@ -399,7 +410,7 @@ export const ProfileScene = ({ name, phone }: { name: string; phone: string }) =
           delay={0.7}
           bob={4}
           bobDuration={4.6}
-          style={{ position: 'absolute', right: -64, bottom: -16 }}
+          style={{ position: 'absolute', right: rem(-64), bottom: rem(-16) }}
         >
           <span className="spotlight-chip">
             <IconShieldCheck size={15} style={{ color: 'var(--status-ok)' }} />
@@ -438,8 +449,8 @@ export const JoinedScene = ({ name }: { name: string }) => {
           animate={{ scale: 1, opacity: 1 }}
           transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 16 }}
           style={{
-            width: 96,
-            height: 96,
+            width: rem(96),
+            height: rem(96),
             borderRadius: '50%',
             display: 'grid',
             placeItems: 'center',
@@ -469,7 +480,7 @@ export const JoinedScene = ({ name }: { name: string }) => {
           style={{ display: 'flex', justifyContent: 'center' }}
         >
           <SpotlightFloat enter="rise" delay={0.55}>
-            <span className="spotlight-chip" style={{ padding: '4px 12px 4px 4px' }}>
+            <span className="spotlight-chip" style={{ padding: rem('4px 12px 4px 4px') }}>
               <Avatar name={name} size={22} />
               {t('Me')}
               {name === '' ? '' : ` (${name})`}

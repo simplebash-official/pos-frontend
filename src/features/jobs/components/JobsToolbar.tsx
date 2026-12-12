@@ -1,4 +1,4 @@
-import { Button, Group, Menu, Paper, Select } from '@mantine/core';
+import { Button, Group, Menu, Paper, Select, rem } from '@mantine/core';
 import {
   IconAlarm,
   IconBriefcase,
@@ -45,7 +45,7 @@ const KindLabel = ({
   color?: string;
   text: string;
 }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: rem(6) }}>
     <span
       style={{
         display: 'flex',
@@ -83,13 +83,13 @@ const TechnicianFilter = ({
       data={employees.map((employee) => ({ value: employee.key, label: employee.name }))}
       styles={{
         input: {
-          height,
-          minHeight: height,
-          fontSize: isMobile ? 16 : undefined,
+          height: rem(height),
+          minHeight: rem(height),
+          fontSize: isMobile ? rem(16) : undefined,
           background: 'var(--bg-app)',
         },
       }}
-      style={isMobile ? { flex: 1, minWidth: 0 } : { width: 200, flexShrink: 0 }}
+      style={isMobile ? { flex: 1, minWidth: 0 } : { width: rem(200), flexShrink: 0 }}
     />
   );
 };
@@ -150,6 +150,7 @@ export const JobsToolbar = ({
         onChange={(value) => onChange({ stage: value === 'all' ? null : value })}
         ariaLabel={t('Stage')}
         layoutId="jobs-stage-highlight"
+        divider
       >
         <Menu position="bottom-start" shadow="md" width={230}>
           <Menu.Target>
@@ -185,12 +186,12 @@ export const JobsToolbar = ({
           leftSection={<IconSearch size={16} />}
           value={searchText}
           onValueChange={onSearchText}
-          wrapperStyle={isMobile ? { width: '100%' } : { flex: 1, minWidth: 260 }}
+          wrapperStyle={isMobile ? { width: '100%' } : { flex: 1, minWidth: rem(260) }}
           styles={{
             input: {
-              height,
-              minHeight: height,
-              fontSize: isMobile ? 16 : undefined,
+              height: rem(height),
+              minHeight: rem(height),
+              fontSize: isMobile ? rem(16) : undefined,
               background: 'var(--bg-app)',
             },
           }}
@@ -218,10 +219,10 @@ export const JobsToolbar = ({
             })),
           ]}
           styles={{
-            root: { height, width: isMobile ? '100%' : undefined },
+            root: { height: rem(height), width: isMobile ? '100%' : undefined },
             // The track has 4px of padding above and below the segments.
             label: {
-              height: height - 8,
+              height: rem(height - 8),
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -242,7 +243,7 @@ export const JobsToolbar = ({
             aria-pressed={view.today}
             leftSection={<IconCalendar size={16} />}
             onClick={() => onChange({ today: !view.today })}
-            style={{ height, width: 110, flexShrink: 0 }}
+            style={{ height: rem(height), width: rem(110), flexShrink: 0 }}
           >
             {t('Today')}
           </Button>

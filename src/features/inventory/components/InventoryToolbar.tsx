@@ -12,6 +12,7 @@ import {
   Stack,
   Text,
   TextInput,
+  rem,
 } from '@mantine/core';
 import {
   IconAdjustmentsHorizontal,
@@ -138,7 +139,11 @@ const CategoryFilter = ({
           rightSection={
             <CountBadge count={view.categoryKeys.length + view.subcategoryKeys.length} />
           }
-          style={isMobile ? { height, flex: '1 1 0%', minWidth: 0 } : { height, flexShrink: 0 }}
+          style={
+            isMobile
+              ? { height: rem(height), flex: '1 1 0%', minWidth: 0 }
+              : { height: rem(height), flexShrink: 0 }
+          }
         >
           {t('Categories')}
         </Button>
@@ -151,7 +156,7 @@ const CategoryFilter = ({
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
             data-autofocus={isMobile ? undefined : true}
-            styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+            styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
           />
           <ScrollArea.Autosize mah="50dvh" type="auto">
             <Stack gap={6}>
@@ -221,7 +226,7 @@ const MoreFilters = ({
     view.checks.length +
     (view.priceMinCents !== null || view.priceMaxCents !== null ? 1 : 0) +
     (view.addedWithinDays !== null ? 1 : 0);
-  const moneyStyles = { input: { fontSize: isMobile ? 16 : undefined } };
+  const moneyStyles = { input: { fontSize: isMobile ? rem(16) : undefined } };
 
   return (
     <Popover position="bottom-end" shadow="md" width={DROPDOWN_WIDTH}>
@@ -230,7 +235,11 @@ const MoreFilters = ({
           variant="default"
           leftSection={<IconAdjustmentsHorizontal size={16} />}
           rightSection={<CountBadge count={count} />}
-          style={isMobile ? { height, flex: '1 1 0%', minWidth: 0 } : { height, flexShrink: 0 }}
+          style={
+            isMobile
+              ? { height: rem(height), flex: '1 1 0%', minWidth: 0 }
+              : { height: rem(height), flexShrink: 0 }
+          }
         >
           {t('Filters')}
         </Button>
@@ -321,8 +330,8 @@ const SortMenu = ({
         justify="space-between"
         aria-label={`${t('Sort')}: ${t(SORT_LABELS[view.sort])}`}
         style={{
-          height,
-          width: isMobile ? undefined : 230,
+          height: rem(height),
+          width: isMobile ? undefined : rem(230),
           flex: isMobile ? '1 1 100%' : undefined,
           flexShrink: 0,
         }}
@@ -347,7 +356,7 @@ const SortMenu = ({
 );
 
 const LayoutLabel = ({ icon: LayoutIcon, text }: { icon: typeof IconSitemap; text: string }) => (
-  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: rem(6) }}>
     <LayoutIcon size={16} />
     {text}
   </span>
@@ -368,10 +377,10 @@ export const InventoryToolbar = ({
   const isMobile = useIsMobile();
   const height = isMobile ? 44 : 36;
   const segmentedStyles = {
-    root: { height, width: isMobile ? '100%' : undefined },
+    root: { height: rem(height), width: isMobile ? '100%' : undefined },
     // The track has 4px of padding above and below the segments.
     label: {
-      height: height - 8,
+      height: rem(height - 8),
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -408,6 +417,7 @@ export const InventoryToolbar = ({
         onChange={(status) => onChange({ status }, 'push')}
         ariaLabel={t('Stock')}
         layoutId="inventory-status-highlight"
+        divider
       />
 
       <Group gap="sm" wrap="wrap" align="center" p="sm">
@@ -417,12 +427,12 @@ export const InventoryToolbar = ({
           leftSection={<IconSearch size={16} />}
           value={searchText}
           onValueChange={onSearchText}
-          wrapperStyle={isMobile ? { width: '100%' } : { flex: 1, minWidth: 260 }}
+          wrapperStyle={isMobile ? { width: '100%' } : { flex: 1, minWidth: rem(260) }}
           styles={{
             input: {
-              height,
-              minHeight: height,
-              fontSize: isMobile ? 16 : undefined,
+              height: rem(height),
+              minHeight: rem(height),
+              fontSize: isMobile ? rem(16) : undefined,
               background: 'var(--bg-app)',
             },
           }}
@@ -483,7 +493,7 @@ export const InventoryToolbar = ({
                   <IconArrowsMaximize size={16} />
                 )
               }
-              style={{ height, width: 140, flexShrink: 0 }}
+              style={{ height: rem(height), width: rem(140), flexShrink: 0 }}
             >
               {expandAll.expanded ? t('Collapse All') : t('Expand All')}
             </Button>

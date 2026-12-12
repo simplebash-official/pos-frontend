@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { Popover, Stack, Group, Button, Text } from '@mantine/core';
+import { Popover, Stack, Group, Button, Text, rem } from '@mantine/core';
 import { formatMoney, fromCents } from '@/shared/lib/money';
 import type { CalcDiscount } from '@/shared/types/discount';
 import { AmountInput } from './AmountInput';
@@ -74,7 +74,7 @@ export const DiscountPopover = ({
     >
       <Popover.Target>{children}</Popover.Target>
       {/* 280px is wider than a small phone's viewport once the popover's own offset is counted. */}
-      <Popover.Dropdown p="sm" style={{ width: 'min(280px, calc(100vw - 32px))' }}>
+      <Popover.Dropdown p="sm" style={{ width: `min(${rem(280)}, calc(100vw - ${rem(32)}))` }}>
         <Stack gap="xs">
           <Text size="xs" fw={700} c="dimmed">
             {t('Discount For:')} {targetName}
@@ -85,7 +85,7 @@ export const DiscountPopover = ({
             size="sm"
             styles={{
               label: {
-                minHeight: isMobile ? 40 : undefined,
+                minHeight: isMobile ? rem(40) : undefined,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

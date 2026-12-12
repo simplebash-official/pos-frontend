@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo } from 'react';
-import { Button, Progress, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Button, Progress, SimpleGrid, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconArrowRight, IconHammer, IconPrinter, type Icon } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import type { PipelineStageCount } from '../types';
@@ -76,7 +76,7 @@ const Pipeline = ({
               style={{
                 borderRadius: 'var(--mantine-radius-default)',
                 background: 'var(--bg-app)',
-                minHeight: 44,
+                minHeight: rem(44),
               }}
             >
               <Stack gap={6} justify="space-between" h="100%">

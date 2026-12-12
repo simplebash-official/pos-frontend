@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SimpleGrid, Alert, Stack } from '@mantine/core';
+import { SimpleGrid, Alert, Stack, rem } from '@mantine/core';
 import { AreaChart, BarChart } from '@mantine/charts';
 import {
   IconReceipt2,
@@ -232,7 +232,7 @@ function kpiDelta(label: string | undefined) {
     <span
       style={{
         display: 'block',
-        fontSize: 11,
+        fontSize: rem(11),
         fontWeight: 600,
         marginTop: 2,
         color: positive ? 'var(--mantine-color-green-6)' : 'var(--mantine-color-red-6)',

@@ -1,4 +1,5 @@
 import type { UserRole } from '@/constants/roles';
+import type { BillingLayout } from '@/features/billing/lib/billingLayout';
 
 export interface AuthUser {
   id: string;
@@ -13,6 +14,8 @@ export interface AuthUser {
 export interface UserPreferences {
   /** Last sort picked on the billing catalog — see `features/billing/lib/catalogSort.ts`. */
   billingCatalogSort?: string;
+  /** Billing screen layout this login picked; unset until they choose — see `features/billing/lib/billingLayout.ts`. */
+  billingLayout?: BillingLayout;
 }
 
 export interface LoginPayload {

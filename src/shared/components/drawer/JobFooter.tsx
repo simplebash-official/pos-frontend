@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, Group, Stack, Tooltip } from '@mantine/core';
+import { Button, Group, Stack, Tooltip, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
 /** A small footer action: a word and what it does. */
@@ -82,14 +82,14 @@ const FooterTool = ({ label, onClick }: Omit<FooterAction, 'id'>) => {
       fullWidth
       onClick={onClick}
       styles={{
-        root: { height: 'auto', minHeight: 52, padding: '8px 4px' },
+        root: { height: 'auto', minHeight: rem(52), padding: rem('8px 4px') },
         label: {
           height: 'auto',
           overflow: 'visible',
           whiteSpace: 'normal',
           textAlign: 'center',
           lineHeight: 1.2,
-          fontSize: 12,
+          fontSize: rem(12),
         },
       }}
     >

@@ -1,5 +1,15 @@
 import { t } from '@/shared/i18n/t';
-import { Badge, Button, Group, Modal, Paper, Stack, Text, UnstyledButton } from '@mantine/core';
+import {
+  Badge,
+  Button,
+  Group,
+  Modal,
+  Paper,
+  Stack,
+  Text,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconHistory, IconSparkles } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatDateTime } from '@/shared/lib/date';
@@ -131,7 +141,7 @@ const OptionCard = ({
       p="md"
       style={{
         backgroundColor: 'var(--bg-app)',
-        minHeight: 44,
+        minHeight: rem(44),
         borderColor: recommended ? 'var(--mantine-color-blue-6)' : undefined,
       }}
     >

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Box, Group, Text, Badge, ActionIcon, Tooltip, Collapse } from '@mantine/core';
+import { Box, Group, Text, Badge, ActionIcon, Tooltip, Collapse, rem } from '@mantine/core';
 import {
   IconCopy,
   IconCheck,
@@ -44,7 +44,7 @@ export const ProvisioningConsole = ({
   return (
     <Box
       style={{
-        borderRadius: '12px',
+        borderRadius: rem('12px'),
         overflow: 'hidden',
         border: '1px solid rgba(255, 255, 255, 0.12)',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.28)',
@@ -54,7 +54,7 @@ export const ProvisioningConsole = ({
       {/* Terminal Title Bar */}
       <Box
         style={{
-          padding: '10px 16px',
+          padding: rem('10px 16px'),
           backgroundColor: '#131b2e',
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
@@ -67,24 +67,24 @@ export const ProvisioningConsole = ({
           <Group gap={6}>
             <Box
               style={{
-                width: 10,
-                height: 10,
+                width: rem(10),
+                height: rem(10),
                 borderRadius: '50%',
                 backgroundColor: '#ff5f56',
               }}
             />
             <Box
               style={{
-                width: 10,
-                height: 10,
+                width: rem(10),
+                height: rem(10),
                 borderRadius: '50%',
                 backgroundColor: '#ffbd2e',
               }}
             />
             <Box
               style={{
-                width: 10,
-                height: 10,
+                width: rem(10),
+                height: rem(10),
                 borderRadius: '50%',
                 backgroundColor: '#27c93f',
               }}
@@ -114,7 +114,7 @@ export const ProvisioningConsole = ({
               backgroundColor: 'rgba(255, 255, 255, 0.05)',
               textTransform: 'none',
               fontFamily: 'monospace',
-              fontSize: '11px',
+              fontSize: rem('11px'),
             }}
           >
             {isFinished ? t('STREAM COMPLETE') : t('LIVE LOGS')}
@@ -170,13 +170,13 @@ export const ProvisioningConsole = ({
         <Box
           ref={logContainerRef}
           style={{
-            padding: '14px 18px',
-            maxHeight: '220px',
-            minHeight: '140px',
+            padding: rem('14px 18px'),
+            maxHeight: rem('220px'),
+            minHeight: rem('140px'),
             overflowY: 'auto',
             fontFamily:
               "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Monaco, Consolas, monospace",
-            fontSize: '12px',
+            fontSize: rem('12px'),
             lineHeight: 1.6,
             color: '#e2e8f0',
             backgroundColor: '#0a0f1d',
@@ -192,9 +192,9 @@ export const ProvisioningConsole = ({
                 key={log.id}
                 style={{
                   display: 'flex',
-                  gap: '10px',
+                  gap: rem('10px'),
                   alignItems: 'baseline',
-                  marginBottom: '4px',
+                  marginBottom: rem('4px'),
                 }}
               >
                 {/* Timestamp */}
@@ -204,7 +204,7 @@ export const ProvisioningConsole = ({
                     color: '#64748b',
                     flexShrink: 0,
                     userSelect: 'none',
-                    fontSize: '11px',
+                    fontSize: rem('11px'),
                   }}
                 >
                   [{log.timestamp}]
@@ -218,9 +218,9 @@ export const ProvisioningConsole = ({
                   radius="xs"
                   style={{
                     flexShrink: 0,
-                    padding: '0 4px',
-                    height: '18px',
-                    fontSize: '10px',
+                    padding: rem('0 4px'),
+                    height: rem('18px'),
+                    fontSize: rem('10px'),
                     fontWeight: 700,
                     letterSpacing: '0.04em',
                     fontFamily: 'monospace',
@@ -248,8 +248,8 @@ export const ProvisioningConsole = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              marginTop: '6px',
+              gap: rem('6px'),
+              marginTop: rem('6px'),
               color: '#38bdf8',
             }}
           >

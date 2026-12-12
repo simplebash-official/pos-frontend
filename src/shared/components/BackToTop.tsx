@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useEffect, useRef, useState } from 'react';
-import { ActionIcon, Tooltip } from '@mantine/core';
+import { ActionIcon, Tooltip, rem } from '@mantine/core';
 import { IconArrowUp } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMotionPresets } from '@/shared/motion';
@@ -51,8 +51,8 @@ export const BackToTop = () => {
             transition={transition}
             style={{
               position: 'fixed',
-              right: inset,
-              bottom: `calc(${inset}px + env(safe-area-inset-bottom))`,
+              right: rem(inset),
+              bottom: `calc(${rem(inset)} + env(safe-area-inset-bottom))`,
               // Above the page, below Mantine's drawers and windows (200).
               zIndex: 150,
             }}

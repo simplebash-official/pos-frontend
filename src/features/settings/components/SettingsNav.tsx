@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Badge, Box, NavLink, Paper, Stack, Tabs, Text, ThemeIcon } from '@mantine/core';
+import { Badge, Box, NavLink, Paper, Stack, Tabs, Text, ThemeIcon, rem } from '@mantine/core';
 import { useVisibleSettingsSections } from '../hooks/useVisibleSettingsSections';
 import type { SettingsSectionId } from '../settingsSections';
 
@@ -61,10 +61,10 @@ export const SettingsNavList = ({ active, onChange }: SettingsNavProps) => {
                     tt="none"
                     style={{
                       flexShrink: 0,
-                      fontSize: 10,
-                      height: 18,
-                      paddingLeft: 6,
-                      paddingRight: 6,
+                      fontSize: rem(10),
+                      height: rem(18),
+                      paddingLeft: rem(6),
+                      paddingRight: rem(6),
                       pointerEvents: 'none',
                     }}
                   >
@@ -79,13 +79,13 @@ export const SettingsNavList = ({ active, onChange }: SettingsNavProps) => {
               }}
               styles={{
                 root: {
-                  height: 40,
-                  minHeight: 40,
-                  maxHeight: 40,
+                  height: rem(40),
+                  minHeight: rem(40),
+                  maxHeight: rem(40),
                   boxSizing: 'border-box',
                   borderRadius: 'var(--mantine-radius-default)',
-                  paddingLeft: 10,
-                  paddingRight: 8,
+                  paddingLeft: rem(10),
+                  paddingRight: rem(8),
                   cursor: isDisabled ? 'not-allowed' : 'pointer',
                   opacity: isDisabled ? 0.6 : 1,
                 },
@@ -129,12 +129,18 @@ export const SettingsNavTabs = ({ active, onChange }: SettingsNavProps) => {
               leftSection={<section.icon size={16} />}
               rightSection={
                 section.comingSoon ? (
-                  <Badge size="xs" variant="light" color="gray" tt="none" style={{ marginLeft: 4 }}>
+                  <Badge
+                    size="xs"
+                    variant="light"
+                    color="gray"
+                    tt="none"
+                    style={{ marginLeft: rem(4) }}
+                  >
                     {t('Coming Soon')}
                   </Badge>
                 ) : undefined
               }
-              style={{ minHeight: 44, opacity: isDisabled ? 0.6 : 1 }}
+              style={{ minHeight: rem(44), opacity: isDisabled ? 0.6 : 1 }}
             >
               {t(section.shortLabel)}
             </Tabs.Tab>
@@ -167,9 +173,9 @@ export const SettingsNavDrillDownList = ({ active, onChange }: SettingsNavProps)
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 12,
-              minHeight: 56,
-              padding: '10px 14px',
+              gap: rem(12),
+              minHeight: rem(56),
+              padding: rem('10px 14px'),
               borderRadius: 'var(--mantine-radius-default)',
               border: `1px solid ${isActive ? 'var(--mantine-color-blue-light-hover)' : 'var(--border)'}`,
               backgroundColor: isActive ? 'var(--mantine-color-blue-light)' : 'var(--bg-card)',
@@ -192,7 +198,7 @@ export const SettingsNavDrillDownList = ({ active, onChange }: SettingsNavProps)
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 8,
+                  gap: rem(8),
                 }}
               >
                 <Text fw={isActive ? 700 : 600} size="sm" c={isActive ? 'blue' : undefined}>

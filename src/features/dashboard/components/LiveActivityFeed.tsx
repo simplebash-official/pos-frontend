@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { t } from '@/shared/i18n/t';
-import { Box, Group, Pagination, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Group, Pagination, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import {
   IconActivity,
   IconAlertTriangle,
@@ -64,7 +64,7 @@ export const LiveActivityFeed = ({ activities }: LiveActivityFeedProps) => {
                 style={{
                   borderRadius: 'var(--mantine-radius-default)',
                   background: 'var(--bg-app)',
-                  minHeight: 44,
+                  minHeight: rem(44),
                 }}
               >
                 <Group gap="sm" wrap="nowrap" align="flex-start">
@@ -72,8 +72,8 @@ export const LiveActivityFeed = ({ activities }: LiveActivityFeedProps) => {
                     aria-hidden
                     mt={2}
                     style={{
-                      width: 30,
-                      height: 30,
+                      width: rem(30),
+                      height: rem(30),
                       flexShrink: 0,
                       display: 'grid',
                       placeItems: 'center',

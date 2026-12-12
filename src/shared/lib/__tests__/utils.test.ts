@@ -48,20 +48,22 @@ describe('buildGridTemplateColumns', () => {
     expect(result).toBe('3.5fr 2.5fr 2fr 2fr');
   });
 
-  it('reserves fixed 40px tracks for the checkbox and row-click chevron columns', () => {
+  it('reserves fixed scaled 40px tracks for the checkbox and row-click chevron columns', () => {
     const result = buildGridTemplateColumns(['50%', '50%'], {
       selectable: true,
       hasRowClick: true,
     });
-    expect(result).toBe('40px 5fr 5fr 40px');
+    expect(result).toBe(
+      'calc(2.5rem * var(--mantine-scale)) 5fr 5fr calc(2.5rem * var(--mantine-scale))'
+    );
   });
 
-  it('passes numeric widths through as pixel tracks', () => {
+  it('turns numeric widths into scaled pixel tracks', () => {
     const result = buildGridTemplateColumns([120, 200], {
       selectable: false,
       hasRowClick: false,
     });
-    expect(result).toBe('120px 200px');
+    expect(result).toBe('calc(7.5rem * var(--mantine-scale)) calc(12.5rem * var(--mantine-scale))');
   });
 
   it('falls back to 1fr for an undefined width', () => {
@@ -72,11 +74,11 @@ describe('buildGridTemplateColumns', () => {
     expect(result).toBe('1fr 1fr');
   });
 
-  it('passes a non-percentage string width through unchanged', () => {
+  it('scales the pixel parts of a non-percentage string width', () => {
     const result = buildGridTemplateColumns(['minmax(100px, 1fr)'], {
       selectable: false,
       hasRowClick: false,
     });
-    expect(result).toBe('minmax(100px, 1fr)');
+    expect(result).toBe('minmax(calc(6.25rem * var(--mantine-scale)), 1fr)');
   });
 });

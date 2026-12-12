@@ -17,6 +17,7 @@ import {
   NumberInput,
   Alert,
   Badge,
+  rem,
 } from '@mantine/core';
 import { IconAlertTriangle, IconInfoCircle, IconShieldLock } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
@@ -675,10 +676,10 @@ export const CreditNoteModal = ({
             <Table verticalSpacing="sm" horizontalSpacing="sm" striped highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th style={{ width: 40 }} />
+                  <Table.Th style={{ width: rem(40) }} />
                   <Table.Th>{t('Item & Condition')}</Table.Th>
-                  <Table.Th style={{ width: 135, textAlign: 'center' }}>{t('Qty')}</Table.Th>
-                  <Table.Th style={{ width: 110, textAlign: 'right' }}>{t('Refund')}</Table.Th>
+                  <Table.Th style={{ width: rem(135), textAlign: 'center' }}>{t('Qty')}</Table.Th>
+                  <Table.Th style={{ width: rem(110), textAlign: 'right' }}>{t('Refund')}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -806,7 +807,7 @@ export const CreditNoteModal = ({
 
                   return (
                     <Table.Tr key={item.id} opacity={isFullyReturned ? 0.6 : 1}>
-                      <Table.Td style={{ verticalAlign: 'top', paddingTop: 14 }}>
+                      <Table.Td style={{ verticalAlign: 'top', paddingTop: rem(14) }}>
                         <Checkbox
                           checked={state.selected && !isFullyReturned}
                           disabled={isFullyReturned || warrantyClaim !== null}
@@ -906,7 +907,7 @@ export const CreditNoteModal = ({
                                 <Text
                                   size="xs"
                                   c="dimmed"
-                                  style={{ fontSize: 11, whiteSpace: 'nowrap' }}
+                                  style={{ fontSize: rem(11), whiteSpace: 'nowrap' }}
                                 >
                                   {t('Max:')} {remaining}
                                 </Text>
@@ -922,10 +923,10 @@ export const CreditNoteModal = ({
                                     updateLine(item.id, { selected: true, quantity: remaining })
                                   }
                                   style={{
-                                    fontSize: 10,
-                                    height: 18,
-                                    paddingLeft: 6,
-                                    paddingRight: 6,
+                                    fontSize: rem(10),
+                                    height: rem(18),
+                                    paddingLeft: rem(6),
+                                    paddingRight: rem(6),
                                   }}
                                 >
                                   {t('Max')}
@@ -936,7 +937,7 @@ export const CreditNoteModal = ({
                               <Text
                                 size="3xs"
                                 c="dimmed"
-                                style={{ fontSize: 10, whiteSpace: 'nowrap' }}
+                                style={{ fontSize: rem(10), whiteSpace: 'nowrap' }}
                               >
                                 ({item.returnedQuantity} {t('of')} {item.quantity} {t('returned)')}
                               </Text>

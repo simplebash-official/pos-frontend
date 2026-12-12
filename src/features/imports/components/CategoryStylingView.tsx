@@ -15,6 +15,7 @@ import {
   TextInput,
   ThemeIcon,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import {
   IconChevronDown,
@@ -155,7 +156,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
               size="xs"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.currentTarget.value)}
-              style={{ flex: '1 1 200px', maxWidth: 280 }}
+              style={{ flex: '1 1 200px', maxWidth: rem(280) }}
             />
 
             <Group gap="xs" wrap="nowrap">
@@ -216,7 +217,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                     gap="sm"
                     p="xs"
                     px="sm"
-                    style={{ minHeight: 52 }}
+                    style={{ minHeight: rem(52) }}
                   >
                     {/* Left: Category Icon & Visual Identity */}
                     <Group
@@ -314,7 +315,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                           </ActionIcon>
                         </Tooltip>
                       ) : (
-                        <Box style={{ width: 28 }} />
+                        <Box style={{ width: rem(28) }} />
                       )}
                     </Group>
                   </Group>

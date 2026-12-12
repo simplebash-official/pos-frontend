@@ -14,6 +14,7 @@ import {
   ActionIcon,
   Box,
   Skeleton,
+  rem,
 } from '@mantine/core';
 import { IconSearch, IconPackage, IconPlus, IconX, IconBarcode } from '@tabler/icons-react';
 import { useAllProducts } from '../hooks/useProducts';
@@ -284,7 +285,10 @@ export const ProductPickerModal = ({
                       {/* Right Price & Link Action */}
                       <Group gap="md" wrap="nowrap" style={{ flexShrink: 0 }} align="center">
                         <Box
-                          style={{ textAlign: 'left', width: isMobile ? undefined : COST_WIDTH }}
+                          style={{
+                            textAlign: 'left',
+                            width: isMobile ? undefined : rem(COST_WIDTH),
+                          }}
                         >
                           <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
                             {t('Default Cost')}

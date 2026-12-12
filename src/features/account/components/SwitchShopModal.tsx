@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Alert, Badge, Button, Divider, Group, Modal, Paper, Stack, Text } from '@mantine/core';
+import {
+  Alert,
+  Badge,
+  Button,
+  Divider,
+  Group,
+  Modal,
+  Paper,
+  Stack,
+  Text,
+  rem,
+} from '@mantine/core';
 import { IconBuildingStore, IconCheck } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { logger } from '@/shared/logging';
@@ -116,7 +127,7 @@ export const SwitchShopModal = ({ opened, onClose }: SwitchShopModalProps) => {
                         <Button
                           variant="default"
                           size="xs"
-                          style={{ minHeight: 44, flexShrink: 0 }}
+                          style={{ minHeight: rem(44), flexShrink: 0 }}
                           onClick={() => setTarget(shop)}
                           data-log-id="switch-shop.open"
                         >

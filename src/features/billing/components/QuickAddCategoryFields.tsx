@@ -1,5 +1,15 @@
 import { useMemo } from 'react';
-import { Anchor, Box, Group, Paper, Stack, Text, TextInput, UnstyledButton } from '@mantine/core';
+import {
+  Anchor,
+  Box,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  TextInput,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconCheck, IconPackage } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
@@ -94,11 +104,11 @@ export const QuickAddCategoryFields = ({
         aria-pressed={isUncategorized}
         data-testid="quick-add-uncategorized"
         style={{
-          padding: '10px 12px',
+          padding: rem('10px 12px'),
           border: `1px solid ${isUncategorized ? 'var(--mantine-color-blue-6)' : 'var(--border)'}`,
           background: isUncategorized ? 'var(--mantine-color-blue-light)' : 'transparent',
           borderRadius: 'var(--mantine-radius-default)',
-          minHeight: 44,
+          minHeight: rem(44),
         }}
       >
         <Group gap="sm" wrap="nowrap" justify="space-between">

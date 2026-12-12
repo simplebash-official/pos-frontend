@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Group, Paper, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Text, rem } from '@mantine/core';
 import { IconSwitchHorizontal } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { isTauri } from '@/shared/lib/runtime';
@@ -59,7 +59,7 @@ export const ShopAccountCard = () => {
           fullWidth
           mt="sm"
           leftSection={<IconSwitchHorizontal size={16} stroke={1.75} />}
-          style={{ minHeight: 44 }}
+          style={{ minHeight: rem(44) }}
           onClick={() => setOpened(true)}
           data-log-id="login.switch-shop"
         >

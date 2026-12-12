@@ -1,4 +1,4 @@
-import { Box, Button, Group, Text, Tooltip } from '@mantine/core';
+import { Box, Button, Group, Text, Tooltip, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import type { Handover } from '../types';
@@ -53,7 +53,7 @@ export const LineHandoverControl = ({
           <Text
             size="xs"
             c={unchosen ? undefined : 'dimmed'}
-            style={{ color: unchosen ? 'var(--status-warn)' : undefined, fontSize: 11 }}
+            style={{ color: unchosen ? 'var(--status-warn)' : undefined, fontSize: rem(11) }}
           >
             {t(unchosen ? 'Choose one to continue.' : HINTS[value])}
           </Text>
@@ -69,7 +69,7 @@ export const LineHandoverControl = ({
                 aria-label={`${option.label}: ${ticketNumber}`}
                 data-log-id={`billing.handover-${option.id}`}
                 onClick={() => onChange(option.id)}
-                style={{ minWidth: isMobile ? 72 : 56 }}
+                style={{ minWidth: isMobile ? rem(72) : rem(56) }}
               >
                 {option.label}
               </Button>

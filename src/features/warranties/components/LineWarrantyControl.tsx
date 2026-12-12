@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Group, Popover, Stack, Text, UnstyledButton } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Button,
+  Group,
+  Popover,
+  Stack,
+  Text,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconShieldCheck, IconShieldOff } from '@tabler/icons-react';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { t } from '@/shared/i18n/t';
@@ -177,7 +187,7 @@ export const LineWarrantyControl = ({
           </UnstyledButton>
         )}
       </Popover.Target>
-      <Popover.Dropdown style={{ width: 'min(320px, calc(100vw - 32px))' }}>
+      <Popover.Dropdown style={{ width: `min(${rem(320)}, calc(100vw - ${rem(32)}))` }}>
         <Stack gap="sm">
           <Text size="sm" fw={700}>
             {t('Warranty for this sale')}

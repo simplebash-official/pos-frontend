@@ -1,4 +1,4 @@
-import { Badge, Group, Paper, Stack, Text } from '@mantine/core';
+import { Badge, Group, Paper, Stack, Text, rem } from '@mantine/core';
 import { t } from '@/shared/i18n/t';
 import { formatDateTime } from '@/shared/lib/date';
 import { activityView } from '../lib/syncView';
@@ -22,7 +22,7 @@ export const SyncActivityList = ({ history }: { history: HistoryEntry[] }) => (
             const view = activityView(entry);
             return (
               <Group key={`${entry.at}-${i}`} gap="sm" wrap="nowrap" align="flex-start">
-                <Text size="xs" c="dimmed" style={{ width: 150, flexShrink: 0 }}>
+                <Text size="xs" c="dimmed" style={{ width: rem(150), flexShrink: 0 }}>
                   {formatDateTime(entry.at)}
                 </Text>
                 <Badge color={view.tone} variant="light" style={{ flexShrink: 0 }}>

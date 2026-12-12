@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ActionIcon, Badge, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Group,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  rem,
+} from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notify } from '@/shared/notify';
 import {
@@ -407,7 +417,7 @@ export const ExpensesPage = () => {
                     placeholder={t('Search by number, what it is for, or who was paid')}
                     leftSection={<IconSearch size={16} />}
                     size={isMobile ? 'md' : 'sm'}
-                    styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+                    styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
                     value={search}
                     onChange={(event) => {
                       setSearch(event.currentTarget.value);
@@ -418,7 +428,7 @@ export const ExpensesPage = () => {
                   <Select
                     aria-label={t('Show')}
                     size={isMobile ? 'md' : 'sm'}
-                    styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+                    styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
                     allowDeselect={false}
                     data={[
                       { value: 'all', label: t('All expenses') },
@@ -433,12 +443,12 @@ export const ExpensesPage = () => {
                         setPage(1);
                       }
                     }}
-                    style={{ width: isMobile ? '100%' : 180, flexShrink: 0 }}
+                    style={{ width: isMobile ? '100%' : rem(180), flexShrink: 0 }}
                   />
                   <Select
                     aria-label={t('Paid from')}
                     size={isMobile ? 'md' : 'sm'}
-                    styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+                    styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
                     allowDeselect={false}
                     data={[
                       { value: 'all', label: t('Any account') },
@@ -452,7 +462,7 @@ export const ExpensesPage = () => {
                         setPage(1);
                       }
                     }}
-                    style={{ width: isMobile ? '100%' : 200, flexShrink: 0 }}
+                    style={{ width: isMobile ? '100%' : rem(200), flexShrink: 0 }}
                   />
                 </Group>
 

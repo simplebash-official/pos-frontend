@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, CanvasHTMLAttributes } from 'react';
-import { useComputedColorScheme } from '@mantine/core';
+import { useComputedColorScheme, rem } from '@mantine/core';
 
 export type OrbState =
   | 'connecting'
@@ -567,8 +567,8 @@ export const ThinkingOrb = ({
       role="img"
       aria-label={ariaLabel ?? defaultLabel}
       style={{
-        width: size,
-        height: size,
+        width: rem(size),
+        height: rem(size),
         display: 'block',
         ...style,
       }}

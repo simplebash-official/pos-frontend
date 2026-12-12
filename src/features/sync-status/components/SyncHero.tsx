@@ -8,6 +8,7 @@ import {
   Stack,
   Text,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
@@ -124,7 +125,7 @@ export const SyncHero = ({ status, busy, onSyncNow, onTogglePause, onReview }: S
               color="orange"
               onClick={onReview}
               data-log-id="sync.review"
-              style={{ minHeight: isMobile ? 44 : undefined }}
+              style={{ minHeight: isMobile ? rem(44) : undefined }}
             >
               {t('Review')}
             </Button>
@@ -136,7 +137,7 @@ export const SyncHero = ({ status, busy, onSyncNow, onTogglePause, onReview }: S
             disabled={paused || inProgress}
             onClick={onSyncNow}
             data-log-id="sync.now"
-            style={{ minHeight: isMobile ? 44 : undefined }}
+            style={{ minHeight: isMobile ? rem(44) : undefined }}
           >
             {inProgress ? t('Syncing…') : view.action === 'retry' ? t('Try again') : t('Sync now')}
           </Button>
@@ -146,7 +147,7 @@ export const SyncHero = ({ status, busy, onSyncNow, onTogglePause, onReview }: S
             loading={busy}
             onClick={onTogglePause}
             data-log-id={paused ? 'sync.resume' : 'sync.pause'}
-            style={{ minHeight: isMobile ? 44 : undefined }}
+            style={{ minHeight: isMobile ? rem(44) : undefined }}
           >
             {paused ? t('Resume sync') : t('Pause sync')}
           </Button>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Box, Group, Paper, SimpleGrid, Stack, Text, rem } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { IconAction } from '@/shared/components/drawer';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -52,7 +52,7 @@ export const TicketItemCard = ({
     <>
       {price}
       {priceCaption !== null && (
-        <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+        <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
           {priceCaption}
         </Text>
       )}
@@ -75,7 +75,7 @@ export const TicketItemCard = ({
             {subline}
           </Stack>
           {!isMobile && quantity === null && typedBoxes === null && (
-            <Stack gap={2} align="flex-end" style={{ flexShrink: 0, minWidth: 100 }}>
+            <Stack gap={2} align="flex-end" style={{ flexShrink: 0, minWidth: rem(100) }}>
               {priceColumn}
             </Stack>
           )}
@@ -109,7 +109,7 @@ export const TicketItemCard = ({
         {!isMobile && quantity !== null && typedBoxes === null && (
           <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
             {quantity('xs')}
-            <Stack gap={2} align="flex-end" style={{ minWidth: 100 }}>
+            <Stack gap={2} align="flex-end" style={{ minWidth: rem(100) }}>
               {priceColumn}
             </Stack>
           </Group>
@@ -130,7 +130,7 @@ export const TicketItemCard = ({
                 <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>
                   {t('Customer pays')}
                 </Text>
-                <Stack gap={2} align="flex-end" style={{ flex: 1, maxWidth: 200 }}>
+                <Stack gap={2} align="flex-end" style={{ flex: 1, maxWidth: rem(200) }}>
                   {priceColumn}
                 </Stack>
               </Group>

@@ -10,6 +10,7 @@ import {
   SimpleGrid,
   Stack,
   Text,
+  rem,
 } from '@mantine/core';
 import { DatePicker, DatesProvider } from '@mantine/dates';
 import { IconCalendar, IconX } from '@tabler/icons-react';
@@ -73,7 +74,7 @@ export const PromisedDatePicker = ({
           size={isMobile ? 'md' : 'sm'}
           styles={{
             day: { borderRadius: '50%', fontWeight: 500 },
-            calendarHeaderLevel: { fontWeight: 700, fontSize: 15 },
+            calendarHeaderLevel: { fontWeight: 700, fontSize: rem(15) },
             weekday: { fontWeight: 600 },
           }}
         />
@@ -97,7 +98,7 @@ export const PromisedDatePicker = ({
       leftSection={<IconCalendar size={18} />}
       aria-label={`${label}${value === null ? '' : `, ${formatDate(value, 'ddd, DD MMM YYYY')}`}`}
       onClick={() => setOpen(!open)}
-      styles={{ root: { height: 36, fontWeight: 400 }, label: { flex: 1, textAlign: 'left' } }}
+      styles={{ root: { height: rem(36), fontWeight: 400 }, label: { flex: 1, textAlign: 'left' } }}
       rightSection={
         note === null ? undefined : (
           <Badge color={note.color} variant="light" size="sm">

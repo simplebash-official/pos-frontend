@@ -1,4 +1,4 @@
-import { Group, Radio, Stack, Text } from '@mantine/core';
+import { Group, Radio, Stack, Text, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
 export interface ChoiceCardsProps<T extends string> {
@@ -46,7 +46,7 @@ export const ChoiceCards = <T extends string>({
               p={isMobile ? 'md' : 'sm'}
               aria-disabled={reason !== null}
               style={{
-                minHeight: 44,
+                minHeight: rem(44),
                 borderWidth: 1,
                 borderStyle: 'solid',
                 borderColor: chosen

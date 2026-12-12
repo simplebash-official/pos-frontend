@@ -85,8 +85,8 @@ export const SHORTCUT_REGISTRY: Record<ShortcutActionId, ShortcutDefinition> = {
   catalogJobs: {
     id: 'catalogJobs',
     category: 'navigation',
-    title: 'Switch catalog to Jobs',
-    description: 'Switch catalog view to active repair and print jobs',
+    title: 'Show jobs ready to bill',
+    description: 'Show the repair and print jobs ready to bill',
     windows: { primary: 'F4', alias: 'Alt+J' },
     mac: { primary: 'F4', alias: 'Alt+J' },
   },

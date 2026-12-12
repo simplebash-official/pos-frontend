@@ -1,4 +1,4 @@
-import { Group, Paper, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Group, Paper, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import { AmountCell, StatusCell } from '@/shared/components/jobTableCells';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { FadeIn } from '@/shared/motion';
@@ -35,7 +35,7 @@ export const JobCard = ({ job, index, terms, onOpen }: JobCardProps) => {
           style={{
             // Drawn inside the outline, so the border stays an even 1px all round.
             boxShadow: `inset 4px 0 0 var(--mantine-color-${JOB_KINDS[kind].color}-6)`,
-            minHeight: 44,
+            minHeight: rem(44),
           }}
         >
           <Stack gap={6}>

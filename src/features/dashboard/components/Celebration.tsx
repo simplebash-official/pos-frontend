@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box } from '@mantine/core';
+import { Box, rem } from '@mantine/core';
 import { motion, useReducedMotion } from 'framer-motion';
 import { STORAGE_KEYS } from '@/constants/storage';
 
@@ -48,8 +48,8 @@ export const Celebration = ({ reached, today }: { reached: boolean; today: strin
               position: 'absolute',
               left: '50%',
               top: '42%',
-              width: 8,
-              height: 12,
+              width: rem(8),
+              height: rem(12),
               borderRadius: 2,
               background: COLORS[i % COLORS.length],
             }}

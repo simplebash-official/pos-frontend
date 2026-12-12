@@ -45,8 +45,12 @@ const renderSidebar = (role: UserRole, isRail = false, onToggleCollapse?: () => 
 
 describe('Sidebar rail width', () => {
   it('pins the rail to its own width so a wider bar mid-wipe cannot re-centre the icons', () => {
-    expect(renderSidebar(USER_ROLES.ADMIN, true)).toContain('width:64px');
-    expect(renderSidebar(USER_ROLES.ADMIN, false)).not.toContain('width:64px');
+    expect(renderSidebar(USER_ROLES.ADMIN, true)).toContain(
+      'width:calc(4rem * var(--mantine-scale))'
+    );
+    expect(renderSidebar(USER_ROLES.ADMIN, false)).not.toContain(
+      'width:calc(4rem * var(--mantine-scale))'
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import { Box, Divider, Group, Stack, Text } from '@mantine/core';
+import { Box, Divider, Group, Stack, Text, rem } from '@mantine/core';
 import { AnimatedNumber } from '@/shared/motion';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
@@ -48,7 +48,7 @@ export const TicketTotals = ({
         )}
       </Stack>
 
-      <Stack gap={4} align="flex-end" style={{ flex: '1 1 220px', minWidth: 220 }}>
+      <Stack gap={4} align="flex-end" style={{ flex: '1 1 220px', minWidth: rem(220) }}>
         <Row label={t('Parts')} value={formatMoney(partsCents)} />
         <Row label={t('Service fees')} value={formatMoney(servicesCents)} />
         {discountCents > 0 && (

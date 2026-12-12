@@ -1,4 +1,5 @@
 export { ProductTable } from './components/ProductTable';
+export { InventorySectionTabs } from './components/InventorySectionTabs';
 export { ProductPickerModal } from './components/ProductPickerModal';
 export { ProductFormModal } from './components/ProductFormModal';
 export { CategoryManagerModal } from './components/CategoryManagerModal';

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Text, UnstyledButton } from '@mantine/core';
+import { Box, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
@@ -64,7 +64,7 @@ export const ItemActionButton = ({
           size="xs"
           c="dimmed"
           lh={1.2}
-          style={{ display: 'flex', alignItems: 'center', gap: 4 }}
+          style={{ display: 'flex', alignItems: 'center', gap: rem(4) }}
         >
           {icon}
           {label}
@@ -79,10 +79,10 @@ export const ItemActionButton = ({
   const style = {
     display: 'flex',
     alignItems: 'center',
-    gap: 8,
+    gap: rem(8),
     width: '100%',
-    minHeight: isMobile ? 48 : 44,
-    padding: '6px 12px',
+    minHeight: isMobile ? rem(48) : rem(44),
+    padding: rem('6px 12px'),
     borderRadius: 'var(--mantine-radius-default)',
     border: `1px solid ${look.border}`,
     background: look.bg,

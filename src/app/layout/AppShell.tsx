@@ -57,6 +57,7 @@ const ROUTE_TITLES: Record<string, string> = {
   [ROUTES.BILLING]: `Billing · ${PRODUCT_NAME}`,
   [ROUTES.INVOICES]: `Invoices · ${PRODUCT_NAME}`,
   [ROUTES.JOBS]: `Jobs · ${PRODUCT_NAME}`,
+  [ROUTES.INVENTORY_BUNDLES]: `Bundles · ${PRODUCT_NAME}`,
   [ROUTES.SHIFTS]: `Cash Shifts · ${PRODUCT_NAME}`,
   [ROUTES.WARRANTIES]: `Warranties · ${PRODUCT_NAME}`,
   [ROUTES.EXPENSES]: `Expenses · ${PRODUCT_NAME}`,
@@ -80,7 +81,8 @@ export const AppShell = () => {
     defaultValue: false,
   });
   const [focusMode, setFocusMode] = useState(false);
-  const [heldDrawerOpen, setHeldDrawerOpen] = useState(false);
+  // `null` until first opened; after that the drawer stays mounted so it can slide out.
+  const [heldDrawerOpen, setHeldDrawerOpen] = useState<boolean | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { openCalculator, closeCalculator, toggleCalculator } = useGlobalCalculator();
 
@@ -283,7 +285,7 @@ export const AppShell = () => {
       </Suspense>
 
       <Suspense fallback={null}>
-        {heldDrawerOpen && (
+        {heldDrawerOpen !== null && (
           <HeldSalesDrawer opened={heldDrawerOpen} onClose={() => setHeldDrawerOpen(false)} />
         )}
         {shortcutsOpen && (

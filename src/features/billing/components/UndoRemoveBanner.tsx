@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState, useEffect, useRef, memo } from 'react';
-import { Paper, Group, Box, Text, Button, ActionIcon, ThemeIcon } from '@mantine/core';
+import { Paper, Group, Box, Text, Button, ActionIcon, ThemeIcon, rem } from '@mantine/core';
 import { IconArrowBackUp, IconX } from '@tabler/icons-react';
 
 export interface UndoRemoveBannerProps {
@@ -87,11 +87,11 @@ export const UndoRemoveBanner = memo(function UndoRemoveBanner({
             color="blue"
             onClick={onUndo}
             style={{
-              height: 28,
-              fontSize: 12,
+              height: rem(28),
+              fontSize: rem(12),
               fontWeight: 600,
-              paddingLeft: 10,
-              paddingRight: 10,
+              paddingLeft: rem(10),
+              paddingRight: rem(10),
             }}
           >
             {t('Undo')} ({secondsLeft}s)

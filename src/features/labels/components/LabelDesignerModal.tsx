@@ -18,6 +18,7 @@ import {
   Text,
   TextInput,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import {
@@ -361,7 +362,7 @@ export const LabelDesignerModal = ({
               size={isMobile ? 'sm' : 'compact-xs'}
               aria-label={t('Fit the label to the window')}
               onClick={() => setZoom(1)}
-              style={{ width: 56, flexShrink: 0 }}
+              style={{ width: rem(56), flexShrink: 0 }}
             >
               {Math.round(zoom * 100)}%
             </Button>
@@ -380,7 +381,7 @@ export const LabelDesignerModal = ({
         <Paper
           withBorder
           p="md"
-          style={{ background: 'var(--bg-app)', overflow: 'hidden', minHeight: 120 }}
+          style={{ background: 'var(--bg-app)', overflow: 'hidden', minHeight: rem(120) }}
         >
           {/* Measured here, inside the padding, so the sheet always fits the room it has. */}
           <Box

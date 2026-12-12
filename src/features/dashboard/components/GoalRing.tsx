@@ -1,4 +1,4 @@
-import { Box, Paper, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Paper, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -124,7 +124,7 @@ export const GoalRing = ({
         <Box
           role="img"
           aria-label={`${Math.floor(progressBasisPoints / 100)}% ${t("of today's goal")}`}
-          style={{ position: 'relative', width: SIZE, height: SIZE }}
+          style={{ position: 'relative', width: rem(SIZE), height: rem(SIZE) }}
         >
           <Box
             style={{

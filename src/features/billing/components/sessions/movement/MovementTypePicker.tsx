@@ -1,4 +1,4 @@
-import { SimpleGrid, Tooltip } from '@mantine/core';
+import { SimpleGrid, Tooltip, rem } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
@@ -47,8 +47,8 @@ export const MovementGroupTabs = ({ value, onChange, canUse }: MovementTypePicke
       style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-        gap: 4,
-        padding: 4,
+        gap: rem(4),
+        padding: rem(4),
         background: 'var(--bg-active)',
         borderRadius: 'var(--mantine-radius-default)',
       }}
@@ -69,8 +69,8 @@ export const MovementGroupTabs = ({ value, onChange, canUse }: MovementTypePicke
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
-              minHeight: isMobile ? 44 : 36,
+              gap: rem(6),
+              minHeight: isMobile ? rem(44) : rem(36),
               padding: '0 2px',
               border: 0,
               background: 'transparent',
@@ -95,7 +95,9 @@ export const MovementGroupTabs = ({ value, onChange, canUse }: MovementTypePicke
                 }}
               />
             )}
-            <span style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: rem(6) }}
+            >
               {!isMobile && getGroupIcon(g.id)}
               {getGroupLabel(g.id)}
             </span>

@@ -124,7 +124,11 @@ export const BillingRegions = memo(function BillingRegions({
         {activePane === 'pay' && payment}
       </Box>
       <BillingSummaryStrip onOpenCart={openCart} />
-      <BillingTabBar active={activePane} onChange={onChangePane} />
+      <BillingTabBar
+        panes={['catalog', 'cart', 'pay']}
+        active={activePane}
+        onChange={onChangePane}
+      />
     </Box>
   );
 });

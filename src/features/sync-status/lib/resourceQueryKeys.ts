@@ -99,6 +99,7 @@ export const RESOURCE_QUERY_ROOTS: Record<string, ReadonlyArray<readonly unknown
     queryKeys.moneyReports.all,
   ],
   quotations: [queryKeys.quotations.all],
+  bundles: [queryKeys.bundles.all],
   warranties: [queryKeys.warranties.all, queryKeys.reports.all],
   warrantyEvents: [queryKeys.warranties.all],
   warrantyClaims: [queryKeys.warrantyClaims.all, queryKeys.warranties.all, queryKeys.reports.all],

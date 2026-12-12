@@ -1,3 +1,4 @@
+import { rem } from '@mantine/core';
 /** What a job line's price box and cost box share, so the two sit level side by side. */
 export const lineMoneyProps = (isMobile: boolean) =>
   ({
@@ -17,12 +18,12 @@ export const lineMoneyProps = (isMobile: boolean) =>
         lineHeight: 'var(--mantine-line-height-xs)',
         fontWeight: 500,
         color: 'var(--mantine-color-dimmed)',
-        marginBottom: 4,
+        marginBottom: rem(4),
       },
       input: {
         fontVariantNumeric: 'tabular-nums',
-        height: isMobile ? 44 : 36,
-        fontSize: isMobile ? 16 : undefined,
+        height: isMobile ? rem(44) : rem(36),
+        fontSize: isMobile ? rem(16) : undefined,
       },
     },
   }) as const;

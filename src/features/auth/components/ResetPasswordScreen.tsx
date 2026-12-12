@@ -11,6 +11,7 @@ import {
   Group,
   Center,
   Loader,
+  rem,
 } from '@mantine/core';
 import { IconLock, IconCheck, IconX, IconAlertCircle, IconArrowLeft } from '@tabler/icons-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -166,7 +167,7 @@ export const ResetPasswordScreen = () => {
 
   return (
     <AuthLayout>
-      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: 420 }}>
+      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: rem(420) }}>
         {/* Header */}
         <Stack gap="xs" align="center" w="100%">
           <Title
@@ -184,7 +185,7 @@ export const ResetPasswordScreen = () => {
         </Stack>
 
         {isVerifying ? (
-          <Center p="xl" style={{ minHeight: 180 }}>
+          <Center p="xl" style={{ minHeight: rem(180) }}>
             <Stack align="center" gap="sm">
               <Loader size="md" color="blue" />
               <Text size="sm" c="dimmed">
@@ -213,7 +214,7 @@ export const ResetPasswordScreen = () => {
               to={forgotPasswordUrl}
               fullWidth
               size="md"
-              style={{ minHeight: isMobile ? '44px' : undefined }}
+              style={{ minHeight: isMobile ? rem('44px') : undefined }}
             >
               {t('Request a New Reset Link')}
             </Button>
@@ -225,7 +226,7 @@ export const ResetPasswordScreen = () => {
               size="md"
               variant="default"
               leftSection={<IconArrowLeft size={16} />}
-              style={{ minHeight: isMobile ? '44px' : undefined }}
+              style={{ minHeight: isMobile ? rem('44px') : undefined }}
             >
               {t('Back to Sign In')}
             </Button>
@@ -246,8 +247,8 @@ export const ResetPasswordScreen = () => {
                 autoFocus={!isMobile}
                 styles={{
                   input: {
-                    fontSize: isMobile ? '16px' : undefined,
-                    minHeight: isMobile ? '44px' : undefined,
+                    fontSize: isMobile ? rem('16px') : undefined,
+                    minHeight: isMobile ? rem('44px') : undefined,
                   },
                 }}
               />
@@ -282,8 +283,8 @@ export const ResetPasswordScreen = () => {
                 required
                 styles={{
                   input: {
-                    fontSize: isMobile ? '16px' : undefined,
-                    minHeight: isMobile ? '44px' : undefined,
+                    fontSize: isMobile ? rem('16px') : undefined,
+                    minHeight: isMobile ? rem('44px') : undefined,
                   },
                 }}
               />
@@ -304,7 +305,7 @@ export const ResetPasswordScreen = () => {
                 size="md"
                 loading={isSubmitting}
                 disabled={!canSubmit}
-                style={{ minHeight: isMobile ? '44px' : undefined }}
+                style={{ minHeight: isMobile ? rem('44px') : undefined }}
               >
                 {t('Reset Password')}
               </Button>

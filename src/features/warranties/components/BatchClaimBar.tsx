@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Group, Paper, Stack } from '@mantine/core';
+import { Button, Checkbox, Group, Paper, Stack, rem } from '@mantine/core';
 import { IconClipboardCheck } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
@@ -55,7 +55,7 @@ export const BatchClaimBar = ({
       indeterminate={count > 0 && !all}
       onChange={() => onSelectionChange(all ? new Set() : new Set(claimable.map((w) => w.key)))}
       styles={{
-        root: { minHeight: isMobile ? 44 : undefined },
+        root: { minHeight: isMobile ? rem(44) : undefined },
         body: { alignItems: 'center' },
         label: { fontWeight: 600 },
       }}

@@ -11,6 +11,7 @@ import {
   Stack,
   Text,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import {
   IconCircleCheck,
@@ -97,7 +98,7 @@ const InfoCard = ({
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      minHeight: 88,
+      minHeight: rem(88),
     }}
   >
     <Group justify="space-between" align="center" wrap="nowrap" mb={4}>

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Alert, Button, Group, Modal, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Modal, SimpleGrid, Skeleton, Stack, Text, rem } from '@mantine/core';
 import { IconAlertCircle, IconCamera } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
@@ -20,9 +20,9 @@ const Photo: React.FC<{ attachment: Attachment }> = ({ attachment }) => {
         alt={attachment.fileName}
         style={{
           width: '100%',
-          height: 160,
+          height: rem(160),
           objectFit: 'cover',
-          borderRadius: 4,
+          borderRadius: rem(4),
           display: 'block',
         }}
       />

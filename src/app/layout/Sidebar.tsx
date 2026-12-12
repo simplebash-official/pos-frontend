@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Stack, Divider } from '@mantine/core';
+import { Stack, Divider, rem } from '@mantine/core';
 import { useLocalStorage } from '@mantine/hooks';
 import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useMemo, useState } from 'react';
@@ -82,7 +82,10 @@ export const Sidebar = ({
       transition={{ duration: 0.14 }}
       // The rail keeps its own width: while the bar is held wider for the closing wipe, its icons
       // must not re-centre and then jump back.
-      style={{ height: '100%', width: layout === 'rail' ? SHELL_NAVBAR_RAIL_WIDTH : undefined }}
+      style={{
+        height: '100%',
+        width: layout === 'rail' ? rem(SHELL_NAVBAR_RAIL_WIDTH) : undefined,
+      }}
     >
       <LayoutGroup id="sidebar">{content}</LayoutGroup>
     </motion.div>
@@ -100,7 +103,7 @@ export const Sidebar = ({
   const preset = SIDEBAR_DENSITY_PRESETS[density];
   const railTight = density !== 'comfortable';
   const navLinkStyles = useMemo(
-    () => ({ root: { paddingTop: preset.navlinkPy, paddingBottom: preset.navlinkPy } }),
+    () => ({ root: { paddingTop: rem(preset.navlinkPy), paddingBottom: rem(preset.navlinkPy) } }),
     [preset.navlinkPy]
   );
   const toggleFold = (id: string) => {
