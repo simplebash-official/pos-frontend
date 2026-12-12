@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Box, rem } from '@mantine/core';
+import { Box, Button, Group, Modal, Stack, Text, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 
@@ -25,7 +25,13 @@ import type { CatalogMode } from './CatalogPanel';
 import { CustomerPickerModal } from '@/features/customers/components/CustomerPickerModal';
 import { DiscountPopover } from '@/shared/components/DiscountPopover';
 import type { PaymentPanelHandle } from './PaymentPanel';
+import { ApprovalFields } from '@/features/purchases/components/ApprovalFields';
+import type { ApprovalState } from '@/features/purchases/lib/receiptForm';
+import { costPaymentOf } from '../lib/quickAddCharge';
 import { focusBarcodeScanner, focusQuickAdjustQuantity } from '../lib/focusScanner';
+
+const APPROVAL_CODES = new Set(['DRAWER_CASH_EXCEEDED', 'PIN_NOT_SET', 'INVALID_PIN']);
+const NO_APPROVAL: ApprovalState = { managerPin: '', overrideReason: '' };
 
 const SaleDocumentPreviewModal = lazy(() =>
   import('./SaleDocumentPreviewModal').then((m) => ({
@@ -145,6 +151,15 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
 
   // Processing & Last completed invoice state
   const [isProcessing, setIsProcessing] = useState(false);
+  // Set when the drawer refuses a charge's cost without a manager's approval.
+  const [approvalRequired, setApprovalRequired] = useState(false);
+  const [approval, setApproval] = useState<ApprovalState>(NO_APPROVAL);
+  const [approvalProblem, setApprovalProblem] = useState('');
+  const closeApproval = useCallback(() => {
+    setApprovalRequired(false);
+    setApproval(NO_APPROVAL);
+    setApprovalProblem('');
+  }, []);
   const [lastCompletedInvoice, setLastCompletedInvoice] = useState<Invoice | null>(null);
 
   const dispatch = useAppDispatch();
@@ -202,6 +217,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     if (items.length === 0 || isProcessing) return;
     // The sale is sent with the server's figures for this exact cart, so wait for them.
     if (checkout === undefined || !isCurrent) return;
+    if (items.some((i) => i.sourceType === 'charge' && i.chargeCost === undefined)) return;
 
     if (activeSession?.status === 'closing') {
       notify.warning({
@@ -290,6 +306,9 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
             // while a ticket line is unchosen (the payment panel blocks it).
             handover: sourceTicketKey ? (effectiveHandover(i, isCredit) ?? undefined) : undefined,
             confirmedJobCustomerKey: billTo.confirmedKeyOfLine(i.id),
+            unitCostCents: i.chargeCost?.unitCostCents,
+            costPayment:
+              i.chargeCost === undefined ? undefined : costPaymentOf(i.chargeCost, terminalId),
             ...(isResolved
               ? {}
               : {
@@ -328,12 +347,19 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         },
         notes,
         quotationKey: activeQuotationKey || undefined,
+        costApproval: approvalRequired
+          ? {
+              managerPin: approval.managerPin,
+              overrideReason: approval.overrideReason.trim() || undefined,
+            }
+          : undefined,
         shopProfileSnapshot: shopProfile ?? undefined,
         warrantyTermsSnapshot: shopProfile?.defaultWarrantyText ?? '',
         documentSelection,
       };
 
       const { invoice, warnings } = await completeSaleMutation.mutateAsync(payload);
+      closeApproval();
 
       if (warnings.length > 0) {
         notify.warning({
@@ -383,6 +409,12 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         return;
       }
       const apiErr = err as ApiError;
+      if (apiErr?.code !== undefined && APPROVAL_CODES.has(apiErr.code)) {
+        // Nothing was sold: ask for the approval and send the sale again.
+        setApprovalRequired(true);
+        setApprovalProblem(apiErr.message);
+        return;
+      }
       if (apiErr?.code === 'TICKET_OTHER_CUSTOMER') {
         // The job moved to another customer since it was read: read it again so the card asks.
         void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
@@ -433,6 +465,10 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     activeSession,
     queryClient,
     billTo,
+    terminalId,
+    approvalRequired,
+    approval,
+    closeApproval,
   ]);
 
   // Global Cashier Focus & Hotkeys
@@ -486,10 +522,25 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   }, [isMobile, focusScanBar]);
 
   useEffect(() => {
-    if (!customerModalOpen && !orderDiscountOpen && !jobsOpen && !preview && !isMobile) {
+    if (
+      !customerModalOpen &&
+      !orderDiscountOpen &&
+      !jobsOpen &&
+      !approvalRequired &&
+      !preview &&
+      !isMobile
+    ) {
       focusScanBar();
     }
-  }, [customerModalOpen, orderDiscountOpen, jobsOpen, preview, isMobile, focusScanBar]);
+  }, [
+    customerModalOpen,
+    orderDiscountOpen,
+    jobsOpen,
+    approvalRequired,
+    preview,
+    isMobile,
+    focusScanBar,
+  ]);
 
   const handleBillingPointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -682,6 +733,39 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         padding: isMobile ? rem(4) : rem(8),
       }}
     >
+      <Modal
+        opened={approvalRequired}
+        onClose={closeApproval}
+        title={
+          <Text fw={700} size="lg">
+            {t('Paying from the drawer')}
+          </Text>
+        }
+        size="sm"
+        centered
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleCompleteCheckout();
+          }}
+        >
+          <Stack gap="sm">
+            <Text size="sm" c="red">
+              {approvalProblem}
+            </Text>
+            <ApprovalFields approval={approval} onChange={setApproval} isMobile={isMobile} />
+            <Group justify="flex-end" gap="sm">
+              <Button variant="default" onClick={closeApproval}>
+                {t('Cancel')}
+              </Button>
+              <Button type="submit" loading={isProcessing}>
+                {t('Complete sale')}
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
       {layout === 'counter' ? (
         <CounterLayout
           activePane={activePane}

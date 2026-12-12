@@ -379,8 +379,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     const unchosenHandovers = handoverBlockers(items, isCredit);
     const handoverPending = unchosenHandovers.length > 0;
 
+    // A charge from a quotation or an older held cart has no cost yet.
+    const chargeCostMissing = items.some(
+      (item) => item.sourceType === 'charge' && item.chargeCost === undefined
+    );
+
     const isButtonDisabled =
       hasOutOfStockItems ||
+      chargeCostMissing ||
       handoverPending ||
       billTo.blocked ||
       !isCurrent ||
@@ -1862,25 +1868,27 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   ? t('Open Shift to Complete Sale')
                   : hasOutOfStockItems
                     ? t('Out of Stock Items in Cart')
-                    : billTo.blocked
-                      ? billToLabel
-                      : handoverPending
-                        ? t('Choose hand over to continue')
-                        : isRefundDue
-                          ? `Pay Cashback of ${formatMoney(Math.abs(totalCents))}`
-                          : isEvenExchange
-                            ? `Complete Even Exchange`
-                            : isCredit
-                              ? confirmCreditRequired
-                                ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
-                                : creditPaidNowCents > 0
-                                  ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
-                                  : `Issue on Credit · ${formatMoney(totalCents)}`
-                              : isCashShort || isCardShort
-                                ? `Short by ${formatMoney(shortByCents)}`
-                                : isCardDigitsMissing || isSplitCardDigitsMissing
-                                  ? 'Enter Card Last 4 Digits'
-                                  : `Complete · ${formatMoney(totalCents)}`}
+                    : chargeCostMissing
+                      ? t('Add cost price to continue')
+                      : billTo.blocked
+                        ? billToLabel
+                        : handoverPending
+                          ? t('Choose hand over to continue')
+                          : isRefundDue
+                            ? `Pay Cashback of ${formatMoney(Math.abs(totalCents))}`
+                            : isEvenExchange
+                              ? `Complete Even Exchange`
+                              : isCredit
+                                ? confirmCreditRequired
+                                  ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
+                                  : creditPaidNowCents > 0
+                                    ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
+                                    : `Issue on Credit · ${formatMoney(totalCents)}`
+                                : isCashShort || isCardShort
+                                  ? `Short by ${formatMoney(shortByCents)}`
+                                  : isCardDigitsMissing || isSplitCardDigitsMissing
+                                    ? 'Enter Card Last 4 Digits'
+                                    : `Complete · ${formatMoney(totalCents)}`}
           </Button>
           <Text
             className="billing-pay-hint"
@@ -1900,27 +1908,29 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   ? t(
                       'Cannot complete sale: Cart contains out-of-stock items. Adjust quantities or click Quotation.'
                     )
-                  : billTo.blocked
-                    ? billToLabel
-                    : handoverPending
-                      ? t('Choose Now or Later for each repair or print job above.')
-                      : isRefundDue
-                        ? `Hand ${formatMoney(Math.abs(totalCents))} cashback to customer · Press F2`
-                        : isEvenExchange
-                          ? 'No payment or refund required · Press F2'
-                          : confirmCreditRequired
-                            ? isMobile
-                              ? 'Customer has existing debt. Tap again to confirm credit sale.'
-                              : 'Customer has existing debt. Press F2 or click again to confirm credit sale.'
-                            : isButtonDisabled
-                              ? isCashShort
-                                ? 'Enter tendered cash amount to complete'
-                                : isCardDigitsMissing || isSplitCardDigitsMissing
-                                  ? 'Card last 4 digits required to complete payment'
-                                  : isSplitIncomplete
-                                    ? 'Allocate the full total across split payments'
-                                    : 'Complete disabled'
-                              : `${printConsequenceText} · Press F2`}
+                  : chargeCostMissing
+                    ? t('A one-time charge has no cost price. Press "Add cost price" on it.')
+                    : billTo.blocked
+                      ? billToLabel
+                      : handoverPending
+                        ? t('Choose Now or Later for each repair or print job above.')
+                        : isRefundDue
+                          ? `Hand ${formatMoney(Math.abs(totalCents))} cashback to customer · Press F2`
+                          : isEvenExchange
+                            ? 'No payment or refund required · Press F2'
+                            : confirmCreditRequired
+                              ? isMobile
+                                ? 'Customer has existing debt. Tap again to confirm credit sale.'
+                                : 'Customer has existing debt. Press F2 or click again to confirm credit sale.'
+                              : isButtonDisabled
+                                ? isCashShort
+                                  ? 'Enter tendered cash amount to complete'
+                                  : isCardDigitsMissing || isSplitCardDigitsMissing
+                                    ? 'Card last 4 digits required to complete payment'
+                                    : isSplitIncomplete
+                                      ? 'Allocate the full total across split payments'
+                                      : 'Complete disabled'
+                                : `${printConsequenceText} · Press F2`}
           </Text>
         </Box>
         <OpenSessionModal

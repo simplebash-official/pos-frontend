@@ -19,6 +19,7 @@ import {
   LineSourceBadge,
   LineWarrantyButton,
 } from './cartLineParts';
+import { LineChargeCost } from './LineChargeCost';
 
 export interface CartLineItemProps {
   item: CartItem;
@@ -266,6 +267,12 @@ export const CartLineItem = memo(function CartLineItem({
             {`${t('Job of')} ${jobOwnerName}`}
           </Text>
         </Group>
+      )}
+
+      {sourceType === 'charge' && (
+        <Box px="xs" py={4} style={{ borderTop: '1px solid var(--border)' }}>
+          <LineChargeCost item={item} locked={handoverLocked} />
+        </Box>
       )}
 
       <LineHandover item={item} isCredit={isCredit} locked={handoverLocked} />

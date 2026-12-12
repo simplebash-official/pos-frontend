@@ -46,7 +46,15 @@ export interface CompleteSaleItemInput {
    * refused otherwise.
    */
   confirmedJobCustomerKey?: string;
+  /** Required on a one-time charge, refused on any other line. */
+  unitCostCents?: number;
+  /** Required on a charge whose cost is above 0. */
+  costPayment?: CompleteSaleCostPayment;
 }
+export type CompleteSaleCostPayment =
+  | { paidFrom: 'drawer'; terminalId: string }
+  | { paidFrom: 'unpaid'; dueDate?: string }
+  | { paidFrom: 'cash' | 'bank' | 'card' | 'online' | 'already_paid' };
 
 export interface CompleteSaleSplitPaymentInput {
   method: string;
@@ -87,6 +95,8 @@ export interface CompleteSaleInput {
   pricingAdjustments?: CompleteSalePricingAdjustments;
   payment: CompleteSalePaymentInput;
   quotationKey?: string;
+  /** A manager's approval for charge costs that take cash out of the drawer. */
+  costApproval?: { managerPin: string; overrideReason?: string };
   notes?: string;
   // The frontend's current `ShopProfile` object, embedded verbatim by the
   // backend as a frozen snapshot on the invoice — see CLAUDE.md's D2 note.
@@ -111,6 +121,7 @@ interface BackendInvoiceItem {
   assignedEmployeeName?: string;
   returnedQuantity?: number;
   serialNumbers?: string[];
+  unitCostCents?: number;
 }
 
 interface BackendSplitPayment {
@@ -207,6 +218,7 @@ export const toInvoiceItem = (item: BackendInvoiceItem, index: number): InvoiceI
   assignedEmployeeName: item.assignedEmployeeName,
   returnedQuantity: item.returnedQuantity ?? 0,
   serialNumbers: item.serialNumbers,
+  unitCostCents: item.unitCostCents,
 });
 
 export const toSplitPayment = (sp: BackendSplitPayment, index: number): SplitPaymentDetail => ({

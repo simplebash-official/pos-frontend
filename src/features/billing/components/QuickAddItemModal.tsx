@@ -61,10 +61,11 @@ export interface QuickAddItemModalProps {
 /** What is being added: a new stock item, or a one-time charge with nothing to track. */
 type AddMode = 'item' | 'charge';
 
-/** The name and price typed so far, kept while the person switches between the two modes. */
+/** The name and prices typed so far, kept while the person switches between the two modes. */
 interface Basics {
   name: string;
   price: number | '';
+  cost: number | '';
 }
 
 interface ContentProps {
@@ -72,6 +73,7 @@ interface ContentProps {
   seed: QuickAddSeed;
   onCreated: (product: Product) => void;
   initialPrice: number | '';
+  initialCost: number | '';
   onBasics: (basics: Basics) => void;
   isMobile: boolean;
 }
@@ -81,6 +83,7 @@ const QuickAddItemContent = ({
   seed,
   onCreated,
   initialPrice,
+  initialCost,
   onBasics,
   isMobile,
 }: ContentProps) => {
@@ -95,15 +98,15 @@ const QuickAddItemContent = ({
     category: null,
     subcategory: null,
     quantity: '',
-    costPrice: '',
+    costPrice: initialCost,
     sellingPrice: initialPrice,
     warranty: NO_WARRANTY,
   });
   const [errors, setErrors] = useState<QuickAddErrors>({});
 
   useEffect(() => {
-    onBasics({ name: draft.name, price: draft.sellingPrice });
-  }, [draft.name, draft.sellingPrice, onBasics]);
+    onBasics({ name: draft.name, price: draft.sellingPrice, cost: draft.costPrice });
+  }, [draft.name, draft.sellingPrice, draft.costPrice, onBasics]);
   const [warrantyOpen, setWarrantyOpen] = useState(false);
   // A new item takes its category's warranty until the person changes it themselves.
   const [warrantyTouched, setWarrantyTouched] = useState(false);
@@ -404,7 +407,7 @@ export const QuickAddItemModal = ({
   const canAddCharge = useHasPermission(PERMISSIONS.BILLING_WRITE);
   // A scanned barcode means a real product, so a stock item is the way in whenever it is allowed.
   const [mode, setMode] = useState<AddMode>(canAddItem ? 'item' : 'charge');
-  const [basics, setBasics] = useState<Basics>({ name: seed.name, price: '' });
+  const [basics, setBasics] = useState<Basics>({ name: seed.name, price: '', cost: '' });
 
   const canSwitch = canAddItem && canAddCharge;
   // The window stays until it has animated away; only then is `onClose` called.
@@ -436,7 +439,7 @@ export const QuickAddItemModal = ({
               <Text size="xs" c="dimmed">
                 {mode === 'item'
                   ? t('Something you keep in stock and sell again.')
-                  : t('Not tracked in stock. For services and one-off fees.')}
+                  : t('Not tracked in stock. For services and one-off things.')}
               </Text>
             </Stack>
           )}
@@ -447,6 +450,7 @@ export const QuickAddItemModal = ({
               onClose={dismiss}
               seed={{ ...seed, name: basics.name }}
               initialPrice={basics.price}
+              initialCost={basics.cost}
               onBasics={setBasics}
               onCreated={onCreated}
               isMobile={isMobile}
@@ -456,6 +460,7 @@ export const QuickAddItemModal = ({
               key="charge"
               initialName={basics.name}
               initialPrice={basics.price}
+              initialCost={basics.cost}
               onBasics={setBasics}
               onClose={dismiss}
               onAdd={(charge) => {

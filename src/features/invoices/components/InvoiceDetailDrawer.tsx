@@ -771,6 +771,15 @@ export const InvoiceDetailDrawer = ({
         onClose={() => setVoidModalOpen(false)}
         invoiceNumber={invoice?.invoiceNumber}
         hasJobs={invoice !== null && invoice.items.some(isTicketLine)}
+        hasChargeCost={
+          invoice !== null &&
+          invoice.items.some(
+            (item) =>
+              item.sourceType === 'charge' &&
+              item.unitCostCents !== undefined &&
+              item.unitCostCents > 0
+          )
+        }
         reason={voidReason}
         onReasonChange={setVoidReason}
         voiding={isVoiding}

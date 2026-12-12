@@ -234,8 +234,11 @@ describe('QuickAddItemModal', () => {
       await click(modeSwitch('charge'));
       expect(text()).toContain('Add a One-time Charge');
       await setValue(field('What is the charge for?'), '  Delivery fee ');
-      await setValue(field('Price each'), '150');
+      await setValue(field('Cost price each'), '100');
+      await setValue(field('Selling price each'), '150');
       await setValue(field('How many?'), '2');
+      expect(text()).toContain('How did you pay Rs. 200');
+      await click(button('Already paid'));
       expect(
         document.querySelector('[data-testid="quick-add-charge-total"]')?.textContent
       ).toContain('300');
@@ -245,6 +248,7 @@ describe('QuickAddItemModal', () => {
         name: 'Delivery fee',
         unitPriceCents: 15000,
         quantity: 2,
+        cost: { unitCostCents: 10000, paidFrom: 'already_paid' },
       });
       expect(save).not.toHaveBeenCalled();
       await act(async () => {
@@ -260,17 +264,34 @@ describe('QuickAddItemModal', () => {
       expect(onChargeAdded).not.toHaveBeenCalled();
       expect(text()).toContain('Enter what the charge is for');
       expect(text()).toContain('Price must be greater than 0');
+      expect(text()).toContain('Enter what it cost you, or 0 if nothing');
     });
 
-    it('keeps the name and the price when switching between the two modes', async () => {
+    it('asks how a cost was paid and offers only what the person may record', async () => {
+      granted = new Set(['billing:write', 'cash_movements:create']);
+      await render();
+      await setValue(field('What is the charge for?'), 'Mouse pad');
+      await setValue(field('Cost price each'), '300');
+      await setValue(field('Selling price each'), '500');
+      expect(button('Cash drawer')?.disabled).toBe(false);
+      expect(button('Bank')?.disabled).toBe(true);
+      await click(button('Add to cart'));
+
+      expect(onChargeAdded).not.toHaveBeenCalled();
+      expect(text()).toContain('Choose how you paid for it');
+    });
+
+    it('keeps the name, cost and price when switching between the two modes', async () => {
       await render();
       await setValue(field('Item name'), 'Cable fitting');
+      await setValue(field('Cost price each'), '200');
       await setValue(field('Selling price each'), '500');
       await click(modeSwitch('charge'));
       expect(field('What is the charge for?').value).toBe('Cable fitting');
-      expect(field('Price each').value).toBe('500');
+      expect(field('Cost price each').value).toBe('200');
+      expect(field('Selling price each').value).toBe('500');
 
-      await setValue(field('Price each'), '650');
+      await setValue(field('Selling price each'), '650');
       await click(modeSwitch('item'));
       expect(field('Item name').value).toBe('Cable fitting');
       expect(field('Selling price each').value).toBe('650');

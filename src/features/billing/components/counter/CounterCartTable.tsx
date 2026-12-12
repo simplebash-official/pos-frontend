@@ -32,6 +32,7 @@ import {
   LineSourceBadge,
   LineWarrantyButton,
 } from '../cartLineParts';
+import { LineChargeCost } from '../LineChargeCost';
 import { ScanScene } from './ScanScene';
 
 const RAIL: React.CSSProperties = {
@@ -137,6 +138,7 @@ const CounterRow = memo(function CounterRow({
           {(item.sourceType || 'retail') === 'retail' && item.warranty !== undefined && (
             <LineWarrantyBadge warranty={item.warranty} override={item.warrantyOverride} />
           )}
+          <LineChargeCost item={item} locked={locked} />
         </Group>
       </Box>
 
