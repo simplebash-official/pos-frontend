@@ -417,6 +417,7 @@ export const InventoryToolbar = ({
         onChange={(status) => onChange({ status }, 'push')}
         ariaLabel={t('Stock')}
         layoutId="inventory-status-highlight"
+        divider
       />
 
       <Group gap="sm" wrap="wrap" align="center" p="sm">

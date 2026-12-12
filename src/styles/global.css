@@ -2486,6 +2486,11 @@ body.app-restarting {
   border-bottom: 1px solid var(--border);
 }
 
+/* Alone in its own card, the card's border is the only line. */
+.filter-tabs:not([data-divider]) {
+  border-bottom: 0;
+}
+
 .filter-tab {
   position: relative;
   /* Its own stacking layer, so the highlight stays behind the words and above the strip. */

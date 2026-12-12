@@ -150,6 +150,7 @@ export const JobsToolbar = ({
         onChange={(value) => onChange({ stage: value === 'all' ? null : value })}
         ariaLabel={t('Stage')}
         layoutId="jobs-stage-highlight"
+        divider
       >
         <Menu position="bottom-start" shadow="md" width={230}>
           <Menu.Target>

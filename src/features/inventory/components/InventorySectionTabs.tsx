@@ -1,7 +1,9 @@
-import { Tabs, rem } from '@mantine/core';
+import { Paper } from '@mantine/core';
+import { IconBoxMultiple, IconPackage } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { PERMISSIONS } from '@/constants/permissions';
 import { ROUTES } from '@/constants/routes';
+import { FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
@@ -22,23 +24,35 @@ export const InventorySectionTabs = ({ active }: { active: InventorySection }) =
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   if (!canManageBundles) return null;
-  const tabStyle = { minHeight: isMobile ? rem(44) : undefined };
+  const tabs: FilterTab<InventorySection>[] = [
+    { value: 'items', label: t('Items'), count: undefined, icon: IconPackage, tone: 'blue' },
+    {
+      value: 'bundles',
+      label: t('Bundles'),
+      count: undefined,
+      icon: IconBoxMultiple,
+      tone: 'violet',
+    },
+  ];
   return (
-    <Tabs
-      value={active}
-      onChange={(value) => {
-        if (value === 'items' || value === 'bundles') navigate(PATHS[value]);
-      }}
+    <Paper
+      p={0}
+      withBorder
       mb="md"
+      style={{
+        backgroundColor: 'var(--bg-card)',
+        overflow: 'hidden',
+        width: isMobile ? '100%' : 'fit-content',
+      }}
     >
-      <Tabs.List aria-label={t('Items and bundles')}>
-        <Tabs.Tab value="items" style={tabStyle}>
-          {t('Items')}
-        </Tabs.Tab>
-        <Tabs.Tab value="bundles" style={tabStyle}>
-          {t('Bundles')}
-        </Tabs.Tab>
-      </Tabs.List>
-    </Tabs>
+      <FilterTabs
+        tabs={tabs}
+        value={active}
+        onChange={(section) => navigate(PATHS[section])}
+        ariaLabel={t('Items and bundles')}
+        layoutId="inventory-section-highlight"
+        divider={false}
+      />
+    </Paper>
   );
 };

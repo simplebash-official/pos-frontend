@@ -163,13 +163,53 @@ describe('bundle screens', () => {
     expect(container.textContent).toContain('Starter pack');
   });
 
-  it('asks before deleting, then deletes the loaded version', async () => {
+  const openRow = async () =>
+    act(async () => (document.body.querySelector('tbody tr') as HTMLElement).click());
+  const panel = () => document.body.querySelector('.rich-drawer') as HTMLElement | null;
+
+  it('has no edit or delete buttons on the rows, only a way to open the bundle', async () => {
     await render(<BundlesPage />);
-    await act(async () =>
-      (
-        document.body.querySelector('button[aria-label^="Delete this bundle"]') as HTMLElement
-      ).click()
-    );
+    expect(container.querySelector('button[aria-label^="Edit this bundle"]')).toBeNull();
+    expect(container.querySelector('button[aria-label^="Delete this bundle"]')).toBeNull();
+    expect(panel()).toBeNull();
+    expect(container.querySelector('tbody tr svg.tabler-icon-chevron-right')).not.toBeNull();
+  });
+
+  it('opens a side panel with the items of the clicked bundle', async () => {
+    hooks.bundles = [withGone];
+    await render(<BundlesPage />);
+    await openRow();
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+    const text = panel()?.textContent ?? '';
+    expect(text).toContain('Starter pack');
+    expect(text).toContain('Name a');
+    expect(text).toContain('× 2');
+    expect(text).toContain('No longer available');
+    expect(text).toContain('× 1');
+  });
+
+  it('opens the panel from the keyboard', async () => {
+    await render(<BundlesPage />);
+    const row = document.body.querySelector('tbody tr') as HTMLElement;
+    await act(async () => {
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    await vi.waitFor(() => expect(panel()).not.toBeNull());
+  });
+
+  it('edits the bundle from the panel', async () => {
+    await render(<BundlesPage />);
+    await openRow();
+    await vi.waitFor(() => expect(button('Edit Bundle')).toBeDefined());
+    await act(async () => button('Edit Bundle').click());
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Edit: Starter pack'));
+  });
+
+  it('asks before deleting from the panel, then deletes the loaded version', async () => {
+    await render(<BundlesPage />);
+    await openRow();
+    await vi.waitFor(() => expect(button('Delete')).toBeDefined());
+    await act(async () => button('Delete').click());
     await act(async () => {
       await vi.waitFor(() => expect(document.body.textContent).toContain('Delete this bundle?'));
     });

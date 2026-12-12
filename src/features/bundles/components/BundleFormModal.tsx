@@ -35,6 +35,8 @@ export interface BundleFormModalProps {
   /** Cart lines that could not go in, so the person is told why. */
   excluded: ExcludedLine[];
   onSaved: (bundle: Bundle) => void;
+  /** Above a drawer the window was opened from; leave out when nothing sits under it. */
+  zIndex?: number;
 }
 
 interface Row {
@@ -55,6 +57,7 @@ export const BundleFormModal = ({
   initialItems,
   excluded,
   onSaved,
+  zIndex,
 }: BundleFormModalProps) => {
   const isMobile = useIsMobile();
   const { data: products } = useAllProducts();
@@ -121,6 +124,7 @@ export const BundleFormModal = ({
       size="lg"
       centered
       fullScreen={isMobile}
+      zIndex={zIndex}
     >
       <Stack gap="md">
         <TextInput

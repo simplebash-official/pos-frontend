@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { ActionIcon, Button, Group, Stack, Text, TextInput, Tooltip, rem } from '@mantine/core';
-import { IconEdit, IconPlus, IconSearch, IconTrash } from '@tabler/icons-react';
+import { Button, Stack, Text, TextInput, rem } from '@mantine/core';
+import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type Column } from '@/shared/components/DataTable';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -10,6 +10,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatDate } from '@/shared/lib/date';
 import { useAllBundles, useDeleteBundle } from '../hooks/useBundles';
 import type { Bundle } from '../types';
+import { BundleDetailDrawer } from './BundleDetailDrawer';
 import { BundleFormModal } from './BundleFormModal';
 
 type Editing = { bundle: Bundle | null } | null;
@@ -20,6 +21,7 @@ export const BundlesPage = () => {
   const { data: bundles, isLoading } = useAllBundles();
   const remove = useDeleteBundle();
   const [search, setSearch] = useState('');
+  const [viewingKey, setViewingKey] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Bundle | null>(null);
 
@@ -29,7 +31,6 @@ export const BundlesPage = () => {
     return term === '' ? all : all.filter((b) => b.name.toLowerCase().includes(term));
   }, [bundles, search]);
 
-  const actionSize = isMobile ? 44 : 32;
   const updatedColumn: Column<Bundle>[] = [
     {
       key: 'updated',
@@ -55,39 +56,12 @@ export const BundlesPage = () => {
       align: 'right',
       render: (b) => <Text size="sm">{b.items.length}</Text>,
     },
-    {
-      key: 'actions',
-      header: '',
-      align: 'right',
-      render: (b) => (
-        <Group gap={6} justify="flex-end" wrap="nowrap">
-          <Tooltip label={t('Edit this bundle')}>
-            <ActionIcon
-              variant="light"
-              color="blue"
-              size={actionSize}
-              aria-label={`${t('Edit this bundle')}: ${b.name}`}
-              onClick={() => setEditing({ bundle: b })}
-            >
-              <IconEdit size={16} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={t('Delete this bundle')}>
-            <ActionIcon
-              variant="light"
-              color="red"
-              size={actionSize}
-              aria-label={`${t('Delete this bundle')}: ${b.name}`}
-              onClick={() => setDeleting(b)}
-            >
-              <IconTrash size={16} />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
-      ),
-    },
   ];
   if (!isMobile) columns.splice(2, 0, ...updatedColumn);
+  const viewing =
+    bundles === undefined ? null : (bundles.find((b) => b.key === viewingKey) ?? null);
+  // Windows opened from the panel sit above it (z-index 400), so Escape closes only the top one.
+  const windowOpen = editing !== null || deleting !== null;
 
   return (
     <Stack gap="md">
@@ -118,10 +92,19 @@ export const BundlesPage = () => {
         columns={columns}
         keyExtractor={(b) => b.key}
         loading={isLoading}
+        onRowClick={(b) => setViewingKey(b.key)}
         emptyText={t('No bundles yet. Make one to add many items to a bill at once.')}
+      />
+      <BundleDetailDrawer
+        bundle={viewing}
+        onClose={() => setViewingKey(null)}
+        onEdit={(b) => setEditing({ bundle: b })}
+        onDelete={setDeleting}
+        closeOnEscape={!windowOpen}
       />
       {editing !== null && (
         <BundleFormModal
+          zIndex={400}
           opened
           bundle={editing.bundle}
           initialItems={[]}
@@ -133,13 +116,17 @@ export const BundlesPage = () => {
       <ConfirmDialog
         opened={deleting !== null}
         onClose={() => setDeleting(null)}
+        zIndex={400}
         title={t('Delete this bundle?')}
         confirmLabel={t('Yes, delete it')}
         cancelLabel={t('No, keep it')}
         loading={remove.isPending}
         onConfirm={() => {
           if (deleting === null) return;
-          remove.mutate(deleting, { onSettled: () => setDeleting(null) });
+          remove.mutate(deleting, {
+            onSuccess: () => setViewingKey(null),
+            onSettled: () => setDeleting(null),
+          });
         }}
       >
         {deleting === null

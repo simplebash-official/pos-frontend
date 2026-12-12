@@ -224,11 +224,13 @@ describe('the Inventory screen', () => {
 
   it('shows the Items and Bundles tabs only to people who manage bundles', async () => {
     await render('/inventory');
-    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Items and bundles"]')).toBeNull();
     await act(async () => root.unmount());
     root = createRoot(container);
     await render('/inventory', ['bundles:manage']);
-    expect(document.querySelector('[role="tablist"]')?.textContent).toBe('ItemsBundles');
+    expect(document.querySelector('[aria-label="Items and bundles"]')?.textContent).toBe(
+      'ItemsBundles'
+    );
   });
 
   it('counts every stock tab and shows only out-of-stock items on that tab', async () => {

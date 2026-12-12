@@ -80,19 +80,19 @@ describe('InventorySectionTabs', () => {
     });
   };
   const tab = (name: string) =>
-    Array.from(container.querySelectorAll('[role="tab"]')).find(
+    Array.from(container.querySelectorAll('.filter-tab')).find(
       (x) => x.textContent === name
     ) as HTMLElement;
 
   it('is hidden for people who may only load bundles', async () => {
     await render([PERMISSIONS.BUNDLES_USE], 'items');
-    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Items and bundles"]')).toBeNull();
   });
 
   it('marks the open section and moves between them', async () => {
     await render([PERMISSIONS.BUNDLES_MANAGE], 'items');
-    expect(tab('Items').getAttribute('aria-selected')).toBe('true');
-    expect(tab('Bundles').getAttribute('aria-selected')).toBe('false');
+    expect(tab('Items').getAttribute('aria-pressed')).toBe('true');
+    expect(tab('Bundles').getAttribute('aria-pressed')).toBe('false');
     await act(async () => tab('Bundles').click());
     expect(container.querySelector('[data-testid="where"]')?.textContent).toBe(
       ROUTES.INVENTORY_BUNDLES
@@ -101,7 +101,7 @@ describe('InventorySectionTabs', () => {
 
   it('goes back to the items list from the bundles tab', async () => {
     await render([PERMISSIONS.BUNDLES_MANAGE], 'bundles');
-    expect(tab('Bundles').getAttribute('aria-selected')).toBe('true');
+    expect(tab('Bundles').getAttribute('aria-pressed')).toBe('true');
     await act(async () => tab('Items').click());
     expect(container.querySelector('[data-testid="where"]')?.textContent).toBe(ROUTES.INVENTORY);
   });
