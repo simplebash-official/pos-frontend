@@ -24,6 +24,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { PriceInput } from '@/shared/components/PriceInput';
 import { IconAction } from '@/shared/components/drawer';
 import { tierColor } from '../lib/tierColors';
 import { formatMoney } from '@/shared/lib/money';
@@ -67,14 +68,14 @@ export const StockBatchesPanel = ({
   const adjustStock = useAdjustStock();
 
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [editPriceCents, setEditPriceCents] = useState(0);
+  const [editPriceCents, setEditPriceCents] = useState<number | null>(null);
   const [takeOutKey, setTakeOutKey] = useState<string | null>(null);
   const [takeOutQty, setTakeOutQty] = useState<number | string>('');
   const [takeOutReason, setTakeOutReason] = useState('');
   const [stockInOpen, setStockInOpen] = useState(false);
   const [stockInQty, setStockInQty] = useState<number | string>('');
   const [stockInCostCents, setStockInCostCents] = useState(0);
-  const [stockInPriceCents, setStockInPriceCents] = useState(0);
+  const [stockInPriceCents, setStockInPriceCents] = useState<number | null>(null);
   const [stockInReason, setStockInReason] = useState('');
 
   const startEdit = (batch: StockBatch) => {
@@ -83,7 +84,7 @@ export const StockBatchesPanel = ({
   };
 
   const savePrice = (batch: StockBatch) => {
-    if (editPriceCents <= 0) return;
+    if (editPriceCents === null) return;
     updateBatch.mutate(
       { batchKey: batch.key, input: { sellingPriceCents: editPriceCents } },
       {
@@ -131,15 +132,15 @@ export const StockBatchesPanel = ({
     setStockInOpen(false);
     setStockInQty('');
     setStockInCostCents(0);
-    setStockInPriceCents(0);
+    setStockInPriceCents(null);
     setStockInReason('');
   };
 
   const canStockIn =
-    Number(stockInQty) >= 1 && stockInPriceCents > 0 && stockInReason.trim().length > 0;
+    Number(stockInQty) >= 1 && stockInPriceCents !== null && stockInReason.trim().length > 0;
 
   const stockIn = () => {
-    if (!canStockIn) return;
+    if (!canStockIn || stockInPriceCents === null) return;
     adjustStock.mutate(
       {
         productKey: product.id,
@@ -252,7 +253,7 @@ export const StockBatchesPanel = ({
 
               <Collapse expanded={editingKey === batch.key}>
                 <Group gap={6} wrap="nowrap" align="flex-end" pt="xs">
-                  <MoneyInput
+                  <PriceInput
                     valueCents={editPriceCents}
                     onChangeCents={setEditPriceCents}
                     size={fieldSize}
@@ -266,7 +267,7 @@ export const StockBatchesPanel = ({
                     icon={<IconCheck size={16} />}
                     onClick={() => savePrice(batch)}
                     loading={updateBatch.isPending}
-                    disabled={editPriceCents <= 0}
+                    disabled={editPriceCents === null}
                   />
                   <IconAction
                     kind="neutral"
@@ -338,7 +339,7 @@ export const StockBatchesPanel = ({
                 onChangeCents={setStockInCostCents}
                 size={fieldSize}
               />
-              <MoneyInput
+              <PriceInput
                 label={t('Selling Price each')}
                 valueCents={stockInPriceCents}
                 onChangeCents={setStockInPriceCents}

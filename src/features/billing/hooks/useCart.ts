@@ -56,6 +56,7 @@ import {
   type CartItem,
   type LineDiscountInput,
 } from '@/store/slices/cartSlice';
+import { useIsFreeSale } from './useCheckout';
 import type { PaymentMethod } from '@/constants/payment';
 import type { SplitPaymentDetail } from '@/features/billing/types';
 
@@ -77,7 +78,10 @@ export const useCartItems = () => {
   const itemCount = useAppSelector(selectCartItemsCount);
   const totalUnitCount = useAppSelector(selectTotalUnitCount);
   const lastRemovedItem = useAppSelector(selectLastRemovedItem);
-  const isCredit = useAppSelector(selectIsCredit);
+  // A free sale is never on account. The cashier's choice stays stored for when it costs again.
+  const creditChosen = useAppSelector(selectIsCredit);
+  const isFreeSale = useIsFreeSale();
+  const isCredit = creditChosen && !isFreeSale;
   const completedSale = useAppSelector(selectCompletedSale);
 
   const add = useCallback((item: CartItem) => dispatch(addItem(item)), [dispatch]);
@@ -144,7 +148,10 @@ export const useCartCheckout = () => {
   const dispatch = useAppDispatch();
   const paymentMethod = useAppSelector(selectPaymentMethod);
   const splitPayments = useAppSelector(selectSplitPayments);
-  const isCredit = useAppSelector(selectIsCredit);
+  // A free sale is never on account. The cashier's choice stays stored for when it costs again.
+  const creditChosen = useAppSelector(selectIsCredit);
+  const isFreeSale = useIsFreeSale();
+  const isCredit = creditChosen && !isFreeSale;
   const tenderedAmountCents = useAppSelector(selectTenderedAmountCents);
   const creditDepositCents = useAppSelector(selectCreditDepositCents);
   const creditDepositMethod = useAppSelector(selectCreditDepositMethod);

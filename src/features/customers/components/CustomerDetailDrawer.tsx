@@ -23,6 +23,7 @@ import {
 } from '@tabler/icons-react';
 import { Customer } from '../types';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import {
   AnimatedTabs,
@@ -360,7 +361,7 @@ export const CustomerDetailDrawer = ({
                               trailing={
                                 <>
                                   <Text size="sm" fw={700}>
-                                    {formatMoney(inv.totalCents)}
+                                    {formatBillAmount(inv.totalCents)}
                                   </Text>
                                   <Text size="xs" fw={700} c={inv.isCredit ? 'amber' : 'teal'}>
                                     {inv.isCredit ? t('Credit') : t('Paid')}

@@ -13,6 +13,7 @@ import {
 } from '@mantine/core';
 import { IconAlertTriangle, IconBarcode, IconTag, IconTrash, IconUser } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { AnimatedNumber, MOVE_SPRING, useMotionPresets } from '@/shared/motion';
 import { LineWarrantyBadge } from '@/features/warranties/components/LineWarrantyControl';
@@ -174,6 +175,8 @@ const CounterRow = memo(function CounterRow({
               color={hasDiscount ? 'red' : 'gray'}
               leftSection={<IconTag size={12} />}
               onClick={open}
+              // Nothing to take off a free item.
+              disabled={item.unitPriceCents === 0}
               aria-label={t('Line discount')}
             >
               {hasDiscount && answer !== undefined
@@ -191,7 +194,7 @@ const CounterRow = memo(function CounterRow({
           </Text>
         )}
         <Text size="sm" fw={800} ff="monospace" style={{ whiteSpace: 'nowrap' }}>
-          {answer === undefined ? '' : formatMoney(answer.totalCents)}
+          {answer === undefined ? '' : formatBillAmount(answer.totalCents)}
         </Text>
       </Box>
 

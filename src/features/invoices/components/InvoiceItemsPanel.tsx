@@ -14,6 +14,7 @@ import {
 } from '@mantine/core';
 import { IconShieldCheck, IconShieldOff, IconShieldX } from '@tabler/icons-react';
 import type { Invoice } from '@/features/billing/types';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { calcItemReturnedUnits, isItemFullyReturned } from '@/shared/calculations';
 import {
@@ -249,7 +250,7 @@ export const InvoiceItemsPanel = ({
                   {item.quantity} x {formatMoney(item.unitPriceCents)}
                 </Text>
                 <Text size="md" fw={700} inherit>
-                  {formatMoney(item.totalCents)}
+                  {formatBillAmount(item.totalCents)}
                 </Text>
               </Box>
             );
@@ -348,7 +349,7 @@ export const InvoiceItemsPanel = ({
               {t('Grand Total')}
             </Text>
             <Text size="md" fw={800} c="blue" style={TABULAR}>
-              {formatMoney(invoice.totalCents)}
+              {formatBillAmount(invoice.totalCents)}
             </Text>
           </Group>
         </Stack>

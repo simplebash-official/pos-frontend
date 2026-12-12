@@ -14,6 +14,7 @@ import {
 import { IconBarcode } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
 import { t } from '@/shared/i18n/t';
+import { freePriceHint } from '@/shared/lib/billAmount';
 import { formatMoney, toCents } from '@/shared/lib/money';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useHasPermission, useIsAdmin } from '@/shared/hooks/usePermissions';
@@ -291,8 +292,10 @@ const QuickAddItemContent = ({
             <Grid.Col span={{ base: 6, sm: 4 }}>
               <NumberInput
                 label={t('Selling price each')}
-                placeholder="0.00"
-                min={0.01}
+                placeholder={t('Enter the price')}
+                description={freePriceHint(draft.sellingPrice)}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                min={0}
                 allowNegative={false}
                 decimalScale={2}
                 value={draft.sellingPrice}

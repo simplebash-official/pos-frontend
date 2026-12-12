@@ -20,7 +20,8 @@ export interface QuotationLineDraft {
   productKey?: string;
   name: string;
   sku?: string;
-  unitPriceCents: number;
+  /** `null` while the price box is empty; 0 is a free line. */
+  unitPriceCents: number | null;
   quantity: number;
   /** 'percentage' or 'fixed'. */
   discountType?: LineDiscountType;
@@ -91,7 +92,7 @@ export const defaultValidUntil = (now: Date = new Date()): string =>
 export const emptyLine = (): QuotationLineDraft => ({
   uid: newLineUid(),
   name: '',
-  unitPriceCents: 0,
+  unitPriceCents: null,
   quantity: 1,
 });
 
@@ -211,8 +212,12 @@ export const buildCreateInput = (
           customerAddress: orUndefined(draft.customerAddress),
         }
       : { customerKey: draft.customerKey },
-  items: draft.lines.map((line, index) =>
-    line.productKey !== undefined
+  items: draft.lines.map((line, index) => {
+    if (line.unitPriceCents === null) {
+      // `price_missing` blocks the form, so this is a bug if it happens.
+      throw new Error(`Quotation line ${index + 1} has no price`);
+    }
+    return line.productKey !== undefined
       ? {
           productKey: line.productKey,
           sellingPriceCents: line.unitPriceCents,
@@ -224,8 +229,8 @@ export const buildCreateInput = (
           unitPriceCents: line.unitPriceCents,
           quantity: line.quantity,
           discountCents: answer.lines[index].discountCents,
-        }
-  ),
+        };
+  }),
   pricingAdjustments:
     draft.discountValue > 0
       ? { discountType: draft.discountType, discountValue: draft.discountValue }

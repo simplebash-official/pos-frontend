@@ -11,7 +11,7 @@ import {
   useHeldCarts,
   useCartSound,
 } from '../hooks/useCart';
-import { useCheckout } from '../hooks/useCheckout';
+import { useCheckout, useIsFreeSale } from '../hooks/useCheckout';
 import { useBillJobLink } from '../hooks/useBillJobLink';
 import { usePrint } from '../hooks/usePrint';
 import { BillingRegions } from './BillingRegions';
@@ -104,6 +104,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   useAttachJobCustomer(billTo);
   // Every figure on this screen is the server's answer for the cart as it stands.
   const { data: checkout, isCurrent, discountType, discountValue, setDiscount } = useCheckout();
+  const isFreeSale = useIsFreeSale();
   const {
     paymentMethod,
     splitPayments,
@@ -244,6 +245,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     }
 
     if (
+      !isFreeSale &&
       paymentMethod === PAYMENT_METHODS.CARD &&
       !isCredit &&
       (!cardRef || cardRef.trim().length !== 4)
@@ -251,6 +253,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       return;
     }
     if (
+      !isFreeSale &&
       paymentMethod === PAYMENT_METHODS.SPLIT &&
       !isCredit &&
       splitPayments.some(
@@ -264,7 +267,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     setIsProcessing(true);
     try {
       const calculatedChangeCents =
-        paymentMethod === PAYMENT_METHODS.CASH ? checkout.payment.changeDueCents : 0;
+        !isFreeSale && paymentMethod === PAYMENT_METHODS.CASH ? checkout.payment.changeDueCents : 0;
 
       const cashierName = authUser?.name || 'Store Cashier';
 
@@ -323,28 +326,31 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         }),
         pricingAdjustments:
           discountType && discountValue > 0 ? { discountType, discountValue } : undefined,
-        payment: {
-          paymentMethod,
-          isCredit,
-          amountReceivedCents: checkout.payment.amountReceivedCents,
-          depositMethod: isCredit && creditDepositCents > 0 ? creditDepositMethod : undefined,
-          splitPayments:
-            paymentMethod === PAYMENT_METHODS.SPLIT
-              ? splitPayments.map((sp) => ({
-                  method: sp.method,
-                  amountCents: sp.amountCents,
-                  cardLast4: sp.cardLast4,
-                  reference: sp.reference,
-                }))
-              : undefined,
-          cardLast4: cardRef || undefined,
-          cardRef: cardRef || undefined,
-          onlineRef: onlineRef || undefined,
-          onlineNote: onlineNote || undefined,
-          dueDate: isCredit
-            ? dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
-            : undefined,
-        },
+        // A free sale sends no money at all, whatever was typed before it became free.
+        payment: isFreeSale
+          ? { paymentMethod: PAYMENT_METHODS.CASH, isCredit: false }
+          : {
+              paymentMethod,
+              isCredit,
+              amountReceivedCents: checkout.payment.amountReceivedCents,
+              depositMethod: isCredit && creditDepositCents > 0 ? creditDepositMethod : undefined,
+              splitPayments:
+                paymentMethod === PAYMENT_METHODS.SPLIT
+                  ? splitPayments.map((sp) => ({
+                      method: sp.method,
+                      amountCents: sp.amountCents,
+                      cardLast4: sp.cardLast4,
+                      reference: sp.reference,
+                    }))
+                  : undefined,
+              cardLast4: cardRef || undefined,
+              cardRef: cardRef || undefined,
+              onlineRef: onlineRef || undefined,
+              onlineNote: onlineNote || undefined,
+              dueDate: isCredit
+                ? dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
+                : undefined,
+            },
         notes,
         quotationKey: activeQuotationKey || undefined,
         costApproval: approvalRequired
@@ -449,6 +455,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     onlineNote,
     splitPayments,
     isCredit,
+    isFreeSale,
     creditDepositCents,
     creditDepositMethod,
     dueDate,

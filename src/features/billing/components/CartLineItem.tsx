@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { Paper, Group, Box, Text, ActionIcon, Tooltip, ThemeIcon, rem } from '@mantine/core';
 import { IconTrash, IconAlertTriangle, IconTag, IconUser } from '@tabler/icons-react';
 
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { formatCentsRange } from '@/features/inventory/lib/priceTiers';
 import { CartItem } from '@/store/slices/cartSlice';
@@ -184,6 +185,8 @@ export const CartLineItem = memo(function CartLineItem({
                   color={hasLineDiscount ? 'red' : 'blue'}
                   radius={0}
                   onClick={open}
+                  // Nothing to take off a free item.
+                  disabled={item.unitPriceCents === 0}
                   style={{
                     width: rem(railWidth),
                     height: '100%',
@@ -249,7 +252,7 @@ export const CartLineItem = memo(function CartLineItem({
           )}
 
           <Text size="sm" fw={700} style={{ fontFamily: 'monospace' }}>
-            {lineTotalCents === null ? '' : formatMoney(lineTotalCents)}
+            {lineTotalCents === null ? '' : formatBillAmount(lineTotalCents)}
           </Text>
         </Group>
       </Group>

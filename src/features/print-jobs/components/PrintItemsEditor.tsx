@@ -8,6 +8,7 @@ import { ItemDiscountButton } from '@/shared/components/ticket-items/ItemDiscoun
 import { ItemIcon } from '@/shared/components/ticket-items/ItemIcon';
 import { ItemWarrantyButton } from '@/shared/components/ticket-items/ItemWarrantyButton';
 import { lineMoneyProps } from '@/shared/components/ticket-items/lineMoney';
+import { freePriceHint } from '@/shared/lib/billAmount';
 import { StockPartPicker, type QuickFee } from '@/shared/components/ticket-items/StockPartPicker';
 import { TicketItemCard } from '@/shared/components/ticket-items/TicketItemCard';
 import { TicketTotals } from '@/shared/components/ticket-items/TicketTotals';
@@ -252,6 +253,8 @@ export const PrintItemsEditor = ({
           aria-label={`${t('Price for one')}: ${draft.description}`}
           placeholder="0"
           value={rework ? 0 : draft.unitPriceRupees}
+          description={rework || readOnly ? undefined : freePriceHint(draft.unitPriceRupees)}
+          inputWrapperOrder={['label', 'input', 'description', 'error']}
           error={problem !== null && problem.field === 'price'}
           onChange={(value) =>
             update(draft.uid, (current) => ({ ...current, unitPriceRupees: value }))

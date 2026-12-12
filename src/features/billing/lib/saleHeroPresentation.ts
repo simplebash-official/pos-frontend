@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
 import { PAYMENT_METHODS } from '@/constants/payment';
 import type { CalcInvoiceBalanceReply, Invoice } from '../types';
@@ -11,21 +12,15 @@ export interface SaleHeroPresentation {
   paidNowCents: number;
   /** Amount left on the customer's account. */
   balanceDueCents: number;
-  heroColor: 'amber' | 'bordeaux' | 'green' | 'orange' | 'blue';
+  heroColor: 'amber' | 'bordeaux' | 'green';
   heroAmountCents: number;
   heroCaption: string;
   methodLabel: string;
 }
 
-const isRefundSale = (invoice: Invoice) => invoice.totalCents < 0;
-const isEvenExchangeSale = (invoice: Invoice) =>
-  invoice.totalCents === 0 && invoice.items.some((i) => i.quantity < 0);
-
 /** A sale left on the customer's account: its paid and owed figures come from the server. */
 export const isOnAccountSale = (invoice: Invoice): boolean =>
-  !isRefundSale(invoice) &&
-  !isEvenExchangeSale(invoice) &&
-  (invoice.isCredit || invoice.status === 'pending' || invoice.status === 'partially_paid');
+  invoice.isCredit || invoice.status === 'pending' || invoice.status === 'partially_paid';
 
 /**
  * How the sale confirmation looks. A sale on account needs the server's paid and owed figures
@@ -36,25 +31,20 @@ export const getSaleHeroPresentation = (
   changeDueCents: number,
   balance: CalcInvoiceBalanceReply | undefined
 ): SaleHeroPresentation | null => {
-  const isRefund = isRefundSale(invoice);
-  const isEvenExchange = isEvenExchangeSale(invoice);
+  const isFree = invoice.totalCents === 0;
   const isCreditCompleted = isOnAccountSale(invoice);
   if (isCreditCompleted && balance === undefined) return null;
-  const isChangeDue = !isCreditCompleted && !isRefund && !isEvenExchange && changeDueCents > 0;
+  const isChangeDue = !isCreditCompleted && changeDueCents > 0;
 
   const paidNowCents = balance === undefined ? 0 : balance.paidCents;
   const balanceDueCents = balance === undefined ? 0 : balance.balanceDueCents;
   const isPartialCredit = isCreditCompleted && paidNowCents > 0 && balanceDueCents > 0;
 
-  const heroColor: 'amber' | 'bordeaux' | 'green' | 'orange' | 'blue' = isRefund
-    ? 'orange'
-    : isEvenExchange
-      ? 'blue'
-      : isCreditCompleted
-        ? 'amber'
-        : isChangeDue
-          ? 'bordeaux'
-          : 'green';
+  const heroColor: SaleHeroPresentation['heroColor'] = isCreditCompleted
+    ? 'amber'
+    : isChangeDue
+      ? 'bordeaux'
+      : 'green';
 
   const cardSuffix =
     invoice.paymentMethod === PAYMENT_METHODS.CARD && (invoice.cardLast4 || invoice.cardRef)
@@ -62,10 +52,8 @@ export const getSaleHeroPresentation = (
       : '';
 
   let methodLabel: string;
-  if (isRefund) {
-    methodLabel = `Refund (${invoice.paymentMethod.toUpperCase()})`;
-  } else if (isEvenExchange) {
-    methodLabel = 'Even Exchange';
+  if (isFree) {
+    methodLabel = t('Free');
   } else if (invoice.paymentMethod === PAYMENT_METHODS.CARD) {
     methodLabel = `Card${cardSuffix}`;
   } else if (invoice.paymentMethod === PAYMENT_METHODS.SPLIT) {
@@ -81,10 +69,8 @@ export const getSaleHeroPresentation = (
   }
 
   let heroCaption: string;
-  if (isRefund) {
-    heroCaption = 'REFUND / CASHBACK PAID';
-  } else if (isEvenExchange) {
-    heroCaption = 'EVEN EXCHANGE COMPLETED';
+  if (isFree) {
+    heroCaption = t('FREE SALE');
   } else if (isPartialCredit) {
     heroCaption = `PAID ${formatMoney(paidNowCents)} · BALANCE DUE`;
   } else if (isCreditCompleted) {
@@ -103,13 +89,11 @@ export const getSaleHeroPresentation = (
     heroCaption = `TOTAL PAID · ${paidVia}`;
   }
 
-  const heroAmountCents = isRefund
-    ? Math.abs(invoice.totalCents)
-    : isChangeDue
-      ? changeDueCents
-      : isPartialCredit
-        ? balanceDueCents
-        : invoice.totalCents;
+  const heroAmountCents = isChangeDue
+    ? changeDueCents
+    : isPartialCredit
+      ? balanceDueCents
+      : invoice.totalCents;
 
   return {
     isCreditCompleted,

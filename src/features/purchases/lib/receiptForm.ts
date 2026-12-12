@@ -38,8 +38,8 @@ export interface LineState {
   productKey: string | null;
   quantity: number | '';
   cost: CostEntry;
-  /** The typed selling price; only used while `pricing` is `price`. */
-  sellingPriceCents: number;
+  /** The typed selling price; only used while `pricing` is `price`. `null` while empty. */
+  sellingPriceCents: number | null;
   pricing: PricingEntry;
   /** One per unit while the product is serialized, otherwise empty. */
   serialNumbers: string[];
@@ -121,7 +121,7 @@ export const emptyLine = (productKey: string | null): LineState => ({
   productKey,
   quantity: 1,
   cost: { mode: 'unit', unitCents: 0 },
-  sellingPriceCents: 0,
+  sellingPriceCents: null,
   pricing: { mode: 'price' },
   serialNumbers: [],
 });
@@ -297,11 +297,14 @@ export const toReceiptInput = (
     if (!line.productKey)
       throw new Error('A line needs a product; the server said Save was allowed');
     const serial = ctx.serializedProductKeys.has(line.productKey);
+    const { goodsCents, sellingPriceCents } = calc.lines[index];
+    if (sellingPriceCents === null)
+      throw new Error('A line needs a selling price; the server said Save was allowed');
     return {
       productKey: line.productKey,
       quantity: lineQuantity(line),
-      lineTotalCents: calc.lines[index].goodsCents,
-      sellingPriceCents: calc.lines[index].sellingPriceCents,
+      lineTotalCents: goodsCents,
+      sellingPriceCents,
       serialNumbers: serial ? line.serialNumbers.map((s) => s.trim()) : undefined,
     };
   });

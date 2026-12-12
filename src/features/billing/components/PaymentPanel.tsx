@@ -32,6 +32,7 @@ import {
   IconFileText,
   IconTag,
   IconAlertCircle,
+  IconGift,
   IconAlertTriangle,
   IconCalendar,
   IconX,
@@ -47,9 +48,10 @@ import { SessionClosingAlert } from './sessions/SessionClosingAlert';
 
 import { useCartItems, useCartCustomer, useCartCheckout } from '../hooks/useCart';
 import { WarrantySummarySection } from '@/features/warranties/components/WarrantySummarySection';
-import { useCheckout } from '../hooks/useCheckout';
+import { useCheckout, useIsFreeSale } from '../hooks/useCheckout';
 import { useAppSelector } from '@/store/hooks';
 import { selectPrintSettings } from '@/store/slices/settingsSlice';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney, fromCents } from '@/shared/lib/money';
 import { AnimatedNumber, SPRING } from '@/shared/motion';
 import { motion } from 'framer-motion';
@@ -366,8 +368,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
     // Complete button disabled logic
     const isCartEmpty = items.length === 0;
-    const isRefundDue = totalCents < 0;
-    const isEvenExchange = totalCents === 0 && !isCartEmpty;
+    const isFreeSale = useIsFreeSale();
     const hasOutOfStockItems = items.some(
       (item) =>
         item.sourceType === 'retail' &&
@@ -564,7 +565,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
-                  {formatMoney(heroAmountCents)}
+                  {formatBillAmount(heroAmountCents)}
                 </Text>
                 <Text
                   size="xs"
@@ -916,33 +917,17 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
               <Text
                 size="xs"
                 fw={700}
-                c={
-                  isRefundDue
-                    ? 'var(--billing-total-refund)'
-                    : isEvenExchange
-                      ? 'var(--billing-total-ink)'
-                      : 'var(--billing-total-label)'
-                }
+                c="var(--billing-total-label)"
                 tt="uppercase"
                 ta="right"
                 style={{ fontSize: rem(11), letterSpacing: '0.04em' }}
               >
-                {isRefundDue
-                  ? 'REFUND DUE TO CUSTOMER'
-                  : isEvenExchange
-                    ? 'EVEN EXCHANGE'
-                    : 'TOTAL DUE'}
+                TOTAL DUE
               </Text>
               <Text
                 fw={800}
                 ta="right"
-                c={
-                  isRefundDue
-                    ? 'var(--billing-total-refund)'
-                    : isCredit && !isEvenExchange
-                      ? 'var(--billing-total-credit)'
-                      : 'var(--billing-total-ink)'
-                }
+                c={isCredit ? 'var(--billing-total-credit)' : 'var(--billing-total-ink)'}
                 className="billing-pay-total"
                 style={{
                   fontFamily: 'monospace',
@@ -950,51 +935,26 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                {isRefundDue
-                  ? formatMoney(Math.abs(totalCents))
-                  : isEvenExchange
-                    ? 'Rs. 0.00'
-                    : formatMoney(totalCents)}
+                {isCartEmpty ? formatMoney(totalCents) : formatBillAmount(totalCents)}
               </Text>
             </Box>
 
-            {/* 5. Mode Selector / Refund Banner */}
-            {isRefundDue ? (
-              <Paper
-                p="xs"
-                withBorder
-                style={{
-                  backgroundColor: 'var(--bg-app)',
-                  borderColor: 'var(--mantine-color-orange-5)',
-                }}
-              >
-                <Group gap="xs">
-                  <IconCash size={16} color="var(--mantine-color-orange-7)" />
-                  <Text size="xs" fw={700} c="orange.8" tt="uppercase">
-                    {t('CUSTOMER CASHBACK / REFUND')}
-                  </Text>
+            {/* 5. Mode Selector, or nothing to choose on a free sale */}
+            {isFreeSale ? (
+              <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-app)' }}>
+                <Group gap="sm" wrap="nowrap">
+                  <ThemeIcon size="lg" radius="xl" variant="light" color="blue">
+                    <IconGift size={20} />
+                  </ThemeIcon>
+                  <Box>
+                    <Text size="sm" fw={700}>
+                      {t('Free sale')}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {t('No payment is needed.')}
+                    </Text>
+                  </Box>
                 </Group>
-                <Text size="xs" c="dimmed" mt={2}>
-                  {t(
-                    'Return value exceeds replacement purchase. Choose how to payout the customer.'
-                  )}
-                </Text>
-              </Paper>
-            ) : isEvenExchange ? (
-              <Paper
-                p="xs"
-                withBorder
-                style={{
-                  backgroundColor: 'var(--bg-app)',
-                  borderColor: 'var(--mantine-color-blue-4)',
-                }}
-              >
-                <Text size="xs" fw={700} c="blue.6" tt="uppercase">
-                  {t('EVEN EXCHANGE')}
-                </Text>
-                <Text size="xs" c="dimmed" mt={2}>
-                  {t('Replacement items value matches returns. No payment or refund is required.')}
-                </Text>
               </Paper>
             ) : (
               <Tooltip
@@ -1251,7 +1211,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             )}
 
             {/* 7. PAY NOW MODE: Collapsible Payment Method & Tendered Inputs */}
-            {!isCredit && (
+            {!isCredit && !isFreeSale && (
               <Stack gap="xs">
                 <Box mt={2}>
                   <Text
@@ -1831,15 +1791,11 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   ? 'orange'
                   : hasOutOfStockItems
                     ? 'red'
-                    : isRefundDue
-                      ? 'orange'
-                      : isEvenExchange
-                        ? 'blue'
-                        : isCredit
-                          ? confirmCreditRequired
-                            ? 'orange'
-                            : 'amber'
-                          : 'blue'
+                    : isCredit
+                      ? confirmCreditRequired
+                        ? 'orange'
+                        : 'amber'
+                      : 'blue'
             }
             disabled={isClosingSession || (!hasActiveSession ? isCartEmpty : isButtonDisabled)}
             leftSection={
@@ -1874,21 +1830,19 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         ? billToLabel
                         : handoverPending
                           ? t('Choose hand over to continue')
-                          : isRefundDue
-                            ? `Pay Cashback of ${formatMoney(Math.abs(totalCents))}`
-                            : isEvenExchange
-                              ? `Complete Even Exchange`
-                              : isCredit
-                                ? confirmCreditRequired
-                                  ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
-                                  : creditPaidNowCents > 0
-                                    ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
-                                    : `Issue on Credit · ${formatMoney(totalCents)}`
-                                : isCashShort || isCardShort
-                                  ? `Short by ${formatMoney(shortByCents)}`
-                                  : isCardDigitsMissing || isSplitCardDigitsMissing
-                                    ? 'Enter Card Last 4 Digits'
-                                    : `Complete · ${formatMoney(totalCents)}`}
+                          : isFreeSale
+                            ? t('Complete Free Sale')
+                            : isCredit
+                              ? confirmCreditRequired
+                                ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
+                                : creditPaidNowCents > 0
+                                  ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
+                                  : `Issue on Credit · ${formatMoney(totalCents)}`
+                              : isCashShort || isCardShort
+                                ? `Short by ${formatMoney(shortByCents)}`
+                                : isCardDigitsMissing || isSplitCardDigitsMissing
+                                  ? 'Enter Card Last 4 Digits'
+                                  : `Complete · ${formatMoney(totalCents)}`}
           </Button>
           <Text
             className="billing-pay-hint"
@@ -1914,23 +1868,19 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       ? billToLabel
                       : handoverPending
                         ? t('Choose Now or Later for each repair or print job above.')
-                        : isRefundDue
-                          ? `Hand ${formatMoney(Math.abs(totalCents))} cashback to customer · Press F2`
-                          : isEvenExchange
-                            ? 'No payment or refund required · Press F2'
-                            : confirmCreditRequired
-                              ? isMobile
-                                ? 'Customer has existing debt. Tap again to confirm credit sale.'
-                                : 'Customer has existing debt. Press F2 or click again to confirm credit sale.'
-                              : isButtonDisabled
-                                ? isCashShort
-                                  ? 'Enter tendered cash amount to complete'
-                                  : isCardDigitsMissing || isSplitCardDigitsMissing
-                                    ? 'Card last 4 digits required to complete payment'
-                                    : isSplitIncomplete
-                                      ? 'Allocate the full total across split payments'
-                                      : 'Complete disabled'
-                                : `${printConsequenceText} · Press F2`}
+                        : confirmCreditRequired
+                          ? isMobile
+                            ? 'Customer has existing debt. Tap again to confirm credit sale.'
+                            : 'Customer has existing debt. Press F2 or click again to confirm credit sale.'
+                          : isButtonDisabled
+                            ? isCashShort
+                              ? 'Enter tendered cash amount to complete'
+                              : isCardDigitsMissing || isSplitCardDigitsMissing
+                                ? 'Card last 4 digits required to complete payment'
+                                : isSplitIncomplete
+                                  ? 'Allocate the full total across split payments'
+                                  : 'Complete disabled'
+                            : `${printConsequenceText} · Press F2`}
           </Text>
         </Box>
         <OpenSessionModal

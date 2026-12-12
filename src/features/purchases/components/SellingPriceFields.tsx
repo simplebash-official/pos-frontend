@@ -1,7 +1,8 @@
 import { t } from '@/shared/i18n/t';
 import { NumberInput, Select, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
-import { MoneyInput } from '@/shared/components/MoneyInput';
+import { PriceInput } from '@/shared/components/PriceInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
+import { freePriceHint } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { PRICE_STEPS_CENTS, type PriceStepCents } from '../lib/priceSteps';
 import type { LineState } from '../lib/receiptForm';
@@ -28,13 +29,14 @@ export const SellingPriceFields = ({
 }: SellingPriceFieldsProps) => {
   const fieldSize = isMobile ? 'md' : 'sm';
   const { pricing } = line;
-  const worked = reply === undefined ? 0 : reply.sellingPriceCents;
+  const worked = reply === undefined ? null : reply.sellingPriceCents;
   const rounding =
     reply !== undefined &&
     reply.priceRoundedUp &&
     reply.priceWithoutRoundingCents !== null &&
     pricing.mode === 'margin' &&
-    pricing.marginTenths !== null
+    pricing.marginTenths !== null &&
+    worked !== null
       ? t('{exact} at {percent}%, rounded up to {price}')
           .replace('{exact}', formatMoney(reply.priceWithoutRoundingCents))
           .replace('{percent}', String(pricing.marginTenths / 10))
@@ -73,7 +75,7 @@ export const SellingPriceFields = ({
       />
 
       {pricing.mode === 'price' ? (
-        <MoneyInput
+        <PriceInput
           label={t('Selling price each')}
           valueCents={line.sellingPriceCents}
           onChangeCents={(sellingPriceCents) => onChange({ ...line, sellingPriceCents })}
@@ -122,9 +124,9 @@ export const SellingPriceFields = ({
           </SimpleGrid>
           <TextInput
             label={t('Selling price each')}
-            description={rounding}
+            description={freePriceHint(worked) === undefined ? rounding : freePriceHint(worked)}
             placeholder={t('Fill in the margin and the rounding')}
-            value={worked > 0 ? formatMoney(worked) : ''}
+            value={worked === null ? '' : formatMoney(worked)}
             readOnly
             variant="filled"
             size={fieldSize}

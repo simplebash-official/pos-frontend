@@ -182,12 +182,9 @@ describe('repair parts and other fees', () => {
     });
     expect(rowProblem(feeDraft({ description: 'Inspection', feeRupees: '' }), false)).toEqual({
       field: 'fee',
-      message: 'Enter the fee amount.',
+      message: 'Enter the fee amount, or 0.',
     });
-    expect(rowProblem(feeDraft({ description: 'Inspection', feeRupees: 0 }), false)).toEqual({
-      field: 'fee',
-      message: 'Enter the fee amount.',
-    });
+    expect(rowProblem(feeDraft({ description: 'Inspection', feeRupees: 0 }), false)).toBeNull();
 
     const outsidePartNoCost = itemFromPart({
       source: 'outside',
@@ -208,7 +205,7 @@ describe('repair parts and other fees', () => {
     });
     expect(rowProblem(outsidePartNoPrice, false)).toEqual({
       field: 'part',
-      message: 'Enter what the customer pays for the part.',
+      message: 'Enter what the customer pays for the part, or 0.',
     });
 
     const outsidePart = itemFromPart({
@@ -505,7 +502,7 @@ describe('what the work cost the shop', () => {
     expect(drafts[1]).toMatchObject({ kind: 'fee', feeRupees: '', costRupees: 700 });
     expect(rowProblem(drafts[1], false)).toEqual({
       field: 'fee',
-      message: 'Enter the fee amount.',
+      message: 'Enter the fee amount, or 0.',
     });
   });
 

@@ -86,10 +86,11 @@ describe('validateDraft', () => {
     ]);
   });
 
-  it('rejects a fractional or zero quantity and a zero selling price', () => {
+  it('rejects a fractional or zero quantity, and takes a selling price of 0 but not below', () => {
     expect(validateDraft(draft({ quantity: 1.5 })).quantity).toBeDefined();
     expect(validateDraft(draft({ quantity: 0 })).quantity).toBeDefined();
-    expect(validateDraft(draft({ sellingPrice: 0 })).sellingPrice).toBeDefined();
+    expect(validateDraft(draft({ sellingPrice: 0 })).sellingPrice).toBeUndefined();
+    expect(validateDraft(draft({ sellingPrice: -1 })).sellingPrice).toBeDefined();
   });
 
   it('allows a cost of zero', () => {

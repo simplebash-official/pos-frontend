@@ -15,6 +15,7 @@ import { useAllInvoices } from '@/features/billing/hooks/useInvoices';
 import { useBillingStats } from '@/features/billing/hooks/useBillingStats';
 import { fetchInvoices, type FetchInvoicesParams } from '@/features/billing/api/invoicesApi';
 import type { Invoice } from '@/features/billing/types';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
@@ -241,7 +242,7 @@ export const InvoicesList = () => {
         align: 'left',
         render: (inv) => (
           <Text size="xs" tt="uppercase" fw={600}>
-            {inv.paymentMethod}
+            {inv.totalCents === 0 ? t('Free') : inv.paymentMethod}
           </Text>
         ),
       },
@@ -279,7 +280,7 @@ export const InvoicesList = () => {
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {formatMoney(inv.totalCents)}
+            {formatBillAmount(inv.totalCents)}
           </Text>
         ),
       },

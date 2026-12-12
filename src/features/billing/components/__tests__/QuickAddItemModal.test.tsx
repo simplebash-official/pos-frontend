@@ -256,6 +256,15 @@ describe('QuickAddItemModal', () => {
       });
     });
 
+    it('says a charge with a price of zero is free', async () => {
+      await render();
+      await click(modeSwitch('charge'));
+      await setValue(field('Selling price each'), '0');
+      expect(
+        document.querySelector('[data-testid="quick-add-charge-total"]')?.textContent
+      ).toContain('Free');
+    });
+
     it('says what is missing and adds nothing', async () => {
       await render();
       await click(modeSwitch('charge'));
@@ -263,7 +272,7 @@ describe('QuickAddItemModal', () => {
 
       expect(onChargeAdded).not.toHaveBeenCalled();
       expect(text()).toContain('Enter what the charge is for');
-      expect(text()).toContain('Price must be greater than 0');
+      expect(text()).toContain('Enter the price, or 0 to give it free');
       expect(text()).toContain('Enter what it cost you, or 0 if nothing');
     });
 

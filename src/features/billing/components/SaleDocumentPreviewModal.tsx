@@ -35,7 +35,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectPrintSettings } from '@/store/slices/settingsSlice';
 import { useIsMobile, useLayoutTier } from '@/shared/hooks/useResponsive';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
-import { formatMoney } from '@/shared/lib/money';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatDateTime, formatTime } from '@/shared/lib/date';
 import { PdfCanvasViewer } from '@/shared/components/PdfCanvasViewer';
 import { printPdfBlob } from '@/shared/print/printService';
@@ -386,7 +386,7 @@ export const SaleDocumentPreviewModal = ({
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
-                  {formatMoney(hero.heroAmountCents)}
+                  {formatBillAmount(hero.heroAmountCents)}
                 </Text>
                 <Text size="xs" c="dimmed">
                   {hero.heroCaption}

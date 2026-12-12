@@ -22,10 +22,15 @@ describe('validateCharge', () => {
     expect(validateCharge(draft())).toEqual({});
   });
 
+  it('takes a price of 0 but not one below it', () => {
+    expect(validateCharge(draft({ unitPrice: 0 }))).toEqual({});
+    expect(validateCharge(draft({ unitPrice: -1 })).unitPrice).toBeDefined();
+  });
+
   it('asks for what is missing', () => {
     const errors = validateCharge(draft({ name: '   ', unitPrice: '', quantity: '' }));
     expect(errors.name).toBe('Enter what the charge is for');
-    expect(errors.unitPrice).toBe('Price must be greater than 0');
+    expect(errors.unitPrice).toBe('Enter the price, or 0 to give it free');
     expect(errors.quantity).toBe('Enter how many, at least 1');
   });
 
@@ -35,8 +40,7 @@ describe('validateCharge', () => {
     expect(validateCharge(draft({ costPrice: 0, paidFrom: null }))).toEqual({});
   });
 
-  it('refuses a free charge and a part-unit quantity', () => {
-    expect(validateCharge(draft({ unitPrice: 0 })).unitPrice).toBeDefined();
+  it('refuses a zero or part-unit quantity', () => {
     expect(validateCharge(draft({ quantity: 0 })).quantity).toBeDefined();
     expect(validateCharge(draft({ quantity: 1.5 })).quantity).toBeDefined();
   });

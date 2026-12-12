@@ -43,8 +43,8 @@ export const validateChargeCost = (draft: ChargeCostDraft): ChargeErrors => {
 export const validateCharge = (draft: ChargeDraft): ChargeErrors => {
   const errors: ChargeErrors = validateChargeCost(draft);
   if (draft.name.trim() === '') errors.name = t('Enter what the charge is for');
-  if (draft.unitPrice === '' || draft.unitPrice <= 0) {
-    errors.unitPrice = t('Price must be greater than 0');
+  if (draft.unitPrice === '' || draft.unitPrice < 0) {
+    errors.unitPrice = t('Enter the price, or 0 to give it free');
   }
   if (draft.quantity === '' || !Number.isInteger(draft.quantity) || draft.quantity < 1) {
     errors.quantity = t('Enter how many, at least 1');

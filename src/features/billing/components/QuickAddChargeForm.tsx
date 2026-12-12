@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Box, Button, Grid, Group, NumberInput, Stack, Text, TextInput } from '@mantine/core';
 import { t } from '@/shared/i18n/t';
+import { formatBillAmount, freePriceHint } from '@/shared/lib/billAmount';
 import { formatMoney, toCents } from '@/shared/lib/money';
 import { CURRENCY } from '@/constants';
 import { marginOf } from '@/features/inventory/lib/quickAddItem';
@@ -102,8 +103,10 @@ export const QuickAddChargeForm = ({
             <Grid.Col span={{ base: 6, sm: 4 }}>
               <NumberInput
                 label={t('Selling price each')}
-                placeholder="0.00"
-                min={0.01}
+                placeholder={t('Enter the price')}
+                description={freePriceHint(draft.unitPrice)}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                min={0}
                 allowNegative={false}
                 decimalScale={2}
                 value={draft.unitPrice}
@@ -161,7 +164,7 @@ export const QuickAddChargeForm = ({
                   {t('Charge total')}
                 </Text>
                 <Text size="xl" fw={700} style={{ fontFamily: 'monospace' }}>
-                  {formatMoney(total)}
+                  {formatBillAmount(total)}
                 </Text>
               </Group>
             )}

@@ -354,7 +354,9 @@ export const CartPanel = memo(function CartPanel({
           onClick={onRequestPayment}
           style={{ height: rem(52), flexShrink: 0 }}
         >
-          {t('Charge')} {checkout === undefined ? '' : formatMoney(checkout.totalCents)}
+          {checkout?.totalCents === 0
+            ? t('Continue')
+            : `${t('Charge')} ${checkout === undefined ? '' : formatMoney(checkout.totalCents)}`}
         </Button>
       )}
     </Paper>
