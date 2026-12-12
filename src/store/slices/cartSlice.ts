@@ -2,6 +2,7 @@ import { createSlice, createSelector, type PayloadAction } from '@reduxjs/toolki
 import { PAYMENT_METHODS, type PaymentMethod } from '@/constants/payment';
 import { STORAGE_KEYS } from '@/constants/storage';
 import type {
+  ChargeCost,
   Handover,
   Invoice,
   LineSourceType,
@@ -52,6 +53,11 @@ export interface CartItem {
    * this price; the server sends it to an Admin only.
    */
   costRangeCents?: CentsRange;
+  /**
+   * A one-time charge's cost and how it was paid. Absent on a charge that has none yet (from a
+   * quotation or an older held cart): the sale cannot be completed until it is added.
+   */
+  chargeCost?: ChargeCost;
   /** Units in stock at this line's price (the tier's quantity). */
   stockQuantity?: number;
   /** Only present for a serial-tracked product; one entry per unit, kept in sync with `quantity`. */
@@ -374,6 +380,10 @@ const cartSlice = createSlice({
     },
 
     /** Chooses whether a repair or print job is handed over with this sale or kept in the shop. */
+    setLineChargeCost: (state, action: PayloadAction<{ id: string; cost: ChargeCost }>) => {
+      const line = state.items.find((item) => item.id === action.payload.id);
+      if (line !== undefined) line.chargeCost = action.payload.cost;
+    },
     setLineHandover: (state, action: PayloadAction<{ id: string; handover: Handover }>) => {
       const item = state.items.find((i) => i.id === action.payload.id);
       if (item) {
@@ -678,6 +688,7 @@ export const {
   updateLineDiscount,
   setLineWarrantyOverride,
   setLineHandover,
+  setLineChargeCost,
   setCustomer,
   confirmBillTo,
   setTenderedAmountCents,

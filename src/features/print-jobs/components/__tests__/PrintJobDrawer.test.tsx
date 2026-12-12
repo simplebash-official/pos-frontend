@@ -393,6 +393,20 @@ describe('the print job panel form', () => {
     ]);
   });
 
+  it('says a price of zero will be free', async () => {
+    renderModal({ onSubmit: vi.fn().mockResolvedValue(undefined), jobToEdit: makeJob() });
+    await act(async () => fee()?.click());
+    expect(document.body.textContent).not.toContain('This will be free');
+
+    await act(async () => {
+      const price = document.querySelector('input[aria-label="Price for one: Design fee"]')!;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setter.call(price, '0');
+      price.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(document.body.textContent).toContain('This will be free');
+  });
+
   it('refuses a note that is too long, and says the limit', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderModal({ onSubmit, jobToEdit: makeJob() });

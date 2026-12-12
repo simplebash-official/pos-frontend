@@ -2,6 +2,7 @@ import { t } from '@/shared/i18n/t';
 import { useState, useId } from 'react';
 import { Popover, Stack, Group, Button, Text, NumberInput, Box, Divider, rem } from '@mantine/core';
 import { IconCheck, IconTrash } from '@tabler/icons-react';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
@@ -14,7 +15,8 @@ export interface LineDiscountPopoverProps {
   opened: boolean;
   onClose: () => void;
   targetName: string;
-  unitPriceCents: number;
+  /** `null` while the line has no price; there is then nothing to discount. */
+  unitPriceCents: number | null;
   quantity: number;
   currentDiscountType?: LineDiscountType;
   currentDiscountScope?: LineDiscountScope;
@@ -82,7 +84,7 @@ const DiscountPreview = ({
           {t('New line total')}:
         </Text>
         <Text size="xs" fw={800} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {line === null ? '' : formatMoney(line.totalCents)}
+          {line === null ? '' : formatBillAmount(line.totalCents)}
         </Text>
       </Group>
     </Box>
@@ -138,6 +140,8 @@ export const LineDiscountPopover = ({
     onRemoveDiscount();
     onClose();
   };
+
+  if (unitPriceCents === null) return children;
 
   return (
     <Popover

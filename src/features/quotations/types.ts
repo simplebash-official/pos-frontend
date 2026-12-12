@@ -104,7 +104,8 @@ export interface CalcQuotationLineRequest {
   /** The form line's id, echoed in its answer. */
   key: string;
   name: string;
-  unitPriceCents: number;
+  /** `null` while the price box is empty; 0 is a free line. */
+  unitPriceCents: number | null;
   quantity: number;
   /** As typed: a percentage (0-100), or fixed cents off each unit or the whole line. `null` for none. */
   discount: {
@@ -127,6 +128,7 @@ export type QuotationBlockerCode =
   | 'customer_missing'
   | 'no_lines'
   | 'name_missing'
+  | 'price_missing'
   | 'quantity_invalid'
   | 'order_discount_negative'
   | 'order_discount_over100'

@@ -79,6 +79,7 @@ export const serviceDraft = (
   kind: 'service',
   description,
   quantity: 1,
+  // A ready-made service saved without a usual price leaves the box empty, to be typed.
   unitPriceRupees:
     rework || unitPriceCents === null || unitPriceCents === 0 ? '' : fromCents(unitPriceCents),
   // A rework charges nothing, but the work still costs the shop.
@@ -225,8 +226,8 @@ export const rowProblem = (draft: PrintDraft, rework: boolean): RowProblem | nul
       return { field: 'price', message: t('A price cannot be below zero.') };
     }
     if (draft.kind === 'service') {
-      if (!rework && (draft.unitPriceRupees === '' || Number(draft.unitPriceRupees) <= 0)) {
-        return { field: 'price', message: t('Enter the fee for one.') };
+      if (!rework && draft.unitPriceRupees === '') {
+        return { field: 'price', message: t('Enter the fee for one, or 0.') };
       }
       if (negative(draft.unitCostRupees)) {
         return { field: 'cost', message: t('A cost cannot be below zero.') };

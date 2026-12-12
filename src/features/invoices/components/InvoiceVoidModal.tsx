@@ -7,6 +7,8 @@ export interface InvoiceVoidModalProps {
   invoiceNumber: string | undefined;
   /** The bill holds a repair or print job, so the window says what happens to it. */
   hasJobs: boolean;
+  /** The bill holds a one-time charge that cost something: voiding leaves that payment. */
+  hasChargeCost: boolean;
   reason: string;
   onReasonChange: (value: string) => void;
   voiding: boolean;
@@ -24,6 +26,7 @@ export const InvoiceVoidModal = ({
   onClose,
   invoiceNumber,
   hasJobs,
+  hasChargeCost,
   reason,
   onReasonChange,
   voiding,
@@ -52,6 +55,13 @@ export const InvoiceVoidModal = ({
         <Text size="sm">
           {t('Repair and print jobs on this bill can be billed again.')}{' '}
           {t('Their parts go back to stock, and a handed-back job returns to Ready for pickup.')}
+        </Text>
+      )}
+      {hasChargeCost && (
+        <Text size="sm" c="orange">
+          {t(
+            'Money paid for a one-time charge on this bill is not taken back. If you get it back, reverse that payment on the Cash or Expenses page.'
+          )}
         </Text>
       )}
       <Textarea

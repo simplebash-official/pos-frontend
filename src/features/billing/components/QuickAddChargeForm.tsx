@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Box, Button, Grid, Group, NumberInput, Stack, Text, TextInput } from '@mantine/core';
 import { t } from '@/shared/i18n/t';
-import { formatMoney } from '@/shared/lib/money';
+import { formatBillAmount, freePriceHint } from '@/shared/lib/billAmount';
+import { formatMoney, toCents } from '@/shared/lib/money';
 import { CURRENCY } from '@/constants';
+import { marginOf } from '@/features/inventory/lib/quickAddItem';
+import { ChargeCostInput, ChargePaymentFields } from './ChargeCostFields';
 import {
   buildChargeLine,
   chargeTotalCents,
+  emptyCostDraft,
   validateCharge,
   type ChargeDraft,
   type ChargeErrors,
@@ -16,11 +20,12 @@ import {
 const asAmount = (value: number | string): number | '' => (typeof value === 'number' ? value : '');
 
 export interface QuickAddChargeFormProps {
-  /** The name and price already typed in the other mode, so switching loses nothing. */
+  /** The name and prices already typed in the other mode, so switching loses nothing. */
   initialName: string;
   initialPrice: number | '';
-  /** Keeps the shared name and price in step while typing. */
-  onBasics: (basics: { name: string; price: number | '' }) => void;
+  initialCost: number | '';
+  /** Keeps the shared name and prices in step while typing. */
+  onBasics: (basics: { name: string; price: number | ''; cost: number | '' }) => void;
   onClose: () => void;
   /** Called with the validated charge, to put it in the cart. */
   onAdd: (charge: ChargeLine) => void;
@@ -30,12 +35,15 @@ export interface QuickAddChargeFormProps {
 export const QuickAddChargeForm = ({
   initialName,
   initialPrice,
+  initialCost,
   onBasics,
   onClose,
   onAdd,
   isMobile,
 }: QuickAddChargeFormProps) => {
   const [draft, setDraft] = useState<ChargeDraft>({
+    ...emptyCostDraft,
+    costPrice: initialCost,
     name: initialName,
     unitPrice: initialPrice,
     quantity: 1,
@@ -43,8 +51,8 @@ export const QuickAddChargeForm = ({
   const [errors, setErrors] = useState<ChargeErrors>({});
 
   useEffect(() => {
-    onBasics({ name: draft.name, price: draft.unitPrice });
-  }, [draft.name, draft.unitPrice, onBasics]);
+    onBasics({ name: draft.name, price: draft.unitPrice, cost: draft.costPrice });
+  }, [draft.name, draft.unitPrice, draft.costPrice, onBasics]);
 
   const patch = (changes: Partial<ChargeDraft>, cleared: (keyof ChargeDraft)[]) => {
     setDraft((prev) => ({ ...prev, ...changes }));
@@ -65,6 +73,9 @@ export const QuickAddChargeForm = ({
 
   const total = chargeTotalCents(draft);
   const nameIsEmpty = draft.name.trim() === '';
+  const margin = marginOf(draft.costPrice, draft.unitPrice);
+  const totalCostCents =
+    draft.costPrice === '' || draft.quantity === '' ? 0 : toCents(draft.costPrice) * draft.quantity;
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -72,6 +83,7 @@ export const QuickAddChargeForm = ({
         <Stack gap="sm">
           <TextInput
             label={t('What is the charge for?')}
+            maxLength={100}
             placeholder={t('For example: Delivery, Setup, Cable fitting')}
             value={draft.name}
             onChange={(e) => patch({ name: e.currentTarget.value }, ['name'])}
@@ -80,11 +92,21 @@ export const QuickAddChargeForm = ({
             data-autofocus={!isMobile && nameIsEmpty ? true : undefined}
           />
           <Grid gap="xs" align="flex-start">
-            <Grid.Col span={{ base: 7, sm: 8 }}>
+            <Grid.Col span={{ base: 6, sm: 4 }}>
+              <ChargeCostInput
+                value={draft.costPrice}
+                onChange={(costPrice) => patch({ costPrice }, ['costPrice', 'paidFrom'])}
+                error={errors.costPrice}
+                autoFocus={!isMobile && !nameIsEmpty}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 6, sm: 4 }}>
               <NumberInput
-                label={t('Price each')}
-                placeholder="0.00"
-                min={0.01}
+                label={t('Selling price each')}
+                placeholder={t('Enter the price')}
+                description={freePriceHint(draft.unitPrice)}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
+                min={0}
                 allowNegative={false}
                 decimalScale={2}
                 value={draft.unitPrice}
@@ -97,10 +119,9 @@ export const QuickAddChargeForm = ({
                   </Text>
                 }
                 required
-                data-autofocus={!isMobile && !nameIsEmpty ? true : undefined}
               />
             </Grid.Col>
-            <Grid.Col span={{ base: 5, sm: 4 }}>
+            <Grid.Col span={{ base: 12, sm: 4 }}>
               <NumberInput
                 label={t('How many?')}
                 min={1}
@@ -113,6 +134,29 @@ export const QuickAddChargeForm = ({
               />
             </Grid.Col>
           </Grid>
+          <Box aria-live="polite" mih={20}>
+            {margin !== null && (
+              <Text
+                size="sm"
+                fw={600}
+                c={margin.profit >= 0 ? 'teal' : 'red'}
+                data-testid="quick-add-charge-margin"
+              >
+                {margin.profit >= 0
+                  ? `${t('You earn')} ${formatMoney(toCents(margin.profit))} ${t('on each one')} · ${margin.marginPct.toFixed(1)}%`
+                  : `${t('You lose')} ${formatMoney(toCents(-margin.profit))} ${t('on each one. The selling price is below the cost.')}`}
+              </Text>
+            )}
+          </Box>
+          {totalCostCents > 0 && (
+            <ChargePaymentFields
+              draft={draft}
+              totalCostCents={totalCostCents}
+              onChange={(changes) => patch(changes, ['paidFrom'])}
+              error={errors.paidFrom}
+              isMobile={isMobile}
+            />
+          )}
           <Box aria-live="polite" mih={44}>
             {total !== null && (
               <Group justify="space-between" align="baseline" data-testid="quick-add-charge-total">
@@ -120,16 +164,11 @@ export const QuickAddChargeForm = ({
                   {t('Charge total')}
                 </Text>
                 <Text size="xl" fw={700} style={{ fontFamily: 'monospace' }}>
-                  {formatMoney(total)}
+                  {formatBillAmount(total)}
                 </Text>
               </Group>
             )}
           </Box>
-          <Text size="xs" c="dimmed">
-            {t(
-              'The whole amount counts as income. If you paid someone for this, record it under Expenses.'
-            )}
-          </Text>
         </Stack>
 
         <Group

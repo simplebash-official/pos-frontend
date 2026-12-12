@@ -34,6 +34,16 @@ export const toCalcLine = (item: CartItem): CalcCartLine => ({
 });
 
 /**
+ * A cart with items whose total is 0, as the calculator works it out. It takes no money: there is
+ * nothing to pay, nothing to put on account, and only cash with no amount is sent.
+ */
+export const useIsFreeSale = (): boolean => {
+  const { data } = useCheckout();
+  const lines = useAppSelector(selectCartItems).length;
+  return lines > 0 && data !== undefined && data.totalCents === 0;
+};
+
+/**
  * Works out the cart and its payment as they stand via WASM: every line, the totals, the
  * order discount, change, short by, split, credit and the quick-tender buttons.
  */

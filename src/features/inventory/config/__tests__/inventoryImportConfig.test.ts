@@ -22,9 +22,9 @@ describe('inventoryImportConfig', () => {
 
     // Validator
     expect(col?.validate?.('25.50')).toBeNull();
-    expect(col?.validate?.(0)).toBe('Selling price must be greater than 0');
-    expect(col?.validate?.('-10')).toBe('Selling price must be greater than 0');
-    expect(col?.validate?.('abc')).toBe('Selling price must be greater than 0');
+    expect(col?.validate?.(0)).toBeNull();
+    expect(col?.validate?.('-10')).toBe('Selling price must be a number, 0 or more');
+    expect(col?.validate?.('abc')).toBe('Selling price must be a number, 0 or more');
 
     // Transform
     expect(col?.transform?.('25.50')).toBe(25.5);

@@ -209,7 +209,7 @@ describe('QuotationFormModal', () => {
 
   it.each([
     ['at its last price', { sellingPriceCents: 4999 }, 4999],
-    ['with an empty price when never delivered', null, 0],
+    ['with an empty price when never delivered', null, null],
   ])('adds an out-of-stock product %s', async (_name, lastDelivery, unitPriceCents) => {
     const product = {
       key: 'prod_oos',

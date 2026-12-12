@@ -57,7 +57,7 @@ export const inventoryImportConfig: ImportConfig = {
       label: 'Selling Price',
       required: true,
       aliases: ['selling_price', 'price', 'retail_price', 'unit_price'],
-      description: 'Retail selling price (greater than 0)',
+      description: 'Retail selling price (0 gives the item free)',
       example: 1500,
       transform: (val) => {
         if (typeof val === 'number') return val;
@@ -66,7 +66,7 @@ export const inventoryImportConfig: ImportConfig = {
       },
       validate: (val) => {
         const num = Number(val);
-        if (isNaN(num) || num <= 0) return 'Selling price must be greater than 0';
+        if (isNaN(num) || num < 0) return 'Selling price must be a number, 0 or more';
         return null;
       },
     },

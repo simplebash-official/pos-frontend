@@ -40,10 +40,12 @@ import { PriceTierPickerModal } from '@/features/inventory/components/PriceTierP
 import { formatCentsRange, sellingPriceRange } from '@/features/inventory/lib/priceTiers';
 import type { PriceTier, Product } from '@/features/inventory/types';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { PriceInput } from '@/shared/components/PriceInput';
 import { QuantityInput } from '@/shared/components/QuantityInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
@@ -135,6 +137,14 @@ export const QuotationFormModal = ({
   // added) still lands on the right line; a line it does not know yet shows nothing.
   const lineAnswers = new Map((answer === undefined ? [] : answer.lines).map((l) => [l.key, l]));
   const money = (cents: number | undefined) => (cents === undefined ? '' : formatMoney(cents));
+  // Only a quotation whose every item has a price can be called free.
+  const allPriced = draft.lines.length > 0 && draft.lines.every((l) => l.unitPriceCents !== null);
+  const billTotal =
+    answer === undefined
+      ? ''
+      : allPriced
+        ? formatBillAmount(answer.totalCents)
+        : formatMoney(answer.totalCents);
 
   const daysFromToday = draft.validUntil
     ? dayjs(draft.validUntil).startOf('day').diff(dayjs().startOf('day'), 'day')
@@ -213,7 +223,7 @@ export const QuotationFormModal = ({
     } else {
       // Out of stock: the last delivery's price, or an empty price box if never delivered.
       const prices = sellingPriceRange(product);
-      const unitPriceCents = prices === null ? emptyLine().unitPriceCents : prices.min;
+      const unitPriceCents = prices === null ? null : prices.min;
       setDraft((d) => ({
         ...d,
         lines: [
@@ -540,16 +550,18 @@ export const QuotationFormModal = ({
                                       alignItems: 'center',
                                     }}
                                   >
-                                    {formatMoney(line.unitPriceCents)}
+                                    {line.unitPriceCents === null
+                                      ? ''
+                                      : formatMoney(line.unitPriceCents)}
                                   </Text>
                                 </>
                               ) : (
-                                <MoneyInput
+                                <PriceInput
                                   label={t('Price each')}
                                   size="sm"
                                   valueCents={line.unitPriceCents}
                                   onChangeCents={(cents) => {
-                                    patchLine(line.uid, { unitPriceCents: cents ?? 0 });
+                                    patchLine(line.uid, { unitPriceCents: cents });
                                   }}
                                 />
                               )}
@@ -582,6 +594,8 @@ export const QuotationFormModal = ({
                                   variant="light"
                                   color={hasLineDiscount ? 'teal' : 'blue'}
                                   leftSection={<IconTag size={13} />}
+                                  // Nothing to take off a line with no price, or a free one.
+                                  disabled={!line.unitPriceCents}
                                   onClick={() =>
                                     setActiveDiscountLineUid(
                                       activeDiscountLineUid === line.uid ? null : line.uid
@@ -625,9 +639,9 @@ export const QuotationFormModal = ({
                                   alignItems: 'center',
                                 }}
                               >
-                                {money(
-                                  lineAnswer === undefined ? undefined : lineAnswer.totalCents
-                                )}
+                                {lineAnswer === undefined
+                                  ? ''
+                                  : formatBillAmount(lineAnswer.totalCents)}
                               </Text>
                             </Stack>
                           </Group>
@@ -917,7 +931,7 @@ export const QuotationFormModal = ({
                       c="blue"
                       style={{ fontVariantNumeric: 'tabular-nums', fontSize: '1.5rem' }}
                     >
-                      {money(answer === undefined ? undefined : answer.totalCents)}
+                      {billTotal}
                     </Text>
                   </Group>
                 </Box>
@@ -952,8 +966,7 @@ export const QuotationFormModal = ({
               onClick={() => void handleSubmit()}
               data-log-id="quotations.create"
             >
-              {t('Create Quotation')} ·{' '}
-              {money(answer === undefined ? undefined : answer.totalCents)}
+              {t('Create Quotation')} · {billTotal}
             </Button>
           </Group>
         </Stack>

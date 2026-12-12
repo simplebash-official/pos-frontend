@@ -78,4 +78,20 @@ describe('getSaleHeroPresentation', () => {
 
     expect(getSaleHeroPresentation(invoice, 0, undefined)).toBeNull();
   });
+
+  it('calls a sale with a total of 0 free', () => {
+    const invoice = baseInvoice({
+      isCredit: false,
+      paymentMethod: 'cash',
+      status: 'paid',
+      totalCents: 0,
+    });
+
+    const hero = getSaleHeroPresentation(invoice, 0, undefined)!;
+
+    expect(hero.heroCaption).toBe('FREE SALE');
+    expect(hero.methodLabel).toBe('Free');
+    expect(hero.heroAmountCents).toBe(0);
+    expect(hero.isChangeDue).toBe(false);
+  });
 });
