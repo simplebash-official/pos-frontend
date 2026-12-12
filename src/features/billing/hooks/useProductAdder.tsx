@@ -233,6 +233,7 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
       quantity: charge.quantity,
       discount: null,
       sourceType: 'charge',
+      chargeCost: charge.cost,
     });
     playScanSuccessSound(soundEnabled);
     scan.clear();

@@ -8,6 +8,7 @@ const TEXT: Record<QuotationBlockerCode, () => string> = {
   customer_missing: () => t('Please choose a customer, or type the name.'),
   no_lines: () => t('Add at least one item.'),
   name_missing: () => t('Every item needs a name.'),
+  price_missing: () => t('Every item needs a price, or 0 to give it free.'),
   quantity_invalid: () => t('Quantity must be 1 or more.'),
   order_discount_negative: () => t('A discount cannot be negative.'),
   order_discount_over100: () => t('A discount cannot be more than 100%.'),

@@ -6,6 +6,18 @@ import type { CalcDiscount } from '@/shared/types/discount';
 /** `charge`: a one-time charge (a service or fee) with no stock, ticket or cost behind it. */
 export type LineSourceType = 'retail' | 'repair' | 'print' | 'charge';
 
+/** Where the money for a one-time charge's cost came from. */
+export type ChargePaidFrom =
+  'drawer' | 'cash' | 'bank' | 'card' | 'online' | 'unpaid' | 'already_paid';
+
+export interface ChargeCost {
+  unitCostCents: number;
+  /** `null` only when the charge cost nothing. */
+  paidFrom: ChargePaidFrom | null;
+  /** `YYYY-MM-DD`, only for a cost that is not paid yet. */
+  dueDate?: string;
+}
+
 /**
  * What billing a repair or print job does to it: `now` hands it to the customer with this sale
  * (the job becomes Delivered), `later` keeps it in the shop (it is marked Billed and handed back
@@ -14,6 +26,8 @@ export type LineSourceType = 'retail' | 'repair' | 'print' | 'charge';
 export type Handover = 'now' | 'later';
 
 export interface InvoiceItem {
+  /** What one unit cost the shop, when known. */
+  unitCostCents?: number;
   id: string;
   productId: string;
   name: string;

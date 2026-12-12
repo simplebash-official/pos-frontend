@@ -5,6 +5,7 @@ import { ItemDiscountButton } from '@/shared/components/ticket-items/ItemDiscoun
 import { ItemIcon } from '@/shared/components/ticket-items/ItemIcon';
 import { ItemWarrantyButton } from '@/shared/components/ticket-items/ItemWarrantyButton';
 import { lineMoneyProps } from '@/shared/components/ticket-items/lineMoney';
+import { freePriceHint } from '@/shared/lib/billAmount';
 import { StockPartPicker, type QuickFee } from '@/shared/components/ticket-items/StockPartPicker';
 import { TicketItemCard } from '@/shared/components/ticket-items/TicketItemCard';
 import { TicketTotals } from '@/shared/components/ticket-items/TicketTotals';
@@ -368,15 +369,15 @@ export const RepairItemsEditor = ({
           }
           placeholder="0"
           value={rework ? 0 : typedPrice}
+          description={rework || readOnly ? undefined : freePriceHint(typedPrice)}
+          inputWrapperOrder={['label', 'input', 'description', 'error']}
           error={
             problem !== null &&
             (draft.kind === 'fee'
               ? problem.field === 'fee'
               : problem.field === 'part' &&
                 draft.part.source === 'outside' &&
-                (draft.part.priceRupees === '' ||
-                  Number(draft.part.priceRupees) <= 0 ||
-                  negative(draft.part.priceRupees)))
+                (draft.part.priceRupees === '' || negative(draft.part.priceRupees)))
           }
           onChange={(val) =>
             draft.kind === 'fee'

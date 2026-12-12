@@ -236,7 +236,7 @@ export interface CreateSupplierCreditInput {
 // Live calculation of the Receive Stock form (`POST /calc/receipt`)
 // ---------------------------------------------------------------------------
 
-/** One product line as typed. `null` is a box still empty; 0 is an amount not typed yet. */
+/** One product line as typed. `null` is a box still empty. A cost of 0 is not typed yet; a selling price of 0 is free. */
 export interface CalcReceiptLineRequest {
   productKey: string | null;
   serialized: boolean;
@@ -244,7 +244,7 @@ export interface CalcReceiptLineRequest {
   costMode: 'unit' | 'lot';
   costCents: number;
   pricingMode: 'price' | 'margin';
-  sellingPriceCents: number;
+  sellingPriceCents: number | null;
   marginTenths: number | null;
   stepCents: number | null;
   serialNumbers: string[];
@@ -290,8 +290,8 @@ export interface CalcReceiptLineReply {
   /** The cost as a price each; `null` when the lot does not divide evenly. */
   costAsUnitCents: number | null;
   costAsLotCents: number;
-  /** The price that will be saved; 0 while it cannot be worked out yet. */
-  sellingPriceCents: number;
+  /** The price that will be saved; `null` while it cannot be worked out yet. */
+  sellingPriceCents: number | null;
   priceWithoutRoundingCents: number | null;
   priceRoundedUp: boolean;
   margin: CalcMargin | null;

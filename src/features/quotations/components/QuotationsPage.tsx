@@ -31,7 +31,7 @@ import { DataTable, type Column } from '@/shared/components/DataTable';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
-import { formatMoney } from '@/shared/lib/money';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { useCancelQuotation, useQuotations } from '../hooks/useQuotations';
 import { emptyDraft } from '../lib/quotationForm';
 import type { Quotation, QuotationListStatus } from '../types';
@@ -162,7 +162,7 @@ export const QuotationsPage = () => {
         align: 'right',
         render: (q) => (
           <Text size="sm" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {formatMoney(q.totalCents)}
+            {formatBillAmount(q.totalCents)}
           </Text>
         ),
       },

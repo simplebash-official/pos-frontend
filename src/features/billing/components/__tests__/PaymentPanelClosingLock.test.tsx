@@ -82,6 +82,7 @@ vi.mock('../../hooks/useCart', () => ({
 }));
 
 vi.mock('../../hooks/useCheckout', () => ({
+  useIsFreeSale: () => false,
   useCheckout: () => ({
     data: {
       subtotalCents: 100_000,

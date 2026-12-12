@@ -51,6 +51,7 @@ import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { t } from '@/shared/i18n/t';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { useExtendWarranty, useVoidWarranty, useWarranty } from '../hooks/useWarranties';
 import {
@@ -531,7 +532,7 @@ export const WarrantyDetailDrawer = ({
                           first
                           icon={<IconFileInvoice size={18} />}
                           title={`${t('Invoice')} ${invoice.invoiceNumber}`}
-                          meta={`${formatDate(invoice.createdAt)} · ${formatMoney(invoice.totalCents)}`}
+                          meta={`${formatDate(invoice.createdAt)} · ${formatBillAmount(invoice.totalCents)}`}
                           trailing={
                             <Group gap="xs" wrap="nowrap">
                               <WarrantyStateDot state={warranty.state} size="xs" />

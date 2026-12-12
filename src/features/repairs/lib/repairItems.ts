@@ -76,7 +76,11 @@ const uid = (): string => {
 
 const rupees = (value: number | string): number => (value === '' ? 0 : toCents(Number(value)));
 
-const fromSavedCents = (cents: number): number | string => (cents === 0 ? '' : fromCents(cents));
+/**
+ * A fee nobody typed: a ready-made service saved without a usual fee, or a part's work row that
+ * only records a cost. The box stays empty, to be typed.
+ */
+const untypedFee = (cents: number): number | string => (cents === 0 ? '' : fromCents(cents));
 
 export const isRework = (kind: RepairKind): boolean => kind.kind === 'warranty_rework';
 
@@ -99,7 +103,7 @@ export const itemFromService = (service: RepairService, rework: boolean): FeeIte
   uid: uid(),
   kind: 'fee',
   description: service.name,
-  feeRupees: rework ? '' : fromSavedCents(service.laborCents),
+  feeRupees: rework ? '' : untypedFee(service.laborCents),
   // A rework charges nothing, but the work still costs the shop.
   costRupees: costBoxValue(service.laborCostCents),
   discount: null,
@@ -146,7 +150,7 @@ export const itemFromSaved = (item: RepairItem): ItemDraft => {
           : {
               source: 'outside',
               name: item.part.name,
-              priceRupees: fromSavedCents(item.partCents),
+              priceRupees: fromCents(item.partCents),
               costRupees: costBoxValue(item.partCostCents),
             },
       discount: item.discount === undefined ? null : typedDiscount(item.discount),
@@ -158,7 +162,7 @@ export const itemFromSaved = (item: RepairItem): ItemDraft => {
     key: item.key,
     kind: 'fee',
     description: item.description,
-    feeRupees: fromSavedCents(item.laborCents),
+    feeRupees: fromCents(item.laborCents),
     costRupees: costBoxValue(item.laborCostCents),
     discount: item.discount === undefined ? null : typedDiscount(item.discount),
     warranty: item.warranty,
@@ -225,7 +229,7 @@ export const itemsFromSaved = (items: RepairItem[]): ItemDraft[] => {
             : {
                 source: 'outside',
                 name: item.part.name,
-                priceRupees: fromSavedCents(item.partCents),
+                priceRupees: fromCents(item.partCents),
                 costRupees: costBoxValue(item.partCostCents),
               },
         discount: item.discount === undefined ? null : typedDiscount(item.discount),
@@ -236,7 +240,7 @@ export const itemsFromSaved = (items: RepairItem[]): ItemDraft[] => {
           uid: uid(),
           kind: 'fee',
           description: `${item.description} (${t('Service fee')})`,
-          feeRupees: fromSavedCents(item.laborCents),
+          feeRupees: untypedFee(item.laborCents),
           costRupees: costBoxValue(item.laborCostCents),
           discount: null,
           warranty: NO_COVER,
@@ -248,7 +252,7 @@ export const itemsFromSaved = (items: RepairItem[]): ItemDraft[] => {
         key: item.key,
         kind: 'fee',
         description: item.description,
-        feeRupees: fromSavedCents(item.laborCents),
+        feeRupees: fromCents(item.laborCents),
         costRupees: costBoxValue(item.laborCostCents),
         discount: item.discount === undefined ? null : typedDiscount(item.discount),
         warranty: item.warranty,
@@ -378,8 +382,8 @@ export const rowProblem = (draft: ItemDraft, rework: boolean): RowProblem | null
       if (part.costRupees === '') {
         return { field: 'part', message: t('Enter the cost of the part to the shop.') };
       }
-      if (!rework && (part.priceRupees === '' || Number(part.priceRupees) <= 0)) {
-        return { field: 'part', message: t('Enter what the customer pays for the part.') };
+      if (!rework && part.priceRupees === '') {
+        return { field: 'part', message: t('Enter what the customer pays for the part, or 0.') };
       }
     }
     const rawDesc = draft.description.trim();
@@ -402,8 +406,8 @@ export const rowProblem = (draft: ItemDraft, rework: boolean): RowProblem | null
   if (negative(draft.feeRupees)) {
     return { field: 'fee', message: t('Fee cannot be below zero.') };
   }
-  if (!rework && (draft.feeRupees === '' || Number(draft.feeRupees) <= 0)) {
-    return { field: 'fee', message: t('Enter the fee amount.') };
+  if (!rework && draft.feeRupees === '') {
+    return { field: 'fee', message: t('Enter the fee amount, or 0.') };
   }
   if (negative(draft.costRupees)) {
     return { field: 'cost', message: t('A cost cannot be below zero.') };

@@ -91,7 +91,7 @@ describe('toCalcReceiptRequest', () => {
       costMode: 'lot',
       costCents: 5_000_000,
       pricingMode: 'margin',
-      sellingPriceCents: 0,
+      sellingPriceCents: null,
       marginTenths: 250,
       stepCents: 100,
       serialNumbers: [],

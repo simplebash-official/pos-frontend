@@ -22,6 +22,7 @@ import {
 } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
 import type { Invoice, CreditNote } from '@/features/billing/types';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { describeInvoiceUnits } from '@/shared/calculations';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
@@ -445,7 +446,7 @@ export const InvoiceDetailDrawer = ({
               <KpiStrip>
                 <KpiTile icon={<IconCash size={16} />} color="blue" label={t('Grand Total')}>
                   <Figure
-                    value={formatMoney(inv.totalCents)}
+                    value={formatBillAmount(inv.totalCents)}
                     hint={`${inv.items.length} ${t('Items')}`}
                     color="blue"
                   />
@@ -467,7 +468,9 @@ export const InvoiceDetailDrawer = ({
                         ? formatMoney(remainingCents)
                         : inv.changeDueCents
                           ? formatMoney(inv.changeDueCents)
-                          : inv.paymentMethod.toUpperCase()
+                          : inv.totalCents === 0
+                            ? t('Free')
+                            : inv.paymentMethod.toUpperCase()
                     }
                     hint={
                       d.isCreditPending && inv.dueDate
@@ -546,39 +549,45 @@ export const InvoiceDetailDrawer = ({
                 <DrawerAfter>
                   <DrawerCard label={t('Payment')} icon={<IconWallet size={14} />}>
                     <Stack gap="xs">
-                      <InfoRow icon={<IconCash size={16} />} label={t('Payment Method')}>
-                        {inv.paymentMethod.toUpperCase()}
-                        {inv.paymentMethod === 'card' && (inv.cardLast4 || inv.cardRef)
-                          ? ` (•••• ${inv.cardLast4 || inv.cardRef})`
-                          : ''}
-                      </InfoRow>
-                      {inv.paymentMethod === 'split' &&
-                        inv.splitPayments &&
-                        inv.splitPayments.map((sp, idx) => (
-                          <InfoRow
-                            key={sp.id || idx}
-                            icon={<IconWallet size={16} />}
-                            label={`${sp.method.toUpperCase()}${
-                              sp.method === 'card' && (sp.cardLast4 || sp.reference)
-                                ? ` (•••• ${sp.cardLast4 || sp.reference})`
-                                : ''
-                            }`}
-                          >
-                            {formatMoney(sp.amountCents)}
+                      {inv.totalCents === 0 ? (
+                        <Text size="sm">{t('No payment is needed.')}</Text>
+                      ) : (
+                        <>
+                          <InfoRow icon={<IconCash size={16} />} label={t('Payment Method')}>
+                            {inv.paymentMethod.toUpperCase()}
+                            {inv.paymentMethod === 'card' && (inv.cardLast4 || inv.cardRef)
+                              ? ` (•••• ${inv.cardLast4 || inv.cardRef})`
+                              : ''}
                           </InfoRow>
-                        ))}
-                      {inv.amountReceivedCents ? (
-                        <InfoRow icon={<IconWallet size={16} />} label={t('Amount Received')}>
-                          {formatMoney(inv.amountReceivedCents)}
-                        </InfoRow>
-                      ) : null}
-                      {inv.changeDueCents ? (
-                        <InfoRow icon={<IconWallet size={16} />} label={t('Change Due')}>
-                          <Text span inherit c="green">
-                            {formatMoney(inv.changeDueCents)}
-                          </Text>
-                        </InfoRow>
-                      ) : null}
+                          {inv.paymentMethod === 'split' &&
+                            inv.splitPayments &&
+                            inv.splitPayments.map((sp, idx) => (
+                              <InfoRow
+                                key={sp.id || idx}
+                                icon={<IconWallet size={16} />}
+                                label={`${sp.method.toUpperCase()}${
+                                  sp.method === 'card' && (sp.cardLast4 || sp.reference)
+                                    ? ` (•••• ${sp.cardLast4 || sp.reference})`
+                                    : ''
+                                }`}
+                              >
+                                {formatMoney(sp.amountCents)}
+                              </InfoRow>
+                            ))}
+                          {inv.amountReceivedCents ? (
+                            <InfoRow icon={<IconWallet size={16} />} label={t('Amount Received')}>
+                              {formatMoney(inv.amountReceivedCents)}
+                            </InfoRow>
+                          ) : null}
+                          {inv.changeDueCents ? (
+                            <InfoRow icon={<IconWallet size={16} />} label={t('Change Due')}>
+                              <Text span inherit c="green">
+                                {formatMoney(inv.changeDueCents)}
+                              </Text>
+                            </InfoRow>
+                          ) : null}
+                        </>
+                      )}
                       {isAdmin && d.voidBlockedReason ? (
                         <Text size="xs" c="dimmed">
                           {d.voidBlockedReason}
@@ -771,6 +780,15 @@ export const InvoiceDetailDrawer = ({
         onClose={() => setVoidModalOpen(false)}
         invoiceNumber={invoice?.invoiceNumber}
         hasJobs={invoice !== null && invoice.items.some(isTicketLine)}
+        hasChargeCost={
+          invoice !== null &&
+          invoice.items.some(
+            (item) =>
+              item.sourceType === 'charge' &&
+              item.unitCostCents !== undefined &&
+              item.unitCostCents > 0
+          )
+        }
         reason={voidReason}
         onReasonChange={setVoidReason}
         voiding={isVoiding}

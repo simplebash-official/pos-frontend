@@ -431,7 +431,7 @@ describe('repair jobs as items', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('blocks update and displays error when a fee is added without adding an amount', async () => {
+  it('saves a free fee again when the job is updated', async () => {
     const onSubmit = vi.fn<(values: RepairJobInput) => Promise<void>>().mockResolvedValue();
     await render(
       <RepairFormHost
@@ -455,8 +455,8 @@ describe('repair jobs as items', () => {
       />
     );
     await act(async () => button('Update Ticket')?.click());
-    await vi.waitFor(() => expect(text()).toContain('Enter the fee amount.'));
-    expect(onSubmit).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0].items).toMatchObject([{ key: 'rit_diag', laborCents: 0 }]);
   });
 
   it('sends the whole list of work with its keys when a job is saved', async () => {
@@ -728,6 +728,14 @@ describe('repair jobs as items', () => {
     return document.getElementById(found?.htmlFor ?? '') as HTMLInputElement | null;
   };
   const boardRow = { ...blankItem(), description: 'Board repair', feeRupees: 5_000 };
+
+  it('says a fee of zero will be free', async () => {
+    await render(<EditorHost rework={false} start={[boardRow]} />);
+    expect(text()).not.toContain('This will be free');
+
+    await typeInto(document.querySelector<HTMLInputElement>('input[aria-label="Fee 1"]'), '0');
+    expect(text()).toContain('This will be free');
+  });
 
   it('takes an optional cost on a fee row and shows the profit once it is typed', async () => {
     await render(<EditorHost rework={false} start={[boardRow]} />);

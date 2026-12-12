@@ -101,8 +101,8 @@ export const validateDraft = (draft: QuickAddDraft): QuickAddErrors => {
     errors.quantity = t('Enter how many you have, at least 1');
   }
   if (draft.costPrice === '' || draft.costPrice < 0) errors.costPrice = t('Enter the cost price');
-  if (draft.sellingPrice === '' || draft.sellingPrice <= 0) {
-    errors.sellingPrice = t('Selling price must be greater than 0');
+  if (draft.sellingPrice === '' || draft.sellingPrice < 0) {
+    errors.sellingPrice = t('Enter the price, or 0 to give it free');
   }
 
   const warrantyProblem = profileProblem(draft.warranty);

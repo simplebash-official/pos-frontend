@@ -95,7 +95,7 @@ export interface CalcLine {
     costMode: CostMode;
     costCents: number;
     pricingMode: PricingMode;
-    sellingPriceCents: number;
+    sellingPriceCents: number | undefined;
     marginTenths: number | undefined;
     stepCents: number | undefined;
     serialNumbers: string[];
@@ -163,7 +163,7 @@ export interface CalcPrintLine {
 export interface CalcQuotationLine {
     key: string;
     name: string;
-    unitPriceCents: number;
+    unitPriceCents: number | undefined;
     quantity: number;
     discount: CalcQuotationLineDiscount | undefined;
 }
@@ -210,7 +210,7 @@ export interface CalcReceiptLineReply {
     unitCostCents: number;
     costAsUnitCents: number | undefined;
     costAsLotCents: number;
-    sellingPriceCents: number;
+    sellingPriceCents: number | undefined;
     priceWithoutRoundingCents: number | undefined;
     priceRoundedUp: boolean;
     margin: CalcMargin | undefined;
@@ -437,7 +437,7 @@ export type PrintBlockerCode = "discount_more_than_line";
 
 export type PrintLineKind = "service" | "part";
 
-export type QuotationBlockerCode = "customer_missing" | "no_lines" | "name_missing" | "quantity_invalid" | "order_discount_negative" | "order_discount_over100" | "valid_until_invalid" | "valid_until_in_past";
+export type QuotationBlockerCode = "customer_missing" | "no_lines" | "name_missing" | "price_missing" | "quantity_invalid" | "order_discount_negative" | "order_discount_over100" | "valid_until_invalid" | "valid_until_in_past";
 
 export type QuotationDiscountScope = "per_unit" | "total";
 

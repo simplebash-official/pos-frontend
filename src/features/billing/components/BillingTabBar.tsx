@@ -5,6 +5,7 @@ import type { Icon } from '@tabler/icons-react';
 
 import { useCartItems } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 
 /** Which of the three billing regions is on screen. Only meaningful below the desktop tier. */
@@ -53,7 +54,11 @@ export const BillingSummaryStrip = ({ onOpenCart }: { onOpenCart: () => void }) 
           {itemCount} {itemCount === 1 ? 'line' : 'lines'} · {totalUnitCount} {t('qty')}
         </Text>
         <Text size="lg" fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {checkout === undefined ? '' : formatMoney(checkout.totalCents)}
+          {checkout === undefined
+            ? ''
+            : itemCount === 0
+              ? formatMoney(checkout.totalCents)
+              : formatBillAmount(checkout.totalCents)}
         </Text>
       </Group>
     </UnstyledButton>

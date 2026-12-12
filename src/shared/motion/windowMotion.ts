@@ -6,11 +6,12 @@ import { DURATION, EASE, WINDOW_EXIT_SECONDS, WINDOW_SPRING } from './presets';
 /** Leaving speeds up as it goes. */
 const LEAVE: Transition = { duration: WINDOW_EXIT_SECONDS, ease: [0.4, 0, 1, 1] };
 
-/** On a computer the window pops up and shrinks away. */
+// No scale: Mantine's SegmentedControl would measure its highlight on the shrunken window for good.
+/** On a computer the window rises in and drops away. */
 export const WINDOW_POP: Variants = {
-  hidden: { opacity: 0, scale: 0.92, y: 28 },
-  shown: { opacity: 1, scale: 1, y: 0, transition: WINDOW_SPRING },
-  closed: { opacity: 0, scale: 0.95, y: 16, transition: LEAVE },
+  hidden: { opacity: 0, y: 28 },
+  shown: { opacity: 1, y: 0, transition: WINDOW_SPRING },
+  closed: { opacity: 0, y: 16, transition: LEAVE },
 };
 
 /** On a phone it fills the screen, so it slides up and down (no bounce, which would show a gap). */

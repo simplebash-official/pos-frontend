@@ -6,6 +6,7 @@ import { IconPlayerPause, IconPlayerPlay, IconTrash } from '@tabler/icons-react'
 import { IconAction, RichDrawer } from '@/shared/components/drawer';
 import { useHeldCarts } from '../hooks/useCart';
 import { useHeldCartTotals } from '../hooks/useCheckout';
+import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatMoney } from '@/shared/lib/money';
 import { MOVE_SPRING } from '@/shared/motion';
 import { sumParkedCartsTotal } from '@/shared/calculations';
@@ -126,7 +127,9 @@ export const HeldSalesDrawer = ({ opened, onClose }: HeldSalesDrawerProps) => {
                                 {h.label || h.customerName || 'Unlabeled Sale'}
                               </Text>
                               <Text size="sm" fw={800} style={{ flexShrink: 0 }}>
-                                {totals.has(h.id) ? formatMoney(totals.get(h.id)!.totalCents) : ''}
+                                {totals.has(h.id)
+                                  ? formatBillAmount(totals.get(h.id)!.totalCents)
+                                  : ''}
                               </Text>
                             </Group>
                             <Text size="xs" c="dimmed">

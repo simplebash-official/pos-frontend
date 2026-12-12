@@ -37,6 +37,7 @@ import { isValidManualBarcode } from '../lib/barcode';
 import { useCategories, useValidCategories } from '../hooks/useCategories';
 import { ProductWarrantyFields, profileProblem, toProfileInput } from '@/features/warranties';
 import type { ProductWarranty } from '@/features/warranties';
+import { freePriceHint } from '@/shared/lib/billAmount';
 import { toCents, formatMoney } from '@/shared/lib/money';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useGlobalCalculator } from '@/shared/components/calculator';
@@ -178,7 +179,9 @@ const ProductFormContent = ({
   // delivery); after that each delivery is priced on its own.
   const [costPrice, setCostPrice] = useState<number | string>('');
   const [sellingPrice, setSellingPrice] = useState<number | string>(
-    productToEdit?.servicePriceCents ? productToEdit.servicePriceCents / 100 : ''
+    typeof productToEdit?.servicePriceCents === 'number'
+      ? productToEdit.servicePriceCents / 100
+      : ''
   );
   // A service (a photocopy, lamination) has one price and no stock. Fixed once created.
   const [isService, setIsService] = useState(productToEdit?.isService ?? false);
@@ -305,8 +308,8 @@ const ProductFormContent = ({
     }
 
     if (isService) {
-      if (!(Number(sellingPrice) > 0)) {
-        newErrors.sellingPrice = 'Selling price must be greater than 0';
+      if (sellingPrice === '' || !(Number(sellingPrice) >= 0)) {
+        newErrors.sellingPrice = t('Enter the price, or 0 to give it free');
       }
       setErrors(newErrors);
       return Object.keys(newErrors).length === 0;
@@ -317,8 +320,8 @@ const ProductFormContent = ({
       if (costPrice === '' || Number(costPrice) < 0 || isNaN(Number(costPrice))) {
         newErrors.costPrice = 'Enter a valid cost price';
       }
-      if (sellingPrice === '' || Number(sellingPrice) <= 0 || isNaN(Number(sellingPrice))) {
-        newErrors.sellingPrice = 'Selling price must be greater than 0';
+      if (sellingPrice === '' || Number(sellingPrice) < 0 || isNaN(Number(sellingPrice))) {
+        newErrors.sellingPrice = t('Enter the price, or 0 to give it free');
       }
     } else if (!isEditing && !hasSupplierIntakes && (costPrice !== '' || sellingPrice !== '')) {
       // A price is saved with the stock it belongs to; with no stock it would be lost.
@@ -361,7 +364,7 @@ const ProductFormContent = ({
 
         if (
           row.sellingPrice === '' ||
-          Number(row.sellingPrice) <= 0 ||
+          Number(row.sellingPrice) < 0 ||
           isNaN(Number(row.sellingPrice))
         ) {
           newErrors[`supplier_${row.id}_price`] = 'Enter the price these units sell for';
@@ -585,9 +588,11 @@ const ProductFormContent = ({
         {isService && (
           <NumberInput
             label={t('Selling Price (Rs.)')}
-            placeholder="0.00"
+            placeholder={t('Enter the price')}
+            description={freePriceHint(sellingPrice)}
+            inputWrapperOrder={['label', 'input', 'description', 'error']}
             decimalScale={2}
-            min={0.01}
+            min={0}
             allowNegative={false}
             value={sellingPrice}
             onChange={(val) => {
@@ -807,8 +812,10 @@ const ProductFormContent = ({
                           <Grid.Col span={{ base: 12, sm: 4 }}>
                             <NumberInput
                               label={t('Selling Price each')}
-                              placeholder="0.00"
-                              min={0.01}
+                              placeholder={t('Enter the price')}
+                              description={freePriceHint(row.sellingPrice)}
+                              inputWrapperOrder={['label', 'input', 'description', 'error']}
+                              min={0}
                               allowNegative={false}
                               decimalScale={2}
                               value={row.sellingPrice}
@@ -1141,9 +1148,11 @@ const ProductFormContent = ({
               }
               <NumberInput
                 label={t('Selling Price (Rs.)')}
-                placeholder="0.00"
+                placeholder={t('Enter the price')}
+                description={freePriceHint(sellingPrice)}
+                inputWrapperOrder={['label', 'input', 'description', 'error']}
                 decimalScale={2}
-                min={0.01}
+                min={0}
                 allowNegative={false}
                 value={sellingPrice}
                 onChange={(val) => {
