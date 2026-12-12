@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createRef, type RefObject } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { UiScaleContext } from '@/shared/ui-scale/uiScaleContext';
 import { useShellWidthTransition } from '../useShellWidthTransition';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -31,6 +32,10 @@ const Harness = ({
   );
 };
 
+const Scaled = ({ scale, children }: { scale: number; children: React.ReactNode }) => (
+  <UiScaleContext.Provider value={scale}>{children}</UiScaleContext.Provider>
+);
+
 describe('useShellWidthTransition', () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -56,10 +61,12 @@ describe('useShellWidthTransition', () => {
     container.remove();
   });
 
-  const render = (width: number, enabled = true) =>
+  const render = (width: number, enabled = true, scale = 1) =>
     act(() =>
       root.render(
-        <Harness navbarRef={navbarRef} mainRef={mainRef} width={width} enabled={enabled} />
+        <Scaled scale={scale}>
+          <Harness navbarRef={navbarRef} mainRef={mainRef} width={width} enabled={enabled} />
+        </Scaled>
       )
     );
 
@@ -84,6 +91,15 @@ describe('useShellWidthTransition', () => {
       { clipPath: 'inset(0 186px 0 0)' },
     ]);
     expect(navbarRef.current!.style.width).toBe('250px');
+  });
+
+  it('slides by the width as the screen shows it when the interface is scaled down', () => {
+    render(250, true, 0.8);
+    render(64, true, 0.8);
+
+    expect(on(mainRef)[0].frames[0]).toEqual({ transform: 'translateX(148.8px)' });
+    expect(on(navbarRef)[0].frames[1]).toEqual({ clipPath: 'inset(0 148.8px 0 0)' });
+    expect(navbarRef.current!.style.width).toBe('200px');
   });
 
   it('wipes the navbar open when it grows, without touching its width', () => {

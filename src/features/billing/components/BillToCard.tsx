@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Group, Loader, Paper, Radio, Stack, Text } from '@mantine/core';
+import { Badge, Box, Button, Group, Loader, Radio, Stack, Text, rem } from '@mantine/core';
 import { IconAlertTriangle, IconRefresh, IconUserPlus } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
@@ -62,7 +62,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
       key={value}
       value={value}
       styles={{
-        body: { alignItems: 'center', minHeight: isMobile ? 44 : 34 },
+        body: { alignItems: 'center', minHeight: isMobile ? rem(44) : rem(34) },
         labelWrapper: { flex: 1, minWidth: 0 },
         label: { cursor: 'pointer' },
       }}
@@ -79,15 +79,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
   );
 
   return (
-    <Paper
-      p="xs"
-      withBorder
-      data-testid="bill-to-card"
-      style={{
-        backgroundColor: asking ? 'var(--status-warn-bg)' : 'var(--mantine-color-body)',
-        borderColor: asking ? 'var(--status-warn)' : undefined,
-      }}
-    >
+    <Box data-testid="bill-to-card">
       <Group justify="space-between" gap="xs" wrap="nowrap" mb={4}>
         <Text size="xs" fw={800} tt="uppercase" c="dimmed">
           {t('Bill to')}
@@ -189,6 +181,6 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
           <Box>{differentButton}</Box>
         </Stack>
       )}
-    </Paper>
+    </Box>
   );
 };

@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Box, Button, Group, Text, Paper, Container, Loader, Stack } from '@mantine/core';
+import { Box, Button, Group, Text, Paper, Container, Loader, Stack, rem } from '@mantine/core';
 import { IconPrinter, IconX, IconAlertCircle, IconDownload } from '@tabler/icons-react';
 import { useInvoiceDocument, useInvoiceDocumentDesign } from '../hooks/useInvoiceDocument';
 import { useDocumentDesignChoice } from '../hooks/useDocumentDesignChoice';
@@ -153,7 +153,7 @@ export const StandalonePrintView = () => {
           flexShrink: 0,
           backgroundColor: 'var(--bg-card)',
           borderBottom: '1px solid var(--border)',
-          padding: '8px 16px',
+          padding: rem('8px 16px'),
         }}
       >
         <Group justify="space-between" align="center">

@@ -17,6 +17,7 @@ import {
   Center,
   Paper,
   Select,
+  rem,
 } from '@mantine/core';
 import {
   IconPlus,
@@ -341,7 +342,7 @@ export const SupplierList = () => {
               leftSection={<IconSearch size={16} />}
               value={search}
               onValueChange={setSearch}
-              wrapperStyle={{ flex: 1, minWidth: 260 }}
+              wrapperStyle={{ flex: 1, minWidth: rem(260) }}
               size="sm"
             />
 
@@ -354,7 +355,7 @@ export const SupplierList = () => {
                   { label: 'All Categories', value: 'all' },
                   ...allSupplyTags.map((tag) => ({ label: tag, value: tag })),
                 ]}
-                style={{ width: 180 }}
+                style={{ width: rem(180) }}
               />
 
               <SegmentedToggle
@@ -363,7 +364,7 @@ export const SupplierList = () => {
                 data={[
                   {
                     label: (
-                      <Center style={{ gap: 6 }}>
+                      <Center style={{ gap: rem(6) }}>
                         <IconList size={16} />
                         <span>{t('Table')}</span>
                       </Center>
@@ -372,7 +373,7 @@ export const SupplierList = () => {
                   },
                   {
                     label: (
-                      <Center style={{ gap: 6 }}>
+                      <Center style={{ gap: rem(6) }}>
                         <IconLayoutGrid size={16} />
                         <span>{t('Grid')}</span>
                       </Center>

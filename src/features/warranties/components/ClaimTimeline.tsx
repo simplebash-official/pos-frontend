@@ -1,4 +1,4 @@
-import { Box, Group, Stack, Text } from '@mantine/core';
+import { Box, Group, Stack, Text, rem } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -17,8 +17,8 @@ const StageDot = ({ stage }: { stage: ClaimStage }) => {
     <Box
       style={{
         position: 'relative',
-        width: DOT,
-        height: DOT,
+        width: rem(DOT),
+        height: rem(DOT),
         flexShrink: 0,
         borderRadius: '50%',
         display: 'grid',
@@ -35,8 +35,8 @@ const StageDot = ({ stage }: { stage: ClaimStage }) => {
         <motion.span
           aria-hidden
           style={{
-            width: 8,
-            height: 8,
+            width: rem(8),
+            height: rem(8),
             borderRadius: '50%',
             background: 'var(--mantine-color-blue-filled)',
           }}
@@ -85,7 +85,7 @@ export const ClaimTimeline = ({ claim }: { claim: WarrantyClaim }) => {
               {index < stages.length - 1 && (
                 <Box
                   w={2}
-                  style={{ flex: 1, minHeight: 14, background: line(stage.state === 'done') }}
+                  style={{ flex: 1, minHeight: rem(14), background: line(stage.state === 'done') }}
                 />
               )}
             </Stack>

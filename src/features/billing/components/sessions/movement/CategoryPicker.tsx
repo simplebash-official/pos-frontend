@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Badge, Checkbox, Group, Stack, Text } from '@mantine/core';
+import { Badge, Checkbox, Group, Stack, Text, rem } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { ProfitEffectChip, StockCategoryNote } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox } from '@/shared/components/SearchCombobox';
@@ -137,7 +137,7 @@ export const CategoryPicker = ({
           <button
             type="button"
             className="choice-card choice-more"
-            style={{ width: isMobile ? '100%' : 'auto', minHeight: isMobile ? 56 : 44 }}
+            style={{ width: isMobile ? '100%' : 'auto', minHeight: isMobile ? rem(56) : rem(44) }}
             onClick={() => setShowMore((open) => !open)}
             aria-expanded={showMore}
           >

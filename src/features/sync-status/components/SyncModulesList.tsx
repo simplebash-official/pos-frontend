@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Badge, Collapse, Group, Loader, Paper, Stack, Text, UnstyledButton } from '@mantine/core';
+import {
+  Badge,
+  Collapse,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Text,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconCheck, IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatDateTime } from '@/shared/lib/date';
@@ -81,7 +91,7 @@ export const SyncModulesList = ({ status }: { status: SyncStatus }) => {
                 aria-expanded={isOpen}
                 onClick={() => setOpen(isOpen ? null : row.id)}
                 data-log-id={`sync.module.${row.id}`}
-                style={{ minHeight: 44, cursor: expandable ? 'pointer' : 'default' }}
+                style={{ minHeight: rem(44), cursor: expandable ? 'pointer' : 'default' }}
               >
                 <Group justify="space-between" wrap="nowrap" gap="sm">
                   <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -92,7 +102,7 @@ export const SyncModulesList = ({ status }: { status: SyncStatus }) => {
                         <IconChevronRight size={16} />
                       )
                     ) : (
-                      <span style={{ width: 16, flexShrink: 0 }} />
+                      <span style={{ width: rem(16), flexShrink: 0 }} />
                     )}
                     <div style={{ minWidth: 0 }}>
                       <Text size="sm" fw={500} truncate>

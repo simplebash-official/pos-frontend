@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   Title,
+  rem,
 } from '@mantine/core';
 import { useBrowserSignIn } from '../hooks/useBrowserSignIn';
 import { useCloudState } from '../hooks/useCloudState';
@@ -138,7 +139,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
         fullWidth
         leftSection={<GoogleMark />}
         loading={flow.starting}
-        style={{ minHeight: 44 }}
+        style={{ minHeight: rem(44) }}
         onClick={() => void flow.start({ provider: 'google' })}
         data-log-id="signin.google"
       >
@@ -168,7 +169,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
             size="md"
             fullWidth
             loading={flow.starting}
-            style={{ minHeight: 44 }}
+            style={{ minHeight: rem(44) }}
             data-log-id="signin.email"
           >
             {t('Continue with email')}

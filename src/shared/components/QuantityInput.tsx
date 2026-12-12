@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Group, ActionIcon, NumberInput, NumberInputProps, Box, Text } from '@mantine/core';
+import { Group, ActionIcon, NumberInput, NumberInputProps, Box, Text, rem } from '@mantine/core';
 import { IconMinus, IconPlus } from '@tabler/icons-react';
 
 export interface QuantityInputProps extends Omit<NumberInputProps, 'value' | 'onChange'> {
@@ -54,7 +54,7 @@ export const QuantityInput = ({
 
   const borderRadiusStyle = radius
     ? typeof radius === 'number'
-      ? `${radius}px`
+      ? rem(radius)
       : `var(--mantine-radius-${radius}, var(--mantine-radius-default))`
     : 'var(--mantine-radius-default)';
 
@@ -88,7 +88,7 @@ export const QuantityInput = ({
           borderRadius: borderRadiusStyle,
           overflow: 'hidden',
           backgroundColor: 'light-dark(#ffffff, var(--bg-card))',
-          height: controlHeight,
+          height: rem(controlHeight),
           width: 'fit-content',
         }}
       >
@@ -102,7 +102,7 @@ export const QuantityInput = ({
           style={{
             borderRadius: 0,
             height: '100%',
-            width: controlHeight,
+            width: rem(controlHeight),
             border: 'none',
           }}
         >
@@ -125,7 +125,7 @@ export const QuantityInput = ({
             input: {
               textAlign: 'center',
               // Grows with the number, so a quantity of thousands stays readable.
-              width: `max(44px, ${String(value).length + 2}ch)`,
+              width: `max(${rem(44)}, ${String(value).length + 2}ch)`,
               height: '100%',
               fontWeight: 600,
               padding: 0,
@@ -144,7 +144,7 @@ export const QuantityInput = ({
           style={{
             borderRadius: 0,
             height: '100%',
-            width: controlHeight,
+            width: rem(controlHeight),
             border: 'none',
           }}
         >

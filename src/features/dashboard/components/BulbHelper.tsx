@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { UnstyledButton } from '@mantine/core';
+import { UnstyledButton, rem } from '@mantine/core';
 import {
   motion,
   useAnimationControls,
@@ -151,7 +151,7 @@ export const BulbHelper = ({ mood, cheer }: { mood: HelperMood; cheer: boolean }
         viewBox="0 0 180 190"
         aria-hidden
         style={{
-          width: 'clamp(130px, 25cqw, 200px)',
+          width: `clamp(${rem(130)}, 25cqw, ${rem(200)})`,
           height: 'auto',
           overflow: 'visible',
           originY: 1,

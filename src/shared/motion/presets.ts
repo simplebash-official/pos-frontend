@@ -12,6 +12,8 @@ export const MOVE_SPRING: Transition = { type: 'spring', visualDuration: DURATIO
 export const SWAP_SPRING: Transition = { type: 'spring', visualDuration: DURATION.fast, bounce: 0 };
 /** The spring the tab pill and the sidebar pill glide with. */
 export const SPRING: Transition = { type: 'spring', stiffness: 500, damping: 38 };
+/** The highlight that follows the pointer or arrow keys down a list: it must keep up with them. */
+export const HIGHLIGHT_SPRING: Transition = { type: 'spring', visualDuration: 0.08, bounce: 0 };
 /** Where a scroll-driven bar settles once the reader stops: critically damped, so no wobble. */
 export const SPRING_SETTLE: Transition = { type: 'spring', stiffness: 380, damping: 36, mass: 0.9 };
 /** How a big window pops up: quick, with a slight bounce. */

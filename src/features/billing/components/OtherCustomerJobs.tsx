@@ -1,28 +1,15 @@
 import { useState } from 'react';
-import {
-  ActionIcon,
-  Badge,
-  Box,
-  Button,
-  Group,
-  Paper,
-  ScrollArea,
-  Stack,
-  Text,
-} from '@mantine/core';
-import {
-  IconChevronDown,
-  IconChevronUp,
-  IconPlus,
-  IconPrinter,
-  IconTools,
-} from '@tabler/icons-react';
+import { motion } from 'framer-motion';
+import { Box, Button, Group, Modal, Stack, Text, ThemeIcon, rem } from '@mantine/core';
+import { IconClipboardList, IconPlus, IconPrinter, IconTools } from '@tabler/icons-react';
 import { useCustomerJobs } from '@/features/customer-jobs/hooks/useCustomerJobs';
 import type { CustomerJob } from '@/features/customer-jobs/types';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
+import { staggerDelay, useMotionPresets } from '@/shared/motion';
 import { useCartCustomer, useCartItems } from '../hooks/useCart';
+import { focusBarcodeScanner } from '../lib/focusScanner';
 import { isTicketLine } from '../lib/handover';
 
 /** A job that can join this bill now, or could once it is priced and ready. */
@@ -30,20 +17,22 @@ const isOffered = (job: CustomerJob) =>
   job.isOpen && (job.blocker === null || job.blocker === 'no_work' || job.blocker === 'not_ready');
 
 /**
- * The customer's other open jobs, shown under their name on the bill. The ones ready for pickup
- * can be added, all at once or one by one; the others are listed so none is forgotten.
+ * The customer's other open jobs: a button beside their name opens them in a window, so the bill
+ * keeps the room. The ones ready for pickup can be added, all at once or one by one; the others are
+ * listed so none is forgotten.
  */
 export const OtherCustomerJobs = () => {
   const isMobile = useIsMobile();
+  const motionPresets = useMotionPresets();
   const { customerId, customerName } = useCartCustomer();
   const { items, completedSale, add } = useCartItems();
   const { jobs, isError, retry } = useCustomerJobs(completedSale ? null : customerId);
-  const [expanded, setExpanded] = useState(false);
+  const [opened, setOpened] = useState(false);
 
   if (completedSale || customerId === null) return null;
   if (isError) {
     return (
-      <Group justify="space-between" gap="xs" wrap="nowrap" mt={6} role="alert">
+      <Group justify="space-between" gap="xs" wrap="nowrap" role="alert">
         <Text size="xs" c="dimmed">
           {t('Could not load this customer’s other jobs.')}
         </Text>
@@ -60,104 +49,165 @@ export const OtherCustomerJobs = () => {
   const offered = jobs.filter((job) => isOffered(job) && !onBill.has(job.id));
   if (offered.length === 0) return null;
   const ready = offered.filter((job) => job.blocker === null);
+  const one = offered.length === 1;
   const noun =
     onBill.size === 0
-      ? t(offered.length === 1 ? 'open job for' : 'open jobs for')
-      : t(offered.length === 1 ? 'more open job for' : 'more open jobs for');
+      ? t(one ? 'open job for' : 'open jobs for')
+      : t(one ? 'more open job for' : 'more open jobs for');
   const summary = `${offered.length} ${noun} ${customerName}`;
+  const readiness =
+    ready.length === 0
+      ? t('None ready for pickup yet')
+      : `${t('Ready for pickup')}: ${ready.length} / ${offered.length}`;
+
+  // With nothing left to offer this unmounts, so close first or it reopens for the next customer.
+  const addJobs = (adding: typeof ready) => {
+    if (adding.length === offered.length) {
+      setOpened(false);
+      focusBarcodeScanner(true);
+    }
+    adding.forEach((job) => add(job.line));
+  };
 
   return (
-    <Paper withBorder mt={6} data-testid="other-customer-jobs">
-      <Group gap="xs" p={6} wrap="nowrap" justify="space-between">
-        <Text size="xs" fw={700} lineClamp={2} style={{ minWidth: 0 }}>
-          {summary}
-        </Text>
-        <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-          {ready.length > 0 && (
-            <Button
-              size={isMobile ? 'sm' : 'compact-sm'}
-              leftSection={<IconPlus size={12} />}
-              onClick={() => ready.forEach((job) => add(job.line))}
-              data-log-id="billing.add-ready-jobs"
-              style={{ minHeight: isMobile ? 44 : undefined }}
-            >
-              {`${t('Add ready')} (${ready.length})`}
-            </Button>
-          )}
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size={isMobile ? 44 : 28}
-            aria-expanded={expanded}
-            aria-label={t(expanded ? 'Hide the jobs' : 'Show the jobs')}
-            onClick={() => setExpanded((shown) => !shown)}
-          >
-            {expanded ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
-          </ActionIcon>
-        </Group>
-      </Group>
+    <Box data-testid="other-customer-jobs">
+      <Button
+        variant="light"
+        color={ready.length > 0 ? 'green' : 'blue'}
+        size={isMobile ? 'sm' : 'xs'}
+        leftSection={<IconClipboardList size={16} />}
+        onClick={() => setOpened(true)}
+        aria-haspopup="dialog"
+        title={`${summary} · ${readiness}`}
+        data-log-id="billing.show-customer-jobs"
+        style={{ minHeight: isMobile ? rem(44) : undefined }}
+      >
+        {`${t('Open jobs')} (${offered.length})`}
+        {ready.length > 0 && ` · ${t('Ready')} ${ready.length}`}
+      </Button>
 
-      {expanded && (
-        <ScrollArea.Autosize mah={isMobile ? 240 : 180} type="auto">
-          <Stack gap={0}>
-            {ready.length < offered.length && (
-              <Text
-                size="xs"
-                c="dimmed"
-                px={6}
-                py={4}
-                style={{ borderTop: '1px solid var(--border)' }}
+      <Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        title={summary}
+        size="lg"
+        fullScreen={isMobile}
+        returnFocus={false}
+        onExitTransitionEnd={() => focusBarcodeScanner(true)}
+      >
+        <Stack gap="xs">
+          <Group justify="space-between" gap="xs" wrap="nowrap">
+            <Text size="sm" c="dimmed">
+              {readiness}
+            </Text>
+            {ready.length > 0 && (
+              <Button
+                size={isMobile ? 'sm' : 'compact-sm'}
+                variant="light"
+                leftSection={<IconPlus size={14} />}
+                onClick={() => addJobs(ready)}
+                data-log-id="billing.add-ready-jobs"
+                style={{ flexShrink: 0, minHeight: isMobile ? rem(44) : undefined }}
               >
-                {t('Only jobs marked ready for pickup can be added.')}
-              </Text>
+                {`${t('Add ready')} (${ready.length})`}
+              </Button>
             )}
-            {offered.map((job) => {
-              const JobIcon = job.kind === 'repair' ? IconTools : IconPrinter;
-              return (
-                <Group
-                  key={job.id}
-                  gap="xs"
-                  px={6}
-                  py={4}
-                  wrap="nowrap"
-                  style={{ borderTop: '1px solid var(--border)' }}
-                >
-                  <JobIcon size={16} style={{ flexShrink: 0 }} />
-                  <Box style={{ minWidth: 0, flex: 1 }}>
-                    <Text size="xs" fw={700} truncate>
-                      {`${job.ticketNumber} · ${job.title}`}
-                    </Text>
-                    <Group gap={6} wrap="nowrap">
-                      <Badge
-                        size="xs"
-                        variant="light"
-                        color={job.status === 'ready' ? 'green' : 'gray'}
-                      >
-                        {job.statusLabel}
-                      </Badge>
-                      <Text size="xs" c="dimmed">
-                        {job.priceCents === undefined
-                          ? t('Not priced yet')
-                          : formatMoney(job.priceCents)}
-                      </Text>
-                    </Group>
-                  </Box>
-                  <Button
-                    size={isMobile ? 'sm' : 'compact-xs'}
-                    variant="default"
-                    disabled={job.blocker !== null}
-                    aria-label={`${t('Add')} ${job.ticketNumber}`}
-                    onClick={() => add(job.line)}
-                    style={{ flexShrink: 0, minHeight: isMobile ? 44 : undefined }}
-                  >
-                    {t('Add')}
-                  </Button>
-                </Group>
-              );
-            })}
+          </Group>
+          {ready.length < offered.length && (
+            <Text size="xs" c="dimmed">
+              {t('Only jobs marked ready for pickup can be added.')}
+            </Text>
+          )}
+          <Stack gap={4}>
+            {offered.map((job, index) => (
+              <motion.div
+                key={job.id}
+                {...motionPresets.fadeUp}
+                transition={{ ...motionPresets.transition, delay: staggerDelay(index) }}
+              >
+                <JobRow job={job} isMobile={isMobile} onAdd={() => addJobs([job])} />
+              </motion.div>
+            ))}
           </Stack>
-        </ScrollArea.Autosize>
-      )}
-    </Paper>
+        </Stack>
+      </Modal>
+    </Box>
   );
 };
+
+interface JobRowProps {
+  job: CustomerJob;
+  isMobile: boolean;
+  onAdd: () => void;
+}
+
+/** One job: what it is, how far along, its price, and Add once it is ready for pickup. */
+function JobRow({ job, isMobile, onAdd }: JobRowProps) {
+  const JobIcon = job.kind === 'repair' ? IconTools : IconPrinter;
+  const isReady = job.blocker === null;
+  return (
+    <Group
+      gap="sm"
+      px={6}
+      py={6}
+      wrap="nowrap"
+      style={{
+        borderRadius: 'var(--mantine-radius-default)',
+        backgroundColor: isReady ? 'var(--status-ok-bg)' : 'var(--bg-hover)',
+      }}
+    >
+      <ThemeIcon size={28} variant="default" style={{ flexShrink: 0 }}>
+        <JobIcon size={15} />
+      </ThemeIcon>
+      <Box style={{ minWidth: 0, flex: 1 }}>
+        <Text size="sm" fw={600} truncate>
+          {job.title}
+        </Text>
+        <Group gap={8} wrap="wrap" style={{ rowGap: 0 }}>
+          <Text size="xs" c="dimmed" ff="monospace" style={{ whiteSpace: 'nowrap' }}>
+            {job.ticketNumber}
+          </Text>
+          <Group gap={4} wrap="nowrap">
+            <Box
+              w={7}
+              h={7}
+              style={{
+                borderRadius: '50%',
+                flexShrink: 0,
+                backgroundColor: isReady ? 'var(--status-ok)' : 'var(--status-idle)',
+              }}
+            />
+            <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+              {job.statusLabel}
+            </Text>
+          </Group>
+        </Group>
+      </Box>
+      <Text
+        size="sm"
+        fw={600}
+        c={job.priceCents === undefined ? 'dimmed' : undefined}
+        style={{ whiteSpace: 'nowrap' }}
+      >
+        {job.priceCents === undefined ? t('Not priced yet') : formatMoney(job.priceCents)}
+      </Text>
+      {/* The same room on every row, so the prices line up whether or not it can be added yet. */}
+      <Box
+        w={isMobile ? 72 : 56}
+        style={{ flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}
+      >
+        {isReady && (
+          <Button
+            size={isMobile ? 'sm' : 'compact-sm'}
+            variant="filled"
+            aria-label={`${t('Add')} ${job.ticketNumber}`}
+            onClick={onAdd}
+            style={{ minHeight: isMobile ? rem(44) : undefined }}
+          >
+            {t('Add')}
+          </Button>
+        )}
+      </Box>
+    </Group>
+  );
+}

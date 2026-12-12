@@ -16,6 +16,7 @@ import {
   Paper,
   Divider,
   SegmentedControl,
+  rem,
 } from '@mantine/core';
 import {
   IconSun,
@@ -227,14 +228,14 @@ export const WelcomeWizard = () => {
       {/* ========================================================================= */}
       <Box
         style={{
-          width: isMobile ? '100%' : '340px',
-          minWidth: isMobile ? '100%' : '340px',
-          maxWidth: isMobile ? '100%' : '340px',
+          width: isMobile ? '100%' : rem('340px'),
+          minWidth: isMobile ? '100%' : rem('340px'),
+          maxWidth: isMobile ? '100%' : rem('340px'),
           height: isMobile ? 'auto' : '100vh',
           backgroundColor: 'var(--bg-sidebar)',
           borderRight: isMobile ? 'none' : '1px solid var(--border)',
           borderBottom: isMobile ? '1px solid var(--border)' : 'none',
-          padding: isMobile ? '16px' : '32px 24px',
+          padding: isMobile ? rem('16px') : rem('32px 24px'),
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -375,7 +376,7 @@ export const WelcomeWizard = () => {
           minHeight: 0,
           height: isMobile ? undefined : '100dvh',
           overflowY: 'auto',
-          padding: isMobile ? '20px 16px' : '48px 64px',
+          padding: isMobile ? rem('20px 16px') : rem('48px 64px'),
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: 'var(--bg-app)',
@@ -383,7 +384,7 @@ export const WelcomeWizard = () => {
       >
         <Box
           style={{
-            maxWidth: '1120px',
+            maxWidth: rem('1120px'),
             width: '100%',
             margin: '0 auto',
             display: 'flex',

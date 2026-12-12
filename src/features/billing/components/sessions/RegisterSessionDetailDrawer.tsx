@@ -17,6 +17,7 @@ import {
   TextInput,
   ThemeIcon,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import {
   IconActivity,
@@ -962,7 +963,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                     })),
                                   ]}
                                   comboboxProps={{ withinPortal: true }}
-                                  style={{ minWidth: isMobile ? 0 : 200 }}
+                                  style={{ minWidth: isMobile ? 0 : rem(200) }}
                                 />
                                 <TextInput
                                   label={t('Search')}
@@ -971,7 +972,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                   value={movementSearch}
                                   onChange={(e) => setMovementSearch(e.currentTarget.value)}
                                   autoComplete="off"
-                                  style={{ flex: 1, minWidth: isMobile ? 0 : 220 }}
+                                  style={{ flex: 1, minWidth: isMobile ? 0 : rem(220) }}
                                 />
                               </Group>
                               {visibleMovements.length === 0 && (

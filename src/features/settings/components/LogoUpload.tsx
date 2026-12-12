@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useRef, useState } from 'react';
-import { Box, Button, Group, Paper, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Text, rem } from '@mantine/core';
 import { IconCloudUpload, IconTrash } from '@tabler/icons-react';
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -48,7 +48,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
   };
 
   return (
-    <Stack gap="xs" style={{ maxWidth: 260 }}>
+    <Stack gap="xs" style={{ maxWidth: rem(260) }}>
       <Paper
         withBorder
         p="lg"
@@ -70,7 +70,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
           borderWidth: 2,
           textAlign: 'center',
           cursor: 'pointer',
-          minHeight: 160,
+          minHeight: rem(160),
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -80,7 +80,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
           <img
             src={value}
             alt="Shop logo"
-            style={{ maxWidth: '100%', maxHeight: 110, objectFit: 'contain' }}
+            style={{ maxWidth: '100%', maxHeight: rem(110), objectFit: 'contain' }}
           />
         ) : (
           <Stack align="center" gap={6}>

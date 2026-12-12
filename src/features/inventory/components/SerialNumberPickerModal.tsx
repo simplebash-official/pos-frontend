@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { Modal, Stack, Text, Radio, Button, Group, Loader, Center } from '@mantine/core';
+import { Modal, Stack, Text, Radio, Button, Group, Loader, Center, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useProductSerials } from '../hooks/useProductSerials';
 import { useProductBatches } from '../hooks/useProducts';
@@ -111,7 +111,12 @@ export const SerialNumberPickerModal = ({
                   description={formatMoney(priceByBatch.get(serial.batchKey) as number)}
                   size="md"
                   styles={{
-                    label: { paddingLeft: 8, minHeight: 44, display: 'flex', alignItems: 'center' },
+                    label: {
+                      paddingLeft: rem(8),
+                      minHeight: rem(44),
+                      display: 'flex',
+                      alignItems: 'center',
+                    },
                   }}
                 />
               ))}

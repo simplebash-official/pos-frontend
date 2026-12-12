@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Group, Stack, Text } from '@mantine/core';
+import { Group, Stack, Text, rem } from '@mantine/core';
 
 export interface InfoRowProps {
   icon: ReactNode;
@@ -27,7 +27,7 @@ export const InfoRow = ({ icon, label, children, mono, stacked }: InfoRowProps) 
         size="xs"
         fw={700}
         ff={mono ? 'monospace' : undefined}
-        style={{ overflowWrap: 'anywhere', paddingLeft: 26 }}
+        style={{ overflowWrap: 'anywhere', paddingLeft: rem(26) }}
       >
         {children}
       </Text>

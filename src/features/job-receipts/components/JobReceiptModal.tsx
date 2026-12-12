@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActionIcon, Box, Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { ActionIcon, Box, Button, Group, Modal, Stack, Text, rem } from '@mantine/core';
 import { IconDownload, IconPrinter, IconReceipt, IconX } from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
 import { STORAGE_KEYS } from '@/constants/storage';
@@ -186,14 +186,14 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
     >
       <Box
         style={{
-          minHeight: isMobile ? 56 : 60,
+          minHeight: isMobile ? rem(56) : rem(60),
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: 12,
-          padding: isMobile ? '8px 12px' : '8px 20px',
+          gap: rem(12),
+          padding: isMobile ? rem('8px 12px') : rem('8px 20px'),
           borderBottom: '1px solid var(--border)',
           backgroundColor: 'var(--bg-card)',
         }}
@@ -223,7 +223,10 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
                 variant={sheet === value ? 'filled' : 'default'}
                 aria-pressed={sheet === value}
                 onClick={() => handleSheetChange(value)}
-                style={{ minWidth: isMobile ? 96 : 120, minHeight: isMobile ? 44 : undefined }}
+                style={{
+                  minWidth: isMobile ? rem(96) : rem(120),
+                  minHeight: isMobile ? rem(44) : undefined,
+                }}
                 data-log-id={`job-receipts.sheet-${value}`}
               >
                 {label}

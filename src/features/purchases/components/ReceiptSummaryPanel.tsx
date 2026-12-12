@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Paper, Stack, Text } from '@mantine/core';
+import { Paper, Stack, Text, rem } from '@mantine/core';
 import { formatMoney } from '@/shared/lib/money';
 import type { CalcReceiptSummary } from '../types';
 
@@ -17,7 +17,12 @@ const Row = ({
   color?: string;
 }) => (
   <div
-    style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'baseline' }}
+    style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      gap: rem(12),
+      alignItems: 'baseline',
+    }}
   >
     <Text size={strong ? 'sm' : 'xs'} c={strong ? undefined : 'dimmed'} fw={strong ? 600 : 400}>
       {label}

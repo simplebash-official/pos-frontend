@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { SimpleGrid, TextInput, SegmentedControl, Text, Stack } from '@mantine/core';
+import { SimpleGrid, TextInput, SegmentedControl, Text, Stack, rem } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notify } from '@/shared/notify';
 import { queryKeys } from '@/api/queryKeys';
@@ -180,7 +180,7 @@ export const ShopProfileSection = ({ onDirtyChange }: SectionProps) => {
               { label: 'English', value: 'en' },
               { label: 'Sinhala', value: 'si' },
             ]}
-            style={{ maxWidth: 300 }}
+            style={{ maxWidth: rem(300) }}
           />
         </Stack>
       </Stack>

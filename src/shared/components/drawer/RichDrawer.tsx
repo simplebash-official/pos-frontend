@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Drawer, Group, Text, ThemeIcon } from '@mantine/core';
+import { useMounted } from '@mantine/hooks';
+import { motion } from 'framer-motion';
+import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { DRAWER_SLIDE, HOLD_WHILE_LEAVING, useMotionPresets } from '@/shared/motion';
 import { DrawerScroll } from './DrawerLayout';
 
 /** Desktop widths: xwide is wide with more room for dense tables, wide is two columns, standard one roomy column, narrow a list. Phones are always full-screen. */
@@ -21,6 +25,8 @@ export interface RichDrawerProps<T> {
   zIndex?: number;
   /** Pass `false` while a window opened from the drawer is up, so Escape closes only that window. */
   closeOnEscape?: boolean;
+  /** framer-motion slides the panel instead of Mantine. Keep it mounted to see it leave. */
+  slide?: boolean;
 }
 
 /**
@@ -38,43 +44,79 @@ export const RichDrawer = <T,>({
   footer,
   zIndex,
   closeOnEscape,
+  slide,
 }: RichDrawerProps<T>) => {
   const isMobile = useIsMobile();
+  const { reduced } = useMotionPresets();
+  // A drawer first rendered already open would not animate, so it opens one render later.
+  const mounted = useMounted();
   const [cached, setCached] = useState<T | null>(data);
   if (data !== null && data !== cached) setCached(data);
   const item = data !== null ? data : cached;
 
+  const heading = (
+    <Group gap="xs" wrap="nowrap">
+      <ThemeIcon color="blue" variant="light" size="lg" style={{ flexShrink: 0 }}>
+        {title.icon}
+      </ThemeIcon>
+      <div style={{ minWidth: 0 }}>
+        <Text fw={800} size="md">
+          {title.text}
+        </Text>
+        <Text size="xs" c="dimmed">
+          {title.subtitle}
+        </Text>
+      </div>
+    </Group>
+  );
+
+  const content = item !== null && (
+    <>
+      <DrawerScroll>{children(item)}</DrawerScroll>
+      {footer?.(item)}
+    </>
+  );
+
+  const shared = {
+    onClose,
+    position: 'right' as const,
+    zIndex,
+    closeOnEscape,
+    size: isMobile ? '100%' : 'md',
+    classNames: { content: `rich-drawer rich-drawer--${width}` },
+  };
+
+  if (!slide) {
+    return (
+      <Drawer {...shared} opened={opened} title={heading}>
+        {content}
+      </Drawer>
+    );
+  }
+
   return (
     <Drawer
-      opened={opened}
-      onClose={onClose}
-      position="right"
-      zIndex={zIndex}
-      closeOnEscape={closeOnEscape}
-      size={isMobile ? '100%' : 'md'}
-      classNames={{ content: `rich-drawer rich-drawer--${width}` }}
-      title={
-        <Group gap="xs" wrap="nowrap">
-          <ThemeIcon color="blue" variant="light" size="lg" style={{ flexShrink: 0 }}>
-            {title.icon}
-          </ThemeIcon>
-          <div style={{ minWidth: 0 }}>
-            <Text fw={800} size="md">
-              {title.text}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {title.subtitle}
-            </Text>
-          </div>
-        </Group>
-      }
+      {...shared}
+      opened={opened && mounted}
+      withCloseButton={false}
+      transitionProps={HOLD_WHILE_LEAVING}
+      // The panel you see is the moving box below (see `.rich-drawer-slide`).
+      styles={{ body: { height: '100%' } }}
     >
-      {item !== null && (
-        <>
-          <DrawerScroll>{children(item)}</DrawerScroll>
-          {footer?.(item)}
-        </>
-      )}
+      <motion.div
+        className="rich-drawer-slide"
+        // Nothing on a leaving panel can be pressed again.
+        inert={!opened}
+        variants={DRAWER_SLIDE}
+        initial={reduced ? false : 'hidden'}
+        animate={reduced || opened ? 'shown' : 'closed'}
+      >
+        <Drawer.Header>
+          <Drawer.Title>{heading}</Drawer.Title>
+          <Drawer.CloseButton aria-label={t('Close')} />
+        </Drawer.Header>
+        <div className="rich-drawer-slide-body">{content}</div>
+      </motion.div>
     </Drawer>
   );
 };

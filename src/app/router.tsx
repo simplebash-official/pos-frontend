@@ -63,6 +63,11 @@ const MoneyAccountsPage = lazy(() =>
 const BalancesPage = lazy(() =>
   import('@/features/balances/components/BalancesPage').then((m) => ({ default: m.BalancesPage }))
 );
+const BundlesPage = lazy(() =>
+  import('@/features/bundles/components/BundlesPage').then((m) => ({
+    default: m.BundlesPage,
+  }))
+);
 const QuotationsPage = lazy(() =>
   import('@/features/quotations/components/QuotationsPage').then((m) => ({
     default: m.QuotationsPage,
@@ -197,6 +202,16 @@ export const router = createBrowserRouter([
           <RequirePermission permissions={[PERMISSIONS.QUOTATIONS_MANAGE]}>
             <Suspense fallback={<PageSkeleton />}>
               <QuotationsPage />
+            </Suspense>
+          </RequirePermission>
+        ),
+      },
+      {
+        path: ROUTE_PATHS.INVENTORY_BUNDLES,
+        element: (
+          <RequirePermission permissions={[PERMISSIONS.BUNDLES_MANAGE]}>
+            <Suspense fallback={<PageSkeleton />}>
+              <BundlesPage />
             </Suspense>
           </RequirePermission>
         ),

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Box, Paper, Tabs } from '@mantine/core';
+import { Box, Paper, Tabs, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { SWAP_SPRING } from '@/shared/motion';
 
@@ -38,11 +38,11 @@ export const CountChip = ({ count, active }: { count: number; active: boolean })
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      minWidth: 20,
-      height: 20,
-      padding: '0 5px',
+      minWidth: rem(20),
+      height: rem(20),
+      padding: rem('0 5px'),
       borderRadius: 999,
-      fontSize: 11,
+      fontSize: rem(11),
       fontWeight: 700,
       lineHeight: 1,
       fontVariantNumeric: 'tabular-nums',
@@ -175,7 +175,7 @@ export const AnimatedTabs = <V extends string>({
             msOverflowStyle: 'none',
             WebkitOverflowScrolling: 'touch',
             scrollBehavior: reduceMotion ? 'auto' : 'smooth',
-            gap: isMobile ? 4 : 6,
+            gap: isMobile ? rem(4) : rem(6),
             padding: 'var(--mantine-spacing-xs)',
             background: 'var(--bg-app)',
             borderBottom: '1px solid var(--border)',

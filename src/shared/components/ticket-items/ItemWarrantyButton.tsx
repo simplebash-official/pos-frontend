@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Group, Popover, Stack, Text } from '@mantine/core';
+import { Button, Group, Popover, Stack, Text, rem } from '@mantine/core';
 import { IconShieldCheck, IconShieldOff } from '@tabler/icons-react';
 import { coverageLabel, profileProblem, type ProductWarranty } from '@/features/warranties';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -57,7 +57,7 @@ export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyBu
           })}
         </div>
       </Popover.Target>
-      <Popover.Dropdown style={{ width: 'min(340px, calc(100vw - 32px))' }}>
+      <Popover.Dropdown style={{ width: `min(${rem(340)}, calc(100vw - ${rem(32)}))` }}>
         <Stack gap="sm">
           <Text size="sm" fw={700}>
             {t('Warranty for this work')}

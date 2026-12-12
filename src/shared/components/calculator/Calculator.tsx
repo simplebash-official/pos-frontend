@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties } from 'react';
-import { Stack, Group, Button, Collapse, Badge, Box, Paper } from '@mantine/core';
+import { Stack, Group, Button, Collapse, Badge, Box, Paper, rem } from '@mantine/core';
 import { IconHistory, IconChevronDown } from '@tabler/icons-react';
 
 import { t } from '@/shared/i18n/t';
@@ -51,7 +51,7 @@ export const Calculator = ({
 
   const containerStyle: CSSProperties = {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: rem(380),
     margin: '0 auto',
     userSelect: 'none',
     ...style,
@@ -92,7 +92,7 @@ export const Calculator = ({
               }
               onClick={() => setHistoryOpen((prev) => !prev)}
               styles={{
-                root: { paddingLeft: 6, paddingRight: 8 },
+                root: { paddingLeft: rem(6), paddingRight: rem(8) },
               }}
             >
               {t('History')}

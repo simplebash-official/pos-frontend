@@ -11,6 +11,7 @@ import {
   Text,
   Textarea,
   VisuallyHidden,
+  rem,
 } from '@mantine/core';
 import { IconInfoCircle } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -406,7 +407,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
                 size="sm"
                 wrap={false}
                 iconSize={28}
-                styles={{ separator: { marginInline: 6, minWidth: 8 } }}
+                styles={{ separator: { marginInline: rem(6), minWidth: rem(8) } }}
                 allowNextStepsSelect={false}
                 onStepClick={(position) => go(WIZARD_STEPS[position])}
               >
@@ -419,7 +420,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
               {`${t('Step')} ${index + 1} ${t('of')} ${WIZARD_STEPS.length}: ${stepLabel(step)}`}
             </VisuallyHidden>
             {/* Keeps the window from jumping in height as the steps change. */}
-            <div ref={bodyRef} style={{ minHeight: isMobile ? undefined : 320 }}>
+            <div ref={bodyRef} style={{ minHeight: isMobile ? undefined : rem(320) }}>
               <StepSwitch step={index}>{body[step]}</StepSwitch>
             </div>
             <ModalFooter note={note}>

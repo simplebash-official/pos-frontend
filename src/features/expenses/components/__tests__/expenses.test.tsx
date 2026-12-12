@@ -12,6 +12,7 @@ import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { ExpensesPage } from '../ExpensesPage';
 import { ExpenseFormModal } from '../ExpenseFormModal';
 import { ExpensePaymentModal } from '../ExpensePaymentModal';
@@ -190,7 +191,9 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
       <QueryClientProvider client={queryClient}>
         <MantineProvider env="test">
           <MemoryRouter>
-            <LayoutTierProvider>{children}</LayoutTierProvider>
+            <LayoutTierProvider>
+              <UiScaleProvider>{children}</UiScaleProvider>
+            </LayoutTierProvider>
           </MemoryRouter>
         </MantineProvider>
       </QueryClientProvider>

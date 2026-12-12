@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { Button, Group, Paper, SimpleGrid, Stack, Text, rem } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import dayjs from 'dayjs';
 import {
@@ -82,7 +82,7 @@ export const MoneyReportsPage = () => {
               </Text>
               {isMobile ? (
                 // Four labels do not fit one row on a phone, so they become a two by two grid of big buttons.
-                <SimpleGrid cols={2} spacing="xs" style={{ flex: 1, minWidth: 220 }}>
+                <SimpleGrid cols={2} spacing="xs" style={{ flex: 1, minWidth: rem(220) }}>
                   {PRESETS.map((p) => (
                     <Button
                       key={p.value}

@@ -1,4 +1,4 @@
-import { Box, Group, SimpleGrid, Text } from '@mantine/core';
+import { Box, Group, SimpleGrid, Text, rem } from '@mantine/core';
 import { IconClock } from '@tabler/icons-react';
 import { useNow } from '@/shared/hooks/useNow';
 import { t } from '@/shared/i18n/t';
@@ -27,7 +27,7 @@ const TimeTile = ({ value, label, valueColor }: TimeTileProps) => (
       ff="monospace"
       fw={600}
       c={valueColor}
-      style={{ fontSize: 20, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}
+      style={{ fontSize: rem(20), lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}
     >
       {twoDigits(value)}
     </Text>
@@ -36,7 +36,7 @@ const TimeTile = ({ value, label, valueColor }: TimeTileProps) => (
       fw={600}
       tt="uppercase"
       mt={2}
-      style={{ fontSize: 10, letterSpacing: '0.06em' }}
+      style={{ fontSize: rem(10), letterSpacing: '0.06em' }}
     >
       {label}
     </Text>

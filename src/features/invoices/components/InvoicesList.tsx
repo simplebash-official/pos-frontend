@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Paper, Stack, Group, Text, Select, Badge, Button } from '@mantine/core';
+import { Paper, Stack, Group, Text, Select, Badge, Button, rem } from '@mantine/core';
 import {
   IconSearch,
   IconReceipt,
@@ -361,7 +361,7 @@ export const InvoicesList = () => {
               leftSection={<IconSearch size={16} />}
               value={searchQuery}
               onValueChange={setSearchQuery}
-              wrapperStyle={{ flex: 1, minWidth: 260 }}
+              wrapperStyle={{ flex: 1, minWidth: rem(260) }}
               size="sm"
             />
 
@@ -371,7 +371,7 @@ export const InvoicesList = () => {
                 value={statusFilter}
                 onChange={(v) => setStatusFilter(v || 'all')}
                 data={STATUS_FILTER_OPTIONS}
-                style={{ width: 170 }}
+                style={{ width: rem(170) }}
               />
 
               <Select
@@ -385,7 +385,7 @@ export const InvoicesList = () => {
                   { label: 'Online', value: 'online' },
                   { label: 'Split', value: 'split' },
                 ]}
-                style={{ width: 130 }}
+                style={{ width: rem(130) }}
               />
 
               <SegmentedToggle

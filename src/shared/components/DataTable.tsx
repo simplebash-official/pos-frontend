@@ -17,6 +17,7 @@ import {
   Tooltip,
   Stack,
   ActionIcon,
+  rem,
 } from '@mantine/core';
 import {
   IconTrash,
@@ -26,6 +27,7 @@ import {
   IconChevronRight,
 } from '@tabler/icons-react';
 import { getSkeletonWidthPercent, buildGridTemplateColumns } from '@/shared/lib/utils';
+import { toScreenPx, useUiScale } from '@/shared/ui-scale';
 import { ConfirmDialog } from './ConfirmDialog';
 
 export interface Column<T> {
@@ -260,6 +262,7 @@ export const DataTable = <T,>({
   // the table's shared column-sizing pass and drifts out of alignment with
   // the header. `useVirtualizer` is always called (rules of hooks); it's
   // simply unused when `virtualized` is false.
+  const scale = useUiScale();
   const virtualScrollRef = useRef<HTMLDivElement>(null);
   const virtualGridTemplate = useMemo(
     () =>
@@ -273,7 +276,7 @@ export const DataTable = <T,>({
   const rowVirtualizer = useVirtualizer({
     count: displayData.length,
     getScrollElement: () => virtualScrollRef.current,
-    estimateSize: () => estimatedRowHeight,
+    estimateSize: () => toScreenPx(estimatedRowHeight, scale),
     overscan: 8,
   });
 
@@ -314,7 +317,7 @@ export const DataTable = <T,>({
     <Table.Thead>
       <Table.Tr>
         {selectable && (
-          <Table.Th style={{ width: 40, textAlign: 'center' }}>
+          <Table.Th style={{ width: rem(40), textAlign: 'center' }}>
             <Checkbox
               size="xs"
               aria-label={t('Select all rows')}
@@ -359,7 +362,7 @@ export const DataTable = <T,>({
               }
               style={{
                 textAlign: col.align,
-                width: col.width,
+                width: rem(col.width),
               }}
             >
               <Group
@@ -406,7 +409,7 @@ export const DataTable = <T,>({
           );
         })}
         {onRowClick && (
-          <Table.Th style={{ width: 40, textAlign: 'right' }} aria-label={t('View Details')} />
+          <Table.Th style={{ width: rem(40), textAlign: 'right' }} aria-label={t('View Details')} />
         )}
       </Table.Tr>
     </Table.Thead>
@@ -425,7 +428,7 @@ export const DataTable = <T,>({
             {tableHead}
             <Table.Tbody>
               {Array.from({ length: skeletonRows }, (_, rowIndex) => (
-                <Table.Tr key={`skeleton-row-${rowIndex}`} style={{ height: 60 }}>
+                <Table.Tr key={`skeleton-row-${rowIndex}`} style={{ height: rem(60) }}>
                   {selectable && (
                     <Table.Td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
                       <Skeleton height={16} width={16} />
@@ -450,7 +453,9 @@ export const DataTable = <T,>({
                     </Table.Td>
                   ))}
                   {onRowClick && (
-                    <Table.Td style={{ width: 40, textAlign: 'right', verticalAlign: 'middle' }}>
+                    <Table.Td
+                      style={{ width: rem(40), textAlign: 'right', verticalAlign: 'middle' }}
+                    >
                       <Skeleton
                         height={16}
                         width={16}
@@ -524,7 +529,7 @@ export const DataTable = <T,>({
         bg="var(--bg-card)"
       >
         {!data || data.length === 0 ? (
-          <Center style={{ minHeight: 160 }} p="xl">
+          <Center style={{ minHeight: rem(160) }} p="xl">
             <Text c="dimmed" size="sm">
               {emptyText}
             </Text>
@@ -546,7 +551,12 @@ export const DataTable = <T,>({
               {selectable && (
                 <div
                   role="columnheader"
-                  style={{ width: 40, display: 'flex', justifyContent: 'center', padding: 8 }}
+                  style={{
+                    width: rem(40),
+                    display: 'flex',
+                    justifyContent: 'center',
+                    padding: rem(8),
+                  }}
                 >
                   <Checkbox
                     size="xs"
@@ -591,10 +601,10 @@ export const DataTable = <T,>({
                     }
                     style={{
                       textAlign: col.align,
-                      padding: '8px 12px',
+                      padding: rem('8px 12px'),
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 4,
+                      gap: rem(4),
                       minWidth: 0,
                       justifyContent:
                         col.align === 'right'
@@ -634,11 +644,18 @@ export const DataTable = <T,>({
                 );
               })}
               {onRowClick && (
-                <div role="columnheader" style={{ width: 40 }} aria-label={t('View Details')} />
+                <div
+                  role="columnheader"
+                  style={{ width: rem(40) }}
+                  aria-label={t('View Details')}
+                />
               )}
             </div>
 
-            <div ref={virtualScrollRef} style={{ height: virtualizedHeight, overflow: 'auto' }}>
+            <div
+              ref={virtualScrollRef}
+              style={{ height: rem(virtualizedHeight), overflow: 'auto' }}
+            >
               <div
                 style={{
                   height: rowVirtualizer.getTotalSize(),
@@ -678,7 +695,7 @@ export const DataTable = <T,>({
                         display: 'grid',
                         gridTemplateColumns: virtualGridTemplate,
                         alignItems: 'center',
-                        height: estimatedRowHeight,
+                        height: rem(estimatedRowHeight),
                         borderBottom: '1px solid var(--border)',
                         background: isSelected ? 'var(--mantine-color-blue-light)' : undefined,
                         cursor: rowClickable ? 'pointer' : undefined,
@@ -687,7 +704,7 @@ export const DataTable = <T,>({
                       {selectable && (
                         <div
                           role="cell"
-                          style={{ width: 40, display: 'flex', justifyContent: 'center' }}
+                          style={{ width: rem(40), display: 'flex', justifyContent: 'center' }}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
@@ -704,7 +721,7 @@ export const DataTable = <T,>({
                           role="cell"
                           style={{
                             textAlign: col.align,
-                            padding: '0 12px',
+                            padding: rem('0 12px'),
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             minWidth: 0,
@@ -717,10 +734,10 @@ export const DataTable = <T,>({
                         <div
                           role="cell"
                           style={{
-                            width: 40,
+                            width: rem(40),
                             display: 'flex',
                             justifyContent: 'flex-end',
-                            paddingRight: 8,
+                            paddingRight: rem(8),
                           }}
                         >
                           <ActionIcon
@@ -771,13 +788,13 @@ export const DataTable = <T,>({
                           : undefined
                       }
                       style={{
-                        height: 60,
+                        height: rem(60),
                         cursor: rowClickable ? 'pointer' : undefined,
                       }}
                     >
                       {selectable && (
                         <Table.Td
-                          style={{ width: 40, textAlign: 'center', verticalAlign: 'middle' }}
+                          style={{ width: rem(40), textAlign: 'center', verticalAlign: 'middle' }}
                           onClick={(e) => e.stopPropagation()}
                         >
                           <Checkbox
@@ -799,7 +816,7 @@ export const DataTable = <T,>({
                       {onRowClick && (
                         <Table.Td
                           style={{
-                            width: 40,
+                            width: rem(40),
                             textAlign: 'right',
                             verticalAlign: 'middle',
                           }}
@@ -851,7 +868,7 @@ export const DataTable = <T,>({
                 </Text>
                 <Select
                   size="xs"
-                  style={{ width: 70 }}
+                  style={{ width: rem(70) }}
                   value={String(pageSize)}
                   onChange={(val) => val && handlePageSizeChange(Number(val))}
                   data={pageSizeOptions.map((opt) => ({

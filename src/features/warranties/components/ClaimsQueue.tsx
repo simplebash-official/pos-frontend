@@ -12,6 +12,7 @@ import {
   TextInput,
   ThemeIcon,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import {
   IconAlertTriangle,
@@ -82,7 +83,7 @@ const ClaimCard = ({
         style={{
           // Drawn inside the outline, so the border stays an even 1px all round.
           boxShadow: needsAttention(claim) ? 'inset 4px 0 0 var(--status-warn)' : undefined,
-          minHeight: 44,
+          minHeight: rem(44),
         }}
       >
         <Stack gap={4}>

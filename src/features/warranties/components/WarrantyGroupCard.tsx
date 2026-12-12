@@ -1,4 +1,4 @@
-import { Box, Group, Paper, Progress, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Box, Group, Paper, Progress, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import {
   IconCamera,
   IconChevronRight,
@@ -71,8 +71,8 @@ const WarrantyLine = ({
       style={{
         display: 'block',
         width: '100%',
-        padding: isMobile ? '12px' : '10px 12px',
-        minHeight: isMobile ? 44 : undefined,
+        padding: isMobile ? rem('12px') : rem('10px 12px'),
+        minHeight: isMobile ? rem(44) : undefined,
         borderRadius: 'var(--mantine-radius-default)',
         border: '1px solid var(--border)',
         background: 'var(--bg-app)',

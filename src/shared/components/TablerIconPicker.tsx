@@ -12,6 +12,7 @@ import {
   Loader,
   UnstyledButton,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import { IconSearch, IconChevronDown } from '@tabler/icons-react';
 import {
@@ -90,12 +91,12 @@ export const TablerIconPicker = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: showName ? 8 : 4,
-        padding: showName ? '6px 10px' : '4px 6px 4px 4px',
+        gap: showName ? rem(8) : rem(4),
+        padding: showName ? rem('6px 10px') : rem('4px 6px 4px 4px'),
         border: `1px solid ${error ? 'var(--mantine-color-red-6)' : 'var(--mantine-color-default-border)'}`,
         borderRadius: 'var(--mantine-radius-default)',
         width: 'fit-content',
-        minWidth: showName ? 160 : undefined,
+        minWidth: showName ? rem(160) : undefined,
         boxSizing: 'border-box',
       }}
     >
@@ -152,7 +153,7 @@ export const TablerIconPicker = ({
               </Center>
             ) : (
               <>
-                <div style={{ maxHeight: 260, overflowY: 'auto' }}>
+                <div style={{ maxHeight: rem(260), overflowY: 'auto' }}>
                   <SimpleGrid cols={6} spacing={4}>
                     {visibleNames.map((name) => {
                       const Icon = iconMap[`Icon${name}`];

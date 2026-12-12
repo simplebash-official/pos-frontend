@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import {
@@ -111,7 +112,7 @@ export const NotificationHistorySection = () => {
             value={filters.search}
             onChange={(e) => update({ search: e.currentTarget.value })}
             style={{ flex: isMobile ? '1 1 100%' : '1 1 240px' }}
-            styles={isMobile ? { input: { fontSize: 16 } } : undefined}
+            styles={isMobile ? { input: { fontSize: rem(16) } } : undefined}
           />
           <DatePickerInput
             type="range"
@@ -126,7 +127,7 @@ export const NotificationHistorySection = () => {
             onChange={([fromDay, toDay]) => update({ fromDay, toDay })}
             w={isMobile ? '100%' : 250}
           />
-          <Box style={{ width: isMobile ? '100%' : 260, flexShrink: 0 }}>
+          <Box style={{ width: isMobile ? '100%' : rem(260), flexShrink: 0 }}>
             <PillSwitch
               label={t('Show')}
               grow

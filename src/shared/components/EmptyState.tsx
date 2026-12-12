@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Paper, Stack, Title, Text, Button, Center, type MantineSpacing } from '@mantine/core';
+import { Paper, Stack, Title, Text, Button, Center, type MantineSpacing, rem } from '@mantine/core';
 
 export interface EmptyStateProps {
   icon: ReactNode;
@@ -28,7 +28,7 @@ export const EmptyState = ({
         {icon}
         <Title order={4}>{title}</Title>
         {description && (
-          <Text size="sm" c="dimmed" ta="center" style={{ maxWidth: 400 }}>
+          <Text size="sm" c="dimmed" ta="center" style={{ maxWidth: rem(400) }}>
             {description}
           </Text>
         )}

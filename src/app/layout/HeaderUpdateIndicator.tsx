@@ -8,11 +8,15 @@ import {
   Text,
   Tooltip,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import { IconCircleCheck, IconDownload, IconSparkles } from '@tabler/icons-react';
 
 import { useAppUpdate } from '@/app/update/AppUpdateContext';
+import { shouldOfferUpdate } from '@/app/pwa/updatePolicy';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { useAppSelector } from '@/store/hooks';
+import { selectCartItemsCount } from '@/store/slices/cartSlice';
 
 /**
  * Shows a new version in the header, on the web and in the desktop app: "New version" (desktop,
@@ -23,6 +27,9 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 export const HeaderUpdateIndicator = () => {
   const { update, spotlight } = useAppUpdate();
   const isMobile = useIsMobile();
+  const cartItemsCount = useAppSelector(selectCartItemsCount);
+  // Restarting clears an unfinished sale, so the button stays visible but off until the cart is empty.
+  const canUpdate = shouldOfferUpdate(true, cartItemsCount);
 
   if (update.phase === 'idle') return null;
 
@@ -74,7 +81,7 @@ export const HeaderUpdateIndicator = () => {
             data-log-id="update.downloading"
             style={
               isMobile
-                ? { minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center' }
+                ? { minWidth: rem(44), minHeight: rem(44), display: 'grid', placeItems: 'center' }
                 : undefined
             }
           >
@@ -96,7 +103,7 @@ export const HeaderUpdateIndicator = () => {
                       whiteSpace: 'nowrap',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 6,
+                      gap: rem(6),
                     }}
                   >
                     <span>{label}</span>
@@ -128,7 +135,13 @@ export const HeaderUpdateIndicator = () => {
   }
 
   return (
-    <Tooltip label={t('A newer version of the POS is ready.')}>
+    <Tooltip
+      label={
+        canUpdate
+          ? t('A newer version of the POS is ready.')
+          : t('Finish the current sale first. Restarting clears a sale that is not finished.')
+      }
+    >
       <Group
         gap={8}
         wrap="nowrap"
@@ -141,6 +154,7 @@ export const HeaderUpdateIndicator = () => {
             color="blue"
             size={44}
             aria-label={t('Update now')}
+            disabled={!canUpdate}
             onClick={spotlight.open}
           >
             <IconDownload size={20} />
@@ -156,6 +170,7 @@ export const HeaderUpdateIndicator = () => {
               variant="filled"
               color="blue"
               leftSection={<IconDownload size={14} />}
+              disabled={!canUpdate}
               onClick={spotlight.open}
             >
               {t('Update now')}

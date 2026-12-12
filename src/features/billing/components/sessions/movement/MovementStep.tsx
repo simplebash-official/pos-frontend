@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Stack, Text } from '@mantine/core';
+import { Box, Group, Stack, Text, rem } from '@mantine/core';
 
 export interface MovementStepProps {
   number: number;
@@ -17,13 +17,13 @@ export const MovementStep = ({ number, title, required, children }: MovementStep
       <Box
         aria-hidden
         style={{
-          width: 22,
-          height: 22,
+          width: rem(22),
+          height: rem(22),
           flexShrink: 0,
           display: 'grid',
           placeItems: 'center',
           borderRadius: '50%',
-          fontSize: 12,
+          fontSize: rem(12),
           fontWeight: 700,
           color: 'var(--mantine-primary-color-filled)',
           background: 'var(--mantine-primary-color-light)',

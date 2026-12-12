@@ -5,6 +5,16 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
+// The interface scales by changing the root font-size, so a size has to be in rem to follow it.
+// A bare number in an inline style is pixels and would stay the same size on a small screen: write
+// `rem(N)` (from '@mantine/core') instead. 1 to 2 px hairlines are left alone. See "Interface scale"
+// in CLAUDE.md.
+const SIZE_KEYS =
+  '/^(width|height|minWidth|maxWidth|minHeight|maxHeight|fontSize|padding|paddingTop|paddingBottom|paddingLeft|paddingRight|paddingInline|paddingBlock|margin|marginTop|marginBottom|marginLeft|marginRight|marginInline|marginBlock|gap|rowGap|columnGap|top|left|right|bottom|inset|flexBasis)$/';
+const STYLE_ATTRIBUTE = 'JSXAttribute[name.name=/[sS]tyle/]';
+const UNSCALED_SIZE_MESSAGE =
+  "A bare number in a style is pixels and does not follow the interface scale. Use rem(N) from '@mantine/core'.";
+
 export default tseslint.config(
   {
     ignores: [
@@ -43,6 +53,21 @@ export default tseslint.config(
         },
       ],
       '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `${STYLE_ATTRIBUTE} Property[key.name=${SIZE_KEYS}] > Literal[value>2]`,
+          message: UNSCALED_SIZE_MESSAGE,
+        },
+        {
+          selector: `${STYLE_ATTRIBUTE} Property[key.name=${SIZE_KEYS}] > ConditionalExpression > Literal[value>2]`,
+          message: UNSCALED_SIZE_MESSAGE,
+        },
+        {
+          selector: `${STYLE_ATTRIBUTE} Property[key.name='borderRadius'] > Literal[value>2][value<100]`,
+          message: UNSCALED_SIZE_MESSAGE,
+        },
+      ],
       // Every toast goes through `notify` (`@/shared/notify`) so all of them look and read alike.
       'no-restricted-imports': [
         'error',
@@ -67,5 +92,11 @@ export default tseslint.config(
       '**/__tests__/**',
     ],
     rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    // Tests build style objects freely, and the label designer canvas is drawn in real pixels on
+    // purpose: millimetres times its own zoom, with pointer maths in the same pixels.
+    files: ['**/__tests__/**', 'src/features/labels/components/LabelCanvas.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
   }
 );

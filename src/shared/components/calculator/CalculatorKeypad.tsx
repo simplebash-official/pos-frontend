@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { SimpleGrid, UnstyledButton } from '@mantine/core';
+import { SimpleGrid, UnstyledButton, rem } from '@mantine/core';
 import { IconBackspace } from '@tabler/icons-react';
 import type { CalculatorOperator } from './types';
 
@@ -37,7 +37,7 @@ export const CalculatorKeypad = ({
   const isOpActive = (op: CalculatorOperator) => currentOperator === op && waitingForNewOperand;
 
   const btnBaseStyle: CSSProperties = {
-    height: 50,
+    height: rem(50),
     fontSize: '1.05rem',
     border: '1px solid var(--border)',
   };

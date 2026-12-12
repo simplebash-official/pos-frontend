@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Box } from '@mantine/core';
+import { Box, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 
@@ -15,6 +15,11 @@ import { useCheckout } from '../hooks/useCheckout';
 import { useBillJobLink } from '../hooks/useBillJobLink';
 import { usePrint } from '../hooks/usePrint';
 import { BillingRegions } from './BillingRegions';
+import { BillingLayoutChooser } from './BillingLayoutChooser';
+import { CounterLayout } from './counter/CounterLayout';
+import { CounterJobsModal } from './counter/CounterJobsModal';
+import { useBillingLayout } from '../hooks/useBillingLayout';
+import type { BillingLayout } from '../lib/billingLayout';
 import type { BillingPane } from './BillingTabBar';
 import type { CatalogMode } from './CatalogPanel';
 import { CustomerPickerModal } from '@/features/customers/components/CustomerPickerModal';
@@ -51,7 +56,32 @@ import { t } from '@/shared/i18n/t';
 import type { ApiError } from '@/shared/types/common';
 import type { Invoice } from '../types';
 
+/**
+ * The billing page. A login first picks its layout (`BillingLayoutChooser`); until then nothing of
+ * the sale runs. Both layouts arrange themselves for every screen size.
+ */
 export const BillingCounter = () => {
+  const [layout, setLayout] = useBillingLayout();
+  if (layout === undefined) {
+    return (
+      <Box
+        className="billing-root"
+        style={{
+          ['--billing-header-h' as string]: rem(BILLING_HEADER_HEIGHT),
+          width: '100%',
+          overflow: 'hidden',
+          backgroundColor: 'var(--billing-canvas)',
+          padding: rem(8),
+        }}
+      >
+        <BillingLayoutChooser onSelect={setLayout} />
+      </Box>
+    );
+  }
+  return <BillingScreen layout={layout} />;
+};
+
+const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   const queryClient = useQueryClient();
   const completeSaleMutation = useCompleteSale();
   const authUser = useAppSelector(selectAuthUser);
@@ -101,6 +131,8 @@ export const BillingCounter = () => {
   // Modals state
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
   const [orderDiscountOpen, setOrderDiscountOpen] = useState(false);
+  // F4 on the Counter layout opens the jobs window; the classic layout switches its catalog instead.
+  const [jobsOpen, setJobsOpen] = useState(false);
   const terminalId = getDeviceId();
   const { session: activeSession } = useCurrentSession(terminalId);
   const [openSessionModalOpen, setOpenSessionModalOpen] = useState(false);
@@ -109,6 +141,7 @@ export const BillingCounter = () => {
   // BillingCounter re-rendered for an unrelated reason (e.g. a Notes/Card-Ref keystroke).
   const openCustomerPicker = useCallback(() => setCustomerModalOpen(true), []);
   const openOrderDiscount = useCallback(() => setOrderDiscountOpen(true), []);
+  const openJobs = useCallback(() => setJobsOpen(true), []);
 
   // Processing & Last completed invoice state
   const [isProcessing, setIsProcessing] = useState(false);
@@ -453,10 +486,10 @@ export const BillingCounter = () => {
   }, [isMobile, focusScanBar]);
 
   useEffect(() => {
-    if (!customerModalOpen && !orderDiscountOpen && !preview && !isMobile) {
+    if (!customerModalOpen && !orderDiscountOpen && !jobsOpen && !preview && !isMobile) {
       focusScanBar();
     }
-  }, [customerModalOpen, orderDiscountOpen, preview, isMobile, focusScanBar]);
+  }, [customerModalOpen, orderDiscountOpen, jobsOpen, preview, isMobile, focusScanBar]);
 
   const handleBillingPointerUp = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -549,7 +582,11 @@ export const BillingCounter = () => {
       },
     },
     { key: ['F3', 'Alt+A'], ignoreInput: true, handler: () => setCustomerModalOpen(true) },
-    { key: ['F4', 'Alt+J'], ignoreInput: true, handler: () => setCatalogMode('jobs') },
+    {
+      key: ['F4', 'Alt+J'],
+      ignoreInput: true,
+      handler: () => (layout === 'counter' ? setJobsOpen(true) : setCatalogMode('jobs')),
+    },
     {
       key: ['Mod+G', 'Alt+G', 'Ctrl+G'],
       ignoreInput: true,
@@ -637,28 +674,46 @@ export const BillingCounter = () => {
       className="billing-root"
       onPointerUp={handleBillingPointerUp}
       style={{
-        ['--billing-header-h' as string]: `${BILLING_HEADER_HEIGHT}px`,
+        ['--billing-header-h' as string]: rem(BILLING_HEADER_HEIGHT),
         width: '100%',
         overflow: 'hidden',
         position: 'relative',
-        backgroundColor: 'var(--bg-app)',
-        padding: isMobile ? 4 : 8,
+        backgroundColor: 'var(--billing-canvas)',
+        padding: isMobile ? rem(4) : rem(8),
       }}
     >
-      <BillingRegions
-        activePane={activePane}
-        onChangePane={setActivePane}
-        isProcessing={isProcessing}
-        onCompleteCheckout={handleCompleteCheckout}
-        catalogMode={catalogMode}
-        onCatalogModeChange={setCatalogMode}
-        onOpenCustomerPicker={openCustomerPicker}
-        onOpenOrderDiscount={openOrderDiscount}
-        onOpenDocumentPreview={openDocumentPreview}
-        paymentPanelRef={paymentPanelRef}
-      />
+      {layout === 'counter' ? (
+        <CounterLayout
+          activePane={activePane}
+          onChangePane={setActivePane}
+          onOpenJobs={openJobs}
+          isProcessing={isProcessing}
+          onCompleteCheckout={handleCompleteCheckout}
+          onOpenCustomerPicker={openCustomerPicker}
+          onOpenOrderDiscount={openOrderDiscount}
+          onOpenDocumentPreview={openDocumentPreview}
+          onNudgeNewestQty={handleToggleLastItemQty}
+          paymentPanelRef={paymentPanelRef}
+        />
+      ) : (
+        <BillingRegions
+          activePane={activePane}
+          onChangePane={setActivePane}
+          isProcessing={isProcessing}
+          onCompleteCheckout={handleCompleteCheckout}
+          catalogMode={catalogMode}
+          onCatalogModeChange={setCatalogMode}
+          onOpenCustomerPicker={openCustomerPicker}
+          onOpenOrderDiscount={openOrderDiscount}
+          onOpenDocumentPreview={openDocumentPreview}
+          paymentPanelRef={paymentPanelRef}
+        />
+      )}
 
       {/* Modals */}
+      {layout === 'counter' && (
+        <CounterJobsModal opened={jobsOpen} onClose={() => setJobsOpen(false)} />
+      )}
       <CustomerPickerModal
         opened={customerModalOpen}
         onClose={() => {

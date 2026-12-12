@@ -11,6 +11,7 @@ import {
   Radio,
   Stack,
   Text,
+  rem,
 } from '@mantine/core';
 import { IconClockHour4 } from '@tabler/icons-react';
 import { QuantityInput } from '@/shared/components/QuantityInput';
@@ -166,7 +167,7 @@ export const PriceTierPickerModal = ({
                       : 'var(--bg-card)',
                     boxShadow: isChosen ? '0 0 0 3px var(--mantine-color-blue-light)' : undefined,
                     opacity: soldOut ? 0.55 : 1,
-                    minHeight: isMobile ? 44 : undefined,
+                    minHeight: isMobile ? rem(44) : undefined,
                   }}
                 >
                   <Group wrap="nowrap" align="flex-start" gap="sm">

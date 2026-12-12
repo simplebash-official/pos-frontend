@@ -10,6 +10,7 @@ import {
   Text,
   ThemeIcon,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import {
   IconBuildingStore,
@@ -48,8 +49,8 @@ const LiveDot = ({ isShopShift = false }: { isShopShift?: boolean }) => {
       animate={reduceMotion ? undefined : { opacity: [1, 0.35, 1] }}
       transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
       style={{
-        width: 6,
-        height: 6,
+        width: rem(6),
+        height: rem(6),
         borderRadius: '50%',
         background: isShopShift ? 'var(--mantine-color-cyan-6)' : 'var(--mantine-color-teal-6)',
         display: 'inline-block',
@@ -84,7 +85,7 @@ const ShiftFigure = ({
       borderRadius: 'var(--mantine-radius-default)',
     }}
   >
-    <Text c="dimmed" fw={600} tt="uppercase" style={{ fontSize: 10, letterSpacing: '0.06em' }}>
+    <Text c="dimmed" fw={600} tt="uppercase" style={{ fontSize: rem(10), letterSpacing: '0.06em' }}>
       {label}
     </Text>
     <Text
@@ -93,7 +94,7 @@ const ShiftFigure = ({
       mt={2}
       // Wraps instead of spilling out of the tile when the amount is large.
       style={{
-        fontSize: 15,
+        fontSize: rem(15),
         fontVariantNumeric: 'tabular-nums',
         overflowWrap: 'anywhere',
       }}
@@ -169,7 +170,7 @@ export const RegisterSessionBadge: React.FC = () => {
                 size={isMobile ? 'sm' : 'xs'}
                 variant="light"
                 color={badgeColor}
-                style={isMobile ? { minHeight: 44 } : undefined}
+                style={isMobile ? { minHeight: rem(44) } : undefined}
                 leftSection={
                   isReopened ? (
                     <IconLockOpen size={14} color="var(--mantine-color-grape-6)" />
@@ -348,7 +349,7 @@ export const RegisterSessionBadge: React.FC = () => {
               size={isMobile ? 'sm' : 'xs'}
               variant="light"
               color="orange"
-              style={isMobile ? { minHeight: 44 } : undefined}
+              style={isMobile ? { minHeight: rem(44) } : undefined}
               leftSection={<IconLock size={14} color="var(--mantine-color-orange-6)" />}
               onClick={() => setCloseModalOpen(true)}
             >
@@ -368,7 +369,7 @@ export const RegisterSessionBadge: React.FC = () => {
               size={isMobile ? 'sm' : 'xs'}
               variant="filled"
               color="red"
-              style={isMobile ? { minHeight: 44 } : undefined}
+              style={isMobile ? { minHeight: rem(44) } : undefined}
               leftSection={<IconLock size={14} />}
               onClick={() => setOpenModalOpen(true)}
             >

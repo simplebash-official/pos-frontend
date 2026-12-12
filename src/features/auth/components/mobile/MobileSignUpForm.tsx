@@ -1,6 +1,15 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { TextInput, PasswordInput, Checkbox, Button, Divider, Stack, Anchor } from '@mantine/core';
+import {
+  TextInput,
+  PasswordInput,
+  Checkbox,
+  Button,
+  Divider,
+  Stack,
+  Anchor,
+  rem,
+} from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
 import { MobileSocialButtons } from './MobileSocialButtons';
@@ -103,7 +112,7 @@ export const MobileSignUpForm = ({ onBack, onGoToSignIn }: MobileSignUpFormProps
 
             <Checkbox
               label={
-                <span style={{ fontSize: 13 }}>
+                <span style={{ fontSize: rem(13) }}>
                   {t('I agree to the processing of')}{' '}
                   <Anchor
                     href="#terms"

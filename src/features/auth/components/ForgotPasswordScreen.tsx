@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Box, Title, Text, TextInput, Button, Stack, Alert, Anchor, Group } from '@mantine/core';
+import {
+  Box,
+  Title,
+  Text,
+  TextInput,
+  Button,
+  Stack,
+  Alert,
+  Anchor,
+  Group,
+  rem,
+} from '@mantine/core';
 import { IconArrowLeft, IconCheck, IconMail, IconInfoCircle } from '@tabler/icons-react';
 import { Link, useLocation } from 'react-router-dom';
 import { notify } from '@/shared/notify';
@@ -82,7 +93,7 @@ export const ForgotPasswordScreen = () => {
 
   return (
     <AuthLayout>
-      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: 420 }}>
+      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: rem(420) }}>
         {/* Back Link */}
         <Group justify="flex-start" w="100%">
           <Anchor
@@ -93,8 +104,8 @@ export const ForgotPasswordScreen = () => {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
-              minHeight: isMobile ? 44 : undefined,
+              gap: rem(6),
+              minHeight: isMobile ? rem(44) : undefined,
             }}
           >
             <IconArrowLeft size={16} />
@@ -139,7 +150,7 @@ export const ForgotPasswordScreen = () => {
               fullWidth
               size="md"
               variant="default"
-              style={{ minHeight: isMobile ? '44px' : undefined }}
+              style={{ minHeight: isMobile ? rem('44px') : undefined }}
             >
               {t('Return to Sign In')}
             </Button>
@@ -173,8 +184,8 @@ export const ForgotPasswordScreen = () => {
                 autoFocus={!isMobile && !focusShopCode}
                 styles={{
                   input: {
-                    fontSize: isMobile ? '16px' : undefined,
-                    minHeight: isMobile ? '44px' : undefined,
+                    fontSize: isMobile ? rem('16px') : undefined,
+                    minHeight: isMobile ? rem('44px') : undefined,
                   },
                 }}
               />
@@ -199,7 +210,7 @@ export const ForgotPasswordScreen = () => {
                 fullWidth
                 size="md"
                 loading={isSubmitting}
-                style={{ minHeight: isMobile ? '44px' : undefined }}
+                style={{ minHeight: isMobile ? rem('44px') : undefined }}
               >
                 {t('Send Reset Instructions')}
               </Button>

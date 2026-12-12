@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Group, Modal, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Group, Modal, Select, Stack, Text, TextInput, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconBuildingBank, IconCash, IconCreditCard, IconDeviceMobile } from '@tabler/icons-react';
 import { getDeviceId } from '@/api/deviceId';
@@ -215,7 +215,11 @@ export const PaySupplierModal = ({
             </Text>
             <ChoiceGroup
               label={t('Where the money comes from')}
-              style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}
+              style={{
+                display: 'grid',
+                gap: rem(8),
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              }}
             >
               {SOURCES.map((option) => (
                 <ChoiceCard
@@ -258,7 +262,7 @@ export const PaySupplierModal = ({
               <Button
                 variant="light"
                 size={isMobile ? 'sm' : 'xs'}
-                style={{ minHeight: isMobile ? 44 : undefined }}
+                style={{ minHeight: isMobile ? rem(44) : undefined }}
                 onClick={payEverything}
               >
                 {`${t('Pay everything owed')} (${formatMoney(owed)})`}

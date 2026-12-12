@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState, useId } from 'react';
-import { Popover, Stack, Group, Button, Text, NumberInput, Box, Divider } from '@mantine/core';
+import { Popover, Stack, Group, Button, Text, NumberInput, Box, Divider, rem } from '@mantine/core';
 import { IconCheck, IconTrash } from '@tabler/icons-react';
 import { formatMoney } from '@/shared/lib/money';
 import { MoneyInput } from '@/shared/components/MoneyInput';
@@ -64,7 +64,7 @@ const DiscountPreview = ({
   const { data } = useCalc('quotation', request, calcQuotation);
   const line = data === undefined ? null : data.lines[0];
   return (
-    <Box p={6} style={{ backgroundColor: 'var(--bg-hover)', borderRadius: 4 }}>
+    <Box p={6} style={{ backgroundColor: 'var(--bg-hover)', borderRadius: rem(4) }}>
       <Group justify="space-between">
         <Text size="xs" c="dimmed">
           {t('Discount amount')}:
@@ -148,7 +148,7 @@ export const LineDiscountPopover = ({
       shadow="md"
     >
       <Popover.Target>{children}</Popover.Target>
-      <Popover.Dropdown p="sm" style={{ width: 'min(320px, calc(100vw - 32px))' }}>
+      <Popover.Dropdown p="sm" style={{ width: `min(${rem(320)}, calc(100vw - ${rem(32)}))` }}>
         <Stack gap="xs">
           <Box>
             <Text size="xs" fw={700} c="dimmed" lineClamp={1}>

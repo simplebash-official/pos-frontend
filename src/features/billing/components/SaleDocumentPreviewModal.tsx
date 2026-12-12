@@ -10,6 +10,7 @@ import {
   Stack,
   Divider,
   SegmentedControl,
+  rem,
 } from '@mantine/core';
 import { IconX, IconPrinter, IconDownload } from '@tabler/icons-react';
 import type { Invoice, CreditNote } from '../types';
@@ -238,13 +239,13 @@ export const SaleDocumentPreviewModal = ({
     >
       <Box
         style={{
-          height: isMobile ? 56 : 60,
+          height: isMobile ? rem(56) : rem(60),
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 12,
-          padding: isMobile ? '0 12px' : '0 20px',
+          gap: rem(12),
+          padding: isMobile ? rem('0 12px') : rem('0 20px'),
           borderBottom: '1px solid var(--border)',
           backgroundColor: 'var(--bg-card)',
         }}
@@ -252,8 +253,8 @@ export const SaleDocumentPreviewModal = ({
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
           <Box
             style={{
-              width: 8,
-              height: 8,
+              width: rem(8),
+              height: rem(8),
               borderRadius: '50%',
               backgroundColor: `var(--mantine-color-${heroColor}-6)`,
               flexShrink: 0,
@@ -342,7 +343,7 @@ export const SaleDocumentPreviewModal = ({
               flex: 1,
               position: 'relative',
               overflow: 'hidden',
-              minHeight: isDesktopTier ? 0 : 500,
+              minHeight: isDesktopTier ? 0 : rem(500),
               height: isDesktopTier ? '100%' : undefined,
             }}
           >
@@ -351,12 +352,12 @@ export const SaleDocumentPreviewModal = ({
 
           <Box
             style={{
-              width: isDesktopTier ? 320 : '100%',
+              width: isDesktopTier ? rem(320) : '100%',
               flexShrink: 0,
               borderLeft: isDesktopTier ? '1px solid var(--border)' : undefined,
               borderTop: !isDesktopTier ? '1px solid var(--border)' : undefined,
               backgroundColor: 'var(--bg-card)',
-              padding: 20,
+              padding: rem(20),
               overflowY: isDesktopTier ? 'auto' : undefined,
             }}
           >
@@ -379,7 +380,7 @@ export const SaleDocumentPreviewModal = ({
                   fw={800}
                   c={hero.heroColor}
                   style={{
-                    fontSize: 32,
+                    fontSize: rem(32),
                     lineHeight: 1.15,
                     fontFamily: 'monospace',
                     fontVariantNumeric: 'tabular-nums',

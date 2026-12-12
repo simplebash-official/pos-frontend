@@ -1,4 +1,4 @@
-import { Box, Text } from '@mantine/core';
+import { Box, Text, rem } from '@mantine/core';
 import { BRAND_NAME } from '@/config/branding';
 import { t } from '@/shared/i18n/t';
 import { BRAND_GRADIENT } from './gradient';
@@ -14,20 +14,20 @@ export interface BrandLogoProps {
 export const BrandLogo = ({ tone = 'default', nameClassName }: BrandLogoProps) => {
   const onBrand = tone === 'on-brand';
   return (
-    <Box style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <Box style={{ display: 'flex', alignItems: 'center', gap: rem(10) }}>
       <Box
         aria-hidden
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 10,
+          width: rem(32),
+          height: rem(32),
+          borderRadius: rem(10),
           background: onBrand ? 'var(--brand-accent)' : BRAND_GRADIENT,
           boxShadow: onBrand ? '0 4px 12px rgba(0, 0, 0, 0.2)' : '0 4px 12px rgba(4, 120, 87, 0.3)',
           display: 'grid',
           placeItems: 'center',
           color: onBrand ? 'var(--brand-accent-on)' : 'var(--brand-on)',
           fontWeight: 900,
-          fontSize: 16,
+          fontSize: rem(16),
         }}
       >
         S

@@ -6,7 +6,6 @@ import {
   Collapse,
   Grid,
   Group,
-  Modal,
   NumberInput,
   Stack,
   Text,
@@ -19,6 +18,7 @@ import { formatMoney, toCents } from '@/shared/lib/money';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useHasPermission, useIsAdmin } from '@/shared/hooks/usePermissions';
 import { PERMISSIONS } from '@/constants/permissions';
+import { MotionModal } from '@/shared/components/MotionModal';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { CURRENCY } from '@/constants';
 import type { ApiError } from '@/shared/types/common';
@@ -407,19 +407,17 @@ export const QuickAddItemModal = ({
   const [basics, setBasics] = useState<Basics>({ name: seed.name, price: '' });
 
   const canSwitch = canAddItem && canAddCharge;
+  // The window stays until it has animated away; only then is `onClose` called.
+  const [closing, setClosing] = useState(false);
+  const dismiss = () => setClosing(true);
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={
-        <Text fw={700} size="lg">
-          {mode === 'item' ? t('Add a New Item') : t('Add a One-time Charge')}
-        </Text>
-      }
+    <MotionModal
+      opened={opened && !closing}
+      onClose={dismiss}
+      onClosed={onClose}
+      title={mode === 'item' ? t('Add a New Item') : t('Add a One-time Charge')}
       size="lg"
-      centered
-      fullScreen={isMobile}
     >
       {opened && (
         <Stack gap="md">
@@ -446,7 +444,7 @@ export const QuickAddItemModal = ({
             <QuickAddItemContent
               // A fresh form for every opening and every switch, so nothing stale comes back.
               key={`item|${seed.barcode}|${seed.barcodeMode}`}
-              onClose={onClose}
+              onClose={dismiss}
               seed={{ ...seed, name: basics.name }}
               initialPrice={basics.price}
               onBasics={setBasics}
@@ -459,16 +457,16 @@ export const QuickAddItemModal = ({
               initialName={basics.name}
               initialPrice={basics.price}
               onBasics={setBasics}
-              onClose={onClose}
+              onClose={dismiss}
               onAdd={(charge) => {
                 onChargeAdded(charge);
-                onClose();
+                dismiss();
               }}
               isMobile={isMobile}
             />
           )}
         </Stack>
       )}
-    </Modal>
+    </MotionModal>
   );
 };

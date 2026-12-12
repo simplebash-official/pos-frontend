@@ -1,4 +1,4 @@
-import { Box, Kbd, SimpleGrid, Text } from '@mantine/core';
+import { Box, Kbd, SimpleGrid, Text, rem } from '@mantine/core';
 import { IconPackageImport, IconPrinter, IconReceipt, IconTool } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
@@ -82,8 +82,8 @@ export const QuickActionTiles = ({ besideGoal }: { besideGoal: boolean }) => {
             <Box
               aria-hidden
               style={{
-                width: 44,
-                height: 44,
+                width: rem(44),
+                height: rem(44),
                 flexShrink: 0,
                 display: 'grid',
                 placeItems: 'center',

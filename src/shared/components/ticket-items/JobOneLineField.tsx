@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { Box, Collapse, Stack, Text, TextInput, ThemeIcon } from '@mantine/core';
+import { Box, Collapse, Stack, Text, TextInput, ThemeIcon, rem } from '@mantine/core';
 import { IconCheck, IconStack2 } from '@tabler/icons-react';
 import { motion, useReducedMotion } from 'framer-motion';
 
@@ -52,7 +52,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
         aria-label={t('Print as one line')}
         aria-describedby={hintId}
         className="choice-card"
-        style={{ padding: 12 }}
+        style={{ padding: rem(12) }}
         onClick={toggle}
       >
         <ThemeIcon size={40} variant={on ? 'filled' : 'default'}>
@@ -82,8 +82,8 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 22,
-            height: 22,
+            width: rem(22),
+            height: rem(22),
             flexShrink: 0,
             borderRadius: '50%',
             border: `2px solid ${on ? 'var(--mantine-primary-color-filled)' : 'var(--border-strong)'}`,
@@ -118,7 +118,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
               onKeyDown={(event) => {
                 if (event.key === 'Enter') event.preventDefault();
               }}
-              styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+              styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
             />
             <ItemWarrantyButton
               value={value.warranty}

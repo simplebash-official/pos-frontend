@@ -12,6 +12,7 @@ import {
   Stack,
   Text,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import {
@@ -98,7 +99,7 @@ const RadioOptionCard = ({
       {...dataAttr}
       style={{
         flex: 1,
-        minHeight: 44,
+        minHeight: rem(44),
         borderRadius: 'var(--mantine-radius-md)',
         border: checked ? `2px solid var(--mantine-color-${color}-6)` : '1px solid var(--border)',
         backgroundColor: checked ? `var(--mantine-color-${color}-light)` : 'var(--bg-app)',
@@ -598,7 +599,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                   <Paper p="md" withBorder radius="md" bg="var(--bg-card)">
                     <Stack gap="sm">
                       <Group justify="space-between" align="flex-start" wrap="wrap" gap="xs">
-                        <Box style={{ flex: 1, minWidth: 220 }}>
+                        <Box style={{ flex: 1, minWidth: rem(220) }}>
                           <Group gap="xs" wrap="wrap">
                             <Text fw={700} size="sm">
                               {t('Staff Multi-Device Access')}

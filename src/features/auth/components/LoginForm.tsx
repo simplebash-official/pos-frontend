@@ -10,6 +10,7 @@ import {
   Stack,
   Anchor,
   Group,
+  rem,
 } from '@mantine/core';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { notify } from '@/shared/notify';
@@ -174,7 +175,7 @@ export const LoginForm = () => {
         subtitle="Connecting to POS console..."
       />
 
-      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: 400 }}>
+      <Stack w="100%" align="center" gap="lg" style={{ maxWidth: rem(400) }}>
         <Text fz="xl" fw={900} c="blue">
           {displayShopName === SERVICE_CENTER_NAME ? t(SERVICE_CENTER_NAME) : displayShopName}
         </Text>
@@ -225,8 +226,8 @@ export const LoginForm = () => {
               autoFocus={!isMobile}
               styles={{
                 input: {
-                  fontSize: isMobile ? '16px' : undefined,
-                  minHeight: isMobile ? '44px' : undefined,
+                  fontSize: isMobile ? rem('16px') : undefined,
+                  minHeight: isMobile ? rem('44px') : undefined,
                 },
               }}
             />
@@ -242,8 +243,8 @@ export const LoginForm = () => {
               required
               styles={{
                 input: {
-                  fontSize: isMobile ? '16px' : undefined,
-                  minHeight: isMobile ? '44px' : undefined,
+                  fontSize: isMobile ? rem('16px') : undefined,
+                  minHeight: isMobile ? rem('44px') : undefined,
                 },
               }}
             />
@@ -256,7 +257,7 @@ export const LoginForm = () => {
                 c="blue"
                 fw={600}
                 style={{
-                  minHeight: isMobile ? 44 : undefined,
+                  minHeight: isMobile ? rem(44) : undefined,
                   display: 'inline-flex',
                   alignItems: 'center',
                 }}
@@ -271,7 +272,7 @@ export const LoginForm = () => {
               size="md"
               mt="sm"
               loading={isSubmitting}
-              style={{ minHeight: isMobile ? '44px' : undefined }}
+              style={{ minHeight: isMobile ? rem('44px') : undefined }}
             >
               {t('Log in')}
             </Button>

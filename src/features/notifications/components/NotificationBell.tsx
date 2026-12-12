@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { AnimatePresence, motion, type useAnimationControls } from 'framer-motion';
-import { ActionIcon, Box } from '@mantine/core';
+import { ActionIcon, Box, rem } from '@mantine/core';
 import { IconBell, IconBellRinging } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { SPRING, useMotionPresets } from '@/shared/motion';
@@ -23,7 +23,7 @@ export const NotificationBell = forwardRef<HTMLButtonElement, NotificationBellPr
     const label =
       unread > 0 ? `${t('Notifications')}, ${unread} ${t('not read yet')}` : t('Notifications');
     return (
-      <Box className="ntf-bell" style={{ width: size, height: size }}>
+      <Box className="ntf-bell" style={{ width: rem(size), height: rem(size) }}>
         <ActionIcon
           ref={ref}
           variant={opened ? 'light' : 'subtle'}

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, SimpleGrid, Text, UnstyledButton } from '@mantine/core';
+import { Box, Group, SimpleGrid, Text, UnstyledButton, rem } from '@mantine/core';
 import { Sparkline } from '@mantine/charts';
 import {
   IconCash,
@@ -50,7 +50,7 @@ const KpiCard = ({
       style={{
         position: 'absolute',
         inset: '0 0 auto 0',
-        height: 3,
+        height: rem(3),
         background: `var(${accent})`,
       }}
     />
@@ -58,8 +58,8 @@ const KpiCard = ({
       <Box
         aria-hidden
         style={{
-          width: 28,
-          height: 28,
+          width: rem(28),
+          height: rem(28),
           flexShrink: 0,
           display: 'grid',
           placeItems: 'center',
@@ -170,7 +170,7 @@ export const DashboardKpiStrip = ({ kpis, day, shift }: DashboardKpiStripProps) 
               mt={6}
               onClick={() => navigate(ROUTES.BILLING)}
               style={{
-                minHeight: 44,
+                minHeight: rem(44),
                 fontSize: 'var(--mantine-font-size-sm)',
                 fontWeight: 700,
                 color: 'var(--dash-accent-blue)',

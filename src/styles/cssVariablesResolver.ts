@@ -104,6 +104,16 @@ const lightTokens: Record<string, string> = {
   '--plan-soon-bg': '#fff9db',
   '--plan-later': '#1c7ed6',
   '--plan-later-bg': '#e7f5ff',
+  // Billing screen: a cool grey page, lifted white cards and a navy total card.
+  '--billing-canvas': '#EBEEF4',
+  '--billing-shadow': '0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px -8px rgba(16, 24, 40, 0.14)',
+  '--billing-table-head': '#F3F5F9',
+  '--billing-total-bg': '#101F3D',
+  '--billing-total-pad': '12px 14px',
+  '--billing-total-label': 'rgba(255, 255, 255, 0.72)',
+  '--billing-total-ink': '#FFFFFF',
+  '--billing-total-credit': '#FFD43B',
+  '--billing-total-refund': '#FFA94D',
 };
 
 const darkTokens: Record<string, string> = {
@@ -199,6 +209,15 @@ const darkTokens: Record<string, string> = {
   '--plan-soon-bg': 'rgba(255, 212, 59, 0.1)',
   '--plan-later': '#74c0fc',
   '--plan-later-bg': 'rgba(116, 192, 252, 0.1)',
+  '--billing-canvas': 'var(--bg-app)',
+  '--billing-shadow': 'none',
+  '--billing-table-head': 'var(--bg-hover)',
+  '--billing-total-bg': 'transparent',
+  '--billing-total-pad': '2px 0',
+  '--billing-total-label': 'var(--text-secondary)',
+  '--billing-total-ink': 'var(--mantine-color-blue-6)',
+  '--billing-total-credit': 'var(--mantine-color-amber-7)',
+  '--billing-total-refund': 'var(--mantine-color-orange-8)',
 };
 
 /** Mantine's scheme-adaptive semantic vars, expressed in terms of the tokens above. */

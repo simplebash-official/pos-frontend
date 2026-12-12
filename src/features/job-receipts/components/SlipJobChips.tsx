@@ -1,4 +1,4 @@
-import { Box, Chip, Group, Text } from '@mantine/core';
+import { Box, Chip, Group, Text, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { MAX_SLIP_JOBS } from '../lib/jobSlip';
@@ -31,7 +31,7 @@ export const SlipJobChips = ({ choices, selected, onChange }: SlipJobChipsProps)
         flexShrink: 0,
         borderBottom: '1px solid var(--border)',
         backgroundColor: 'var(--bg-card)',
-        maxHeight: 120,
+        maxHeight: rem(120),
         overflowY: 'auto',
       }}
     >

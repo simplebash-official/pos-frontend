@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { useState, useRef, useEffect, useCallback, memo, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useCallback, memo } from 'react';
 import {
   Paper,
   Group,
@@ -10,48 +10,26 @@ import {
   ActionIcon,
   ScrollArea,
   Box,
-  ThemeIcon,
+  rem,
 } from '@mantine/core';
 import {
   IconShoppingCart,
-  IconPlayerPause,
-  IconTrash,
-  IconUser,
-  IconPlus,
   IconChevronUp,
   IconChevronDown,
   IconArrowRight,
-  IconFileText,
 } from '@tabler/icons-react';
 
-import { useCartItems, useCartCustomer, useHeldCarts } from '../hooks/useCart';
+import { useCartItems } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
 import { useBillTo } from '../hooks/useBillTo';
-import { BillToCard } from './BillToCard';
-import { OtherCustomerJobs } from './OtherCustomerJobs';
 import { CartLineItem } from './CartLineItem';
+import { CartActions } from './CartActions';
+import { CustomerStrip } from './CustomerStrip';
+import { OtherCustomerJobs } from './OtherCustomerJobs';
 import { UndoRemoveBanner } from './UndoRemoveBanner';
 import { formatMoney } from '@/shared/lib/money';
-import { getActionShortcut } from '@/shared/lib/shortcuts';
-import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { focusBarcodeScanner } from '../lib/focusScanner';
-import { PERMISSIONS } from '@/constants/permissions';
-import { useHasPermission } from '@/shared/hooks/usePermissions';
-import { draftFromCart, type QuotationDraft } from '@/features/quotations/lib/quotationForm';
-import type { Quotation } from '@/features/quotations/types';
-
-// Loaded only when someone with the quotations permission actually opens one.
-const QuotationFormModal = lazy(() =>
-  import('@/features/quotations/components/QuotationFormModal').then((m) => ({
-    default: m.QuotationFormModal,
-  }))
-);
-const QuotationPreviewModal = lazy(() =>
-  import('@/features/quotations/components/QuotationPreviewModal').then((m) => ({
-    default: m.QuotationPreviewModal,
-  }))
-);
 
 export interface CartPanelProps {
   onOpenCustomerPicker: () => void;
@@ -73,25 +51,15 @@ export const CartPanel = memo(function CartPanel({
     remove,
     undoRemove,
     clearUndo,
-    clear,
     isCredit,
     completedSale,
   } = useCartItems();
-  const { data: checkout, isCurrent, discountType, discountValue } = useCheckout();
+  const { data: checkout } = useCheckout();
   // A row's figures are looked up by its id, so an answer to an earlier cart (before a line was
   // added or moved) still lands on the right row; a line it does not know yet shows nothing.
   const lineAnswers = new Map(
     (checkout === undefined ? [] : checkout.items).map((l) => [l.key, l])
   );
-  const {
-    customerId,
-    customerName,
-    customerPhone,
-    customerAddress,
-    customerBalanceCents,
-    attachCustomer,
-  } = useCartCustomer();
-  const { holdCurrentCart } = useHeldCarts();
   const billTo = useBillTo();
   /** The job owner's name on a line billed to someone else. */
   const otherOwnerName = (lineId: string) => {
@@ -100,14 +68,6 @@ export const CartPanel = memo(function CartPanel({
   };
 
   const isMobile = useIsMobile();
-  const [clearDialogOpen, setClearDialogOpen] = useState(false);
-
-  // "Quotation" turns what is in the cart into a price offer; the cart itself is left untouched.
-  // Admin and Manager only (the backend refuses anyone else).
-  const canQuote = useHasPermission(PERMISSIONS.QUOTATIONS_MANAGE);
-  const [quotationDraft, setQuotationDraft] = useState<QuotationDraft | null>(null);
-  const [createdQuotation, setCreatedQuotation] = useState<Quotation | null>(null);
-
   const viewportRef = useRef<HTMLDivElement>(null);
   const [scrollState, setScrollState] = useState({
     hasScroll: false,
@@ -185,6 +145,7 @@ export const CartPanel = memo(function CartPanel({
 
   return (
     <Paper
+      className="billing-card"
       p="xs"
       withBorder
       style={{
@@ -202,7 +163,6 @@ export const CartPanel = memo(function CartPanel({
         justify="space-between"
         align="center"
         pb="xs"
-        wrap={isMobile ? 'wrap' : 'nowrap'}
         style={{ borderBottom: '1px solid var(--border)' }}
       >
         <Group gap={6} align="center" wrap="nowrap" style={{ minWidth: 0, flexShrink: 1 }}>
@@ -245,172 +205,16 @@ export const CartPanel = memo(function CartPanel({
           )}
         </Group>
 
-        <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-          {canQuote && (
-            <Button
-              size="xs"
-              variant="light"
-              color="blue"
-              leftSection={<IconFileText size={14} />}
-              disabled={
-                items.length === 0 || Boolean(completedSale) || checkout === undefined || !isCurrent
-              }
-              onClick={() =>
-                checkout !== undefined &&
-                setQuotationDraft(
-                  draftFromCart({
-                    items,
-                    lineDiscountsCents: checkout.items.map((line) => line.discountCents),
-                    customerId,
-                    customerName,
-                    customerPhone,
-                    customerAddress,
-                    discountType,
-                    discountValue,
-                  })
-                )
-              }
-              style={{
-                height: 30,
-                paddingLeft: 10,
-                paddingRight: 10,
-                fontWeight: 600,
-              }}
-              data-log-id="billing.start-quotation"
-            >
-              {t('Quotation')}
-            </Button>
-          )}
-
-          <Button
-            size="xs"
-            variant="light"
-            color="orange"
-            leftSection={<IconPlayerPause size={14} />}
-            disabled={items.length === 0 || Boolean(completedSale)}
-            onClick={() => holdCurrentCart()}
-            style={{
-              height: 30,
-              paddingLeft: 10,
-              paddingRight: 10,
-              fontWeight: 600,
-            }}
-          >
-            {isMobile
-              ? t('Hold')
-              : `${t('Hold')} (${getActionShortcut('holdSale').formattedPrimary})`}
-          </Button>
-
-          <Button
-            size="xs"
-            variant="light"
-            color="red"
-            leftSection={<IconTrash size={14} />}
-            disabled={items.length === 0 || Boolean(completedSale)}
-            onClick={() => setClearDialogOpen(true)}
-            style={{
-              height: 30,
-              paddingLeft: 10,
-              paddingRight: 10,
-              fontWeight: 600,
-            }}
-          >
-            {t('Clear')}
-          </Button>
-        </Group>
+        <CartActions inline={false} />
       </Group>
 
-      {/* 2. Customer Strip (Always present directly below header). With several job owners and
-          other jobs listed it scrolls by itself, so the bill's lines always keep room. */}
+      {/* 2. Customer Strip (Always present directly below header). With several job owners it
+          scrolls by itself, so the bill's lines always keep room. */}
       <Box py="xs" style={{ flexShrink: 0, maxHeight: '50%', overflowY: 'auto' }}>
-        {billTo.status !== 'none' ? (
-          <BillToCard billTo={billTo} onOpenCustomerPicker={onOpenCustomerPicker} />
-        ) : customerName ? (
-          <Paper p="xs" withBorder style={{ backgroundColor: 'var(--mantine-color-body)' }}>
-            <Group justify="space-between" align="center" wrap="nowrap">
-              <Group gap="xs" wrap="nowrap" align="center" style={{ minWidth: 0, flex: 1 }}>
-                <ThemeIcon size={36} color="blue" variant="light" style={{ flexShrink: 0 }}>
-                  <IconUser size={18} />
-                </ThemeIcon>
-                <Stack gap={0} style={{ minWidth: 0, flex: 1 }}>
-                  <Group gap="xs" align="center" wrap="nowrap">
-                    <Text size="sm" fw={700} lineClamp={1}>
-                      {customerName}
-                    </Text>
-                    {customerBalanceCents > 0 && (
-                      <Badge
-                        size="xs"
-                        color="red"
-                        variant="light"
-                        radius="xl"
-                        fw={600}
-                        style={{ flexShrink: 0 }}
-                      >
-                        {t('Bal:')} {formatMoney(customerBalanceCents)}
-                      </Badge>
-                    )}
-                  </Group>
-                  {customerPhone && (
-                    <Text size="xs" c="dimmed" lineClamp={1}>
-                      {customerPhone}
-                    </Text>
-                  )}
-                </Stack>
-              </Group>
-
-              <Group gap={6} wrap="nowrap" align="center" style={{ flexShrink: 0 }}>
-                <Button size="xs" variant="light" color="blue" onClick={onOpenCustomerPicker}>
-                  {t('Change')}
-                </Button>
-                <Button
-                  size="xs"
-                  variant="light"
-                  color="red"
-                  onClick={() => {
-                    attachCustomer(null, null);
-                    focusBarcodeScanner(true);
-                  }}
-                >
-                  {t('Detach')}
-                </Button>
-              </Group>
-            </Group>
-          </Paper>
-        ) : (
-          <Paper
-            p="xs"
-            withBorder
-            style={{
-              backgroundColor: 'var(--bg-hover)',
-              cursor: 'pointer',
-            }}
-            onClick={onOpenCustomerPicker}
-          >
-            <Group justify="space-between" align="center">
-              <Group gap="xs">
-                <IconUser size={18} color="var(--text-muted)" />
-                <Text size="sm" c="dimmed">
-                  {t('Walk-in customer')}
-                </Text>
-              </Group>
-              <Button
-                size="xs"
-                variant="light"
-                color="blue"
-                leftSection={<IconPlus size={12} />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenCustomerPicker();
-                }}
-              >
-                {isMobile
-                  ? t('Attach')
-                  : `${t('Attach')} (${getActionShortcut('attachCustomer').formattedPrimary})`}
-              </Button>
-            </Group>
-          </Paper>
-        )}
-        <OtherCustomerJobs />
+        <Stack gap={6}>
+          <CustomerStrip onOpenCustomerPicker={onOpenCustomerPicker} billActions={null} />
+          <OtherCustomerJobs />
+        </Stack>
       </Box>
 
       {/* 3. 4-Second Line Removal Undo Banner */}
@@ -504,8 +308,13 @@ export const CartPanel = memo(function CartPanel({
 
       {/* 5. Mixed Cart Breakdown Footer (rendered when >1 source type present) */}
       {sourceBreakdown !== null && hasMixedSources && (
-        <Box pt="xs" mt="xs" style={{ borderTop: '1px dashed var(--border-strong)' }}>
-          <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={2} style={{ fontSize: 10 }}>
+        <Box
+          pt="xs"
+          mt="xs"
+          className="billing-breakdown"
+          style={{ borderTop: '1px dashed var(--border-strong)' }}
+        >
+          <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={2} style={{ fontSize: rem(10) }}>
             {t('Mixed Cart Source Breakdown')}
           </Text>
           <Group gap="md">
@@ -543,59 +352,10 @@ export const CartPanel = memo(function CartPanel({
           mt="xs"
           rightSection={<IconArrowRight size={18} />}
           onClick={onRequestPayment}
-          style={{ height: 52, flexShrink: 0 }}
+          style={{ height: rem(52), flexShrink: 0 }}
         >
           {t('Charge')} {checkout === undefined ? '' : formatMoney(checkout.totalCents)}
         </Button>
-      )}
-
-      {/* Clear Cart Confirmation Dialog */}
-      <ConfirmDialog
-        opened={clearDialogOpen}
-        onClose={() => {
-          setClearDialogOpen(false);
-          focusBarcodeScanner(true);
-        }}
-        onConfirm={() => {
-          clear();
-          setClearDialogOpen(false);
-          focusBarcodeScanner(true);
-        }}
-        title={t('Clear Billing Cart?')}
-        confirmLabel={t('Clear Cart')}
-        confirmColor="red"
-      >
-        {t('Are you sure you want to clear')} {itemCount}{' '}
-        {t('items from the current billing cart?')}
-      </ConfirmDialog>
-
-      {canQuote && quotationDraft !== null && (
-        <Suspense fallback={null}>
-          <QuotationFormModal
-            opened
-            onClose={() => {
-              setQuotationDraft(null);
-              focusBarcodeScanner(true);
-            }}
-            initialDraft={quotationDraft}
-            onCreated={(created) => {
-              setQuotationDraft(null);
-              setCreatedQuotation(created);
-            }}
-          />
-        </Suspense>
-      )}
-      {canQuote && createdQuotation !== null && (
-        <Suspense fallback={null}>
-          <QuotationPreviewModal
-            opened
-            onClose={() => {
-              setCreatedQuotation(null);
-              focusBarcodeScanner(true);
-            }}
-            quotation={createdQuotation}
-          />
-        </Suspense>
       )}
     </Paper>
   );

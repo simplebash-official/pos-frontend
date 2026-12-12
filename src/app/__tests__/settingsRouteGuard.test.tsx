@@ -75,8 +75,13 @@ describe('Settings route guarding', () => {
     expect(container.textContent).toContain('Settings Protected Area');
   });
 
-  it('sends staff to the dashboard', async () => {
+  it('lets staff who bill in, for their billing screen layout', async () => {
     await renderAtSettings('staff', STAFF);
+    expect(container.textContent).toContain('Settings Protected Area');
+  });
+
+  it('sends someone with no settings permission to the dashboard', async () => {
+    await renderAtSettings('staff', [PERMISSIONS.CUSTOMERS_WRITE]);
     expect(container.textContent).not.toContain('Settings Protected Area');
     expect(container.textContent).toContain('Dashboard Fallback Area');
   });

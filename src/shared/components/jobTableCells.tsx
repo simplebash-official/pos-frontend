@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Box, Group, Stack, Text } from '@mantine/core';
+import { Box, Group, Stack, Text, rem } from '@mantine/core';
 import { IconShieldCheck } from '@tabler/icons-react';
 import { JOB_STATUS_COLORS } from '@/constants';
 import type { JobStatus } from '@/constants';
@@ -161,13 +161,13 @@ export const StatusCell = ({
           size="xs"
           c={due ? due.color : 'dimmed'}
           fw={due ? 600 : 400}
-          style={{ ...TABULAR, paddingLeft: 16 }}
+          style={{ ...TABULAR, paddingLeft: rem(16) }}
         >
           {dueLine}
         </Text>
       )}
       {billedAndOpen && (
-        <Text size="xs" c="teal" fw={600} style={{ ...TABULAR, paddingLeft: 16 }}>
+        <Text size="xs" c="teal" fw={600} style={{ ...TABULAR, paddingLeft: rem(16) }}>
           {t('Billed on')} {billedInvoiceNumber}
         </Text>
       )}

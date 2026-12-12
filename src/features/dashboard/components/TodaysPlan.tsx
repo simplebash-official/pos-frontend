@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Chip, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { Box, Button, Chip, Group, Stack, Text, Title, UnstyledButton, rem } from '@mantine/core';
 import {
   IconArrowRight,
   IconCash,
@@ -65,11 +65,11 @@ const DoneBar = ({ doneCount, total }: { doneCount: number; total: number }) => 
     parts: [{ key: 'done', cents: doneCount, wholeCents: total }],
   }).parts[0];
   return (
-    <Group gap="sm" wrap="nowrap" style={{ minWidth: 220, flex: '0 1 320px' }}>
+    <Group gap="sm" wrap="nowrap" style={{ minWidth: rem(220), flex: '0 1 320px' }}>
       <Box
         style={{
           flex: 1,
-          height: 8,
+          height: rem(8),
           borderRadius: 999,
           overflow: 'hidden',
           background: 'var(--bg-active)',
@@ -130,8 +130,8 @@ const TaskRow = ({
           <Box
             aria-hidden
             style={{
-              width: 38,
-              height: 38,
+              width: rem(38),
+              height: rem(38),
               flexShrink: 0,
               display: 'grid',
               placeItems: 'center',

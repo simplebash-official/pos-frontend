@@ -10,6 +10,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import settingsReducer from '@/store/slices/settingsSlice';
 import { LabelDesignerModal, type LabelDesignerMode } from '../components/LabelDesignerModal';
 import type { LabelTemplate } from '../types';
@@ -123,13 +124,15 @@ describe('LabelDesignerModal', () => {
           <QueryClientProvider client={queryClient}>
             <MantineProvider env="test">
               <LayoutTierProvider>
-                <LabelDesignerModal
-                  opened
-                  onClose={onClose}
-                  mode={mode}
-                  base={base}
-                  onSaved={onSaved}
-                />
+                <UiScaleProvider>
+                  <LabelDesignerModal
+                    opened
+                    onClose={onClose}
+                    mode={mode}
+                    base={base}
+                    onSaved={onSaved}
+                  />
+                </UiScaleProvider>
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>

@@ -50,6 +50,7 @@ describe('CartPanel Quotation button', () => {
   it('is offered to someone with quotations:manage permission (including staff)', () => {
     const html = render([PERMISSIONS.BILLING_WRITE, PERMISSIONS.QUOTATIONS_MANAGE]);
     expect(html).toContain('data-log-id="billing.start-quotation"');
+    // Classic keeps its coloured buttons; the quiet look is the Counter's.
   });
 
   it('is not offered when token lacks quotations:manage', () => {

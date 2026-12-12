@@ -1,4 +1,4 @@
-import { Text, UnstyledButton } from '@mantine/core';
+import { Text, UnstyledButton, rem } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
@@ -28,7 +28,7 @@ export const StepProgress = ({ steps, active, onBack }: StepProgressProps) => {
         gridTemplateColumns: `repeat(${steps.length}, 1fr)`,
         listStyle: 'none',
         margin: 0,
-        padding: '4px 0 8px',
+        padding: rem('4px 0 8px'),
       }}
     >
       {steps.map((step, index) => {
@@ -41,8 +41,8 @@ export const StepProgress = ({ steps, active, onBack }: StepProgressProps) => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: CIRCLE,
-              height: CIRCLE,
+              width: rem(CIRCLE),
+              height: rem(CIRCLE),
               margin: '0 auto',
               borderRadius: '50%',
               fontWeight: 700,
@@ -95,11 +95,11 @@ export const StepProgress = ({ steps, active, onBack }: StepProgressProps) => {
                 aria-hidden
                 style={{
                   position: 'absolute',
-                  top: (CIRCLE - LINE) / 2,
-                  left: `calc(-50% + ${CIRCLE / 2 + 4}px)`,
-                  right: `calc(50% + ${CIRCLE / 2 + 4}px)`,
-                  height: LINE,
-                  borderRadius: LINE,
+                  top: rem((CIRCLE - LINE) / 2),
+                  left: `calc(-50% + ${rem(CIRCLE / 2 + 4)})`,
+                  right: `calc(50% + ${rem(CIRCLE / 2 + 4)})`,
+                  height: rem(LINE),
+                  borderRadius: rem(LINE),
                   background: index <= active ? 'var(--mantine-color-blue-6)' : 'var(--border)',
                 }}
               />

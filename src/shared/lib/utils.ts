@@ -1,3 +1,4 @@
+import { rem } from '@mantine/core';
 import { SKELETON_WIDTH_PATTERN } from '@/constants';
 
 export const getSkeletonWidthPercent = (
@@ -36,13 +37,14 @@ export const getAvatarColor = (name?: string): string => {
  * are from a table's auto layout, so a literal percentage would overflow.
  * Converting to a proportional `fr` unit lets it share only the space left
  * over after the fixed tracks, matching how the non-virtualized table looks.
+ * Pixel widths become scaled `rem` so the tracks follow the interface scale.
  */
 export const toGridTrack = (width: string | number | undefined): string => {
-  if (typeof width === 'number') return `${width}px`;
+  if (typeof width === 'number') return rem(width);
   if (typeof width === 'string') {
     const pct = /^(\d+(?:\.\d+)?)%$/.exec(width.trim());
     if (pct) return `${parseFloat(pct[1]) / 10}fr`;
-    return width;
+    return width.replace(/(\d+(?:\.\d+)?)px/g, (_, px: string) => rem(parseFloat(px)));
   }
   return '1fr';
 };
@@ -53,9 +55,9 @@ export const buildGridTemplateColumns = (
   options: { selectable: boolean; hasRowClick: boolean }
 ): string =>
   [
-    options.selectable ? '40px' : null,
+    options.selectable ? rem(40) : null,
     ...columnWidths.map(toGridTrack),
-    options.hasRowClick ? '40px' : null,
+    options.hasRowClick ? rem(40) : null,
   ]
     .filter(Boolean)
     .join(' ');

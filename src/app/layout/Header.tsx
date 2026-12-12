@@ -12,6 +12,7 @@ import {
   Avatar,
   Indicator,
   Box,
+  rem,
 } from '@mantine/core';
 import {
   IconShoppingCart,
@@ -99,13 +100,14 @@ export const Header = ({
           />
           <Title
             order={5}
+            className="billing-header-title"
             style={{
               cursor: 'pointer',
               letterSpacing: '-0.3px',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              maxWidth: isMobile ? 140 : 280,
+              maxWidth: isMobile ? rem(140) : rem(280),
               color: 'var(--text-secondary)',
               fontWeight: 600,
             }}
@@ -246,7 +248,7 @@ export const Header = ({
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            maxWidth: isMobile ? 180 : 360,
+            maxWidth: isMobile ? rem(180) : rem(360),
           }}
           onClick={() => navigate(ROUTES.DASHBOARD)}
           title={headerTitle}
@@ -295,12 +297,12 @@ export const Header = ({
               offset={4}
               styles={{
                 indicator: {
-                  fontSize: 10,
+                  fontSize: rem(10),
                   fontWeight: 700,
-                  padding: '0 4px',
-                  minWidth: 18,
-                  height: 18,
-                  lineHeight: '16px',
+                  padding: rem('0 4px'),
+                  minWidth: rem(18),
+                  height: rem(18),
+                  lineHeight: rem('16px'),
                   borderColor: 'var(--mantine-color-body)',
                 },
               }}

@@ -14,6 +14,7 @@ import {
   Stack,
   Text,
   TextInput,
+  rem,
 } from '@mantine/core';
 import { IconPrinter, IconSearch } from '@tabler/icons-react';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
@@ -106,7 +107,7 @@ export const LabelCoverageTab = ({ onPrint }: LabelCoverageTabProps) => {
             setPage(1);
           }}
           size={isMobile ? 'md' : 'sm'}
-          style={{ flex: 1, minWidth: 200 }}
+          style={{ flex: 1, minWidth: rem(200) }}
         />
       </Group>
 

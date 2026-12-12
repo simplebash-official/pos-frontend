@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Stack, Text, Title } from '@mantine/core';
+import { Box, Group, Stack, Text, Title, rem } from '@mantine/core';
 import { IconChecks, IconDeviceMobileCheck, IconReceipt } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
@@ -69,7 +69,7 @@ export const SkyHero = ({
         borderRadius: 'var(--mantine-radius-default)',
         background: `var(--dash-sky-${phase})`,
         color: ink,
-        minHeight: 240,
+        minHeight: rem(240),
         // The helper's size follows this card, not the screen.
         containerType: 'inline-size',
         display: 'flex',

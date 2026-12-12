@@ -1,36 +1,24 @@
 import { t } from '@/shared/i18n/t';
-import { useState, memo } from 'react';
-import { Paper, Group, Box, Text, ActionIcon, Tooltip, Badge, ThemeIcon } from '@mantine/core';
-import {
-  IconTrash,
-  IconTools,
-  IconPrinter,
-  IconAlertTriangle,
-  IconTag,
-  IconShieldCheck,
-  IconReceipt2,
-  IconUser,
-} from '@tabler/icons-react';
+import { memo } from 'react';
+import { Paper, Group, Box, Text, ActionIcon, Tooltip, ThemeIcon, rem } from '@mantine/core';
+import { IconTrash, IconAlertTriangle, IconTag, IconUser } from '@tabler/icons-react';
 
 import { formatMoney } from '@/shared/lib/money';
 import { formatCentsRange } from '@/features/inventory/lib/priceTiers';
-import { QuantityInput } from '@/shared/components/QuantityInput';
 import { CartItem } from '@/store/slices/cartSlice';
 import type { CalcDiscount } from '@/shared/types/discount';
-import { DiscountPopover } from '@/shared/components/DiscountPopover';
 import { getCategoryIconInfo } from '../lib/categoryIcons';
-import { focusBarcodeScanner } from '../lib/focusScanner';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import { useHasPermission, useIsAdmin } from '@/shared/hooks/usePermissions';
-import { PERMISSIONS } from '@/constants/permissions';
-import { useAppDispatch } from '@/store/hooks';
-import { setLineHandover, setLineWarrantyOverride } from '@/store/slices/cartSlice';
-import { effectiveHandover } from '../lib/handover';
-import { LineHandoverControl } from './LineHandoverControl';
+import { useIsAdmin } from '@/shared/hooks/usePermissions';
+import { LineWarrantyBadge } from '@/features/warranties/components/LineWarrantyControl';
+import { isStockShort, isTicketLine } from '../lib/cartLine';
 import {
-  LineWarrantyControl,
-  LineWarrantyBadge,
-} from '@/features/warranties/components/LineWarrantyControl';
+  LineDiscount,
+  LineHandover,
+  LineQuantity,
+  LineSourceBadge,
+  LineWarrantyButton,
+} from './cartLineParts';
 
 export interface CartLineItemProps {
   item: CartItem;
@@ -61,19 +49,15 @@ export const CartLineItem = memo(function CartLineItem({
   onUpdateLineDiscount,
   onRemove,
 }: CartLineItemProps) {
-  const [discountOpen, setDiscountOpen] = useState(false);
-
   // The discount and delete rails sit right next to each other, so on touch they need to clear the
   // 44px target floor in both axes — at 40x46 a mis-tap deletes a line instead of discounting it.
   const isMobile = useIsMobile();
   const isAdmin = useIsAdmin();
-  const canAdjustWarranty = useHasPermission(PERMISSIONS.WARRANTIES_ADJUST_AT_SALE);
-  const dispatch = useAppDispatch();
   const rowMinHeight = isMobile ? 56 : 46;
   const railWidth = isMobile ? 48 : 40;
 
   const sourceType = item.sourceType || 'retail';
-  const isServiceJob = sourceType === 'repair' || sourceType === 'print';
+  const isServiceJob = isTicketLine(item);
 
   const iconInfo = getCategoryIconInfo({
     categoryLabel: item.category,
@@ -84,10 +68,7 @@ export const CartLineItem = memo(function CartLineItem({
 
   // Calculated values
   const hasLineDiscount = item.discount !== null;
-  const isStockNegative =
-    sourceType === 'retail' &&
-    typeof item.stockQuantity === 'number' &&
-    item.quantity > item.stockQuantity;
+  const isStockNegative = isStockShort(item);
 
   // Stripe color assignment
   const stripeColor = isStockNegative
@@ -104,7 +85,7 @@ export const CartLineItem = memo(function CartLineItem({
     <Paper
       p={0}
       withBorder
-      className={isNewest ? 'cart-line-flash' : undefined}
+      className={isNewest ? 'billing-line cart-line-flash' : 'billing-line'}
       style={{
         borderLeft: `4px solid ${stripeColor}`,
         backgroundColor: 'var(--bg-hover)',
@@ -113,15 +94,16 @@ export const CartLineItem = memo(function CartLineItem({
       }}
     >
       {/* 1. TOP ROW: Category Icon, Product Name, SKU / Out of Stock, Discount & Delete Buttons */}
-      <Box style={{ display: 'flex', alignItems: 'stretch', minHeight: rowMinHeight }}>
+      <Box style={{ display: 'flex', alignItems: 'stretch', minHeight: rem(rowMinHeight) }}>
         {/* Left Info Area */}
-        <Group gap="xs" style={{ flex: 1, minWidth: 0, padding: '8px 10px' }} wrap="nowrap">
+        <Group gap="xs" style={{ flex: 1, minWidth: 0, padding: rem('8px 10px') }} wrap="nowrap">
           <ThemeIcon
+            className="billing-line-icon"
             size={34}
             radius="var(--mantine-radius-default)"
             color={isStockNegative ? 'red' : catColor}
             variant="light"
-            style={{ minWidth: 34, flexShrink: 0 }}
+            style={{ minWidth: rem(34), flexShrink: 0 }}
           >
             <CatIcon size={20} />
           </ThemeIcon>
@@ -131,7 +113,7 @@ export const CartLineItem = memo(function CartLineItem({
               <Text
                 fw={600}
                 size="sm"
-                lineClamp={1}
+                lineClamp={2}
                 c={isStockNegative ? 'red.7' : undefined}
                 style={{ flexShrink: 1, minWidth: 0 }}
                 title={item.name}
@@ -145,39 +127,7 @@ export const CartLineItem = memo(function CartLineItem({
                   style={{ flexShrink: 0 }}
                 />
               )}
-              {sourceType === 'repair' && (
-                <Badge
-                  size="xs"
-                  color="orange"
-                  variant="light"
-                  leftSection={<IconTools size={10} />}
-                  style={{ flexShrink: 0 }}
-                >
-                  {t('Repair')}
-                </Badge>
-              )}
-              {sourceType === 'print' && (
-                <Badge
-                  size="xs"
-                  color="teal"
-                  variant="light"
-                  leftSection={<IconPrinter size={10} />}
-                  style={{ flexShrink: 0 }}
-                >
-                  {t('Print')}
-                </Badge>
-              )}
-              {sourceType === 'charge' && (
-                <Badge
-                  size="xs"
-                  color="grape"
-                  variant="light"
-                  leftSection={<IconReceipt2 size={10} />}
-                  style={{ flexShrink: 0 }}
-                >
-                  {t('Charge')}
-                </Badge>
-              )}
+              <LineSourceBadge item={item} />
             </Group>
 
             {/* Subtitle Line: SKU, Cost, Tech & Out of Stock */}
@@ -186,25 +136,25 @@ export const CartLineItem = memo(function CartLineItem({
                 <Text
                   size="xs"
                   c="dimmed"
-                  style={{ fontFamily: 'monospace', fontSize: 11, flexShrink: 0 }}
+                  style={{ fontFamily: 'monospace', fontSize: rem(11), flexShrink: 0 }}
                 >
                   {item.sku}
                 </Text>
               )}
               {isAdmin && item.costRangeCents !== undefined && (
-                <Text size="xs" c="dimmed" style={{ fontSize: 11, flexShrink: 0 }}>
+                <Text size="xs" c="dimmed" style={{ fontSize: rem(11), flexShrink: 0 }}>
                   {item.sku ? '· ' : ''}
                   {t('Cost')} {formatCentsRange(item.costRangeCents)}
                 </Text>
               )}
               {isStockNegative && (
-                <Text size="xs" c="red.6" fw={600} style={{ fontSize: 11, flexShrink: 0 }}>
+                <Text size="xs" c="red.6" fw={600} style={{ fontSize: rem(11), flexShrink: 0 }}>
                   {item.sku || (isAdmin && item.costRangeCents !== undefined) ? ' · ' : ''}
                   {t('Out of Stock')}
                 </Text>
               )}
               {item.assignedEmployeeName && (
-                <Text size="xs" c="orange.7" fw={600} style={{ fontSize: 10, flexShrink: 0 }}>
+                <Text size="xs" c="orange.7" fw={600} style={{ fontSize: rem(10), flexShrink: 0 }}>
                   {t('· Tech:')} {item.assignedEmployeeName}
                 </Text>
               )}
@@ -215,64 +165,35 @@ export const CartLineItem = memo(function CartLineItem({
         {/* Top Right: Warranty, Discount & Delete Column Buttons */}
         <Group gap={0} align="stretch" style={{ flexShrink: 0 }}>
           {/* Warranty Column */}
-          {sourceType === 'retail' && item.warranty !== undefined && canAdjustWarranty && (
-            <LineWarrantyControl
-              warranty={item.warranty}
-              override={item.warrantyOverride}
-              canAdjust={canAdjustWarranty}
-              onOverride={(warranty) =>
-                dispatch(setLineWarrantyOverride({ id: item.id, warranty }))
-              }
-            >
-              <Tooltip label={isMobile ? t('Line warranty') : t('Line warranty')} position="top">
+          <LineWarrantyButton
+            item={item}
+            style={{ width: rem(railWidth), height: '100%', borderLeft: '1px solid var(--border)' }}
+          />
+
+          {/* Discount Column */}
+          <LineDiscount
+            item={item}
+            lineGrossCents={lineGrossCents}
+            onUpdateLineDiscount={onUpdateLineDiscount}
+          >
+            {(open) => (
+              <Tooltip label={isMobile ? 'Line discount' : 'Line Discount (D)'} position="top">
                 <ActionIcon
                   variant="light"
-                  color={
-                    item.warrantyOverride !== undefined
-                      ? 'teal'
-                      : item.warranty.coverage.kind !== 'none'
-                        ? 'blue'
-                        : 'gray'
-                  }
+                  color={hasLineDiscount ? 'red' : 'blue'}
                   radius={0}
+                  onClick={open}
                   style={{
-                    width: railWidth,
+                    width: rem(railWidth),
                     height: '100%',
                     borderLeft: '1px solid var(--border)',
                   }}
-                  aria-label={t('Change the warranty for this sale')}
                 >
-                  <IconShieldCheck size={16} />
+                  <IconTag size={16} />
                 </ActionIcon>
               </Tooltip>
-            </LineWarrantyControl>
-          )}
-
-          {/* Discount Column */}
-          <DiscountPopover
-            opened={discountOpen}
-            onClose={() => setDiscountOpen(false)}
-            targetName={item.name}
-            originalCents={lineGrossCents}
-            currentDiscount={item.discount}
-            onApplyDiscount={(discount) => onUpdateLineDiscount(item.id, discount)}
-          >
-            <Tooltip label={isMobile ? 'Line discount' : 'Line Discount (D)'} position="top">
-              <ActionIcon
-                variant="light"
-                color={hasLineDiscount ? 'red' : 'blue'}
-                radius={0}
-                onClick={() => setDiscountOpen(true)}
-                style={{
-                  width: railWidth,
-                  height: '100%',
-                  borderLeft: '1px solid var(--border)',
-                }}
-              >
-                <IconTag size={16} />
-              </ActionIcon>
-            </Tooltip>
-          </DiscountPopover>
+            )}
+          </LineDiscount>
 
           {/* Delete Column */}
           <Tooltip label={isMobile ? 'Remove line' : 'Remove Line (Delete)'} position="top">
@@ -282,7 +203,7 @@ export const CartLineItem = memo(function CartLineItem({
               radius={0}
               onClick={() => onRemove(item.id)}
               style={{
-                width: railWidth,
+                width: rem(railWidth),
                 height: '100%',
                 borderLeft: '1px solid var(--border)',
               }}
@@ -297,31 +218,15 @@ export const CartLineItem = memo(function CartLineItem({
       <Box style={{ borderTop: '1px solid var(--border)' }} />
 
       {/* 3. BOTTOM ROW: Quantity Counter & Warranty (Left) & Price (Right) */}
-      <Group justify="space-between" align="center" px="xs" py={6} wrap="nowrap">
+      <Group justify="space-between" align="center" px="xs" py={6}>
         {/* Left: Quantity Counter & Warranty Badge */}
-        <Group gap="xs" align="center" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
-          {isServiceJob ? (
-            <Badge size="sm" variant="outline" color={sourceType === 'repair' ? 'orange' : 'teal'}>
-              {t('1 (Locked)')}
-            </Badge>
-          ) : (
-            <QuantityInput
-              data-cart-newest-qty={isNewest ? 'true' : undefined}
-              value={item.quantity}
-              onChange={(val) => onUpdateQty(item.id, typeof val === 'number' ? val : 1)}
-              min={1}
-              size={isMobile ? 'sm' : 'xs'}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  focusBarcodeScanner(true);
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  focusBarcodeScanner(true);
-                }
-              }}
-            />
-          )}
+        <Group gap="xs" align="center" wrap="wrap" style={{ minWidth: 0 }}>
+          <LineQuantity
+            item={item}
+            isNewest={isNewest}
+            size={isMobile ? 'sm' : 'xs'}
+            onUpdateQty={onUpdateQty}
+          />
 
           {sourceType === 'retail' && item.warranty !== undefined && (
             <LineWarrantyBadge warranty={item.warranty} override={item.warrantyOverride} />
@@ -329,15 +234,15 @@ export const CartLineItem = memo(function CartLineItem({
         </Group>
 
         {/* Right: Price Display */}
-        <Group gap="xs" align="center" style={{ flexShrink: 0 }}>
+        <Group gap="xs" align="center" ml="auto" style={{ flexShrink: 0 }}>
           {!isServiceJob && item.quantity > 1 && (
-            <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+            <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
               {formatMoney(item.unitPriceCents)} {t('each')}
             </Text>
           )}
 
           {hasLineDiscount && lineGrossCents !== null && (
-            <Text size="xs" c="dimmed" td="line-through" style={{ fontSize: 11 }}>
+            <Text size="xs" c="dimmed" td="line-through" style={{ fontSize: rem(11) }}>
               {formatMoney(lineGrossCents)}
             </Text>
           )}
@@ -363,14 +268,7 @@ export const CartLineItem = memo(function CartLineItem({
         </Group>
       )}
 
-      {isServiceJob && (
-        <LineHandoverControl
-          value={effectiveHandover(item, isCredit)}
-          ticketNumber={item.sourceTicketNumber ?? item.name}
-          disabled={handoverLocked}
-          onChange={(handover) => dispatch(setLineHandover({ id: item.id, handover }))}
-        />
-      )}
+      <LineHandover item={item} isCredit={isCredit} locked={handoverLocked} />
     </Paper>
   );
 });

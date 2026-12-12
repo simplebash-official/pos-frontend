@@ -75,6 +75,8 @@ interface FilterTabsProps<V extends string> {
   ariaLabel: string;
   /** Unique per screen, so two strips never trade highlights. */
   layoutId: string;
+  /** Draws a line under the strip because something else sits below it in the same card. */
+  divider: boolean;
   /** Extra tabs at the end of the strip, built with `FilterTabButton`. */
   children?: React.ReactNode;
 }
@@ -90,6 +92,7 @@ export const FilterTabs = <V extends string>({
   onChange,
   ariaLabel,
   layoutId,
+  divider,
   children,
 }: FilterTabsProps<V>) => {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -105,6 +108,7 @@ export const FilterTabs = <V extends string>({
       layoutScroll
       ref={stripRef}
       className="filter-tabs"
+      data-divider={divider || undefined}
       role="group"
       aria-label={ariaLabel}
     >
