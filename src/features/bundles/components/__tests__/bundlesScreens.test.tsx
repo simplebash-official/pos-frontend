@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { MotionGlobalConfig } from 'framer-motion';
 import { PERMISSIONS } from '@/constants/permissions';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { formatMoney } from '@/shared/lib/money';
 import cartReducer, { addItem, clearCart } from '@/store/slices/cartSlice';
 import { product, tier } from '../../lib/__tests__/productFixture';
@@ -129,7 +130,9 @@ describe('bundle screens', () => {
         <Provider store={store}>
           <MantineProvider>
             <LayoutTierProvider>
-              <MemoryRouter>{ui}</MemoryRouter>
+              <UiScaleProvider>
+                <MemoryRouter>{ui}</MemoryRouter>
+              </UiScaleProvider>
             </LayoutTierProvider>
           </MantineProvider>
         </Provider>

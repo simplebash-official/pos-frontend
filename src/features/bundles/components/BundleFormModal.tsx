@@ -10,6 +10,7 @@ import {
   Stack,
   Text,
   TextInput,
+  rem,
 } from '@mantine/core';
 import { IconAlertCircle, IconTrash } from '@tabler/icons-react';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
@@ -128,7 +129,7 @@ export const BundleFormModal = ({
           value={name}
           maxLength={MAX_NAME}
           onChange={(e) => setName(e.currentTarget.value)}
-          styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+          styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
           data-autofocus={isMobile ? undefined : true}
         />
 
@@ -177,7 +178,7 @@ export const BundleFormModal = ({
                       all.map((r) => (r.productKey === row.productKey ? { ...r, quantity } : r))
                     )
                   }
-                  style={{ width: 140 }}
+                  style={{ width: rem(140) }}
                 />
                 <ActionIcon
                   variant="light"
@@ -208,7 +209,7 @@ export const BundleFormModal = ({
                 setError(null);
               }}
               nothingFoundMessage={t('No item found')}
-              styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+              styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
             />
           )}
           <Text size="xs" c="dimmed">

@@ -14,6 +14,7 @@ import {
   Tooltip,
   UnstyledButton,
   useMantineColorScheme,
+  rem,
 } from '@mantine/core';
 import {
   IconBriefcase,
@@ -209,7 +210,7 @@ export const SidebarFooter = ({
             className="sidebar-footer-card"
             data-clickable="true"
             title={name}
-            style={{ height: isMobile ? 64 : 58 }}
+            style={{ height: isMobile ? rem(64) : rem(58) }}
           >
             <Group wrap="nowrap" gap={6} p={6} style={{ height: '100%', width: '100%' }}>
               <UnstyledButton

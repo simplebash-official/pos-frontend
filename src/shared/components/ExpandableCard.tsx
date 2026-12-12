@@ -11,6 +11,7 @@ import {
   ThemeIcon,
   Tooltip,
   MantineColor,
+  rem,
 } from '@mantine/core';
 import { InteractiveTooltip, InteractiveTooltipProps } from './InteractiveTooltip';
 
@@ -98,7 +99,7 @@ export const ExpandableCard = ({
       : `var(--mantine-color-${color}-6)`;
 
   const headerContent = (
-    <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0, padding: '8px 12px' }}>
+    <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0, padding: rem('8px 12px') }}>
       {icon && (
         <ThemeIcon
           color={color}
@@ -172,7 +173,7 @@ export const ExpandableCard = ({
           style={{
             display: 'flex',
             alignItems: 'stretch',
-            minHeight: minHeaderHeight,
+            minHeight: rem(minHeaderHeight),
             width: '100%',
           }}
         >

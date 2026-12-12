@@ -15,6 +15,7 @@ import {
   Table,
   Text,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import {
   IconAlertCircle,
@@ -335,7 +336,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
                     leftSection={<IconDownload size={16} />}
                     onClick={handleExport}
                     loading={isExporting}
-                    style={{ minHeight: isMobile ? 44 : 36 }}
+                    style={{ minHeight: isMobile ? rem(44) : rem(36) }}
                   >
                     {t('Export Backup File')}
                   </Button>
@@ -402,7 +403,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
                     leftSection={<IconUpload size={16} />}
                     onClick={() => fileInputRef.current?.click()}
                     loading={isParsing}
-                    style={{ minHeight: isMobile ? 44 : 36 }}
+                    style={{ minHeight: isMobile ? rem(44) : rem(36) }}
                   >
                     {t('Select Backup File')}
                   </Button>

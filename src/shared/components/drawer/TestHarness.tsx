@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
 import { MemoryRouter } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 
 export const TestHarness = ({
   role,
@@ -31,7 +32,9 @@ export const TestHarness = ({
       <QueryClientProvider client={queryClient}>
         <MantineProvider>
           <MemoryRouter>
-            <LayoutTierProvider>{children}</LayoutTierProvider>
+            <LayoutTierProvider>
+              <UiScaleProvider>{children}</UiScaleProvider>
+            </LayoutTierProvider>
           </MemoryRouter>
         </MantineProvider>
       </QueryClientProvider>

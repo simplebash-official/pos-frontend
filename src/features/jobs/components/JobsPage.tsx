@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Group, Pagination, Skeleton, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Pagination, Skeleton, Stack, Text, rem } from '@mantine/core';
 import {
   IconAlertCircle,
   IconBriefcase,
@@ -237,7 +237,7 @@ export const JobsPage = () => {
         </Alert>
       )}
 
-      <Text size="xs" c="dimmed" aria-live="polite" style={{ minHeight: 16 }}>
+      <Text size="xs" c="dimmed" aria-live="polite" style={{ minHeight: rem(16) }}>
         {page === undefined ? '' : `${page.total} ${page.total === 1 ? t('job') : t('jobs')}`}
       </Text>
 

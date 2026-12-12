@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Badge, Box, Collapse, Group, Stack, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Collapse,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+  UnstyledButton,
+  rem,
+} from '@mantine/core';
 import { IconChevronDown, IconShieldCheck } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
@@ -40,7 +50,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
           width: '100%',
           display: 'block',
           borderRadius: 'var(--mantine-radius-sm)',
-          padding: '2px 4px',
+          padding: rem('2px 4px'),
           transition: 'background-color 0.15s ease',
         }}
         onMouseEnter={(e) => {
@@ -61,7 +71,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
               fw={700}
               tt="uppercase"
               lineClamp={2}
-              style={{ fontSize: 11, letterSpacing: '0.04em' }}
+              style={{ fontSize: rem(11), letterSpacing: '0.04em' }}
             >
               {t('Warranty on this sale')}
             </Text>
@@ -112,7 +122,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
                       {line.name}
                     </Text>
                     {endsOn !== null && (
-                      <Text size="2xs" c="dimmed" mt={1} style={{ fontSize: 11 }}>
+                      <Text size="2xs" c="dimmed" mt={1} style={{ fontSize: rem(11) }}>
                         {t('until')} {formatDate(endsOn)}
                       </Text>
                     )}

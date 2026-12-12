@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { toScreenPx, useUiScale } from '@/shared/ui-scale';
 
 const DURATION_MS = 220;
 const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -14,6 +15,9 @@ const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
  *    old width so there is something to wipe away).
  * A navbar that collapses to or opens from nothing (Billing focus mode) is already slid by Mantine's
  * own `transform`, so only `Main` is handled there.
+ *
+ * `navbarWidth` is in design pixels (what `AppShell` gives Mantine); the screen shows it at the
+ * interface scale, so the slide distance is worked out in real pixels from `useUiScale()`.
  */
 export const useShellWidthTransition = (
   navbarRef: RefObject<HTMLElement | null>,
@@ -21,6 +25,7 @@ export const useShellWidthTransition = (
   navbarWidth: number,
   enabled: boolean
 ): void => {
+  const scale = useUiScale();
   const previousWidth = useRef(navbarWidth);
 
   useLayoutEffect(() => {
@@ -30,7 +35,7 @@ export const useShellWidthTransition = (
     const navbar = navbarRef.current;
     if (!enabled || from === navbarWidth || !main) return;
 
-    const delta = from - navbarWidth;
+    const delta = toScreenPx(from - navbarWidth, scale);
     const options: KeyframeAnimationOptions = { duration: DURATION_MS, easing: EASING };
     const animations: Animation[] = [
       main.animate(
@@ -47,7 +52,7 @@ export const useShellWidthTransition = (
     let restoreWidth = false;
     if (navbar && from > 0 && navbarWidth > 0) {
       if (delta > 0) {
-        navbar.style.width = `${from}px`;
+        navbar.style.width = `${toScreenPx(from, scale)}px`;
         restoreWidth = true;
         animations.push(
           navbar.animate(
@@ -80,5 +85,5 @@ export const useShellWidthTransition = (
       animations.forEach((a) => a.cancel());
       finish();
     };
-  }, [navbarWidth, enabled, navbarRef, mainRef]);
+  }, [navbarWidth, enabled, scale, navbarRef, mainRef]);
 };

@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import React from 'react';
-import { Group, Stack, Badge, Text, ActionIcon, Tooltip } from '@mantine/core';
+import { Group, Stack, Badge, Text, ActionIcon, Tooltip, rem } from '@mantine/core';
 import { IconCopy } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
 
@@ -53,7 +53,13 @@ export const PhoneDisplay = ({
               color="gray"
               radius="xl"
               onClick={(e) => handleCopyPhone(e, displayPrimary, 'Primary')}
-              style={{ width: 14, height: 14, minWidth: 14, minHeight: 14, opacity: 0.6 }}
+              style={{
+                width: rem(14),
+                height: rem(14),
+                minWidth: rem(14),
+                minHeight: rem(14),
+                opacity: 0.6,
+              }}
             >
               <IconCopy size={10} />
             </ActionIcon>
@@ -86,7 +92,13 @@ export const PhoneDisplay = ({
             color="gray"
             radius="xl"
             onClick={(e) => handleCopyPhone(e, secondaryPhone, secondaryLabel)}
-            style={{ width: 14, height: 14, minWidth: 14, minHeight: 14, opacity: 0.6 }}
+            style={{
+              width: rem(14),
+              height: rem(14),
+              minWidth: rem(14),
+              minHeight: rem(14),
+              opacity: 0.6,
+            }}
           >
             <IconCopy size={10} />
           </ActionIcon>

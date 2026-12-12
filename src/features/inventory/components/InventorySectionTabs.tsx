@@ -1,4 +1,4 @@
-import { Tabs } from '@mantine/core';
+import { Tabs, rem } from '@mantine/core';
 import { useNavigate } from 'react-router-dom';
 import { PERMISSIONS } from '@/constants/permissions';
 import { ROUTES } from '@/constants/routes';
@@ -22,7 +22,7 @@ export const InventorySectionTabs = ({ active }: { active: InventorySection }) =
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   if (!canManageBundles) return null;
-  const tabStyle = { minHeight: isMobile ? 44 : undefined };
+  const tabStyle = { minHeight: isMobile ? rem(44) : undefined };
   return (
     <Tabs
       value={active}

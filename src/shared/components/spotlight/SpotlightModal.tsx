@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, Box, Group, Modal, Stack, Text } from '@mantine/core';
+import { ActionIcon, Box, Group, Modal, Stack, Text, rem } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { t } from '@/shared/i18n/t';
@@ -160,7 +160,7 @@ export const SpotlightModal = ({
           pos="relative"
           style={
             split
-              ? { display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: 440 }
+              ? { display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: rem(440) }
               : {
                   display: 'flex',
                   flexDirection: 'column',

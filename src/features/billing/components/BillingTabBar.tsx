@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Badge, Box, Group, Text, UnstyledButton } from '@mantine/core';
+import { Badge, Box, Group, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconCash, IconLayoutGrid, IconShoppingCart } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 
@@ -43,7 +43,7 @@ export const BillingSummaryStrip = ({ onOpenCart }: { onOpenCart: () => void }) 
         width: '100%',
         flexShrink: 0,
         padding: '0 var(--mantine-spacing-sm)',
-        height: 44,
+        height: rem(44),
         backgroundColor: 'var(--bg-card)',
         borderTop: '1px solid var(--border)',
       }}
@@ -86,7 +86,7 @@ export const BillingTabBar = ({ panes, active, onChange }: BillingTabBarProps) =
             aria-current={isActive ? 'page' : undefined}
             style={{
               flex: 1,
-              height: 56,
+              height: rem(56),
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -104,7 +104,7 @@ export const BillingTabBar = ({ panes, active, onChange }: BillingTabBarProps) =
                   size="xs"
                   circle
                   color="blue"
-                  style={{ position: 'absolute', top: -6, right: -10 }}
+                  style={{ position: 'absolute', top: rem(-6), right: rem(-10) }}
                 >
                   {itemCount}
                 </Badge>

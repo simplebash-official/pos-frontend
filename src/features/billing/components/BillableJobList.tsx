@@ -13,6 +13,7 @@ import {
   Skeleton,
   ThemeIcon,
   Center,
+  rem,
 } from '@mantine/core';
 import {
   IconLayoutGrid,
@@ -127,11 +128,11 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           size="md"
           styles={{
             input: {
-              height: 44,
-              fontSize: isMobile ? 16 : 15,
+              height: rem(44),
+              fontSize: isMobile ? rem(16) : rem(15),
               fontWeight: 600,
               border: 'none',
-              paddingRight: jobSearch ? 36 : undefined,
+              paddingRight: jobSearch ? rem(36) : undefined,
               textOverflow: 'ellipsis',
             },
           }}
@@ -151,7 +152,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           className="billing-wrap-btn"
           styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
-          style={{ height: isMobile ? 44 : undefined }}
+          style={{ height: isMobile ? rem(44) : undefined }}
         >
           {t('All Jobs (')}
           {activeJobsCount})
@@ -165,7 +166,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           className="billing-wrap-btn"
           styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
-          style={{ height: isMobile ? 44 : undefined }}
+          style={{ height: isMobile ? rem(44) : undefined }}
         >
           {t('Repairs (')}
           {repairJobsCount})
@@ -179,7 +180,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
           className="billing-wrap-btn"
           styles={{ root: { ['--wrap-btn-h' as string]: isMobile ? '44px' : '30px' } }}
           radius="var(--mantine-radius-default)"
-          style={{ height: isMobile ? 44 : undefined }}
+          style={{ height: isMobile ? rem(44) : undefined }}
         >
           {t('Print Jobs (')}
           {printJobsCount})

@@ -1,6 +1,17 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { Badge, Box, Button, Group, Kbd, Paper, Text, TextInput, ThemeIcon } from '@mantine/core';
+import {
+  Badge,
+  Box,
+  Button,
+  Group,
+  Kbd,
+  Paper,
+  Text,
+  TextInput,
+  ThemeIcon,
+  rem,
+} from '@mantine/core';
 import {
   IconBarcode,
   IconListNumbers,
@@ -161,8 +172,8 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
               style={{ flex: '1 1 200px', minWidth: 0 }}
               styles={{
                 input: {
-                  height: 48,
-                  fontSize: 16,
+                  height: rem(48),
+                  fontSize: rem(16),
                   fontWeight: 600,
                   border: 'none',
                   background: 'transparent',
@@ -179,7 +190,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                   data-log-id="billing.quick-add-open"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => adder.openQuickAdd(query)}
-                  style={{ flexShrink: 0, height: 44 }}
+                  style={{ flexShrink: 0, height: rem(44) }}
                 >
                   {adder.canQuickAddItem ? t('New item') : t('New charge')}
                   {!isMobile && <span className="counter-kbd">&nbsp;(Alt+N)</span>}
@@ -193,7 +204,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                   data-log-id="billing.bundles-open"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={adder.openBundles}
-                  style={{ flexShrink: 0, height: 44 }}
+                  style={{ flexShrink: 0, height: rem(44) }}
                 >
                   {t('Bundles')}
                 </Button>
@@ -204,7 +215,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                 leftSection={<IconTools size={18} />}
                 data-log-id="billing.jobs-open"
                 onClick={onOpenJobs}
-                style={{ flexShrink: 0, height: 44 }}
+                style={{ flexShrink: 0, height: rem(44) }}
               >
                 {t('Jobs')}
                 {!isMobile && <span className="counter-kbd">&nbsp;(F4)</span>}
@@ -231,7 +242,13 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
             animate={{ opacity: 1, y: 0 }}
             exit={motionPresets.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={motionPresets.transition}
-            style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 20 }}
+            style={{
+              position: 'absolute',
+              top: `calc(100% + ${rem(6)})`,
+              left: 0,
+              right: 0,
+              zIndex: 20,
+            }}
           >
             <Paper withBorder shadow="lg" p={6}>
               <Box id={LISTBOX_ID} role="listbox" aria-label={t('Matching items')}>
@@ -273,7 +290,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                         className="counter-suggestion"
                         style={{
                           position: 'relative',
-                          padding: '8px 10px',
+                          padding: rem('8px 10px'),
                           cursor: 'pointer',
                           borderRadius: 'var(--mantine-radius-default)',
                           background: outOfStock

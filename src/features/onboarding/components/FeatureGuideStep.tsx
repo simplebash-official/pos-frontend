@@ -10,6 +10,7 @@ import {
   Badge,
   List,
   Box,
+  rem,
 } from '@mantine/core';
 import {
   IconArrowRight,
@@ -136,7 +137,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                minHeight: '220px',
+                minHeight: rem('220px'),
               }}
             >
               <div>

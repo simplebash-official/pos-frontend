@@ -1,6 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useState, useEffect } from 'react';
 import { formatClockTime, formatClockDate, parseClockTimeParts } from '@/shared/lib/date';
+import { rem } from '@mantine/core';
 
 export interface ModernClockProps {
   variant: 'hero' | 'header' | 'compact';
@@ -83,7 +84,7 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
       style={{
         display: 'inline-flex',
         alignItems: 'stretch',
-        height: z.h,
+        height: rem(z.h),
         borderRadius: 'var(--mantine-radius-default)',
         border: '1px solid var(--border)',
         backgroundColor: 'var(--bg-card)',
@@ -98,8 +99,8 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: z.gap,
-          padding: z.padL,
+          gap: rem(z.gap),
+          padding: rem(z.padL),
           backgroundColor: 'var(--bg-card)',
           height: '100%',
           flexShrink: 0,
@@ -109,8 +110,8 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
           aria-hidden="true"
           className="pos-clock-live-dot"
           style={{
-            width: z.dot,
-            height: z.dot,
+            width: rem(z.dot),
+            height: rem(z.dot),
             borderRadius: '50%',
             backgroundColor: 'var(--status-ok)',
             flexShrink: 0,
@@ -136,8 +137,8 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: z.gapR,
-          padding: z.padR,
+          gap: rem(z.gapR),
+          padding: rem(z.padR),
           backgroundColor: 'var(--bg-active)',
           borderLeft: '1px solid var(--border)',
           height: '100%',

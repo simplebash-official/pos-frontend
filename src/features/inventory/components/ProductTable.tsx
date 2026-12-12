@@ -8,7 +8,7 @@ import { BackToTop } from '@/shared/components/BackToTop';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import { queryKeys } from '@/api/queryKeys';
-import { Button, Badge, Group, Paper, Stack, Skeleton } from '@mantine/core';
+import { Button, Badge, Group, Paper, Stack, Skeleton, rem } from '@mantine/core';
 import {
   IconPlus,
   IconRefresh,
@@ -485,10 +485,10 @@ export const ProductTable = () => {
           <Paper p="xl" withBorder>
             <Stack gap="sm">
               <Skeleton height={36} />
-              <Skeleton height={24} width="85%" style={{ marginLeft: 16 }} />
-              <Skeleton height={24} width="70%" style={{ marginLeft: 16 }} />
+              <Skeleton height={24} width="85%" style={{ marginLeft: rem(16) }} />
+              <Skeleton height={24} width="70%" style={{ marginLeft: rem(16) }} />
               <Skeleton height={36} mt="sm" />
-              <Skeleton height={24} width="60%" style={{ marginLeft: 16 }} />
+              <Skeleton height={24} width="60%" style={{ marginLeft: rem(16) }} />
             </Stack>
           </Paper>
         ) : isFilterActive ? (

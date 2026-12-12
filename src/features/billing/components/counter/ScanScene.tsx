@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { rem } from '@mantine/core';
 
 /** Bar positions and widths of the drawn barcode, in viewBox units. */
 const BARS = [
@@ -28,7 +29,7 @@ export function ScanScene() {
       viewBox="0 0 210 130"
       aria-hidden
       data-testid="scan-scene"
-      style={{ width: 'clamp(170px, 48cqh, 300px)', maxWidth: '100%', flexShrink: 0 }}
+      style={{ width: `clamp(${rem(170)}, 48cqh, ${rem(300)})`, maxWidth: '100%', flexShrink: 0 }}
     >
       <path
         d="M8 30V16q0-8 8-8h14M180 8h14q8 0 8 8v14M202 100v14q0 8-8 8h-14M30 122H16q-8 0-8-8v-14"

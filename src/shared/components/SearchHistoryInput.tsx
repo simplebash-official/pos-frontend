@@ -15,6 +15,7 @@ import {
   Divider,
   Center,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { IconSearch, IconHistory, IconX } from '@tabler/icons-react';
 import { useSearchHistory } from '@/shared/hooks/useSearchHistory';
@@ -251,8 +252,8 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
         : undefined;
 
     const buttonHeight = isMobile
-      ? 44
-      : (customInputHeight ?? (textInputProps.size === 'md' ? 42 : 36));
+      ? rem(44)
+      : (customInputHeight ?? rem(textInputProps.size === 'md' ? 42 : 36));
 
     return (
       <Popover
@@ -271,7 +272,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
               width: '100%',
               display: showHistoryButton ? 'flex' : undefined,
               alignItems: showHistoryButton ? 'center' : undefined,
-              gap: showHistoryButton ? 8 : undefined,
+              gap: showHistoryButton ? rem(8) : undefined,
               ...wrapperStyle,
             }}
           >
@@ -306,7 +307,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                 styles={{
                   ...styles,
                   input: {
-                    fontSize: isMobile ? 16 : undefined,
+                    fontSize: isMobile ? rem(16) : undefined,
                     ...(typeof styles === 'object' && styles !== null && 'input' in styles
                       ? (styles.input as React.CSSProperties)
                       : {}),
@@ -339,7 +340,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                   }}
                   style={{
                     flexShrink: 0,
-                    minWidth: isMobile ? 44 : 36,
+                    minWidth: isMobile ? rem(44) : rem(36),
                     height: buttonHeight,
                     transition:
                       'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
@@ -357,7 +358,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
         <Popover.Dropdown
           p="xs"
           style={{
-            maxWidth: 'calc(100vw - 32px)',
+            maxWidth: `calc(100vw - ${rem(32)})`,
             backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--border)',
             boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
@@ -387,7 +388,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                   variant="subtle"
                   color="gray"
                   size="compact-xs"
-                  style={{ fontSize: 11, height: 22 }}
+                  style={{ fontSize: rem(11), height: rem(22) }}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -438,7 +439,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         width: '100%',
-                        minHeight: isMobile ? 44 : 32,
+                        minHeight: isMobile ? rem(44) : rem(32),
                         cursor: 'pointer',
                         transition: 'background-color 120ms ease',
                         backgroundColor: index === activeIndex ? 'var(--bg-hover)' : undefined,

@@ -20,6 +20,7 @@ import {
   Stack,
   Text,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import {
@@ -624,7 +625,7 @@ export const LabelPrintWorkspace = ({
       {sectionLabel(t('What will be printed'))}
       <Box
         h={fitting ? undefined : isMobile ? 320 : 420}
-        style={fitting ? { flex: 1, minHeight: 220 } : { minHeight: 0 }}
+        style={fitting ? { flex: 1, minHeight: rem(220) } : { minHeight: 0 }}
       >
         <PdfCanvasViewer
           blob={preview.data ?? null}
@@ -658,7 +659,7 @@ export const LabelPrintWorkspace = ({
       {templates !== undefined && showSetup && renderSetup()}
       {templates !== undefined && !showSetup && template !== undefined && (
         <Group justify="space-between" wrap="wrap" gap="sm">
-          <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: 200 }}>
+          <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: rem(200) }}>
             {t('Design')}: <b>{template.name}</b> · {template.widthMm} × {template.heightMm} mm
           </Text>
           <Group gap="xs" wrap="nowrap">

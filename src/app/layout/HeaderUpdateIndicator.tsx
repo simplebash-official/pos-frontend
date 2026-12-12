@@ -8,6 +8,7 @@ import {
   Text,
   Tooltip,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import { IconCircleCheck, IconDownload, IconSparkles } from '@tabler/icons-react';
 
@@ -80,7 +81,7 @@ export const HeaderUpdateIndicator = () => {
             data-log-id="update.downloading"
             style={
               isMobile
-                ? { minWidth: 44, minHeight: 44, display: 'grid', placeItems: 'center' }
+                ? { minWidth: rem(44), minHeight: rem(44), display: 'grid', placeItems: 'center' }
                 : undefined
             }
           >
@@ -102,7 +103,7 @@ export const HeaderUpdateIndicator = () => {
                       whiteSpace: 'nowrap',
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 6,
+                      gap: rem(6),
                     }}
                   >
                     <span>{label}</span>

@@ -14,6 +14,7 @@ import {
   ColorSwatch,
   CheckIcon,
   Skeleton,
+  rem,
 } from '@mantine/core';
 import { IconPlus, IconTrash, IconCategory, IconEdit, IconX, IconCheck } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
@@ -189,7 +190,7 @@ const SubcategoryNameEditor = ({
           aria-label={t('Subcategory name')}
           size={isMobile ? 'md' : 'xs'}
           style={{ flex: 1, minWidth: 0 }}
-          styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+          styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
           value={name}
           error={error}
           disabled={isSaving}
@@ -669,7 +670,7 @@ export const CategoryManagerModal = ({ opened, onClose }: CategoryManagerModalPr
             ))}
             {categories.length === 0 && (
               <Text size="sm" c="dimmed" ta="center" py="md">
-                <IconCategory size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                <IconCategory size={16} style={{ verticalAlign: 'middle', marginRight: rem(6) }} />
 
                 {t('No categories yet — add one above.')}
               </Text>

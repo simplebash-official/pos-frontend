@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { lazy, Suspense, useState } from 'react';
-import { Box, Button, Group, Paper, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Paper, SimpleGrid, Skeleton, Stack, Text, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconCopy, IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -94,7 +94,7 @@ export const LabelDesignsTab = () => {
   return (
     <Stack gap="md" style={isMobile ? undefined : FILL_COLUMN}>
       <Group justify="space-between" wrap="wrap" gap="sm">
-        <Text size="sm" c="dimmed" style={{ flex: 1, minWidth: 200 }}>
+        <Text size="sm" c="dimmed" style={{ flex: 1, minWidth: rem(200) }}>
           {t('Ready-made designs cannot be changed: copy one to make it your own.')}
         </Text>
         <Button

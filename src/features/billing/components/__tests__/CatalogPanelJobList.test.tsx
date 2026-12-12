@@ -14,6 +14,7 @@ import * as printJobsApi from '@/features/print-jobs/api/printJobsApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { CatalogPanel } from '../CatalogPanel';
 import { BillableJobList } from '../BillableJobList';
 
@@ -79,7 +80,9 @@ describe('the till’s job list', () => {
           <QueryClientProvider client={client}>
             <MantineProvider>
               <LayoutTierProvider>
-                <CatalogPanel mode="jobs" onModeChange={() => undefined} />
+                <UiScaleProvider>
+                  <CatalogPanel mode="jobs" onModeChange={() => undefined} />
+                </UiScaleProvider>
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>
@@ -163,7 +166,9 @@ describe('the till’s job list', () => {
             <QueryClientProvider client={client}>
               <MantineProvider>
                 <LayoutTierProvider>
-                  <BillableJobList autoFocusSearch={autoFocusSearch} />
+                  <UiScaleProvider>
+                    <BillableJobList autoFocusSearch={autoFocusSearch} />
+                  </UiScaleProvider>
                 </LayoutTierProvider>
               </MantineProvider>
             </QueryClientProvider>

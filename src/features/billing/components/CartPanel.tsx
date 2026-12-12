@@ -10,6 +10,7 @@ import {
   ActionIcon,
   ScrollArea,
   Box,
+  rem,
 } from '@mantine/core';
 import {
   IconShoppingCart,
@@ -313,7 +314,7 @@ export const CartPanel = memo(function CartPanel({
           className="billing-breakdown"
           style={{ borderTop: '1px dashed var(--border-strong)' }}
         >
-          <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={2} style={{ fontSize: 10 }}>
+          <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={2} style={{ fontSize: rem(10) }}>
             {t('Mixed Cart Source Breakdown')}
           </Text>
           <Group gap="md">
@@ -351,7 +352,7 @@ export const CartPanel = memo(function CartPanel({
           mt="xs"
           rightSection={<IconArrowRight size={18} />}
           onClick={onRequestPayment}
-          style={{ height: 52, flexShrink: 0 }}
+          style={{ height: rem(52), flexShrink: 0 }}
         >
           {t('Charge')} {checkout === undefined ? '' : formatMoney(checkout.totalCents)}
         </Button>

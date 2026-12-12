@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { IncomePage } from '../IncomePage';
 import { IncomeFormModal } from '../IncomeFormModal';
 import type { IncomeRow } from '../../types';
@@ -92,7 +93,9 @@ const Harness = ({ permissions, children }: { permissions: string[]; children: R
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <MantineProvider env="test">
-          <LayoutTierProvider>{children}</LayoutTierProvider>
+          <LayoutTierProvider>
+            <UiScaleProvider>{children}</UiScaleProvider>
+          </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>
     </Provider>

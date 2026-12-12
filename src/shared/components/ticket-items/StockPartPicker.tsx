@@ -14,6 +14,7 @@ import {
   TextInput,
   ThemeIcon,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import {
   IconLayoutGrid,
@@ -266,7 +267,7 @@ export const StockPartPicker = ({
           p="xs"
           bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
           style={{
-            maxHeight: isMobile ? '60vh' : 440,
+            maxHeight: isMobile ? '60vh' : rem(440),
             display: 'flex',
             flexDirection: 'column',
             border: '1px solid var(--border)',

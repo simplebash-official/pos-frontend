@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Button, Checkbox, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { Button, Checkbox, Group, Skeleton, Stack, Text, rem } from '@mantine/core';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
@@ -64,7 +64,7 @@ export const SettlementPicker = ({
         <Button
           variant="light"
           size={isMobile ? 'sm' : 'xs'}
-          style={{ minHeight: isMobile ? 44 : undefined }}
+          style={{ minHeight: isMobile ? rem(44) : undefined }}
           disabled={paymentCents <= 0 || figures === undefined || !settlement.isCurrent}
           onClick={() => figures !== undefined && onChange(figures.oldestFirst)}
         >
@@ -109,7 +109,7 @@ export const SettlementPicker = ({
                   valueCents={part.amountCents}
                   onChangeCents={(cents) => setAmount(receipt.key, cents)}
                   size={isMobile ? 'md' : 'sm'}
-                  style={{ width: 160 }}
+                  style={{ width: rem(160) }}
                 />
               ) : null}
             </Group>

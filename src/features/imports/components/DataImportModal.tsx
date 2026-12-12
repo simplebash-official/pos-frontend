@@ -20,6 +20,7 @@ import {
   TextInput,
   ThemeIcon,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import {
   IconAlertCircle,
@@ -709,7 +710,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                         ) : undefined
                       }
                       size="xs"
-                      style={{ flex: 1, minWidth: 220 }}
+                      style={{ flex: 1, minWidth: rem(220) }}
                       value={searchQuery}
                       onChange={(e) => {
                         setSearchQuery(e.currentTarget.value);
@@ -789,7 +790,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                   style={{
                     overflowX: 'auto',
                     overflowY: 'auto',
-                    maxHeight: isMobile ? '50vh' : 520,
+                    maxHeight: isMobile ? '50vh' : rem(520),
                   }}
                 >
                   <Table
@@ -797,8 +798,8 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                     highlightOnHover
                     withTableBorder={false}
                     style={{
-                      fontSize: 13,
-                      minWidth: tableMinWidth,
+                      fontSize: rem(13),
+                      minWidth: rem(tableMinWidth),
                       borderCollapse: 'separate',
                       borderSpacing: 0,
                     }}
@@ -815,8 +816,8 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                         {/* Checkbox column */}
                         <Table.Th
                           style={{
-                            width: 44,
-                            minWidth: 44,
+                            width: rem(44),
+                            minWidth: rem(44),
                             textAlign: 'center',
                             position: 'sticky',
                             left: 0,
@@ -837,10 +838,10 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                         {/* Row # column */}
                         <Table.Th
                           style={{
-                            width: 50,
-                            minWidth: 50,
+                            width: rem(50),
+                            minWidth: rem(50),
                             position: 'sticky',
-                            left: 44,
+                            left: rem(44),
                             zIndex: 5,
                             backgroundColor: 'var(--bg-card)',
                             borderBottom: '1px solid var(--border)',
@@ -852,10 +853,10 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                         {/* Status column */}
                         <Table.Th
                           style={{
-                            width: 90,
-                            minWidth: 90,
+                            width: rem(90),
+                            minWidth: rem(90),
                             position: 'sticky',
-                            left: 94,
+                            left: rem(94),
                             zIndex: 5,
                             backgroundColor: 'var(--bg-card)',
                             borderRight: '1px solid var(--border)',
@@ -952,7 +953,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                               <Table.Td
                                 style={{
                                   position: 'sticky',
-                                  left: 44,
+                                  left: rem(44),
                                   zIndex: 2,
                                   backgroundColor: rowBg,
                                   borderBottom: '1px solid var(--border)',
@@ -967,7 +968,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                               <Table.Td
                                 style={{
                                   position: 'sticky',
-                                  left: 94,
+                                  left: rem(94),
                                   zIndex: 2,
                                   backgroundColor: rowBg,
                                   borderRight: '1px solid var(--border)',
@@ -1219,11 +1220,11 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               <Collapse expanded={showFailedDetails}>
                 <Paper withBorder mt="xs" p="xs">
                   <ScrollArea mah={200}>
-                    <Table style={{ fontSize: 12 }}>
+                    <Table style={{ fontSize: rem(12) }}>
                       <Table.Thead>
                         <Table.Tr>
-                          <Table.Th style={{ width: 60 }}>{t('Row #')}</Table.Th>
-                          <Table.Th style={{ width: 120 }}>{t('Field')}</Table.Th>
+                          <Table.Th style={{ width: rem(60) }}>{t('Row #')}</Table.Th>
+                          <Table.Th style={{ width: rem(120) }}>{t('Field')}</Table.Th>
                           <Table.Th>{t('Reason')}</Table.Th>
                         </Table.Tr>
                       </Table.Thead>

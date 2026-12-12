@@ -173,11 +173,11 @@ describe('Header component shop name rendering', () => {
     expect(desktopHtml).toContain('text-overflow:ellipsis');
     expect(desktopHtml).toContain('overflow:hidden');
     expect(desktopHtml).toContain('white-space:nowrap');
-    expect(desktopHtml).toContain('max-width:360px');
+    expect(desktopHtml).toContain('max-width:calc(22.5rem * var(--mantine-scale))');
 
     mockIsMobile = true;
     const mobileHtml = renderHeader(store);
-    expect(mobileHtml).toContain('max-width:180px');
+    expect(mobileHtml).toContain('max-width:calc(11.25rem * var(--mantine-scale))');
   });
 
   it('renders the shop name on the billing page, like every other screen', () => {

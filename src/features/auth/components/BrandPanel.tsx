@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Box, Stack, Text, Title } from '@mantine/core';
+import { Box, Stack, Text, Title, rem } from '@mantine/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BrandBackdrop, BrandLogo, GlassPill } from '@/shared/components/brand';
 import { CounterScene } from './CounterScene';
@@ -27,7 +27,7 @@ export const BrandPanel = ({
       style={{
         position: 'relative',
         height: '100%',
-        borderRadius: compact ? 20 : 32,
+        borderRadius: compact ? rem(20) : rem(32),
         overflow: 'hidden',
         isolation: 'isolate',
         border: '1px solid var(--brand-panel-border)',
@@ -63,7 +63,11 @@ export const BrandPanel = ({
                 {headline}
               </Title>
               {subline && !compact && (
-                <Text mt="sm" fz="md" style={{ color: 'var(--brand-on-muted)', maxWidth: 440 }}>
+                <Text
+                  mt="sm"
+                  fz="md"
+                  style={{ color: 'var(--brand-on-muted)', maxWidth: rem(440) }}
+                >
                   {subline}
                 </Text>
               )}

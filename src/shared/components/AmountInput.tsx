@@ -7,6 +7,7 @@ import {
   UnstyledButton,
   ActionIcon,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { IconCalculator } from '@tabler/icons-react';
 
@@ -214,9 +215,9 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
         ref={containerRef}
         style={{
           position: 'relative',
-          height: controlHeight,
+          height: rem(controlHeight),
           width: '100%',
-          minWidth: 110,
+          minWidth: rem(110),
           borderRadius: 'var(--mantine-radius-default)',
           border: focused
             ? '1px solid var(--mantine-color-blue-5)'
@@ -237,9 +238,10 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
             position: 'absolute',
             top: 0,
             bottom: 0,
-            width: buttonWidth,
+            width: rem(buttonWidth),
             left: 0,
-            transform: `translateX(${isPercent ? containerWidth - buttonWidth : 0}px)`,
+            // `containerWidth` is measured in screen pixels, the button's width is scaled rem.
+            transform: `translateX(${isPercent ? `calc(${containerWidth}px - ${rem(buttonWidth)})` : '0px'})`,
             backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5))',
             borderLeft: isPercent ? '1px solid var(--mantine-color-default-border)' : 'none',
             borderRight: !isPercent ? '1px solid var(--mantine-color-default-border)' : 'none',
@@ -269,9 +271,9 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
             position: 'absolute',
             top: 0,
             bottom: 0,
-            width: `calc(100% - ${buttonWidth}px)`,
+            width: `calc(100% - ${rem(buttonWidth)})`,
             left: 0,
-            transform: `translateX(${isPercent ? 0 : buttonWidth}px)`,
+            transform: `translateX(${isPercent ? '0px' : rem(buttonWidth)})`,
             transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
             display: 'flex',
             alignItems: 'center',
@@ -298,7 +300,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
                     aria-label="Open Calculator"
                     tabIndex={-1}
                     style={{
-                      marginRight: 4,
+                      marginRight: rem(4),
                       transition: 'color 150ms ease, transform 120ms ease',
                     }}
                   >
@@ -315,13 +317,13 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
               input: {
                 fontWeight: 600,
                 height: '100%',
-                paddingLeft: PADDING_MAP[size] || 10,
-                paddingRight: PADDING_MAP[size] || 10,
+                paddingLeft: rem(PADDING_MAP[size] || 10),
+                paddingRight: rem(PADDING_MAP[size] || 10),
                 // Never below 16px on a phone: iOS Safari zooms the page when a smaller input takes
                 // focus, and the user is then stranded at the wrong scale mid-tender.
-                fontSize: isMobile
-                  ? Math.max(16, FONT_SIZE_MAP[size] || 14)
-                  : FONT_SIZE_MAP[size] || 14,
+                fontSize: rem(
+                  isMobile ? Math.max(16, FONT_SIZE_MAP[size] || 14) : FONT_SIZE_MAP[size] || 14
+                ),
                 fontFamily: 'var(--mantine-font-family)',
               },
               ...styles,

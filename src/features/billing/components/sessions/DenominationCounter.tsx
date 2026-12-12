@@ -9,6 +9,7 @@ import {
   Stack,
   Text,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { formatMoney } from '@/shared/lib/money';
@@ -80,7 +81,7 @@ export const DenominationCounter: React.FC<DenominationCounterProps> = ({
               return (
                 <Grid.Col span={{ base: 12, sm: 6 }} key={line.id}>
                   <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
-                    <Text size="xs" fw={500} style={{ minWidth: 65 }}>
+                    <Text size="xs" fw={500} style={{ minWidth: rem(65) }}>
                       {formatMoney(line.valueCents)}
                     </Text>
                     <NumberInput
@@ -92,9 +93,9 @@ export const DenominationCounter: React.FC<DenominationCounterProps> = ({
                       value={typed === undefined || typed === 0 ? '' : typed}
                       placeholder="0"
                       onChange={(val) => handleCountChange(line.id, val)}
-                      styles={{ input: { textAlign: 'center', width: 96 } }}
+                      styles={{ input: { textAlign: 'center', width: rem(96) } }}
                     />
-                    <Text size="xs" c="dimmed" style={{ minWidth: 80, textAlign: 'right' }}>
+                    <Text size="xs" c="dimmed" style={{ minWidth: rem(80), textAlign: 'right' }}>
                       <AnimatedNumber
                         value={line.subtotalCents}
                         format={formatMoney}

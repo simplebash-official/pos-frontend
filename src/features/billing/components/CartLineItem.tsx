@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { memo } from 'react';
-import { Paper, Group, Box, Text, ActionIcon, Tooltip, ThemeIcon } from '@mantine/core';
+import { Paper, Group, Box, Text, ActionIcon, Tooltip, ThemeIcon, rem } from '@mantine/core';
 import { IconTrash, IconAlertTriangle, IconTag, IconUser } from '@tabler/icons-react';
 
 import { formatMoney } from '@/shared/lib/money';
@@ -94,16 +94,16 @@ export const CartLineItem = memo(function CartLineItem({
       }}
     >
       {/* 1. TOP ROW: Category Icon, Product Name, SKU / Out of Stock, Discount & Delete Buttons */}
-      <Box style={{ display: 'flex', alignItems: 'stretch', minHeight: rowMinHeight }}>
+      <Box style={{ display: 'flex', alignItems: 'stretch', minHeight: rem(rowMinHeight) }}>
         {/* Left Info Area */}
-        <Group gap="xs" style={{ flex: 1, minWidth: 0, padding: '8px 10px' }} wrap="nowrap">
+        <Group gap="xs" style={{ flex: 1, minWidth: 0, padding: rem('8px 10px') }} wrap="nowrap">
           <ThemeIcon
             className="billing-line-icon"
             size={34}
             radius="var(--mantine-radius-default)"
             color={isStockNegative ? 'red' : catColor}
             variant="light"
-            style={{ minWidth: 34, flexShrink: 0 }}
+            style={{ minWidth: rem(34), flexShrink: 0 }}
           >
             <CatIcon size={20} />
           </ThemeIcon>
@@ -136,25 +136,25 @@ export const CartLineItem = memo(function CartLineItem({
                 <Text
                   size="xs"
                   c="dimmed"
-                  style={{ fontFamily: 'monospace', fontSize: 11, flexShrink: 0 }}
+                  style={{ fontFamily: 'monospace', fontSize: rem(11), flexShrink: 0 }}
                 >
                   {item.sku}
                 </Text>
               )}
               {isAdmin && item.costRangeCents !== undefined && (
-                <Text size="xs" c="dimmed" style={{ fontSize: 11, flexShrink: 0 }}>
+                <Text size="xs" c="dimmed" style={{ fontSize: rem(11), flexShrink: 0 }}>
                   {item.sku ? '· ' : ''}
                   {t('Cost')} {formatCentsRange(item.costRangeCents)}
                 </Text>
               )}
               {isStockNegative && (
-                <Text size="xs" c="red.6" fw={600} style={{ fontSize: 11, flexShrink: 0 }}>
+                <Text size="xs" c="red.6" fw={600} style={{ fontSize: rem(11), flexShrink: 0 }}>
                   {item.sku || (isAdmin && item.costRangeCents !== undefined) ? ' · ' : ''}
                   {t('Out of Stock')}
                 </Text>
               )}
               {item.assignedEmployeeName && (
-                <Text size="xs" c="orange.7" fw={600} style={{ fontSize: 10, flexShrink: 0 }}>
+                <Text size="xs" c="orange.7" fw={600} style={{ fontSize: rem(10), flexShrink: 0 }}>
                   {t('· Tech:')} {item.assignedEmployeeName}
                 </Text>
               )}
@@ -167,7 +167,7 @@ export const CartLineItem = memo(function CartLineItem({
           {/* Warranty Column */}
           <LineWarrantyButton
             item={item}
-            style={{ width: railWidth, height: '100%', borderLeft: '1px solid var(--border)' }}
+            style={{ width: rem(railWidth), height: '100%', borderLeft: '1px solid var(--border)' }}
           />
 
           {/* Discount Column */}
@@ -184,7 +184,7 @@ export const CartLineItem = memo(function CartLineItem({
                   radius={0}
                   onClick={open}
                   style={{
-                    width: railWidth,
+                    width: rem(railWidth),
                     height: '100%',
                     borderLeft: '1px solid var(--border)',
                   }}
@@ -203,7 +203,7 @@ export const CartLineItem = memo(function CartLineItem({
               radius={0}
               onClick={() => onRemove(item.id)}
               style={{
-                width: railWidth,
+                width: rem(railWidth),
                 height: '100%',
                 borderLeft: '1px solid var(--border)',
               }}
@@ -236,13 +236,13 @@ export const CartLineItem = memo(function CartLineItem({
         {/* Right: Price Display */}
         <Group gap="xs" align="center" ml="auto" style={{ flexShrink: 0 }}>
           {!isServiceJob && item.quantity > 1 && (
-            <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+            <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
               {formatMoney(item.unitPriceCents)} {t('each')}
             </Text>
           )}
 
           {hasLineDiscount && lineGrossCents !== null && (
-            <Text size="xs" c="dimmed" td="line-through" style={{ fontSize: 11 }}>
+            <Text size="xs" c="dimmed" td="line-through" style={{ fontSize: rem(11) }}>
               {formatMoney(lineGrossCents)}
             </Text>
           )}

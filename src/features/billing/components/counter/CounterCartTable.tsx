@@ -1,6 +1,16 @@
 import { t } from '@/shared/i18n/t';
 import { memo } from 'react';
-import { ActionIcon, Box, Button, Group, Paper, ScrollArea, Text, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Group,
+  Paper,
+  ScrollArea,
+  Text,
+  Tooltip,
+  rem,
+} from '@mantine/core';
 import { IconAlertTriangle, IconBarcode, IconTag, IconTrash, IconUser } from '@tabler/icons-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { formatMoney } from '@/shared/lib/money';
@@ -25,9 +35,9 @@ import {
 import { ScanScene } from './ScanScene';
 
 const RAIL: React.CSSProperties = {
-  width: 36,
-  height: 36,
-  minWidth: 36,
+  width: rem(36),
+  height: rem(36),
+  minWidth: rem(36),
   flexShrink: 0,
   borderRadius: 'var(--mantine-radius-default)',
 };
@@ -66,7 +76,7 @@ const CounterRow = memo(function CounterRow({
       className={isNewest ? 'counter-row cart-line-flash' : 'counter-row'}
       style={{
         position: 'relative',
-        padding: '10px 12px',
+        padding: rem('10px 12px'),
         borderBottom: '1px solid var(--border)',
         background: short ? 'var(--status-error-bg)' : undefined,
       }}
@@ -155,7 +165,7 @@ const CounterRow = memo(function CounterRow({
             <Button
               size="compact-xs"
               style={{
-                minHeight: isMobile ? 44 : undefined,
+                minHeight: isMobile ? rem(44) : undefined,
                 fontFamily: hasDiscount ? 'monospace' : undefined,
               }}
               variant={hasDiscount ? 'light' : 'subtle'}
@@ -227,10 +237,15 @@ function EmptyBill() {
     >
       <ScanScene />
       {/* Both lines grow with the table, like the drawing above them. */}
-      <Text fw={800} mt="md" style={{ fontSize: 'clamp(18px, 4.2cqh, 30px)' }}>
+      <Text fw={800} mt="md" style={{ fontSize: `clamp(${rem(18)}, 4.2cqh, ${rem(30)})` }}>
         {t('Ready to scan')}
       </Text>
-      <Text c="dimmed" fw={600} mt={4} style={{ fontSize: 'clamp(14px, 2.8cqh, 20px)' }}>
+      <Text
+        c="dimmed"
+        fw={600}
+        mt={4}
+        style={{ fontSize: `clamp(${rem(14)}, 2.8cqh, ${rem(20)})` }}
+      >
         {isMobile
           ? t('Scan or search for an item, or tap Jobs.')
           : t('Scan an item, or press F4 for jobs ready to bill.')}
@@ -288,7 +303,7 @@ export function CounterCartTable() {
         role="row"
         className="counter-row counter-head"
         style={{
-          padding: '8px 12px',
+          padding: rem('8px 12px'),
           borderBottom: '1px solid var(--border-strong)',
           background: 'var(--billing-table-head)',
           flexShrink: 0,

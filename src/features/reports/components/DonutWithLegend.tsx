@@ -1,4 +1,4 @@
-import { Box, Group, Stack, Text } from '@mantine/core';
+import { Box, Group, Stack, Text, rem } from '@mantine/core';
 import { DonutChart } from '@mantine/charts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { DONUT } from '../lib/analyticsCharts';
@@ -35,15 +35,15 @@ export const DonutWithLegend = ({ data, valueFormatter, centerLabel, minHeight =
       style={{
         minWidth: 0,
         width: isMobile ? '100%' : undefined,
-        maxWidth: isMobile ? 280 : undefined,
+        maxWidth: isMobile ? rem(280) : undefined,
       }}
     >
       {data.map((slice) => (
         <Group key={slice.name} gap="xs" wrap="nowrap" align="center">
           <Box
             style={{
-              width: 10,
-              height: 10,
+              width: rem(10),
+              height: rem(10),
               borderRadius: 2,
               flexShrink: 0,
               backgroundColor: `var(--mantine-color-${slice.color.replace('.', '-')})`,

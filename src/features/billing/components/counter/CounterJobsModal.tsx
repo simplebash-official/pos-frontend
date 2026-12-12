@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Modal, Text } from '@mantine/core';
+import { Modal, Text, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { BillableJobList } from '../BillableJobList';
 
@@ -25,7 +25,7 @@ export function CounterJobsModal({ opened, onClose }: CounterJobsModalProps) {
       fullScreen={isMobile}
       styles={{
         body: {
-          height: isMobile ? 'calc(100dvh - 60px)' : 'min(640px, 70dvh)',
+          height: isMobile ? `calc(100dvh - ${rem(60)})` : `min(${rem(640)}, 70dvh)`,
           display: 'flex',
           flexDirection: 'column',
         },

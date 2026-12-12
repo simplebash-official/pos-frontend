@@ -1,3 +1,27 @@
+/* The interface scale (`UiScaleProvider` writes --ui-scale on <html>; 1 on a 1400x940 screen or
+   larger, less on a smaller one). The root font-size carries it: Mantine's components, tokens and
+   `rem()` sizes, and every rem in this file, scale together. Container queries written in rem
+   follow it too. Media queries in em do not (they ignore the root font-size), so the layout tiers
+   stay on real viewport pixels. Paper is not scaled. */
+html {
+  font-size: calc(16px * var(--ui-scale));
+}
+
+/* A Tabler icon's size is an SVG attribute in pixels, which rem cannot reach. */
+svg.tabler-icon {
+  zoom: var(--ui-scale);
+}
+
+@media print {
+  html {
+    font-size: 16px;
+  }
+
+  svg.tabler-icon {
+    zoom: 1;
+  }
+}
+
 html,
 body,
 #root {
@@ -168,7 +192,7 @@ fieldset:disabled .app-press:active {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  width: 4px;
+  width: rem(4px);
   background-color: var(--mantine-color-orange-6);
 }
 
@@ -237,7 +261,7 @@ fieldset:disabled .app-press:active {
   background-color: var(--bg-card) !important;
   border-bottom: 1px solid var(--border) !important;
   padding: var(--mantine-spacing-md) var(--mantine-spacing-lg) !important;
-  min-height: 60px !important;
+  min-height: rem(60px) !important;
   flex-shrink: 0 !important;
 }
 
@@ -275,7 +299,7 @@ fieldset:disabled .app-press:active {
   height: calc(100vh - var(--billing-header-h));
   height: calc(100dvh - var(--billing-header-h));
   /* Below this the regions have no room left (a phone held sideways), so the page scrolls. */
-  min-height: 560px;
+  min-height: rem(560px);
 }
 
 /* The payment panel is as narrow as 280px: its figures and buttons follow its own width. */
@@ -284,14 +308,14 @@ fieldset:disabled .app-press:active {
 }
 
 .billing-pay-total {
-  font-size: clamp(18px, 7.4cqi, 34px);
+  font-size: clamp(rem(18px), 7.4cqi, rem(34px));
   white-space: nowrap;
 }
 
 .billing-wrap-btn.mantine-Button-root {
   height: auto;
   min-height: var(--wrap-btn-h);
-  padding-block: 4px;
+  padding-block: rem(4px);
 }
 
 .billing-wrap-btn .mantine-Button-label {
@@ -302,8 +326,8 @@ fieldset:disabled .app-press:active {
 
 .billing-quick-chips {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(rem(88px), 1fr));
+  gap: rem(6px);
 }
 
 /* A narrow cart gives the item name the room the category icon would take. */
@@ -311,7 +335,7 @@ fieldset:disabled .app-press:active {
   container-type: inline-size;
 }
 
-@container (max-width: 359px) {
+@container (max-width: rem(359px)) {
   .billing-line-icon {
     display: none;
   }
@@ -429,7 +453,7 @@ fieldset:disabled .app-press:active {
    here as real CSS instead. */
 .segmented-toggle-root {
   background-color: var(--bg-active);
-  padding: 4px;
+  padding: rem(4px);
   border-radius: var(--mantine-radius-default);
   border: 1px solid var(--border);
 }
@@ -473,10 +497,10 @@ fieldset:disabled .app-press:active {
 /* Reports segmented pill tabs with white active button */
 .analytics-tabs-list {
   background-color: var(--bg-active);
-  padding: 4px;
+  padding: rem(4px);
   border-radius: var(--mantine-radius-default);
   border: 1px solid var(--border);
-  gap: 4px;
+  gap: rem(4px);
 }
 
 .analytics-tabs-tab {
@@ -491,7 +515,7 @@ fieldset:disabled .app-press:active {
     color 150ms ease,
     border-color 150ms ease,
     box-shadow 150ms ease;
-  min-height: 40px;
+  min-height: rem(40px);
 }
 
 .analytics-tabs-tab:hover:not([data-active]) {
@@ -510,8 +534,8 @@ fieldset:disabled .app-press:active {
 @media (max-width: 47.99em) {
   .analytics-tabs-tab {
     font-size: var(--mantine-font-size-xs);
-    padding: 6px 8px;
-    min-height: 44px;
+    padding: rem(6px) rem(8px);
+    min-height: rem(44px);
   }
 }
 
@@ -571,23 +595,23 @@ th.mantine-Table-th {
 /* Ensure all table rows have uniform height and vertically centered content */
 .mantine-Table-tbody tr,
 .data-table-row {
-  height: 60px;
+  height: rem(60px);
 }
 
 /* Skip layout/paint for off-screen rows in long tables without full virtualization */
 .data-table-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+  contain-intrinsic-size: auto rem(60px);
 }
 
 @media (max-width: 47.99em) {
   .mantine-Table-tbody tr,
   .data-table-row {
-    height: 52px;
+    height: rem(52px);
   }
 
   .data-table-row {
-    contain-intrinsic-size: auto 52px;
+    contain-intrinsic-size: auto rem(52px);
   }
 }
 
@@ -879,9 +903,9 @@ th.mantine-Table-th {
 
 /* Settings Navigation Menu Items */
 .settings-nav-item {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: rem(40px) !important;
+  min-height: rem(40px) !important;
+  max-height: rem(40px) !important;
   box-sizing: border-box !important;
   border-radius: var(--mantine-radius-default) !important;
   transition:
@@ -1016,19 +1040,19 @@ th.mantine-Table-th {
    viewport), a sticky left rail, a pinned footer and animated pill tabs. */
 @media (min-width: 48em) {
   .mantine-Drawer-content.rich-drawer--xwide {
-    --drawer-size: min(1160px, calc(100vw - 2 * var(--mantine-spacing-md)));
+    --drawer-size: min(rem(1160px), calc(100vw - 2 * var(--mantine-spacing-md)));
   }
 
   .mantine-Drawer-content.rich-drawer--wide {
-    --drawer-size: min(900px, calc(100vw - 2 * var(--mantine-spacing-md)));
+    --drawer-size: min(rem(900px), calc(100vw - 2 * var(--mantine-spacing-md)));
   }
 
   .mantine-Drawer-content.rich-drawer--standard {
-    --drawer-size: min(620px, calc(100vw - 2 * var(--mantine-spacing-md)));
+    --drawer-size: min(rem(620px), calc(100vw - 2 * var(--mantine-spacing-md)));
   }
 
   .mantine-Drawer-content.rich-drawer--narrow {
-    --drawer-size: min(460px, calc(100vw - 2 * var(--mantine-spacing-md)));
+    --drawer-size: min(rem(460px), calc(100vw - 2 * var(--mantine-spacing-md)));
   }
 }
 
@@ -1181,17 +1205,17 @@ th.mantine-Table-th {
   min-width: 0;
 }
 
-@container kpi (max-width: 170px) {
+@container kpi (max-width: rem(170px)) {
   .kpi-tile-body {
     grid-template-areas:
       'icon label'
       'value value';
-    row-gap: 4px;
+    row-gap: rem(4px);
   }
 }
 
 /* Narrow: one column, ordered hero, headline numbers, main content, then the other left cards. */
-@container (max-width: 760px) {
+@container (max-width: rem(760px)) {
   .rich-drawer-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1240,8 +1264,8 @@ th.mantine-Table-th {
 .rich-tabs .mantine-Tabs-tab {
   position: relative;
   isolation: isolate;
-  min-height: 38px;
-  font-size: 13px;
+  min-height: rem(38px);
+  font-size: rem(13px);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -1251,7 +1275,7 @@ th.mantine-Table-th {
     color 150ms ease,
     opacity 150ms ease;
   justify-content: center;
-  gap: 6px;
+  gap: rem(6px);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1298,7 +1322,7 @@ th.mantine-Table-th {
   border-radius: var(--mantine-radius-md);
   border: 1px solid var(--border);
   background: var(--bg-card);
-  padding: 10px 14px;
+  padding: rem(10px) rem(14px);
   cursor: pointer;
   transition: all 150ms ease;
   text-decoration: none;
@@ -1365,9 +1389,9 @@ th.mantine-Table-th {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: rem(8px);
   color: var(--text-secondary);
   transition:
     background-color 150ms ease,
@@ -1378,37 +1402,37 @@ th.mantine-Table-th {
 
 .sidebar-scroll[data-density='compact'] .sidebar-icon-tile,
 .sidebar-scroll[data-density='dense'] .sidebar-icon-tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: rem(24px);
+  height: rem(24px);
+  border-radius: rem(7px);
 }
 
 /* Items sit one step in from their section header, on a smaller tile than the header's. */
 .sidebar-section-items {
-  padding-left: 16px;
+  padding-left: rem(16px);
 }
 
 .sidebar-section-items .sidebar-icon-tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: rem(24px);
+  height: rem(24px);
+  border-radius: rem(7px);
 }
 
 .sidebar-section-items .sidebar-icon-tile svg {
-  width: 16px;
-  height: 16px;
+  width: rem(16px);
+  height: rem(16px);
 }
 
 .sidebar-scroll[data-density='compact'] .sidebar-section-items,
 .sidebar-scroll[data-density='dense'] .sidebar-section-items {
-  padding-left: 12px;
+  padding-left: rem(12px);
 }
 
 .sidebar-scroll[data-density='compact'] .sidebar-section-items .sidebar-icon-tile,
 .sidebar-scroll[data-density='dense'] .sidebar-section-items .sidebar-icon-tile {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: rem(22px);
+  height: rem(22px);
+  border-radius: rem(6px);
 }
 
 .sidebar-icon-tile[data-active='true'] {
@@ -1450,7 +1474,7 @@ th.mantine-Table-th {
   position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: rem(10px);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--border) 40%, transparent);
   transition:
     background-color 150ms ease,
@@ -1473,8 +1497,8 @@ th.mantine-Table-th {
   align-items: center;
   flex: 1;
   min-width: 0;
-  padding: 4px;
-  border-radius: 8px;
+  padding: rem(4px);
+  border-radius: rem(8px);
   transition: background-color 120ms ease;
 }
 
@@ -1519,7 +1543,7 @@ th.mantine-Table-th {
 .sidebar-footer-settings {
   position: relative;
   z-index: 1;
-  border-radius: 8px;
+  border-radius: rem(8px);
   color: var(--text-muted);
   transition:
     background-color 120ms ease,
@@ -1535,18 +1559,18 @@ th.mantine-Table-th {
   background: var(--bg-card);
   border: 1px solid var(--border);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  border-radius: 10px;
+  border-radius: rem(10px);
 }
 
 .sidebar-footer-menu-header {
-  padding: 4px 6px;
+  padding: rem(4px) rem(6px);
 }
 
 .sidebar-footer-signout-item {
-  border-radius: 8px;
+  border-radius: rem(8px);
   font-weight: 500;
-  font-size: 13px;
-  height: 36px;
+  font-size: rem(13px);
+  height: rem(36px);
 }
 
 .sidebar-footer-signout {
@@ -1561,8 +1585,8 @@ th.mantine-Table-th {
   align-items: center;
   gap: var(--mantine-spacing-sm);
   width: 100%;
-  min-height: 40px;
-  padding: 6px var(--mantine-spacing-sm);
+  min-height: rem(40px);
+  padding: rem(6px) var(--mantine-spacing-sm);
   border-radius: var(--mantine-radius-default);
   cursor: pointer;
   transition:
@@ -1580,13 +1604,13 @@ th.mantine-Table-th {
 }
 
 .sidebar-scroll[data-density='compact'] .sidebar-section {
-  min-height: 38px;
-  padding-block: 5px;
+  min-height: rem(38px);
+  padding-block: rem(5px);
 }
 
 .sidebar-scroll[data-density='dense'] .sidebar-section {
-  min-height: 38px;
-  padding-block: 4px;
+  min-height: rem(38px);
+  padding-block: rem(4px);
 }
 
 .sidebar-section-tile {
@@ -1594,9 +1618,9 @@ th.mantine-Table-th {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: rem(8px);
   color: var(--cat-color);
   background: color-mix(in srgb, var(--cat-color) 12%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat-color) 20%, transparent);
@@ -1615,15 +1639,15 @@ th.mantine-Table-th {
 }
 
 .sidebar-scroll[data-density='compact'] .sidebar-section-tile {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: rem(28px);
+  height: rem(28px);
+  border-radius: rem(8px);
 }
 
 .sidebar-scroll[data-density='dense'] .sidebar-section-tile {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: rem(26px);
+  height: rem(26px);
+  border-radius: rem(7px);
 }
 
 /* Folded, but the open page is inside: the header itself shows it in its category colour. */
@@ -1661,11 +1685,11 @@ th.mantine-Table-th {
 }
 
 .sidebar-section-count {
-  min-width: 22px;
-  padding: 1px 7px;
+  min-width: rem(22px);
+  padding: 1px rem(7px);
   border-radius: 999px;
   corner-shape: round;
-  font-size: 11px;
+  font-size: rem(11px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -1714,7 +1738,7 @@ th.mantine-Table-th {
    opacity animate. The progress line sits on the header's bottom edge (the header is positioned). */
 .update-pill {
   flex-shrink: 0;
-  padding: 3px 10px;
+  padding: rem(3px) rem(10px);
   border: 1px solid var(--border);
   border-radius: var(--mantine-radius-default);
   background: var(--bg-card);
@@ -1730,7 +1754,7 @@ th.mantine-Table-th {
 }
 
 .update-pill-ready {
-  padding: 3px 4px 3px 10px;
+  padding: rem(3px) rem(4px) rem(3px) rem(10px);
   border-color: var(--mantine-color-blue-filled);
   background: var(--mantine-color-blue-light);
 }
@@ -1749,7 +1773,7 @@ th.mantine-Table-th {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: rem(3px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -1816,8 +1840,8 @@ th.mantine-Table-th {
   align-items: center;
   gap: var(--mantine-spacing-sm);
   width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: rem(44px);
+  padding: rem(8px) rem(12px);
   text-align: left;
   color: var(--text-primary);
   background: var(--bg-card);
@@ -1837,12 +1861,17 @@ th.mantine-Table-th {
 .choice-card[aria-checked='true'] {
   border-color: var(--mantine-primary-color-filled);
   background: var(--mantine-primary-color-light);
-  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
 }
 
-.choice-card:focus-visible {
+/* A chosen card already has the strong blue border, so its focus ring would be a second line
+   around it; only a card that is not chosen gets the outline. */
+.choice-card:focus-visible:not([aria-checked='true']) {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: 2px;
+}
+
+.choice-card:focus-visible[aria-checked='true'] {
+  outline: none;
 }
 
 .choice-card:disabled {
@@ -2000,16 +2029,16 @@ th.mantine-Table-th {
 
 .ntf-badge {
   position: absolute;
-  top: -3px;
-  right: -5px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  top: rem(-3px);
+  right: rem(-5px);
+  min-width: rem(18px);
+  height: rem(18px);
+  padding: 0 rem(5px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  font-size: 10px;
+  border-radius: rem(9px);
+  font-size: rem(10px);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2044,7 +2073,7 @@ th.mantine-Table-th {
 
 .ntf-unread-pill {
   white-space: nowrap;
-  padding: 2px 8px;
+  padding: 2px rem(8px);
   border-radius: 999px;
   corner-shape: round;
   color: var(--mantine-color-blue-light-color);
@@ -2055,7 +2084,7 @@ th.mantine-Table-th {
 .ntf-switch {
   display: inline-flex;
   gap: 2px;
-  padding: 3px;
+  padding: rem(3px);
   border-radius: var(--mantine-radius-default);
   background: var(--bg-hover);
   border: 1px solid var(--border);
@@ -2071,8 +2100,8 @@ th.mantine-Table-th {
 
 .ntf-switch-option {
   position: relative;
-  min-height: 30px;
-  padding: 0 12px;
+  min-height: rem(30px);
+  padding: 0 rem(12px);
   border-radius: var(--mantine-radius-default);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
@@ -2100,20 +2129,20 @@ th.mantine-Table-th {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: rem(6px);
   width: 100%;
 }
 
 .ntf-switch-count,
 .ntf-chip-count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  min-width: rem(18px);
+  height: rem(18px);
+  padding: 0 rem(5px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  font-size: 11px;
+  border-radius: rem(9px);
+  font-size: rem(11px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--mantine-color-blue-light-color);
@@ -2124,10 +2153,10 @@ th.mantine-Table-th {
 .ntf-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: rem(6px);
   flex-shrink: 0;
-  height: 28px;
-  padding: 0 10px;
+  height: rem(28px);
+  padding: 0 rem(10px);
   border-radius: 999px;
   corner-shape: round;
   border: 1px solid var(--border);
@@ -2156,7 +2185,7 @@ th.mantine-Table-th {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 10px 10px 6px;
+  padding: rem(10px) rem(10px) rem(6px);
   letter-spacing: 0.04em;
   background: var(--bg-card);
 }
@@ -2170,7 +2199,7 @@ th.mantine-Table-th {
 .ntf-row-main {
   display: block;
   width: 100%;
-  padding: 10px 44px 10px 10px;
+  padding: rem(10px) rem(44px) rem(10px) rem(10px);
   border-radius: var(--mantine-radius-default);
   transition: background-color 0.15s ease;
 }
@@ -2190,8 +2219,8 @@ th.mantine-Table-th {
 }
 
 .ntf-tile {
-  width: 36px;
-  height: 36px;
+  width: rem(36px);
+  height: rem(36px);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -2207,8 +2236,8 @@ th.mantine-Table-th {
 
 .ntf-row-side {
   position: absolute;
-  top: 8px;
-  right: 6px;
+  top: rem(8px);
+  right: rem(6px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2216,9 +2245,9 @@ th.mantine-Table-th {
 }
 
 .ntf-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 6px;
+  width: rem(8px);
+  height: rem(8px);
+  margin-top: rem(6px);
   border-radius: 50%;
   corner-shape: round;
 }
@@ -2235,7 +2264,7 @@ th.mantine-Table-th {
 }
 
 .ntf-row[data-touch] .ntf-row-main {
-  padding-right: 56px;
+  padding-right: rem(56px);
 }
 
 /* The bell's phone sheet: the panel brings its own header and padding. */
@@ -2350,7 +2379,7 @@ body.app-restarting {
   background-image:
     linear-gradient(to right, var(--border) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: rem(28px) rem(28px);
   background-position: center;
   opacity: 0.7;
   -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
@@ -2360,8 +2389,8 @@ body.app-restarting {
 .spotlight-glow {
   position: absolute;
   z-index: -1;
-  width: 260px;
-  height: 260px;
+  width: rem(260px);
+  height: rem(260px);
   border-radius: 50%;
   corner-shape: round;
   background: var(--spotlight-tone);
@@ -2393,8 +2422,8 @@ body.app-restarting {
 .spotlight-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: rem(8px);
+  padding: rem(6px) rem(10px);
   white-space: nowrap;
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
@@ -2409,8 +2438,8 @@ body.app-restarting {
 .spotlight-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
+  gap: rem(6px);
+  padding: rem(4px) rem(12px);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   color: var(--text-secondary);
@@ -2449,8 +2478,8 @@ body.app-restarting {
    one. The strip scrolls sideways when narrow. Used by the Jobs and Inventory screens. */
 .filter-tabs {
   display: flex;
-  gap: 4px;
-  padding: 6px;
+  gap: rem(4px);
+  padding: rem(6px);
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--bg-app);
@@ -2465,9 +2494,9 @@ body.app-restarting {
   flex: 1 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
+  gap: rem(8px);
+  min-height: rem(44px);
+  padding: 0 rem(14px);
   font-size: var(--mantine-font-size-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -2515,10 +2544,10 @@ body.app-restarting {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  font-size: 12px;
+  min-width: rem(22px);
+  height: rem(22px);
+  padding: 0 rem(6px);
+  font-size: rem(12px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--tab-text);
@@ -2560,26 +2589,26 @@ body.app-restarting {
 }
 
 .dash-blob-1 {
-  width: 340px;
-  height: 340px;
-  top: -120px;
-  left: -60px;
+  width: rem(340px);
+  height: rem(340px);
+  top: rem(-120px);
+  left: rem(-60px);
   animation: dash-drift-1 26s ease-in-out infinite alternate;
 }
 
 .dash-blob-2 {
-  width: 280px;
-  height: 280px;
-  bottom: -140px;
+  width: rem(280px);
+  height: rem(280px);
+  bottom: rem(-140px);
   left: 38%;
   animation: dash-drift-2 22s ease-in-out infinite alternate;
 }
 
 .dash-blob-3 {
-  width: 300px;
-  height: 300px;
-  top: -80px;
-  right: -90px;
+  width: rem(300px);
+  height: rem(300px);
+  top: rem(-80px);
+  right: rem(-90px);
   animation: dash-drift-3 30s ease-in-out infinite alternate;
 }
 
@@ -2604,8 +2633,8 @@ body.app-restarting {
 .dash-glass-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: rem(6px);
+  padding: rem(6px) rem(12px);
   border-radius: 999px;
   corner-shape: round;
   background: var(--dash-glass);
@@ -2634,10 +2663,10 @@ body.app-restarting {
 .dash-tile {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: rem(14px);
   width: 100%;
-  min-height: 44px;
-  padding: 16px 18px;
+  min-height: rem(44px);
+  padding: rem(16px) rem(18px);
   cursor: pointer;
   text-align: left;
   color: var(--text-primary);
@@ -2760,10 +2789,12 @@ body.app-restarting {
   overflow: hidden !important;
 }
 
-/* Counter layout from the tablet tier up: bill beside payment, payment never under 280px. */
+/* Counter layout from the tablet tier up: bill beside payment. The payment column takes about a
+   quarter of the width but never under 380px (three print buttons or a "Complete sale" label
+   need that) and never over 480px. */
 .billing-counter {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(rem(380px), 28%, rem(480px));
   grid-template-rows: minmax(0, 1fr);
   gap: var(--mantine-spacing-md);
   height: 100%;
@@ -2778,12 +2809,14 @@ body.app-restarting {
    Rs. 999,999.00 on one line. */
 .counter-row {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 104px 120px 116px 128px 76px;
+  grid-template-columns:
+    rem(28px) minmax(0, 1fr) rem(104px) rem(120px)
+    rem(116px) rem(128px) rem(76px);
   grid-template-areas:
     'index item qty price discount total actions'
     '. handover handover handover handover handover handover';
   align-items: center;
-  column-gap: 12px;
+  column-gap: rem(12px);
 }
 
 .counter-cell-index {
@@ -2815,25 +2848,25 @@ body.app-restarting {
 }
 .counter-cell-handover {
   grid-area: handover;
-  margin-top: 6px;
-  max-width: 420px;
+  margin-top: rem(6px);
+  max-width: rem(420px);
 }
 
 /* The rows measure the scroll area they sit in, 790px wide on a 1200px screen. */
-@container (max-width: 759px) {
+@container (max-width: rem(759px)) {
   .counter-head {
     display: none;
   }
 
   .counter-row {
-    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-columns: rem(20px) minmax(0, 1fr) auto;
     grid-template-areas:
       'index item actions'
       '. qty price'
       '. discount total'
       '. handover handover';
-    row-gap: 6px;
-    column-gap: 8px;
+    row-gap: rem(6px);
+    column-gap: rem(8px);
   }
 
   .counter-cell-qty,
@@ -2847,14 +2880,14 @@ body.app-restarting {
   }
 }
 
-@container (min-width: 520px) and (max-width: 759px) {
+@container (min-width: rem(520px)) and (max-width: rem(759px)) {
   .counter-row {
-    grid-template-columns: 20px auto auto 1fr auto 76px;
+    grid-template-columns: rem(20px) auto auto 1fr auto rem(76px);
     grid-template-areas:
       'index item item item item actions'
       '. qty price discount total total'
       '. handover handover handover handover handover';
-    column-gap: 16px;
+    column-gap: rem(16px);
   }
 
   .counter-head {
@@ -2866,29 +2899,36 @@ body.app-restarting {
   container-type: inline-size;
 }
 
-@container (max-width: 719px) {
+@container (max-width: rem(719px)) {
   .counter-kbd {
     display: none;
   }
 }
 
 /* Three labelled buttons fit a 360px phone only without their icons. */
-@container (max-width: 359px) {
+@container (max-width: rem(359px)) {
   .counter-scan-actions .mantine-Button-section {
     display: none;
   }
 }
 
-@container (max-width: 559px) {
+/* Below this the scan box and the three buttons no longer fit on one row: the box keeps its
+   own row and the buttons share the row under it. */
+@container (max-width: rem(1049px)) {
   .counter-scan-actions {
     flex: 1 1 100%;
   }
 
   .counter-scan-actions > * {
     flex: 1 1 0;
-    padding-inline: 8px;
+  }
+}
+
+@container (max-width: rem(559px)) {
+  .counter-scan-actions > * {
+    padding-inline: rem(8px);
     height: auto;
-    min-height: 44px;
+    min-height: rem(44px);
   }
 
   .counter-scan-actions .mantine-Button-label {
@@ -2904,20 +2944,20 @@ body.app-restarting {
 }
 
 .counter-bill-pane > .counter-bill {
-  min-height: 300px;
+  min-height: rem(300px);
 }
 
 .counter-suggestion {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto 128px;
+  grid-template-columns: rem(36px) minmax(0, 1fr) auto rem(128px);
   grid-template-areas: 'icon name badges price';
   align-items: center;
-  gap: 12px;
+  gap: rem(12px);
 }
 
-@container (max-width: 559px) {
+@container (max-width: rem(559px)) {
   .counter-suggestion {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: rem(36px) minmax(0, 1fr) auto;
     grid-template-areas:
       'icon name price'
       'icon badges price';

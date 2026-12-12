@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { Alert, Button, Group, Modal, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Button, Group, Modal, Select, Stack, Text, TextInput, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { formatMoney } from '@/shared/lib/money';
@@ -154,7 +154,11 @@ export const RecordCreditModal = ({
             </Text>
             <ChoiceGroup
               label={t('Why the supplier gave credit')}
-              style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}
+              style={{
+                display: 'grid',
+                gap: rem(8),
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              }}
             >
               {REASONS.map((option) => (
                 <ChoiceCard

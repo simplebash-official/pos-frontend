@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Group, Loader, Progress, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Loader, Progress, Stack, Text, Title, rem } from '@mantine/core';
 import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
 import { useDesktopUpdateCheck } from '@/app/update/AppUpdateContext';
 import { isTauri } from '@/shared/lib/runtime';
@@ -56,7 +56,7 @@ const CheckForUpdates = () => {
         loading={checking}
         onClick={() => void check()}
         data-log-id="join.check-update"
-        style={{ minHeight: 44 }}
+        style={{ minHeight: rem(44) }}
       >
         {t('Check for updates')}
       </Button>
@@ -156,7 +156,7 @@ export const JoinCloudShopStep = ({
 
   const choices = (
     <Group justify="center">
-      <Button variant="default" onClick={onPrev} style={{ minHeight: 44 }}>
+      <Button variant="default" onClick={onPrev} style={{ minHeight: rem(44) }}>
         {t('Back')}
       </Button>
       <Button
@@ -164,7 +164,7 @@ export const JoinCloudShopStep = ({
         color="gray"
         onClick={onUseForm}
         data-log-id="join.use-form"
-        style={{ minHeight: 44 }}
+        style={{ minHeight: rem(44) }}
       >
         {t('Set up a new shop here instead')}
       </Button>
@@ -190,7 +190,7 @@ export const JoinCloudShopStep = ({
             loading={sync.state === 'syncing'}
             onClick={() => void syncNow().catch(() => {})}
             data-log-id="join.retry"
-            style={{ minHeight: 44 }}
+            style={{ minHeight: rem(44) }}
           >
             {t('Try again')}
           </Button>

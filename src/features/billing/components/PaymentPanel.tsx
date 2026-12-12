@@ -19,6 +19,7 @@ import {
   ThemeIcon,
   Skeleton,
   Alert,
+  rem,
 } from '@mantine/core';
 import { DateInput } from '@mantine/dates';
 import {
@@ -551,7 +552,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   fw={800}
                   c={heroColor}
                   style={{
-                    fontSize: isMobile ? 32 : 40,
+                    fontSize: isMobile ? rem(32) : rem(40),
                     lineHeight: 1.1,
                     fontFamily: 'monospace',
                     fontVariantNumeric: 'tabular-nums',
@@ -683,8 +684,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 <Button
                   style={{
                     flex: 1,
-                    height: isMobile ? 54 : 48,
-                    fontSize: 16,
+                    height: isMobile ? rem(54) : rem(48),
+                    fontSize: rem(16),
                     fontWeight: 700,
                     borderRadius: 'var(--mantine-radius-default)',
                   }}
@@ -727,7 +728,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 )}
               </Group>
 
-              <Text size="xs" c="dimmed" ta="center" style={{ fontSize: 11 }} visibleFrom="sm">
+              <Text size="xs" c="dimmed" ta="center" style={{ fontSize: rem(11) }} visibleFrom="sm">
                 {t('Press')} <strong>{t('N')}</strong> {t('or')} <strong>↵</strong>{' '}
                 {t('for next sale')}
                 {showInvoiceAction && (
@@ -792,11 +793,11 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   disabled={isCartEmpty}
                   onClick={() => setShowDiscountInput(true)}
                   style={{
-                    height: 34,
-                    fontSize: 12,
+                    height: rem(34),
+                    fontSize: rem(12),
                     fontWeight: 600,
-                    paddingLeft: 10,
-                    paddingRight: 10,
+                    paddingLeft: rem(10),
+                    paddingRight: rem(10),
                   }}
                 >
                   {t('+ Add discount')}
@@ -822,7 +823,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         fw={700}
                         c="red.6"
                         tt="uppercase"
-                        style={{ letterSpacing: '0.04em', fontSize: 11 }}
+                        style={{ letterSpacing: '0.04em', fontSize: rem(11) }}
                       >
                         {t('ORDER DISCOUNT')}
                       </Text>
@@ -848,7 +849,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           { label: '%', value: 'percentage' },
                           { label: 'Rs.', value: 'amount' },
                         ]}
-                        style={{ width: 100 }}
+                        style={{ width: rem(100) }}
                       />
                       <ActionIcon
                         size="sm"
@@ -859,7 +860,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           setShowDiscountInput(false);
                           setDiscount(null, 0);
                         }}
-                        style={{ width: 32, height: 32 }}
+                        style={{ width: rem(32), height: rem(32) }}
                       >
                         <IconX size={15} />
                       </ActionIcon>
@@ -878,7 +879,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       }}
                       maxAmount={subtotalCents > 0 ? Math.round(subtotalCents / 100) : 0}
                       withCalculator
-                      style={{ flex: 5, minWidth: 110 }}
+                      style={{ flex: 5, minWidth: rem(110) }}
                     />
 
                     <Text
@@ -918,7 +919,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 }
                 tt="uppercase"
                 ta="right"
-                style={{ fontSize: 11, letterSpacing: '0.04em' }}
+                style={{ fontSize: rem(11), letterSpacing: '0.04em' }}
               >
                 {isRefundDue
                   ? 'REFUND DUE TO CUSTOMER'
@@ -1049,7 +1050,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           fw={700}
                           c="amber.8"
                           tt="uppercase"
-                          style={{ letterSpacing: '0.04em', fontSize: 11 }}
+                          style={{ letterSpacing: '0.04em', fontSize: rem(11) }}
                         >
                           {t('CREDIT SALE PREVIEW')}
                         </Text>
@@ -1076,7 +1077,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       style={{
                         borderTop:
                           '1px dashed light-dark(var(--mantine-color-amber-3), rgba(245, 159, 0, 0.3))',
-                        paddingTop: 6,
+                        paddingTop: rem(6),
                       }}
                     >
                       <Text
@@ -1084,11 +1085,15 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         fw={700}
                         c="dimmed"
                         tt="uppercase"
-                        style={{ letterSpacing: '0.04em', fontSize: 10 }}
+                        style={{ letterSpacing: '0.04em', fontSize: rem(10) }}
                       >
                         {t('RESULTING NEW BALANCE')}
                       </Text>
-                      <Text fw={800} c="amber.8" style={{ fontFamily: 'monospace', fontSize: 14 }}>
+                      <Text
+                        fw={800}
+                        c="amber.8"
+                        style={{ fontFamily: 'monospace', fontSize: rem(14) }}
+                      >
                         {formatMoney(newCreditBalanceCents)}
                       </Text>
                     </Group>
@@ -1103,7 +1108,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       fw={700}
                       c="dimmed"
                       tt="uppercase"
-                      style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                      style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                     >
                       {t('Amount paid now')}
                     </Text>
@@ -1115,10 +1120,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         { label: t('Cash'), value: 'cash' },
                         { label: t('Card'), value: 'card' },
                       ]}
-                      style={{ width: 130 }}
+                      style={{ width: rem(130) }}
                     />
                   </Group>
-                  <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+                  <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
                     {t('Leave empty if the customer pays nothing today')}
                   </Text>
 
@@ -1164,7 +1169,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       style={{
                         borderTop:
                           '1px dashed light-dark(var(--mantine-color-amber-3), rgba(245, 159, 0, 0.3))',
-                        paddingTop: 6,
+                        paddingTop: rem(6),
                       }}
                     >
                       <Text size="xs" c="dimmed">
@@ -1184,7 +1189,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       fw={700}
                       c="dimmed"
                       tt="uppercase"
-                      style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                      style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                     >
                       {t('PAYMENT DUE DATE')}
                     </Text>
@@ -1197,11 +1202,11 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         changeDueDate(dueDate ? null : defaultDueDate.toISOString().split('T')[0])
                       }
                       style={{
-                        height: 30,
-                        fontSize: 11,
+                        height: rem(30),
+                        fontSize: rem(11),
                         fontWeight: 600,
-                        paddingLeft: 8,
-                        paddingRight: 8,
+                        paddingLeft: rem(8),
+                        paddingRight: rem(8),
                       }}
                     >
                       {dueDate ? 'Clear (Open-ended)' : 'Set 30-day default'}
@@ -1249,7 +1254,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     c="dimmed"
                     mb={6}
                     tt="uppercase"
-                    style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                    style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                   >
                     {t('PAYMENT METHOD')}
                   </Text>
@@ -1266,7 +1271,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                             !tile.disabled && changePaymentMethod(tile.id as PaymentMethod)
                           }
                           style={{
-                            height: isMobile ? 54 : 48,
+                            height: isMobile ? rem(54) : rem(48),
                             borderRadius: 'var(--mantine-radius-default)',
                             position: 'relative',
                             border: '1px solid var(--border)',
@@ -1303,7 +1308,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                               size="sm"
                               fw={isSelected ? 700 : 600}
                               c={isSelected ? 'blue.7' : undefined}
-                              style={{ fontSize: 14 }}
+                              style={{ fontSize: rem(14) }}
                             >
                               {tile.label}
                             </Text>
@@ -1331,7 +1336,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         fw={700}
                         c="dimmed"
                         tt="uppercase"
-                        style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                        style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                       >
                         {t('Cash Received')}
                       </Text>
@@ -1358,7 +1363,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           style={{
                             ['--wrap-btn-h' as string]: `${isMobile ? 48 : 40}px`,
                             fontWeight: 700,
-                            fontSize: 13,
+                            fontSize: rem(13),
                           }}
                         >
                           {t('Exact Cash ·')} {formatMoney(totalCents)}
@@ -1378,10 +1383,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                   radius="var(--mantine-radius-default)"
                                   onClick={() => setTenderedRupees(fromCents(chipCents))}
                                   style={{
-                                    height: isMobile ? 44 : 36,
+                                    height: isMobile ? rem(44) : rem(36),
                                     fontWeight: 600,
-                                    fontSize: 12,
-                                    padding: '0 4px',
+                                    fontSize: rem(12),
+                                    padding: rem('0 4px'),
                                   }}
                                 >
                                   {formatMoney(chipCents)}
@@ -1400,7 +1405,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           size="lg"
                           fw={800}
                           c={isCashShort ? 'amber.7' : changeDueCents > 0 ? 'green.6' : 'dimmed'}
-                          style={{ fontFamily: 'monospace', fontSize: 18 }}
+                          style={{ fontFamily: 'monospace', fontSize: rem(18) }}
                         >
                           <AnimatedNumber
                             value={isCashShort ? shortByCents : changeDueCents}
@@ -1418,7 +1423,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         fw={700}
                         c="dimmed"
                         tt="uppercase"
-                        style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                        style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                       >
                         {t('Card Amount Received')}
                       </Text>
@@ -1440,9 +1445,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         radius="var(--mantine-radius-default)"
                         onClick={() => setTenderedRupees(fromCents(totalCents))}
                         style={{
-                          height: isMobile ? 48 : 40,
+                          height: isMobile ? rem(48) : rem(40),
                           fontWeight: 700,
-                          fontSize: 13,
+                          fontSize: rem(13),
                         }}
                       >
                         {t('Exact Total ·')} {formatMoney(totalCents)}
@@ -1557,7 +1562,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                     typeof v === 'number' ? v * 100 : 0
                                   )
                                 }
-                                style={{ flex: 1, minWidth: 110 }}
+                                style={{ flex: 1, minWidth: rem(110) }}
                               />
                               <ActionIcon
                                 color="red"
@@ -1641,12 +1646,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     fw={700}
                     c="dimmed"
                     tt="uppercase"
-                    style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                    style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
                   >
                     {t('Order Note')}
                   </Text>
                   {showNotes && (
-                    <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+                    <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
                       {t('Optional')}
                     </Text>
                   )}
@@ -1678,7 +1683,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   onChange={(e) => changeNotes(e.currentTarget.value)}
                   styles={{
                     input: {
-                      fontSize: isMobile ? 16 : 13,
+                      fontSize: isMobile ? rem(16) : rem(13),
                       backgroundColor: 'var(--bg-card)',
                       borderRadius: 'var(--mantine-radius-default)',
                     },
@@ -1706,11 +1711,11 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 fw={700}
                 c="dimmed"
                 tt="uppercase"
-                style={{ fontSize: 11, letterSpacing: '0.05em' }}
+                style={{ fontSize: rem(11), letterSpacing: '0.05em' }}
               >
                 {t('PRINT')}
               </Text>
-              <Text size="xs" c="dimmed" style={{ fontSize: 11 }}>
+              <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
                 {documentSelection === 'none'
                   ? 'No physical printout'
                   : documentSelection === 'receipt'
@@ -1729,7 +1734,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     key={doc.value}
                     onClick={() => changeDocumentSelection(doc.value)}
                     style={{
-                      height: isMobile ? 48 : 36,
+                      height: isMobile ? rem(48) : rem(36),
                       borderRadius: 'var(--mantine-radius-default)',
                       border: isSelected
                         ? '1.5px solid var(--mantine-color-blue-5)'
@@ -1740,17 +1745,18 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      padding: '4px 8px',
+                      padding: rem('4px 4px'),
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       textAlign: 'center',
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     <Text
                       size="sm"
                       fw={isSelected ? 700 : 600}
                       c={isSelected ? 'blue.7' : undefined}
-                      style={{ fontSize: 13, lineHeight: 1.2 }}
+                      style={{ fontSize: rem(13), lineHeight: 1.2 }}
                     >
                       {doc.label}
                     </Text>
@@ -1840,7 +1846,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             className="billing-wrap-btn"
             style={{
               ['--wrap-btn-h' as string]: `${isMobile ? 56 : 48}px`,
-              fontSize: 16,
+              fontSize: rem(16),
               fontWeight: 700,
               borderRadius: 'var(--mantine-radius-default)',
               opacity:
@@ -1882,7 +1888,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             c={isClosingSession && !isCartEmpty ? 'orange' : 'dimmed'}
             ta="center"
             mt={4}
-            style={{ fontSize: 11 }}
+            style={{ fontSize: rem(11) }}
           >
             {isClosingSession && !isCartEmpty
               ? t(

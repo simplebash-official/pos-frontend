@@ -12,6 +12,7 @@ import { MantineProvider } from '@mantine/core';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { notifications } from '@mantine/notifications';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { RepairJob, RepairJobInput } from '../../types';
 import { RepairFormHost } from '../../testing/RepairFormHost';
@@ -158,10 +159,12 @@ const Harness = ({ children }: { children: ReactNode }) => {
       <QueryClientProvider client={client}>
         <MantineProvider>
           <LayoutTierProvider>
-            <MemoryRouter initialEntries={['/jobs']}>
-              {children}
-              <LocationProbe />
-            </MemoryRouter>
+            <UiScaleProvider>
+              <MemoryRouter initialEntries={['/jobs']}>
+                {children}
+                <LocationProbe />
+              </MemoryRouter>
+            </UiScaleProvider>
           </LayoutTierProvider>
         </MantineProvider>
       </QueryClientProvider>

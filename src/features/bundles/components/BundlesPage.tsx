@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { ActionIcon, Button, Group, Stack, Text, TextInput, Tooltip } from '@mantine/core';
+import { ActionIcon, Button, Group, Stack, Text, TextInput, Tooltip, rem } from '@mantine/core';
 import { IconEdit, IconPlus, IconSearch, IconTrash } from '@tabler/icons-react';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type Column } from '@/shared/components/DataTable';
@@ -98,7 +98,7 @@ export const BundlesPage = () => {
           <Button
             leftSection={<IconPlus size={18} />}
             onClick={() => setEditing({ bundle: null })}
-            style={{ height: isMobile ? 44 : undefined }}
+            style={{ height: isMobile ? rem(44) : undefined }}
           >
             {t('New bundle')}
           </Button>
@@ -110,7 +110,7 @@ export const BundlesPage = () => {
         leftSection={<IconSearch size={16} />}
         value={search}
         onChange={(e) => setSearch(e.currentTarget.value)}
-        styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+        styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
       />
       <DataTable
         data={shown}

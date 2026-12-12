@@ -23,6 +23,7 @@ import { reduxColorSchemeManager } from '@/store/colorSchemeManager';
 import { mantineTheme } from '@/styles/theme';
 import { mantineCssVariableResolver } from '@/styles/cssVariablesResolver';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import { UiScaleProvider } from '@/shared/ui-scale';
 import { CalculatorProvider } from '@/shared/components/calculator';
 import '@/offline/connectivity/onlineManagerBridge';
 
@@ -92,17 +93,19 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
             >
               <Notifications position="top-right" zIndex={1000} limit={4} />
               <LayoutTierProvider>
-                <PwaUpdateProvider>
-                  <AppUpdateProvider>
-                    <HeldCartCatchupNotifier />
-                    <LiveRefresh />
-                    <NotificationStream />
-                    <BillReminderNotifier />
-                    <ModalsProvider>
-                      <CalculatorProvider>{children}</CalculatorProvider>
-                    </ModalsProvider>
-                  </AppUpdateProvider>
-                </PwaUpdateProvider>
+                <UiScaleProvider>
+                  <PwaUpdateProvider>
+                    <AppUpdateProvider>
+                      <HeldCartCatchupNotifier />
+                      <LiveRefresh />
+                      <NotificationStream />
+                      <BillReminderNotifier />
+                      <ModalsProvider>
+                        <CalculatorProvider>{children}</CalculatorProvider>
+                      </ModalsProvider>
+                    </AppUpdateProvider>
+                  </PwaUpdateProvider>
+                </UiScaleProvider>
               </LayoutTierProvider>
             </MantineProvider>
           </QueryClientProvider>

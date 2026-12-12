@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Box, Group, Progress, Stack, Text } from '@mantine/core';
+import { Box, Group, Progress, Stack, Text, rem } from '@mantine/core';
 import { IconTool, IconUser, IconUsersGroup } from '@tabler/icons-react';
 import type { TechnicianWorkload } from '../types';
 import { DashboardSection } from './DashboardSection';
@@ -47,8 +47,8 @@ export const TechnicianWorkloadWidget = ({ technicians }: TechnicianWorkloadWidg
                   <Box
                     aria-hidden
                     style={{
-                      width: 36,
-                      height: 36,
+                      width: rem(36),
+                      height: rem(36),
                       flexShrink: 0,
                       display: 'grid',
                       placeItems: 'center',
@@ -67,8 +67,8 @@ export const TechnicianWorkloadWidget = ({ technicians }: TechnicianWorkloadWidg
                       <Box
                         aria-hidden
                         style={{
-                          width: 8,
-                          height: 8,
+                          width: rem(8),
+                          height: rem(8),
                           borderRadius: '50%',
                           background: `var(${status.tone})`,
                         }}

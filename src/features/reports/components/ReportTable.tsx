@@ -10,6 +10,7 @@ import {
   Stack,
   Table,
   Text,
+  rem,
 } from '@mantine/core';
 import { IconDownload, IconTable } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
@@ -180,7 +181,7 @@ export function ReportTable<T>({
                 </Text>
                 <Select
                   size="xs"
-                  style={{ width: 75 }}
+                  style={{ width: rem(75) }}
                   value={String(pageSize)}
                   onChange={(val) => val && handlePageSizeChange(Number(val))}
                   data={pageSizeOptions.map((opt) => ({

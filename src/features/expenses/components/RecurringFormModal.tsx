@@ -1,5 +1,15 @@
 import React, { useId, useMemo, useState } from 'react';
-import { Alert, Button, Group, Modal, NumberInput, SimpleGrid, Stack, Text } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Group,
+  Modal,
+  NumberInput,
+  SimpleGrid,
+  Stack,
+  Text,
+  rem,
+} from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
@@ -177,7 +187,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               max={31}
               allowDecimal={false}
               required
-              styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+              styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             />
             <NumberInput
               label={t('Remind me days before')}
@@ -187,7 +197,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               max={30}
               allowDecimal={false}
               required
-              styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+              styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             />
           </SimpleGrid>
           <Stack

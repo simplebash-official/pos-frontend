@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Box, Button, Group, Modal, Stack, Text, ThemeIcon } from '@mantine/core';
+import { Box, Button, Group, Modal, Stack, Text, ThemeIcon, rem } from '@mantine/core';
 import { IconClipboardList, IconPlus, IconPrinter, IconTools } from '@tabler/icons-react';
 import { useCustomerJobs } from '@/features/customer-jobs/hooks/useCustomerJobs';
 import type { CustomerJob } from '@/features/customer-jobs/types';
@@ -80,7 +80,7 @@ export const OtherCustomerJobs = () => {
         aria-haspopup="dialog"
         title={`${summary} · ${readiness}`}
         data-log-id="billing.show-customer-jobs"
-        style={{ minHeight: isMobile ? 44 : undefined }}
+        style={{ minHeight: isMobile ? rem(44) : undefined }}
       >
         {`${t('Open jobs')} (${offered.length})`}
         {ready.length > 0 && ` · ${t('Ready')} ${ready.length}`}
@@ -107,7 +107,7 @@ export const OtherCustomerJobs = () => {
                 leftSection={<IconPlus size={14} />}
                 onClick={() => addJobs(ready)}
                 data-log-id="billing.add-ready-jobs"
-                style={{ flexShrink: 0, minHeight: isMobile ? 44 : undefined }}
+                style={{ flexShrink: 0, minHeight: isMobile ? rem(44) : undefined }}
               >
                 {`${t('Add ready')} (${ready.length})`}
               </Button>
@@ -202,7 +202,7 @@ function JobRow({ job, isMobile, onAdd }: JobRowProps) {
             variant="filled"
             aria-label={`${t('Add')} ${job.ticketNumber}`}
             onClick={onAdd}
-            style={{ minHeight: isMobile ? 44 : undefined }}
+            style={{ minHeight: isMobile ? rem(44) : undefined }}
           >
             {t('Add')}
           </Button>

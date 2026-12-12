@@ -128,7 +128,7 @@ describe('SidebarFooter card settings button and user profile menu', () => {
     const c = renderFooter(USER_ROLES.ADMIN);
     const card = c.querySelector('.sidebar-footer-card') as HTMLElement;
     expect(card).not.toBeNull();
-    expect(card?.style.height).toBe('58px');
+    expect(card?.style.height).toBe('calc(3.625rem * var(--mantine-scale))');
 
     const trigger = c.querySelector('.sidebar-footer-identity') as HTMLElement;
     expect(trigger).not.toBeNull();

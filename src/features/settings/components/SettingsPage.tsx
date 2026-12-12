@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useState, type ReactNode } from 'react';
 import { useLocation, Navigate } from 'react-router-dom';
-import { ActionIcon, Badge, Box, Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
+import { ActionIcon, Badge, Box, Group, Paper, Stack, Text, ThemeIcon, rem } from '@mantine/core';
 import { IconChevronLeft } from '@tabler/icons-react';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -54,7 +54,7 @@ const renderSection = (
           overflow: 'hidden',
         }}
       >
-        <Stack align="center" justify="center" gap="md" py="xl" style={{ minHeight: 340 }}>
+        <Stack align="center" justify="center" gap="md" py="xl" style={{ minHeight: rem(340) }}>
           <ThemeIcon size={64} radius="xl" variant="light" color="gray">
             <Icon size={32} />
           </ThemeIcon>
@@ -206,7 +206,7 @@ const SettingsContent = ({
       >
         <Box
           style={{
-            width: 280,
+            width: rem(280),
             flexShrink: 0,
             display: 'flex',
             flexDirection: 'column',

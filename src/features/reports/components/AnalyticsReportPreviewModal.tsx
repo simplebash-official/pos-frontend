@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Box, Group, Button, ActionIcon, Text, Stack } from '@mantine/core';
+import { Modal, Box, Group, Button, ActionIcon, Text, Stack, rem } from '@mantine/core';
 import { IconX, IconPrinter, IconDownload } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -72,13 +72,13 @@ export const AnalyticsReportPreviewModal = ({
     >
       <Box
         style={{
-          height: isMobile ? 56 : 60,
+          height: isMobile ? rem(56) : rem(60),
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 12,
-          padding: isMobile ? '0 12px' : '0 20px',
+          gap: rem(12),
+          padding: isMobile ? rem('0 12px') : rem('0 20px'),
           borderBottom: '1px solid var(--border)',
           backgroundColor: 'var(--bg-card)',
         }}
@@ -86,8 +86,8 @@ export const AnalyticsReportPreviewModal = ({
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
           <Box
             style={{
-              width: 8,
-              height: 8,
+              width: rem(8),
+              height: rem(8),
               borderRadius: '50%',
               backgroundColor: 'var(--mantine-color-blue-6)',
               flexShrink: 0,

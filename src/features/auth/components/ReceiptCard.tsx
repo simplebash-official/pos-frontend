@@ -1,4 +1,4 @@
-import { Box, Text } from '@mantine/core';
+import { Box, Text, rem } from '@mantine/core';
 import { motion, useReducedMotion } from 'framer-motion';
 import { EASE } from '@/shared/motion';
 import { t } from '@/shared/i18n/t';
@@ -40,7 +40,7 @@ export const ReceiptCard = () => {
       aria-hidden
       data-testid="receipt-card"
       style={{
-        width: 240,
+        width: rem(240),
         transform: 'rotate(-3deg)',
         filter: 'drop-shadow(0 18px 30px rgba(0,0,0,0.3))',
       }}
@@ -53,7 +53,7 @@ export const ReceiptCard = () => {
           background: 'var(--receipt-paper)',
           color: 'var(--receipt-ink)',
           fontFamily: MONO,
-          borderRadius: '6px 6px 0 0',
+          borderRadius: rem('6px 6px 0 0'),
         }}
       >
         <Text
@@ -73,7 +73,7 @@ export const ReceiptCard = () => {
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: 13,
+                fontSize: rem(13),
                 lineHeight: 1.9,
               }}
             >
@@ -89,13 +89,13 @@ export const ReceiptCard = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'baseline',
-              gap: 8,
-              fontSize: 13,
+              gap: rem(8),
+              fontSize: rem(13),
               fontWeight: 700,
             }}
           >
             <span>{t('Total')}</span>
-            <span style={{ background: 'var(--brand-accent)', padding: '0 4px' }}>
+            <span style={{ background: 'var(--brand-accent)', padding: rem('0 4px') }}>
               {t('All counted')}
             </span>
           </Box>
@@ -103,14 +103,14 @@ export const ReceiptCard = () => {
         <motion.div {...print(FEATURES.length + 1)}>
           <Box
             mt={14}
-            style={{ position: 'relative', height: BARCODE_HEIGHT, background: BARCODE }}
+            style={{ position: 'relative', height: rem(BARCODE_HEIGHT), background: BARCODE }}
           >
             {!reduced && (
               <motion.div
                 style={{
                   position: 'absolute',
-                  left: -6,
-                  right: -6,
+                  left: rem(-6),
+                  right: rem(-6),
                   top: 0,
                   height: 2,
                   background: 'var(--brand-accent)',
@@ -123,7 +123,7 @@ export const ReceiptCard = () => {
           </Box>
         </motion.div>
       </Box>
-      <Box style={{ height: 6, background: TORN_EDGE }} />
+      <Box style={{ height: rem(6), background: TORN_EDGE }} />
     </Box>
   );
 };

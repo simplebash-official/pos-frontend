@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
+import { rem } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { SWAP_SPRING } from './presets';
 import { useMotionPresets } from './useMotionPresets';
@@ -21,9 +22,9 @@ export const AutoHeight = ({ children }: { children: ReactNode }) => {
       initial={false}
       animate={{ height }}
       transition={reduced ? { duration: 0 } : SWAP_SPRING}
-      style={{ overflow: 'hidden', margin: -BLEED }}
+      style={{ overflow: 'hidden', margin: rem(-BLEED) }}
     >
-      <div ref={measure} style={{ padding: BLEED }}>
+      <div ref={measure} style={{ padding: rem(BLEED) }}>
         {children}
       </div>
     </motion.div>

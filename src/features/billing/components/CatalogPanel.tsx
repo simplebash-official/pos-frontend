@@ -14,6 +14,7 @@ import {
   Skeleton,
   Menu,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import {
   IconBarcode,
@@ -48,6 +49,7 @@ import { useCatalogSort } from '../hooks/useCatalogSort';
 import { useProductAdder } from '../hooks/useProductAdder';
 import { useBillableJobs } from '../hooks/useBillableJobs';
 import { CATALOG_SORTS, catalogSortParams } from '../lib/catalogSort';
+import { toScreenPx, useUiScale } from '@/shared/ui-scale';
 import { useCatalogColumns } from '../hooks/useCatalogColumns';
 import { getCategoryIconInfo, buildCatalogCategoryFilters } from '../lib/categoryIcons';
 import { useLayoutTier } from '@/shared/hooks/useResponsive';
@@ -201,6 +203,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   const catalogViewportRef = useRef<HTMLDivElement>(null);
   // Product cards per row, from the catalog's measured width (its share of the screen varies a lot
   // inside one tier); the tier only seeds the first render.
+  const scale = useUiScale();
   const columnsPerRow = useCatalogColumns(catalogViewportRef, mode, isMobile ? 2 : 3);
   const rows = useMemo(
     () => chunk(filteredProducts, columnsPerRow),
@@ -209,7 +212,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => catalogViewportRef.current,
-    estimateSize: () => CARD_HEIGHT + ROW_GAP,
+    estimateSize: () => toScreenPx(CARD_HEIGHT + ROW_GAP, scale),
     overscan: 4,
   });
 
@@ -294,9 +297,9 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
               border: '1px solid var(--border-strong)',
             },
             label: {
-              minHeight: isMobile ? 44 : 40,
-              padding: isMobile ? '0 8px' : '0 16px',
-              fontSize: 14,
+              minHeight: isMobile ? rem(44) : rem(40),
+              padding: isMobile ? rem('0 8px') : rem('0 16px'),
+              fontSize: rem(14),
               fontWeight: 700,
               display: 'flex',
               alignItems: 'center',
@@ -361,10 +364,10 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                       radius="xl"
                       style={{
                         fontWeight: 800,
-                        padding: '0 6px',
-                        height: 18,
-                        minWidth: 18,
-                        fontSize: 11,
+                        padding: rem('0 6px'),
+                        height: rem(18),
+                        minWidth: rem(18),
+                        fontSize: rem(11),
                       }}
                     >
                       {activeJobsCount}
@@ -438,12 +441,12 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                       size="md"
                       styles={{
                         input: {
-                          height: 44,
+                          height: rem(44),
                           // iOS Safari zooms the whole page when a focused input is under 16px.
-                          fontSize: isMobile ? 16 : 15,
+                          fontSize: isMobile ? rem(16) : rem(15),
                           fontWeight: 600,
                           border: 'none',
-                          paddingRight: scanQuery ? 36 : undefined,
+                          paddingRight: scanQuery ? rem(36) : undefined,
                           textOverflow: 'ellipsis',
                         },
                       }}
@@ -467,7 +470,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           e.preventDefault();
                         }}
                         onClick={() => adder.openQuickAdd(scanQuery)}
-                        style={{ flexShrink: 0, height: 44 }}
+                        style={{ flexShrink: 0, height: rem(44) }}
                       >
                         {isMobile
                           ? undefined
@@ -491,7 +494,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           e.preventDefault();
                         }}
                         onClick={adder.openBundles}
-                        style={{ flexShrink: 0, height: 44 }}
+                        style={{ flexShrink: 0, height: rem(44) }}
                       >
                         {isMobile ? undefined : t('Bundles')}
                       </Button>
@@ -527,8 +530,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           }}
                           style={{
                             flexShrink: 0,
-                            minWidth: isMobile ? 44 : 36,
-                            height: 44,
+                            minWidth: isMobile ? rem(44) : rem(36),
+                            height: rem(44),
                             transition:
                               'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                           }}
@@ -647,7 +650,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                   top: 0,
                   bottom: 0,
                   right: 0,
-                  width: 24,
+                  width: rem(24),
                   background: 'linear-gradient(to right, transparent, var(--bg-app))',
                   pointerEvents: 'none',
                   opacity: chipScrollState.canScrollRight ? 1 : 0,
@@ -661,7 +664,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                   top: 0,
                   bottom: 0,
                   left: 0,
-                  width: 24,
+                  width: rem(24),
                   background: 'linear-gradient(to left, transparent, var(--bg-app))',
                   pointerEvents: 'none',
                   opacity: chipScrollState.canScrollLeft ? 1 : 0,
@@ -683,11 +686,11 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                   style={{
                     display: 'grid',
                     gridTemplateColumns: `repeat(${columnsPerRow}, 1fr)`,
-                    gap: ROW_GAP,
-                    paddingTop: 4,
-                    paddingBottom: 4,
-                    paddingLeft: 4,
-                    paddingRight: 4,
+                    gap: rem(ROW_GAP),
+                    paddingTop: rem(4),
+                    paddingBottom: rem(4),
+                    paddingLeft: rem(4),
+                    paddingRight: rem(4),
                   }}
                 >
                   {Array.from({ length: columnsPerRow * 3 }, (_, i) => (
@@ -696,7 +699,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                       p="xs"
                       withBorder
                       radius="var(--mantine-radius-default)"
-                      style={{ height: CARD_HEIGHT }}
+                      style={{ height: rem(CARD_HEIGHT) }}
                     >
                       <Stack justify="space-between" h="100%" gap={4}>
                         <Skeleton height={18} width={110} />
@@ -714,8 +717,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                   style={{
                     height: rowVirtualizer.getTotalSize() + 8,
                     position: 'relative',
-                    paddingLeft: 4,
-                    paddingRight: 4,
+                    paddingLeft: rem(4),
+                    paddingRight: rem(4),
                   }}
                 >
                   {rowVirtualizer.getVirtualItems().map((virtualRow) => (
@@ -723,14 +726,14 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                       key={virtualRow.key}
                       style={{
                         position: 'absolute',
-                        top: 4,
-                        left: 4,
-                        right: 4,
+                        top: rem(4),
+                        left: rem(4),
+                        right: rem(4),
                         transform: `translateY(${virtualRow.start}px)`,
                         display: 'grid',
                         gridTemplateColumns: `repeat(${columnsPerRow}, 1fr)`,
-                        gap: ROW_GAP,
-                        paddingBottom: ROW_GAP,
+                        gap: rem(ROW_GAP),
+                        paddingBottom: rem(ROW_GAP),
                       }}
                     >
                       {rows[virtualRow.index].map((p, colIndex) => {
@@ -767,7 +770,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                             fw={800}
                             c="blue.7"
                             style={{
-                              fontSize: 13,
+                              fontSize: rem(13),
                               fontFamily: 'monospace',
                               lineHeight: 1.25,
                               wordBreak: 'break-word',
@@ -844,7 +847,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                             className={`product-catalog-card${hasPriceChoice ? ' product-catalog-card--multi-price' : ''}`}
                             radius="var(--mantine-radius-default)"
                             style={{
-                              height: CARD_HEIGHT,
+                              height: rem(CARD_HEIGHT),
                               opacity: isZeroStock ? 0.75 : 1,
                               cursor: 'pointer',
                               borderColor: isSelected ? 'var(--mantine-color-blue-6)' : undefined,
@@ -867,12 +870,12 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                   style={{
                                     textTransform: 'none',
                                     fontWeight: 700,
-                                    fontSize: 10,
-                                    paddingLeft: 6,
-                                    paddingRight: 8,
+                                    fontSize: rem(10),
+                                    paddingLeft: rem(6),
+                                    paddingRight: rem(8),
                                     maxWidth: '100%',
                                     height: 'auto',
-                                    minHeight: 16,
+                                    minHeight: rem(16),
                                   }}
                                   styles={{
                                     label: {
@@ -895,7 +898,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                     size="xs"
                                     fw={700}
                                     lineClamp={2}
-                                    style={{ lineHeight: 1.3, fontSize: 12 }}
+                                    style={{ lineHeight: 1.3, fontSize: rem(12) }}
                                   >
                                     <SearchHighlight text={p.name} terms={searchTerms} />
                                   </Text>
@@ -939,7 +942,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                       style={{
                                         textTransform: 'none',
                                         fontWeight: 700,
-                                        fontSize: 10,
+                                        fontSize: rem(10),
                                         flexShrink: 0,
                                       }}
                                     >

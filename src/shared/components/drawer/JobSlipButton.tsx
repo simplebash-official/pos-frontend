@@ -1,4 +1,4 @@
-import { Button } from '@mantine/core';
+import { Button, rem } from '@mantine/core';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 
@@ -10,7 +10,7 @@ export const JobSlipButton = ({ onClick }: { onClick: () => void }) => {
       variant="default"
       fullWidth
       size={isMobile ? 'md' : 'sm'}
-      style={isMobile ? { minHeight: 44 } : undefined}
+      style={isMobile ? { minHeight: rem(44) } : undefined}
       onClick={onClick}
     >
       {t('Job slip')}

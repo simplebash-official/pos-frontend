@@ -19,6 +19,7 @@ import {
   TextInput,
   Textarea,
   ThemeIcon,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import {
@@ -452,9 +453,9 @@ export const QuotationFormModal = ({
                               color="blue"
                               radius="xl"
                               style={{
-                                minWidth: 26,
-                                height: 22,
-                                padding: '0 6px',
+                                minWidth: rem(26),
+                                height: rem(22),
+                                padding: rem('0 6px'),
                                 fontWeight: 700,
                                 flexShrink: 0,
                               }}
@@ -509,7 +510,7 @@ export const QuotationFormModal = ({
                         {/* Bottom: Quantity, Unit Price, Discount Pill, Line Total */}
                         <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
                           <Group gap="md" align="flex-end" wrap="nowrap">
-                            <Box style={{ width: 110, flexShrink: 0 }}>
+                            <Box style={{ width: rem(110), flexShrink: 0 }}>
                               <QuantityInput
                                 label={t('Quantity')}
                                 value={line.quantity}
@@ -523,7 +524,7 @@ export const QuotationFormModal = ({
                               />
                             </Box>
 
-                            <Box style={{ width: 120, flexShrink: 0 }}>
+                            <Box style={{ width: rem(120), flexShrink: 0 }}>
                               {fromStock && !isLineOutOfStock ? (
                                 <>
                                   <Text size="xs" c="dimmed" mb={2}>
@@ -534,7 +535,7 @@ export const QuotationFormModal = ({
                                     fw={600}
                                     style={{
                                       fontVariantNumeric: 'tabular-nums',
-                                      height: 36,
+                                      height: rem(36),
                                       display: 'flex',
                                       alignItems: 'center',
                                     }}
@@ -557,7 +558,7 @@ export const QuotationFormModal = ({
 
                           <Group gap="lg" align="flex-end" wrap="nowrap" style={{ flexShrink: 0 }}>
                             {/* Line Discount Popover */}
-                            <Box style={{ width: 160, flexShrink: 0 }}>
+                            <Box style={{ width: rem(160), flexShrink: 0 }}>
                               <Text size="xs" c="dimmed" mb={2}>
                                 {t('Discount')}
                               </Text>
@@ -597,7 +598,7 @@ export const QuotationFormModal = ({
                               gap={0}
                               align="flex-end"
                               justify="center"
-                              style={{ width: 110, flexShrink: 0 }}
+                              style={{ width: rem(110), flexShrink: 0 }}
                             >
                               <Text size="xs" c="dimmed" mb={2}>
                                 {t('Item total')}
@@ -619,7 +620,7 @@ export const QuotationFormModal = ({
                                 size="sm"
                                 style={{
                                   fontVariantNumeric: 'tabular-nums',
-                                  height: hasLineDiscount ? undefined : 30,
+                                  height: hasLineDiscount ? undefined : rem(30),
                                   display: 'flex',
                                   alignItems: 'center',
                                 }}
@@ -700,8 +701,8 @@ export const QuotationFormModal = ({
                     radius="sm"
                     styles={{
                       item: { border: 'none' },
-                      control: { padding: '4px 0' },
-                      content: { padding: '8px 0 0 0' },
+                      control: { padding: rem('4px 0') },
+                      content: { padding: rem('8px 0 0 0') },
                     }}
                   >
                     <Accordion.Item value="notes-terms">

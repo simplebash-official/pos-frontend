@@ -1,8 +1,8 @@
 import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
-import { Box, Button, Group, Paper, Stack, Table, Text, UnstyledButton } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Table, Text, UnstyledButton, rem } from '@mantine/core';
 import { motion } from 'framer-motion';
-import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatMoney } from '@/shared/lib/money';
@@ -94,7 +94,7 @@ export const BundleLoadStepper = ({
             aria-valuemax={total}
             aria-valuenow={step + 1}
             style={{
-              height: 6,
+              height: rem(6),
               borderRadius: 999,
               background: 'var(--bg-hover)',
               overflow: 'hidden',
@@ -131,17 +131,7 @@ export const BundleLoadStepper = ({
                   aria-checked={isChosen}
                   className="choice-card"
                   onClick={() => choose(decision.product.key, tier.sellingPriceCents)}
-                  style={{
-                    padding: 12,
-                    minHeight: isMobile ? 44 : undefined,
-                    borderRadius: 'var(--mantine-radius-default)',
-                    border: `1px solid ${
-                      isChosen
-                        ? 'var(--mantine-color-blue-filled)'
-                        : 'var(--mantine-color-default-border)'
-                    }`,
-                    background: isChosen ? 'var(--mantine-color-blue-light)' : 'var(--bg-card)',
-                  }}
+                  style={{ padding: rem(12), minHeight: isMobile ? rem(44) : undefined }}
                 >
                   <Group justify="space-between" wrap="nowrap">
                     <Box>
@@ -152,7 +142,6 @@ export const BundleLoadStepper = ({
                         {formatDate(tier.oldestReceivedAt)}
                       </Text>
                     </Box>
-                    {isChosen && <IconCheck size={18} />}
                   </Group>
                 </UnstyledButton>
               );
@@ -232,7 +221,7 @@ export const BundleLoadStepper = ({
                             ...transition,
                             delay: reduced ? 0 : staggerDelay(index),
                           }}
-                          style={{ height: 44 }}
+                          style={{ height: rem(44) }}
                         >
                           <Table.Td c="dimmed">{index + 1}</Table.Td>
                           <Table.Td fw={600}>{line.product.name}</Table.Td>

@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   UnstyledButton,
+  rem,
 } from '@mantine/core';
 import { motion } from 'framer-motion';
 import { IconChevronRight, IconPackage, IconSearch } from '@tabler/icons-react';
@@ -153,7 +154,7 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
                 value={search}
                 onChange={(e) => setSearch(e.currentTarget.value)}
                 data-autofocus={isMobile ? undefined : true}
-                styles={{ input: { fontSize: isMobile ? 16 : undefined } }}
+                styles={{ input: { fontSize: isMobile ? rem(16) : undefined } }}
               />
               {isLoading && <Loader size="sm" />}
               {!isLoading && shown.length === 0 && (

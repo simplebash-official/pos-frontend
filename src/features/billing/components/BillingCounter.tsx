@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Box } from '@mantine/core';
+import { Box, rem } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 
@@ -67,11 +67,11 @@ export const BillingCounter = () => {
       <Box
         className="billing-root"
         style={{
-          ['--billing-header-h' as string]: `${BILLING_HEADER_HEIGHT}px`,
+          ['--billing-header-h' as string]: rem(BILLING_HEADER_HEIGHT),
           width: '100%',
           overflow: 'hidden',
           backgroundColor: 'var(--billing-canvas)',
-          padding: 8,
+          padding: rem(8),
         }}
       >
         <BillingLayoutChooser onSelect={setLayout} />
@@ -674,12 +674,12 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       className="billing-root"
       onPointerUp={handleBillingPointerUp}
       style={{
-        ['--billing-header-h' as string]: `${BILLING_HEADER_HEIGHT}px`,
+        ['--billing-header-h' as string]: rem(BILLING_HEADER_HEIGHT),
         width: '100%',
         overflow: 'hidden',
         position: 'relative',
         backgroundColor: 'var(--billing-canvas)',
-        padding: isMobile ? 4 : 8,
+        padding: isMobile ? rem(4) : rem(8),
       }}
     >
       {layout === 'counter' ? (

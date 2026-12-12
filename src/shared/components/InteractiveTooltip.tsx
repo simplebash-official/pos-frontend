@@ -11,6 +11,7 @@ import {
   MantineRadius,
   MantineColor,
   FloatingPosition,
+  rem,
 } from '@mantine/core';
 
 export interface InteractiveTooltipProps {
@@ -163,14 +164,14 @@ export const InteractiveTooltip = ({
       <HoverCard.Dropdown
         className={className}
         style={{
-          padding: '8px 12px',
+          padding: rem('8px 12px'),
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border)',
           borderRadius: radius ?? 'var(--mantine-radius-default)',
           boxShadow: '0 6px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04)',
-          maxWidth: maxWidth,
-          minWidth: minWidth,
-          width: width,
+          maxWidth: rem(maxWidth),
+          minWidth: rem(minWidth),
+          width: rem(width),
           pointerEvents: 'auto',
           userSelect: 'none',
           backdropFilter: 'blur(8px)',
@@ -203,12 +204,12 @@ export const InteractiveTooltip = ({
                 <Group gap={3} wrap="nowrap" style={{ flexShrink: 0 }}>
                   {Array.isArray(shortcut) ? (
                     shortcut.map((key, i) => (
-                      <Kbd key={i} size="xs" style={{ fontSize: 10, padding: '1px 4px' }}>
+                      <Kbd key={i} size="xs" style={{ fontSize: rem(10), padding: rem('1px 4px') }}>
                         {key}
                       </Kbd>
                     ))
                   ) : (
-                    <Kbd size="xs" style={{ fontSize: 10, padding: '1px 4px' }}>
+                    <Kbd size="xs" style={{ fontSize: rem(10), padding: rem('1px 4px') }}>
                       {shortcut}
                     </Kbd>
                   )}

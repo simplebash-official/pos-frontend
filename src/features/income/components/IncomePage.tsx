@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Group, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Group, Select, Stack, Text, TextInput, rem } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconCash, IconHistory, IconPlus, IconSearch, IconWallet } from '@tabler/icons-react';
 import { MetricCardRow } from '@/shared/components/MetricCard';
@@ -178,7 +178,7 @@ export const IncomePage = () => {
             placeholder={t('Search by number, what it is for, or who it came from')}
             leftSection={<IconSearch size={16} />}
             size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             value={search}
             onChange={(event) => {
               setSearch(event.currentTarget.value);
@@ -189,7 +189,7 @@ export const IncomePage = () => {
           <Select
             aria-label={t('Received in')}
             size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             allowDeselect={false}
             data={[
               { value: 'all', label: t('Any account') },
@@ -203,7 +203,7 @@ export const IncomePage = () => {
                 setPage(1);
               }
             }}
-            style={{ width: isMobile ? '100%' : 200, flexShrink: 0 }}
+            style={{ width: isMobile ? '100%' : rem(200), flexShrink: 0 }}
           />
         </Group>
 

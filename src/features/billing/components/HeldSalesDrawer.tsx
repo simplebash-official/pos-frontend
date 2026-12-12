@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Box, Button, Center, Group, Paper, Stack, Text } from '@mantine/core';
+import { Box, Button, Center, Group, Paper, Stack, Text, rem } from '@mantine/core';
 import { IconPlayerPause, IconPlayerPlay, IconTrash } from '@tabler/icons-react';
 import { IconAction, RichDrawer } from '@/shared/components/drawer';
 import { useHeldCarts } from '../hooks/useCart';
@@ -93,7 +93,7 @@ export const HeldSalesDrawer = ({ opened, onClose }: HeldSalesDrawerProps) => {
                   ta="right"
                   c="var(--billing-total-ink)"
                   style={{
-                    fontSize: 30,
+                    fontSize: rem(30),
                     fontFamily: 'monospace',
                     lineHeight: 1.2,
                     minHeight: '1.2em',

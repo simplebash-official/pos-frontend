@@ -12,6 +12,7 @@ import {
   Stack,
   Text,
   TextInput,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -580,7 +581,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
 
                     {/* Re-keyed by kind so the part that differs from kind to kind fades in as one piece. */}
                     <FadeIn key={form.type}>
-                      <Stack gap="lg" style={{ minHeight: isMobile ? undefined : 320 }}>
+                      <Stack gap="lg" style={{ minHeight: isMobile ? undefined : rem(320) }}>
                         <MovementStep
                           number={amountStep + 1}
                           title={getCategoryLabel(form.type)}

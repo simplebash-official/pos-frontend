@@ -12,6 +12,7 @@ import {
   Box,
   Progress,
   Divider,
+  rem,
 } from '@mantine/core';
 import {
   IconArrowRight,
@@ -345,7 +346,7 @@ export const ProgressStep = ({
                   color="blue"
                   rightSection={<IconArrowRight size={22} />}
                   onClick={onComplete}
-                  style={{ minWidth: 'min(280px, 100%)' }}
+                  style={{ minWidth: `min(${rem(280)}, 100%)` }}
                 >
                   {t(`Launch ${PRODUCT_NAME}`)}
                 </Button>

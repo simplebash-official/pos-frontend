@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import type { ReactNode } from 'react';
-import { SimpleGrid, Text } from '@mantine/core';
+import { SimpleGrid, Text, rem } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { staggerDelay, useMotionPresets } from '@/shared/motion';
@@ -16,15 +16,15 @@ const BLOCK = (style: React.CSSProperties): React.CSSProperties => ({
 
 /** Three columns: products, bill, payment. */
 const ClassicSketch = () => (
-  <div aria-hidden style={{ display: 'grid', gridTemplateColumns: '5fr 4fr 3fr', gap: 6 }}>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
+  <div aria-hidden style={{ display: 'grid', gridTemplateColumns: '5fr 4fr 3fr', gap: rem(6) }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: rem(4) }}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} style={BLOCK({ height: 26 })} />
+        <div key={i} style={BLOCK({ height: rem(26) })} />
       ))}
     </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: rem(4) }}>
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} style={BLOCK({ height: 18 })} />
+        <div key={i} style={BLOCK({ height: rem(18) })} />
       ))}
     </div>
     <div style={BLOCK({ height: '100%', background: 'var(--mantine-primary-color-light)' })} />
@@ -33,16 +33,16 @@ const ClassicSketch = () => (
 
 /** A scan bar over a table, payment on the right. */
 const CounterSketch = () => (
-  <div aria-hidden style={{ display: 'grid', gridTemplateColumns: '9fr 3fr', gap: 6 }}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <div aria-hidden style={{ display: 'grid', gridTemplateColumns: '9fr 3fr', gap: rem(6) }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: rem(4) }}>
       <div
         style={BLOCK({
-          height: 16,
+          height: rem(16),
           border: '1px solid var(--mantine-primary-color-filled)',
         })}
       />
       {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} style={BLOCK({ height: 12, background: 'transparent' })} />
+        <div key={i} style={BLOCK({ height: rem(12), background: 'transparent' })} />
       ))}
     </div>
     <div style={BLOCK({ height: '100%', background: 'var(--mantine-primary-color-light)' })} />
@@ -101,17 +101,17 @@ export function BillingLayoutCards({ value, onSelect }: BillingLayoutCardsProps)
                 style={{
                   flexDirection: 'column',
                   alignItems: 'stretch',
-                  gap: 12,
-                  padding: 14,
+                  gap: rem(12),
+                  padding: rem(14),
                   height: '100%',
                 }}
               >
                 {/* Its own panel, so the chosen card's tint never washes out the sketch. */}
                 <div
                   style={{
-                    height: 96,
+                    height: rem(96),
                     display: 'grid',
-                    padding: 6,
+                    padding: rem(6),
                     background: 'var(--bg-card)',
                     border: '1px solid var(--border)',
                     borderRadius: 'var(--mantine-radius-default)',
@@ -131,8 +131,8 @@ export function BillingLayoutCards({ value, onSelect }: BillingLayoutCardsProps)
                   aria-hidden
                   style={{
                     position: 'absolute',
-                    top: 8,
-                    right: 8,
+                    top: rem(8),
+                    right: rem(8),
                     display: 'flex',
                     color: 'var(--mantine-primary-color-filled)',
                   }}

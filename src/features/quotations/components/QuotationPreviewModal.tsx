@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState } from 'react';
-import { Modal, Box, Group, Button, ActionIcon, Text, Stack, Badge } from '@mantine/core';
+import { Modal, Box, Group, Button, ActionIcon, Text, Stack, Badge, rem } from '@mantine/core';
 import { IconX, IconPrinter, IconDownload } from '@tabler/icons-react';
 import type { Quotation } from '../types';
 import { useQuotationDocument, useQuotationDocumentDesign } from '../hooks/useQuotations';
@@ -107,13 +107,13 @@ export const QuotationPreviewModal = ({
     >
       <Box
         style={{
-          height: isMobile ? 56 : 60,
+          height: isMobile ? rem(56) : rem(60),
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 12,
-          padding: isMobile ? '0 12px' : '0 20px',
+          gap: rem(12),
+          padding: isMobile ? rem('0 12px') : rem('0 20px'),
           borderBottom: '1px solid var(--border)',
           backgroundColor: 'var(--bg-card)',
         }}

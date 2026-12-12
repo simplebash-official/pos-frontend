@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { notify } from '@/shared/notify';
 import {
@@ -123,7 +124,7 @@ export const CashCategoriesSection = () => {
               ]}
               value={kind}
               onChange={(value) => value && setKind(value as KindFilter)}
-              style={{ width: isMobile ? '100%' : 220, flexShrink: 0 }}
+              style={{ width: isMobile ? '100%' : rem(220), flexShrink: 0 }}
             />
           </Group>
           <Group gap="lg">

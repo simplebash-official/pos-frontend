@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { useState, lazy, Suspense } from 'react';
-import { Group, Button, Divider } from '@mantine/core';
+import { Group, Button, Divider, rem } from '@mantine/core';
 import { IconPlayerPause, IconTrash, IconFileText } from '@tabler/icons-react';
 import { useCartItems, useCartCustomer, useHeldCarts } from '../hooks/useCart';
 import { useCheckout } from '../hooks/useCheckout';
@@ -73,9 +73,9 @@ export function CartActions({ inline }: CartActionsProps) {
               )
             }
             style={{
-              height: 30,
-              paddingLeft: 10,
-              paddingRight: 10,
+              height: rem(30),
+              paddingLeft: rem(10),
+              paddingRight: rem(10),
               fontWeight: 600,
             }}
             data-log-id="billing.start-quotation"
@@ -92,9 +92,9 @@ export function CartActions({ inline }: CartActionsProps) {
           disabled={items.length === 0 || Boolean(completedSale)}
           onClick={() => holdCurrentCart()}
           style={{
-            height: 30,
-            paddingLeft: 10,
-            paddingRight: 10,
+            height: rem(30),
+            paddingLeft: rem(10),
+            paddingRight: rem(10),
             fontWeight: 600,
           }}
         >
@@ -113,9 +113,9 @@ export function CartActions({ inline }: CartActionsProps) {
           disabled={items.length === 0 || Boolean(completedSale)}
           onClick={() => setClearDialogOpen(true)}
           style={{
-            height: 30,
-            paddingLeft: 10,
-            paddingRight: 10,
+            height: rem(30),
+            paddingLeft: rem(10),
+            paddingRight: rem(10),
             fontWeight: 600,
           }}
         >

@@ -1,4 +1,4 @@
-import { Box } from '@mantine/core';
+import { Box, rem } from '@mantine/core';
 import { IconTrendingUp } from '@tabler/icons-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { formatMoney } from '@/shared/lib/money';
@@ -19,14 +19,16 @@ const PriceTag = ({ reduced }: { reduced: boolean }) => (
     {/* The pin the tag hangs from, then its string. */}
     <Box
       style={{
-        width: 8,
-        height: 8,
+        width: rem(8),
+        height: rem(8),
         margin: '0 auto',
         borderRadius: '50%',
         background: 'var(--brand-on-muted)',
       }}
     />
-    <Box style={{ width: 1, height: 48, margin: '0 auto', background: 'var(--brand-on-muted)' }} />
+    <Box
+      style={{ width: 1, height: rem(48), margin: '0 auto', background: 'var(--brand-on-muted)' }}
+    />
     <Box
       pt={18}
       pb={10}
@@ -37,10 +39,10 @@ const PriceTag = ({ reduced }: { reduced: boolean }) => (
         color: 'var(--brand-accent-on)',
         // A tag shape: the top corners are clipped into a point where the string ties on.
         clipPath: 'polygon(50% 0, 100% 16px, 100% 100%, 0 100%, 0 16px)',
-        borderRadius: 4,
+        borderRadius: rem(4),
         textAlign: 'center',
         fontWeight: 800,
-        fontSize: 15,
+        fontSize: rem(15),
         fontVariantNumeric: 'tabular-nums',
         whiteSpace: 'nowrap',
       }}
@@ -48,11 +50,11 @@ const PriceTag = ({ reduced }: { reduced: boolean }) => (
       <Box
         style={{
           position: 'absolute',
-          top: 7,
+          top: rem(7),
           left: '50%',
-          width: 7,
-          height: 7,
-          marginLeft: -3.5,
+          width: rem(7),
+          height: rem(7),
+          marginLeft: rem(-3.5),
           borderRadius: '50%',
           background: 'var(--brand-grad-from)',
         }}
@@ -75,8 +77,8 @@ const ProfitChip = ({ reduced }: { reduced: boolean }) => (
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 10,
-        borderRadius: 14,
+        gap: rem(10),
+        borderRadius: rem(14),
         background: 'var(--brand-chip-bg)',
         border: '1px solid var(--brand-chip-border)',
         backdropFilter: 'blur(10px)',
@@ -87,8 +89,8 @@ const ProfitChip = ({ reduced }: { reduced: boolean }) => (
     >
       <Box
         style={{
-          width: 30,
-          height: 30,
+          width: rem(30),
+          height: rem(30),
           borderRadius: '50%',
           display: 'grid',
           placeItems: 'center',
@@ -99,8 +101,8 @@ const ProfitChip = ({ reduced }: { reduced: boolean }) => (
         <IconTrendingUp size={18} stroke={2.5} />
       </Box>
       <Box>
-        <Box style={{ fontSize: 12, opacity: 0.7 }}>{t("Today's profit")}</Box>
-        <Box style={{ fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+        <Box style={{ fontSize: rem(12), opacity: 0.7 }}>{t("Today's profit")}</Box>
+        <Box style={{ fontSize: rem(15), fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
           +{formatMoney(1245000)}
         </Box>
       </Box>
@@ -123,13 +125,13 @@ export const CounterScene = () => {
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >
       {/* Needs the wider panel: below lg the receipt would cover it. */}
-      <Box visibleFrom="lg" style={{ position: 'absolute', top: 130, left: '14%' }}>
+      <Box visibleFrom="lg" style={{ position: 'absolute', top: rem(130), left: '14%' }}>
         <PriceTag reduced={reduced} />
       </Box>
-      <Box style={{ position: 'absolute', top: 96, right: '8%' }}>
+      <Box style={{ position: 'absolute', top: rem(96), right: '8%' }}>
         <ReceiptCard />
       </Box>
-      <Box style={{ position: 'absolute', top: 350, right: 'calc(8% + 150px)' }}>
+      <Box style={{ position: 'absolute', top: rem(350), right: `calc(8% + ${rem(150)})` }}>
         <ProfitChip reduced={reduced} />
       </Box>
     </Box>

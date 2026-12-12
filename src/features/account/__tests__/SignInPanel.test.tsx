@@ -48,7 +48,7 @@ describe('SignInPanel', () => {
     const email = out.match(/<button[^>]*data-log-id="signin\.email"[^>]*>/)?.[0] ?? '';
     for (const button of [google, email]) {
       expect(button).toContain('data-block="true"');
-      expect(button).toContain('min-height:44px');
+      expect(button).toContain('min-height:calc(2.75rem * var(--mantine-scale))');
     }
   });
 

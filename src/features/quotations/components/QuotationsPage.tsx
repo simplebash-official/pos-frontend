@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
   Tooltip,
+  rem,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notify } from '@/shared/notify';
@@ -256,7 +257,7 @@ export const QuotationsPage = () => {
             placeholder={t('Search by number, customer name or phone')}
             leftSection={<IconSearch size={16} />}
             size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             value={search}
             onChange={(event) => {
               setSearch(event.currentTarget.value);
@@ -267,7 +268,7 @@ export const QuotationsPage = () => {
           <Select
             aria-label={t('Show')}
             size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: 44 } } : undefined}
+            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
             allowDeselect={false}
             data={[
               { value: 'all', label: t('All quotations') },
@@ -283,7 +284,7 @@ export const QuotationsPage = () => {
                 setPage(1);
               }
             }}
-            style={{ width: isMobile ? '100%' : 200, flexShrink: 0 }}
+            style={{ width: isMobile ? '100%' : rem(200), flexShrink: 0 }}
           />
         </Group>
 

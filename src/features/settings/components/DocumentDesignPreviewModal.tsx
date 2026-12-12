@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { Box, Button, Group, Modal, Stack, Text } from '@mantine/core';
+import { Box, Button, Group, Modal, Stack, Text, rem } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { PdfCanvasViewer } from '@/shared/components/PdfCanvasViewer';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -44,7 +44,7 @@ export const DocumentDesignPreviewModal = ({
         </Text>
         <Box
           style={{
-            height: isMobile ? 'calc(100dvh - 190px)' : '70vh',
+            height: isMobile ? `calc(100dvh - ${rem(190)})` : '70vh',
             position: 'relative',
             overflow: 'hidden',
           }}
