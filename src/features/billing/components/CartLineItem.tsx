@@ -20,6 +20,7 @@ import {
   LineSourceBadge,
   LineWarrantyButton,
 } from './cartLineParts';
+import { CartJobRows } from './CartJobRows';
 import { LineChargeCost } from './LineChargeCost';
 
 export interface CartLineItemProps {
@@ -217,6 +218,8 @@ export const CartLineItem = memo(function CartLineItem({
           </Tooltip>
         </Group>
       </Box>
+
+      {isServiceJob && <CartJobRows item={item} className="cart-line-job-rows" />}
 
       {/* 2. HORIZONTAL DIVIDER */}
       <Box style={{ borderTop: '1px solid var(--border)' }} />
