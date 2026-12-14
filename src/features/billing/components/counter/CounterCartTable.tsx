@@ -33,6 +33,7 @@ import {
   LineSourceBadge,
   LineWarrantyButton,
 } from '../cartLineParts';
+import { CartJobRows } from '../CartJobRows';
 import { LineChargeCost } from '../LineChargeCost';
 import { ScanScene } from './ScanScene';
 
@@ -212,6 +213,8 @@ const CounterRow = memo(function CounterRow({
           </ActionIcon>
         </Tooltip>
       </Group>
+
+      {isTicketLine(item) && <CartJobRows item={item} className="counter-cell-job-rows" />}
 
       {/* Under the whole row, so it keeps its width however narrow the item column gets. */}
       {isTicketLine(item) && (

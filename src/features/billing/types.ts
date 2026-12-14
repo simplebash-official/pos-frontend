@@ -2,6 +2,7 @@ import type { PaymentMethod } from '@/constants/payment';
 import type { PaidFrom } from '@/features/expenses/types';
 import type { ReceiptSettlementInput } from '@/features/purchases/types';
 import type { CalcDiscount } from '@/shared/types/discount';
+import type { BillJobRow } from '@/shared/types/billJobRow';
 
 /** `charge`: a one-time charge (a service or fee) with no stock, ticket or cost behind it. */
 export type LineSourceType = 'retail' | 'repair' | 'print' | 'charge';
@@ -46,6 +47,8 @@ export interface InvoiceItem {
   returnedQuantity?: number;
   /** Present only for a serial-tracked product line; one entry per unit sold. */
   serialNumbers?: string[];
+  /** Present only on an itemised job line: its services and items. */
+  jobItems?: BillJobRow[];
 }
 
 /**

@@ -9,6 +9,7 @@ import type {
   LineSourceType,
   SplitPaymentDetail,
 } from '../types';
+import type { BillJobRow } from '@/shared/types/billJobRow';
 
 // Request shape for `POST /billing/sales` — mirrors the backend's
 // `domain::billing::CreateSaleRequest`. `cashierId` is deliberately absent:
@@ -122,6 +123,7 @@ interface BackendInvoiceItem {
   returnedQuantity?: number;
   serialNumbers?: string[];
   unitCostCents?: number;
+  jobItems?: BillJobRow[];
 }
 
 interface BackendSplitPayment {
@@ -219,6 +221,7 @@ export const toInvoiceItem = (item: BackendInvoiceItem, index: number): InvoiceI
   returnedQuantity: item.returnedQuantity ?? 0,
   serialNumbers: item.serialNumbers,
   unitCostCents: item.unitCostCents,
+  jobItems: item.jobItems,
 });
 
 export const toSplitPayment = (sp: BackendSplitPayment, index: number): SplitPaymentDetail => ({

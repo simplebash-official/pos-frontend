@@ -10,6 +10,7 @@ import {
   PrintJobKind,
   PrintJobType,
 } from '../types';
+import type { BillJobRow } from '@/shared/types/billJobRow';
 
 // Client-side computed employee earnings via `calc_earnings` from WASM.
 export interface BackendPrintJob {
@@ -28,6 +29,7 @@ export interface BackendPrintJob {
   kind: PrintJobKind;
   items: PrintJobItem[];
   oneLine?: JobOneLine;
+  billItems?: BillJobRow[];
   frames: PrintJobFrame[];
   priceCents: number;
   costCents: number;
@@ -64,6 +66,7 @@ export const toPrintJob = (job: BackendPrintJob): PrintJob => ({
   kind: job.kind,
   items: job.items,
   oneLine: job.oneLine,
+  billItems: job.billItems,
   frames: job.frames,
   priceCents: job.priceCents,
   costCents: job.costCents,

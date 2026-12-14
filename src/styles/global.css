@@ -2819,6 +2819,7 @@ body.app-restarting {
     rem(116px) rem(128px) rem(76px);
   grid-template-areas:
     'index item qty price discount total actions'
+    '. jobrows jobrows jobrows jobrows jobrows .'
     '. handover handover handover handover handover handover';
   align-items: center;
   column-gap: rem(12px);
@@ -2851,6 +2852,15 @@ body.app-restarting {
 .counter-cell-actions {
   grid-area: actions;
 }
+/* From the item to the line total, so a row's amount lines up under the total. */
+.counter-cell-job-rows {
+  grid-area: jobrows;
+  margin-top: rem(6px);
+  min-width: 0;
+}
+.cart-line-job-rows {
+  padding: 0 rem(10px) rem(8px);
+}
 .counter-cell-handover {
   grid-area: handover;
   margin-top: rem(6px);
@@ -2869,6 +2879,7 @@ body.app-restarting {
       'index item actions'
       '. qty price'
       '. discount total'
+      '. jobrows jobrows'
       '. handover handover';
     row-gap: rem(6px);
     column-gap: rem(8px);
@@ -2891,6 +2902,7 @@ body.app-restarting {
     grid-template-areas:
       'index item item item item actions'
       '. qty price discount total total'
+      '. jobrows jobrows jobrows jobrows jobrows'
       '. handover handover handover handover handover';
     column-gap: rem(16px);
   }

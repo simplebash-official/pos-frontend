@@ -3,6 +3,7 @@ import { apiClient } from '@/api/client';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
 import { RepairItem, RepairJob, RepairJobInput, RepairKind } from '../types';
+import type { BillJobRow } from '@/shared/types/billJobRow';
 
 // Shape returned by the backend's `Repair` domain type — no
 // `employeeEarningsCents` (that's a client-side computed value via
@@ -23,6 +24,7 @@ export interface BackendRepair {
   kind: RepairKind;
   items: RepairItem[];
   oneLine?: JobOneLine;
+  billItems?: BillJobRow[];
   priceCents: number;
   costCents: number;
   assignedEmployeeId?: string;
@@ -62,6 +64,7 @@ export const toRepairJob = (repair: BackendRepair): RepairJob => ({
   kind: repair.kind,
   items: repair.items,
   oneLine: repair.oneLine,
+  billItems: repair.billItems,
   priceCents: repair.priceCents,
   costCents: repair.costCents,
   assignedEmployeeId: repair.assignedEmployeeId,

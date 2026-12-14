@@ -147,6 +147,60 @@ describe('InvoiceItemsPanel warranties', () => {
     });
   };
 
+  it('lists what an itemised job line is made of, and nothing under the other lines', async () => {
+    WARRANTIES = [];
+    const [job, cable] = invoice.items;
+    await act(async () => {
+      root.render(
+        <Harness permissions={[]}>
+          <InvoiceItemsPanel
+            invoice={{
+              ...invoice,
+              items: [
+                {
+                  ...job,
+                  jobItems: [
+                    {
+                      key: 'rit_1',
+                      description: 'Replace screen',
+                      quantity: 1,
+                      unitPriceCents: 100_000,
+                      discountCents: 0,
+                    },
+                  ],
+                },
+                cable,
+              ],
+            }}
+            onNestedWindowChange={vi.fn()}
+          />
+        </Harness>
+      );
+    });
+    expect(document.querySelectorAll('li')).toHaveLength(1);
+    expect(text()).toContain('Replace screen');
+  });
+
+  it('names the work each job warranty covers', async () => {
+    WARRANTIES = [
+      warranty({
+        key: 'wty_1',
+        serialNumber: undefined,
+        repairItemKey: 'a',
+        itemName: 'New screen',
+      }),
+      warranty({
+        key: 'wty_2',
+        serialNumber: undefined,
+        repairItemKey: 'b',
+        itemName: 'New battery',
+      }),
+    ];
+    await render(['warranties:view']);
+    await vi.waitFor(() => expect(text()).toContain('New screen'));
+    expect(text()).toContain('New battery');
+  });
+
   it('lists every warranty on a line with its own claim buttons', async () => {
     WARRANTIES = [
       warranty({ key: 'wty_1', serialNumber: 'IMEI-1' }),

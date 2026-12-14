@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { t } from '@/shared/i18n/t';
+import { BillJobRows } from '@/shared/components/ticket-items/BillJobRows';
 import {
   Badge,
   Box,
@@ -33,8 +34,14 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 const TABULAR = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 const ROW_DIVIDER = '1px solid var(--mantine-color-default-border)';
 
-/** Which unit a warranty is for (its serial number, or how many units), or `null` when it covers one plain unit. */
+/**
+ * What a warranty is for: the job's service or item it was given on, else its serial number or how
+ * many units; `null` when it covers one plain unit.
+ */
 const unitLabel = (warranty: Warranty): string | null => {
+  if (warranty.repairItemKey !== undefined || warranty.printJobItemKey !== undefined) {
+    return warranty.itemName;
+  }
   if (warranty.serialNumber !== undefined) return warranty.serialNumber;
   if (warranty.quantity > 1) return `${warranty.quantity} ${t('units covered')}`;
   return null;
@@ -242,6 +249,11 @@ export const InvoiceItemsPanel = ({
                     </Text>
                   ) : null}
                 </Text>
+                {item.jobItems !== undefined && (
+                  <Box mt={6}>
+                    <BillJobRows rows={item.jobItems} />
+                  </Box>
+                )}
               </>
             );
             const amounts = (

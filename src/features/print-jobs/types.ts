@@ -5,6 +5,7 @@ import type { ProductWarranty } from '@/features/warranties/types';
 import type { AppliedDiscount } from '@/shared/components/ticket-items/itemDiscount';
 import type { CustomerRef, AssignmentInfo } from '@/shared/types/ticketInput';
 import type { ItemDiscount } from '@/wasm';
+import type { BillJobRow } from '@/shared/types/billJobRow';
 
 export type PrintJobType =
   | 'mug'
@@ -108,6 +109,8 @@ export interface PrintJob {
   createdAt: string;
   /** Set when the customer reads one line with one warranty instead of the items. */
   oneLine?: JobOneLine;
+  /** The rows the bill lists under the job; absent when it prints as one line. */
+  billItems?: BillJobRow[];
 }
 
 export interface PrintJobInput {
