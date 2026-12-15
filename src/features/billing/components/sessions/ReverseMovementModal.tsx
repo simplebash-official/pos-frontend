@@ -104,7 +104,7 @@ export const ReverseMovementModal: React.FC<ReverseMovementModalProps> = ({
             {error && (
               <Alert
                 icon={<IconAlertCircle size={16} />}
-                color="red"
+                color="error"
                 variant="light"
                 title={t('Please check')}
               >
@@ -116,7 +116,7 @@ export const ReverseMovementModal: React.FC<ReverseMovementModalProps> = ({
               <Button variant="default" onClick={handleClose} type="button">
                 {t('Cancel')}
               </Button>
-              <Button type="submit" color="red" loading={reverse.isPending}>
+              <Button type="submit" color="error" loading={reverse.isPending}>
                 {t('Reverse Entry')}
               </Button>
             </Group>

@@ -43,18 +43,19 @@ import { useShopProfile } from '../../hooks/useShopProfile';
 import type { UpdateShopProfileInput } from '../../types';
 import { SectionShell } from '../SectionShell';
 import type { SectionProps } from './ShopProfileSection';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 const STATUS_BADGE: Record<RegisterSession['status'], { color: string; label: string }> = {
-  open: { color: 'teal', label: 'Open' },
-  closing: { color: 'orange', label: 'Closing' },
-  reopened: { color: 'grape', label: 'Reopened' },
-  closed: { color: 'gray', label: 'Closed' },
+  open: { color: 'ok', label: 'Open' },
+  closing: { color: 'warn', label: 'Closing' },
+  reopened: { color: ACCENT.reopened, label: 'Reopened' },
+  closed: { color: 'idle', label: 'Closed' },
 };
 
 interface RadioOptionCardProps {
   checked: boolean;
   disabled: boolean;
-  color: 'teal' | 'cyan' | 'blue';
+  color: 'ok' | typeof ACCENT.sharedShift | 'brand';
   title: string;
   subtitle: string;
   badge?: string;
@@ -101,8 +102,8 @@ const RadioOptionCard = ({
         flex: 1,
         minHeight: rem(44),
         borderRadius: 'var(--mantine-radius-md)',
-        border: checked ? `2px solid var(--mantine-color-${color}-6)` : '1px solid var(--border)',
-        backgroundColor: checked ? `var(--mantine-color-${color}-light)` : 'var(--bg-app)',
+        border: checked ? `2px solid ${colorVar(color, 'filled')}` : '1px solid var(--border)',
+        backgroundColor: checked ? colorVar(color, 'light') : 'var(--bg-app)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.72 : 1,
         transition: 'border-color 150ms ease, background-color 150ms ease',
@@ -202,7 +203,7 @@ const BlockerBanners = ({
     <Stack gap="sm">
       {hasActiveShifts && (
         <Alert
-          color="orange"
+          color="warn"
           variant="light"
           icon={<IconAlertTriangle size={18} />}
           title={t('Close Active Shifts First')}
@@ -237,7 +238,7 @@ const BlockerBanners = ({
 
       {hasNonZeroDrawer && (
         <Alert
-          color="yellow"
+          color="warn"
           variant="light"
           icon={<IconAlertTriangle size={18} />}
           title={t('Drop Drawer Cash to Safe First')}
@@ -253,7 +254,7 @@ const BlockerBanners = ({
               )}
             </Text>
             {allowStaffEditableWhileDrawerBlocked && (
-              <Text size="xs" fw={600} c="blue">
+              <Text size="xs" fw={600} c="brand">
                 {t(
                   'Staff multi-device access can still be updated below without emptying drawers.'
                 )}
@@ -272,7 +273,7 @@ interface HowItOperatesSummaryProps {
 }
 
 const HowItOperatesSummary = ({ allowShared, allowStaffMulti }: HowItOperatesSummaryProps) => {
-  const color = allowShared ? 'cyan' : allowStaffMulti ? 'blue' : 'teal';
+  const color = allowShared ? ACCENT.sharedShift : allowStaffMulti ? 'brand' : 'ok';
   const badgeText = allowShared
     ? t('Shared Shop Shift · Multi-Device')
     : allowStaffMulti
@@ -466,7 +467,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
       <Stack gap="lg">
         {!isAdmin && (
           <Alert
-            color="gray"
+            color="idle"
             variant="light"
             icon={<IconShieldLock size={18} />}
             title={t('Admin Only')}
@@ -491,7 +492,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
 
         {profileError && (persistedAllowShared === null || persistedStaffMulti === null) && (
           <Alert
-            color="red"
+            color="error"
             variant="light"
             icon={<IconAlertCircle size={18} />}
             title={t('Unable to load register shift settings')}
@@ -503,7 +504,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
               <Button
                 size="xs"
                 variant="light"
-                color="red"
+                color="error"
                 leftSection={<IconRefresh size={14} />}
                 onClick={() => void refetchProfile()}
               >
@@ -536,7 +537,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                 <RadioOptionCard
                   checked={selectedAllowShared === false}
                   disabled={modeSwitchDisabled}
-                  color="teal"
+                  color="ok"
                   title={t('Personal Shifts')}
                   subtitle={t('Separate shift and cash drawer per user')}
                   icon={<IconUsers size={20} />}
@@ -561,7 +562,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                 <RadioOptionCard
                   checked={selectedAllowShared === true}
                   disabled={modeSwitchDisabled}
-                  color="cyan"
+                  color={ACCENT.sharedShift}
                   title={t('Shared Shop Shift')}
                   subtitle={t('One shared shift and cash drawer for the whole shop')}
                   icon={<IconBuildingStore size={20} />}
@@ -604,7 +605,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                             <Text fw={700} size="sm">
                               {t('Staff Multi-Device Access')}
                             </Text>
-                            <Badge size="xs" variant="light" color="blue">
+                            <Badge size="xs" variant="light" color="brand">
                               {t('Admin & Manager: Multi-Device')}
                             </Badge>
                           </Group>
@@ -625,7 +626,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                         <RadioOptionCard
                           checked={selectedStaffMulti === false}
                           disabled={staffPolicyDisabled}
-                          color="teal"
+                          color="ok"
                           title={t('Single Device Lock')}
                           subtitle={t(
                             'Staff are locked to the device where their shift is currently open'
@@ -648,7 +649,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                         <RadioOptionCard
                           checked={selectedStaffMulti === true}
                           disabled={staffPolicyDisabled}
-                          color="blue"
+                          color="brand"
                           title={t('Allow Across Devices')}
                           subtitle={t(
                             'Staff can sign in across phones, tablets, or counters on their open personal shift'
@@ -680,7 +681,7 @@ export const RegisterShiftsSection = ({ onDirtyChange }: SectionProps) => {
                   transition={reduceMotion ? { duration: 0 } : SWAP_SPRING}
                 >
                   <Alert
-                    color="cyan"
+                    color={ACCENT.sharedShift}
                     variant="light"
                     icon={<IconBuildingStore size={18} />}
                     title={t('Everyone Shares One Shift Across All Devices')}

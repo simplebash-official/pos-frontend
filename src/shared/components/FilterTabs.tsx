@@ -2,7 +2,7 @@ import { useEffect, useRef, type ComponentPropsWithRef, type CSSProperties } fro
 import type { Icon } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { useMotionPresets } from '@/shared/motion';
-import { toneText } from '@/shared/lib/tone';
+import { colorVar } from '@/styles/colors';
 
 /** One choice in a `FilterTabs` strip. */
 export interface FilterTab<V extends string> {
@@ -18,9 +18,9 @@ export interface FilterTab<V extends string> {
 /** Hands a tab's colour to `.filter-tab` in global.css. */
 const toneVars = (tone: string) =>
   ({
-    '--tab': `var(--mantine-color-${tone}-filled)`,
-    '--tab-soft': `var(--mantine-color-${tone}-light)`,
-    '--tab-text': toneText(tone),
+    '--tab': colorVar(tone, 'filled'),
+    '--tab-soft': colorVar(tone, 'light'),
+    '--tab-text': colorVar(tone, 'light-color'),
   }) as CSSProperties;
 
 /** The coloured highlight behind the chosen tab; it glides from tab to tab. */

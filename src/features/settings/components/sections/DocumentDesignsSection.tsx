@@ -140,7 +140,7 @@ export const DocumentDesignsSection = ({ onDirtyChange }: SectionProps) => {
       {isError && (
         <Alert
           variant="light"
-          color="orange"
+          color="warn"
           icon={<IconAlertCircle size={18} />}
           title={t('We could not load your designs')}
         >
@@ -205,7 +205,7 @@ export const KindCard = ({
       <Stack gap="sm">
         <Group justify="space-between" wrap="nowrap" gap="sm">
           <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <ThemeIcon variant="light" color="blue" size="lg" radius="md">
+            <ThemeIcon variant="light" color="brand" size="lg" radius="md">
               {KIND_ICONS[kind.kind]}
             </ThemeIcon>
             <Text fw={700} truncate>
@@ -213,7 +213,7 @@ export const KindCard = ({
             </Text>
           </Group>
           {shown !== null && (
-            <Badge variant="light" color={isStandard ? 'gray' : 'blue'} style={{ flexShrink: 0 }}>
+            <Badge variant="light" color={isStandard ? 'idle' : 'brand'} style={{ flexShrink: 0 }}>
               {isStandard ? t('Standard design') : t('Your design')}
             </Badge>
           )}
@@ -222,7 +222,7 @@ export const KindCard = ({
         {mustChoose && (
           <Alert
             variant="light"
-            color="orange"
+            color="warn"
             icon={<IconAlertCircle size={18} />}
             title={t('The design you chose is no longer available')}
           >

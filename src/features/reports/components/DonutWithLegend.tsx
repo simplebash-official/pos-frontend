@@ -2,6 +2,7 @@ import { Box, Group, Stack, Text, rem } from '@mantine/core';
 import { DonutChart } from '@mantine/charts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { DONUT } from '../lib/analyticsCharts';
+import { shadeVar } from '@/styles/colors';
 
 export interface DonutSlice {
   name: string;
@@ -46,7 +47,7 @@ export const DonutWithLegend = ({ data, valueFormatter, centerLabel, minHeight =
               height: rem(10),
               borderRadius: 2,
               flexShrink: 0,
-              backgroundColor: `var(--mantine-color-${slice.color.replace('.', '-')})`,
+              backgroundColor: shadeVar(slice.color),
             }}
           />
           <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>

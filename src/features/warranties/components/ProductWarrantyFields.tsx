@@ -119,11 +119,11 @@ export const ProductWarrantyFields = ({
           style={{
             borderRadius: 'var(--mantine-radius-default)',
             border: '1px solid var(--border)',
-            background: 'var(--status-ok-bg)',
+            background: 'var(--mantine-color-ok-light)',
           }}
         >
           <Group gap="xs" wrap="nowrap">
-            <ThemeIcon variant="light" color="green" size="sm">
+            <ThemeIcon variant="light" color="ok" size="sm">
               <IconCalendarCheck size={14} />
             </ThemeIcon>
             <Text size="xs" c="var(--text-primary)">
@@ -134,7 +134,7 @@ export const ProductWarrantyFields = ({
       )}
       {value.coverage.kind === 'lifetime' && (
         <Group gap="xs" wrap="nowrap">
-          <ThemeIcon variant="light" color="green" size="sm">
+          <ThemeIcon variant="light" color="ok" size="sm">
             <IconShieldCheck size={14} />
           </ThemeIcon>
           <Text size="xs" c="dimmed">
@@ -143,7 +143,7 @@ export const ProductWarrantyFields = ({
         </Group>
       )}
       {error !== null && (
-        <Text size="xs" c="red" role="alert">
+        <Text size="xs" c="error" role="alert">
           {error}
         </Text>
       )}

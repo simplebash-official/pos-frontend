@@ -29,10 +29,13 @@ describe('print history wording', () => {
   });
 
   it('names the result with a status colour', () => {
-    expect(outcomeView(job({}))).toEqual({ label: 'Printed', color: 'var(--status-ok)' });
+    expect(outcomeView(job({}))).toEqual({
+      label: 'Printed',
+      color: 'var(--mantine-color-ok-text)',
+    });
     expect(outcomeView(job({ action: 'download' })).label).toBe('Saved');
-    expect(outcomeView(job({ outcome: 'failed' })).color).toBe('var(--status-error)');
-    expect(outcomeView(job({ outcome: 'rendered' })).color).toBe('var(--status-warn)');
+    expect(outcomeView(job({ outcome: 'failed' })).color).toBe('var(--mantine-color-error-text)');
+    expect(outcomeView(job({ outcome: 'rendered' })).color).toBe('var(--mantine-color-warn-text)');
   });
 
   it('describes an item’s labels', () => {

@@ -3,9 +3,9 @@ import { Text, UnstyledButton, rem } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 
 import { t } from '@/shared/i18n/t';
+import { DARK_INK_HUES, colorVar } from '@/styles/colors';
 
 // White ink fails contrast on these light swatches, so their solid active tile takes dark ink.
-const DARK_INK = new Set(['lime', 'yellow', 'amber']);
 
 export interface SidebarSectionHeaderProps {
   title: string;
@@ -44,14 +44,14 @@ export const SidebarSectionHeader = ({
       style={
         {
           minHeight: isMobile ? rem(44) : undefined,
-          '--cat-color': `var(--mantine-color-${color}-filled)`,
+          '--cat-color': colorVar(color, 'filled'),
         } as React.CSSProperties
       }
       onClick={onToggle}
     >
       <span
         className="sidebar-section-tile"
-        data-ink={DARK_INK.has(color) ? 'dark' : 'light'}
+        data-ink={DARK_INK_HUES.has(color) ? 'dark' : 'light'}
         {...(pointsAtPage ? { role: 'img', 'aria-label': t('Current page is in here') } : {})}
       >
         <Icon size={17} stroke={1.75} />

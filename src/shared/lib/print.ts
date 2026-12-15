@@ -1,3 +1,4 @@
+import { PAPER } from '@/styles/colors';
 /**
  * Helper to trigger print dialog or handle printer communication requests
  * using a clean injected iframe without relying on deprecated document.write.
@@ -49,7 +50,7 @@ export const triggerThermalPrint = (elementId: string): void => {
     .text-center { text-align: center; }
     .text-right { text-align: right; }
     .bold { font-weight: bold; }
-    .divider { border-top: 1px dashed #000; margin: 8px 0; }
+    .divider { border-top: 1px dashed ${PAPER.ink}; margin: 8px 0; }
   `;
   doc.head.appendChild(styleEl);
 

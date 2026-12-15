@@ -120,7 +120,7 @@ export const SettlementPicker = ({
         size="xs"
         c={
           figures !== undefined && figures.blockers.some((b) => b.code === 'over_payment')
-            ? 'red'
+            ? 'error'
             : 'dimmed'
         }
         aria-live="polite"

@@ -229,7 +229,7 @@ export const LogsSection = (_props: SectionProps) => {
   if (!isTauri()) {
     return (
       <LogsShell>
-        <Alert color="blue" icon={<IconInfoCircle size={20} />} title={t('Desktop Only Feature')}>
+        <Alert color="brand" icon={<IconInfoCircle size={20} />} title={t('Desktop Only Feature')}>
           {t(`The activity log is only available in the desktop version of ${PRODUCT_NAME}.`)}
         </Alert>
       </LogsShell>
@@ -239,11 +239,7 @@ export const LogsSection = (_props: SectionProps) => {
   if (userRole !== USER_ROLES.ADMIN) {
     return (
       <LogsShell>
-        <Alert
-          color="yellow"
-          icon={<IconAlertCircle size={20} />}
-          title={t('Admin Access Required')}
-        >
+        <Alert color="warn" icon={<IconAlertCircle size={20} />} title={t('Admin Access Required')}>
           {t('Only administrators can view the activity log.')}
         </Alert>
       </LogsShell>

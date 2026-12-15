@@ -5,6 +5,7 @@ import { resolveCategoryIcon } from '@/features/inventory';
 import type { TablerIcon } from '@/features/inventory/constants';
 import { useCategoryIcons, useCategoryLookup } from '@/features/inventory/hooks/useCategories';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
+import { ACCENT } from '@/styles/colors';
 
 /** What a job line sells, as its icon shows it. */
 export type ItemIconKind =
@@ -20,13 +21,13 @@ export const ItemIcon = ({ kind }: { kind: ItemIconKind }) => {
   const { getCategory } = useCategoryLookup();
 
   let Icon: TablerIcon = IconPackage;
-  let color = 'blue';
+  let color = 'brand';
   if (kind.type === 'fee') {
     Icon = IconTool;
-    color = 'grape';
+    color = ACCENT.charge;
   } else if (kind.type === 'outside') {
     Icon = IconShoppingBag;
-    color = 'yellow';
+    color = 'warn';
   } else {
     const product = products.data.find((candidate) => candidate.key === kind.productKey);
     const category = product === undefined ? undefined : getCategory(product.categoryKey);

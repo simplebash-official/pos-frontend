@@ -39,6 +39,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
 import { isProductInStock } from './stock';
+import { ACCENT } from '@/styles/colors';
 
 const PAGE_CHUNK_SIZE = 20;
 
@@ -265,7 +266,7 @@ export const StockPartPicker = ({
 
         <Popover.Dropdown
           p="xs"
-          bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
+          bg="var(--bg-inset)"
           style={{
             maxHeight: isMobile ? '60vh' : rem(440),
             display: 'flex',
@@ -301,7 +302,7 @@ export const StockPartPicker = ({
                 <Button
                   size={isMobile ? 'sm' : 'xs'}
                   variant={selectedCategory === 'all' ? 'filled' : 'light'}
-                  color="blue"
+                  color="brand"
                   leftSection={<IconLayoutGrid size={15} />}
                   onClick={() => handleSelectCategory('all')}
                   radius="var(--mantine-radius-default)"
@@ -366,7 +367,7 @@ export const StockPartPicker = ({
                 displayedProducts.map((prod) => {
                   const inStock = isProductInStock(prod);
                   let ItemIcon: TablerIcon = IconPackage;
-                  let itemColor = 'blue';
+                  let itemColor = 'brand';
                   const category = getCategory(prod.categoryKey);
                   if (category !== undefined) {
                     ItemIcon = resolveCategoryIcon(iconMap, category.icon);
@@ -428,7 +429,7 @@ export const StockPartPicker = ({
                             size={32}
                             radius="md"
                             variant="light"
-                            color={inStock ? itemColor : 'gray'}
+                            color={inStock ? itemColor : 'idle'}
                             style={{ flexShrink: 0 }}
                           >
                             <ItemIcon size={16} />
@@ -440,7 +441,7 @@ export const StockPartPicker = ({
                               </Text>
                               {!inStock && (
                                 <Badge
-                                  color="gray"
+                                  color="idle"
                                   size="xs"
                                   variant="light"
                                   style={{ flexShrink: 0 }}
@@ -494,7 +495,7 @@ export const StockPartPicker = ({
               <Group gap="xs" grow>
                 <Button
                   variant="light"
-                  color="grape"
+                  color={ACCENT.charge}
                   size="xs"
                   leftSection={<IconTool size={14} />}
                   onClick={() => addTypedFee(searchQuery)}
@@ -503,7 +504,7 @@ export const StockPartPicker = ({
                 </Button>
                 <Button
                   variant="light"
-                  color="yellow"
+                  color="warn"
                   size="xs"
                   leftSection={<IconShoppingBag size={14} />}
                   onClick={() => addOutsidePart(searchQuery)}

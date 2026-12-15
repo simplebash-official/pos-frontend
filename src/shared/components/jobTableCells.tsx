@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Box, Group, Stack, Text, rem } from '@mantine/core';
 import { IconShieldCheck } from '@tabler/icons-react';
-import { JOB_STATUS_COLORS } from '@/constants';
 import type { JobStatus } from '@/constants';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
@@ -9,6 +8,7 @@ import { getJobDueMeta, isJobFinished } from '@/shared/lib/jobDueDate';
 import { formatMoney } from '@/shared/lib/money';
 import type { SearchTerm } from '@/shared/lib/search';
 import { SearchHighlight } from './SearchHighlight';
+import { JOB_STATUS_COLORS, colorVar } from '@/styles/colors';
 
 /** Cells shared by the repair and print job tables: a strong first line, a dimmed second line. */
 
@@ -65,7 +65,10 @@ export const TicketCell = ({ ticketNumber, createdAt, reworkOf, terms }: TicketC
       </Text>
     ) : (
       <Group gap={4} wrap="nowrap">
-        <IconShieldCheck size={12} style={{ color: 'var(--status-busy)', flexShrink: 0 }} />
+        <IconShieldCheck
+          size={12}
+          style={{ color: 'var(--mantine-color-busy-text)', flexShrink: 0 }}
+        />
         <Text size="xs" c="dimmed">
           {t('Rework of')} {reworkOf}
         </Text>
@@ -149,7 +152,7 @@ export const StatusCell = ({
         <Box
           w={8}
           h={8}
-          bg={`${JOB_STATUS_COLORS[status]}.6`}
+          bg={colorVar(JOB_STATUS_COLORS[status], 'filled')}
           style={{ borderRadius: '50%', flexShrink: 0 }}
         />
         <Text size="sm" fw={600}>
@@ -167,7 +170,7 @@ export const StatusCell = ({
         </Text>
       )}
       {billedAndOpen && (
-        <Text size="xs" c="teal" fw={600} style={{ ...TABULAR, paddingLeft: rem(16) }}>
+        <Text size="xs" c="ok" fw={600} style={{ ...TABULAR, paddingLeft: rem(16) }}>
           {t('Billed on')} {billedInvoiceNumber}
         </Text>
       )}

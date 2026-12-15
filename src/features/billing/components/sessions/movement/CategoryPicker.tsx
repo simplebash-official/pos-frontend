@@ -213,7 +213,7 @@ export const CategoryPicker = ({
       )}
 
       {error && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {error}
         </Text>
       )}

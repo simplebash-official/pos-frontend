@@ -56,7 +56,7 @@ export const RichDrawer = <T,>({
 
   const heading = (
     <Group gap="xs" wrap="nowrap">
-      <ThemeIcon color="blue" variant="light" size="lg" style={{ flexShrink: 0 }}>
+      <ThemeIcon color="brand" variant="light" size="lg" style={{ flexShrink: 0 }}>
         {title.icon}
       </ThemeIcon>
       <div style={{ minWidth: 0 }}>

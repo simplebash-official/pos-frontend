@@ -23,10 +23,10 @@ export interface Toast {
 }
 
 const TONES: Record<ToastTone, { color: string; icon: ReactNode }> = {
-  success: { color: 'teal', icon: <IconCircleCheck size={18} stroke={1.8} /> },
-  error: { color: 'red', icon: <IconCircleX size={18} stroke={1.8} /> },
-  warning: { color: 'orange', icon: <IconAlertTriangle size={18} stroke={1.8} /> },
-  info: { color: 'blue', icon: <IconInfoCircle size={18} stroke={1.8} /> },
+  success: { color: 'ok', icon: <IconCircleCheck size={18} stroke={1.8} /> },
+  error: { color: 'error', icon: <IconCircleX size={18} stroke={1.8} /> },
+  warning: { color: 'warn', icon: <IconAlertTriangle size={18} stroke={1.8} /> },
+  info: { color: 'brand', icon: <IconInfoCircle size={18} stroke={1.8} /> },
 };
 
 const payload = (tone: ToastTone, toast: Toast) => ({

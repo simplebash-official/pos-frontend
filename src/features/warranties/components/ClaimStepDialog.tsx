@@ -85,7 +85,7 @@ const StepModal = ({
         <Stack gap="md">
           {children}
           {error !== null && (
-            <Text size="sm" c="red" role="alert">
+            <Text size="sm" c="error" role="alert">
               {error}
             </Text>
           )}
@@ -182,7 +182,7 @@ export const ClaimStepDialog = ({
           }
           reasonLabel={t('Why this decision?')}
           confirmLabel={t('Save the decision')}
-          confirmColor="blue"
+          confirmColor="brand"
           blocker={decision === null ? t('Choose what to do.') : null}
           loading={loading}
           error={error}
@@ -365,12 +365,12 @@ export const ClaimStepDialog = ({
           onConfirm={() => run({ kind: 'return', key })}
           title={t('Give the item back?')}
           confirmLabel={t('Given back')}
-          confirmColor="blue"
+          confirmColor="brand"
           loading={loading}
         >
           <Text size="sm">{t('Mark that the customer has taken the item.')}</Text>
           {error !== null && (
-            <Text size="sm" c="red" role="alert" mt="xs">
+            <Text size="sm" c="error" role="alert" mt="xs">
               {error}
             </Text>
           )}
@@ -385,7 +385,7 @@ export const ClaimStepDialog = ({
           onConfirm={() => run({ kind: 'rework', key })}
           title={t('Open a free rework job?')}
           confirmLabel={t('Open the rework job')}
-          confirmColor="blue"
+          confirmColor="brand"
           loading={loading}
         >
           <Text size="sm">
@@ -398,7 +398,7 @@ export const ClaimStepDialog = ({
                 )}
           </Text>
           {error !== null && (
-            <Text size="sm" c="red" role="alert" mt="xs">
+            <Text size="sm" c="error" role="alert" mt="xs">
               {error}
             </Text>
           )}
@@ -462,12 +462,12 @@ export const ClaimStepDialog = ({
           onConfirm={() => run({ kind: action, key })}
           title={title}
           confirmLabel={confirmLabel}
-          confirmColor="blue"
+          confirmColor="brand"
           loading={loading}
         >
           <Text size="sm">{explanation}</Text>
           {error !== null && (
-            <Text size="sm" c="red" role="alert" mt="xs">
+            <Text size="sm" c="error" role="alert" mt="xs">
               {error}
             </Text>
           )}

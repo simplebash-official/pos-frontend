@@ -182,7 +182,7 @@ describe('LoginForm', () => {
       expect(mockNotifyShow).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Login Failed',
-          color: 'red',
+          color: 'error',
         })
       );
 

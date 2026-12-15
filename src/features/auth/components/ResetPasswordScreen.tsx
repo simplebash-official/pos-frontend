@@ -35,20 +35,20 @@ function getPasswordStrength(password: string): number {
 }
 
 function getStrengthColor(strength: number): string {
-  if (strength < 40) return 'red';
-  if (strength < 70) return 'yellow';
-  return 'green';
+  if (strength < 40) return 'error';
+  if (strength < 70) return 'warn';
+  return 'ok';
 }
 
 function RequirementItem({ label, meets }: { label: string; meets: boolean }) {
   return (
     <Group gap={6} align="center">
       {meets ? (
-        <IconCheck size={14} color="var(--mantine-color-green-6)" stroke={2.5} />
+        <IconCheck size={14} color="var(--mantine-color-ok-mark)" stroke={2.5} />
       ) : (
         <IconX size={14} color="var(--mantine-color-dimmed)" stroke={2} />
       )}
-      <Text size="xs" c={meets ? 'green' : 'dimmed'}>
+      <Text size="xs" c={meets ? 'ok' : 'dimmed'}>
         {label}
       </Text>
     </Group>
@@ -187,7 +187,7 @@ export const ResetPasswordScreen = () => {
         {isVerifying ? (
           <Center p="xl" style={{ minHeight: rem(180) }}>
             <Stack align="center" gap="sm">
-              <Loader size="md" color="blue" />
+              <Loader size="md" color="brand" />
               <Text size="sm" c="dimmed">
                 {t('Verifying reset link...')}
               </Text>
@@ -196,7 +196,7 @@ export const ResetPasswordScreen = () => {
         ) : !isValidToken ? (
           <Stack w="100%" gap="md">
             <Alert
-              color="red"
+              color="error"
               icon={<IconAlertCircle size={20} />}
               title={t('Invalid or Expired Link')}
               radius="md"

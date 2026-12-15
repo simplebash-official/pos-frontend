@@ -299,7 +299,7 @@ export const PaySupplierModal = ({
           ) : null}
 
           {approvalRequired && form.source === 'drawer' ? (
-            <Alert color="orange" title={t('A manager or owner must approve this')}>
+            <Alert color="warn" title={t('A manager or owner must approve this')}>
               <Stack gap="sm">
                 <TextInput
                   label={t('Manager or owner PIN')}
@@ -324,7 +324,7 @@ export const PaySupplierModal = ({
           ) : null}
 
           {problem !== null ? (
-            <Alert color="red" role="alert">
+            <Alert color="error" role="alert">
               {problem}
             </Alert>
           ) : null}
@@ -335,7 +335,7 @@ export const PaySupplierModal = ({
             </Button>
             <Button
               type="submit"
-              color="blue"
+              color="brand"
               loading={saving}
               data-log-id="purchases.pay-supplier"
             >

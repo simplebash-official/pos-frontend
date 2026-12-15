@@ -2,6 +2,7 @@ import { t } from '@/shared/i18n/t';
 import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import {
+  Alert,
   Accordion,
   ActionIcon,
   Badge,
@@ -21,6 +22,7 @@ import {
   ThemeIcon,
   rem,
 } from '@mantine/core';
+import { colorVar } from '@/styles/colors';
 import { notify } from '@/shared/notify';
 import {
   IconCalendar,
@@ -273,7 +275,7 @@ export const QuotationFormModal = ({
         onClose={onClose}
         title={
           <Group gap="sm" align="center">
-            <ThemeIcon size={34} radius="md" color="blue" variant="light">
+            <ThemeIcon size={34} radius="md" color="brand" variant="light">
               <IconFileText size={18} />
             </ThemeIcon>
             <Box>
@@ -297,7 +299,7 @@ export const QuotationFormModal = ({
             <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-hover)' }}>
               <Group justify="space-between" align="center" wrap="nowrap">
                 <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-                  <ThemeIcon size={36} radius="xl" color="blue" variant="light">
+                  <ThemeIcon size={36} radius="xl" color="brand" variant="light">
                     <IconUserCheck size={18} />
                   </ThemeIcon>
                   <Box style={{ minWidth: 0 }}>
@@ -325,7 +327,7 @@ export const QuotationFormModal = ({
                   <Button
                     size="xs"
                     variant="subtle"
-                    color="gray"
+                    color="idle"
                     onClick={() =>
                       patch({
                         customerKey: null,
@@ -386,7 +388,7 @@ export const QuotationFormModal = ({
           <Stack gap="xs">
             <Group justify="space-between" align="center">
               <SectionLabel>{t('What are you offering?')}</SectionLabel>
-              <Badge variant="light" color="blue" size="sm">
+              <Badge variant="light" color="brand" size="sm">
                 {draft.lines.length} {draft.lines.length === 1 ? t('item') : t('items')}
               </Badge>
             </Group>
@@ -449,8 +451,10 @@ export const QuotationFormModal = ({
                       p="sm"
                       withBorder
                       style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: hasLineDiscount ? 'var(--mantine-color-blue-4)' : undefined,
+                        backgroundColor: 'var(--bg-card)',
+                        borderColor: hasLineDiscount
+                          ? 'var(--mantine-color-brand-border)'
+                          : undefined,
                       }}
                     >
                       <Stack gap="xs">
@@ -460,7 +464,7 @@ export const QuotationFormModal = ({
                             <Badge
                               size="md"
                               variant="light"
-                              color="blue"
+                              color="brand"
                               radius="xl"
                               style={{
                                 minWidth: rem(26),
@@ -479,7 +483,7 @@ export const QuotationFormModal = ({
                                     {line.name}
                                   </Text>
                                   {isLineOutOfStock && (
-                                    <Badge size="xs" color="red" variant="light">
+                                    <Badge size="xs" color="error" variant="light">
                                       {t('Out of Stock')}
                                     </Badge>
                                   )}
@@ -505,7 +509,7 @@ export const QuotationFormModal = ({
                           </Group>
                           <ActionIcon
                             variant="light"
-                            color="red"
+                            color="error"
                             size={isMobile ? 36 : 28}
                             radius="sm"
                             aria-label={`${t('Remove item')} ${index + 1}`}
@@ -592,7 +596,7 @@ export const QuotationFormModal = ({
                                   size="xs"
                                   fullWidth
                                   variant="light"
-                                  color={hasLineDiscount ? 'teal' : 'blue'}
+                                  color={hasLineDiscount ? 'ok' : 'brand'}
                                   leftSection={<IconTag size={13} />}
                                   // Nothing to take off a line with no price, or a free one.
                                   disabled={!line.unitPriceCents}
@@ -662,7 +666,7 @@ export const QuotationFormModal = ({
                 <Stack gap="xs">
                   <Group justify="space-between" align="center">
                     <SectionLabel>{t('Offer Validity')}</SectionLabel>
-                    <Badge size="xs" variant="light" color="blue">
+                    <Badge size="xs" variant="light" color="brand">
                       {daysFromToday > 0 ? `${daysFromToday} ${t('days')}` : t('Today')}
                     </Badge>
                   </Group>
@@ -675,7 +679,7 @@ export const QuotationFormModal = ({
                           key={preset.days}
                           size="compact-xs"
                           variant={isSelected ? 'filled' : 'default'}
-                          color={isSelected ? 'blue' : undefined}
+                          color={isSelected ? 'brand' : undefined}
                           onClick={() =>
                             patch({
                               validUntil: dayjs().add(preset.days, 'day').format('YYYY-MM-DD'),
@@ -726,7 +730,7 @@ export const QuotationFormModal = ({
                             {t('Notes & Terms (Optional)')}
                           </Text>
                           {(draft.notes || draft.terms) && (
-                            <Badge size="xs" variant="dot" color="blue">
+                            <Badge size="xs" variant="dot" color="brand">
                               {t('Specified')}
                             </Badge>
                           )}
@@ -770,7 +774,7 @@ export const QuotationFormModal = ({
                 <Stack gap="xs">
                   <Group justify="space-between" align="center">
                     <SectionLabel>{t('Summary')}</SectionLabel>
-                    <Badge size="xs" variant="light" color="gray">
+                    <Badge size="xs" variant="light" color="idle">
                       {draft.lines.length} {draft.lines.length === 1 ? t('item') : t('items')}
                     </Badge>
                   </Group>
@@ -786,12 +790,12 @@ export const QuotationFormModal = ({
 
                   {answer !== undefined && answer.lineDiscountsCents > 0 && (
                     <Group justify="space-between">
-                      <Text size="sm" c="green" fw={500}>
+                      <Text size="sm" c="ok" fw={500}>
                         {t('Line discounts saved')}
                       </Text>
                       <Text
                         size="sm"
-                        c="green"
+                        c="ok"
                         fw={600}
                         style={{ fontVariantNumeric: 'tabular-nums' }}
                       >
@@ -808,13 +812,16 @@ export const QuotationFormModal = ({
                     style={{
                       backgroundColor: 'var(--mantine-color-default-hover)',
                       borderColor:
-                        draft.discountValue > 0 ? 'var(--mantine-color-blue-filled)' : undefined,
+                        draft.discountValue > 0 ? 'var(--mantine-color-brand-filled)' : undefined,
                     }}
                   >
                     <Stack gap={6}>
                       <Group justify="space-between" align="center">
                         <Group gap={6}>
-                          <IconTag size={14} style={{ color: 'var(--mantine-color-blue-4)' }} />
+                          <IconTag
+                            size={14}
+                            style={{ color: 'var(--mantine-color-brand-border)' }}
+                          />
                           <Text size="xs" fw={700}>
                             {t('Quotation Discount')}
                           </Text>
@@ -823,7 +830,7 @@ export const QuotationFormModal = ({
                           <Button
                             size="compact-xs"
                             variant="subtle"
-                            color="red"
+                            color="error"
                             leftSection={<IconX size={12} />}
                             onClick={() => patch({ discountValue: 0 })}
                           >
@@ -884,7 +891,7 @@ export const QuotationFormModal = ({
                                 key={p}
                                 size="compact-xs"
                                 variant={isSelected ? 'filled' : 'default'}
-                                color={isSelected ? 'blue' : undefined}
+                                color={isSelected ? 'brand' : undefined}
                                 onClick={() => patch({ discountValue: p })}
                               >
                                 {p}%
@@ -901,7 +908,7 @@ export const QuotationFormModal = ({
                           </Text>
                           <Text
                             size="xs"
-                            c="red"
+                            c="error"
                             fw={700}
                             style={{ fontVariantNumeric: 'tabular-nums' }}
                           >
@@ -928,7 +935,7 @@ export const QuotationFormModal = ({
                     <Text
                       fw={900}
                       size="xl"
-                      c="blue"
+                      c="brand"
                       style={{ fontVariantNumeric: 'tabular-nums', fontSize: '1.5rem' }}
                     >
                       {billTotal}
@@ -940,18 +947,11 @@ export const QuotationFormModal = ({
           </SimpleGrid>
 
           {problem !== null && (
-            <Paper
-              p="xs"
-              withBorder
-              style={{
-                backgroundColor: 'var(--mantine-color-red-0)',
-                borderColor: 'var(--mantine-color-red-3)',
-              }}
-            >
-              <Text size="sm" c="red" role="alert" fw={600}>
+            <Alert color="error" role="alert" p="xs">
+              <Text size="sm" c={colorVar('error', 'light-color')} fw={600}>
                 {problem}
               </Text>
-            </Paper>
+            </Alert>
           )}
 
           <Group justify="flex-end" mt="sm" gap="sm">
@@ -959,7 +959,7 @@ export const QuotationFormModal = ({
               {t('Cancel')}
             </Button>
             <Button
-              color="blue"
+              color="brand"
               h={touchHeight}
               loading={create.isPending}
               disabled={!calc.isCurrent}

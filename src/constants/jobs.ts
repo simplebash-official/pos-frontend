@@ -18,15 +18,6 @@ export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
   [JOB_STATUS.CANCELLED]: 'Cancelled',
 };
 
-export const JOB_STATUS_COLORS: Record<JobStatus, string> = {
-  [JOB_STATUS.RECEIVED]: 'blue',
-  [JOB_STATUS.DIAGNOSING]: 'yellow',
-  [JOB_STATUS.IN_REPAIR]: 'orange',
-  [JOB_STATUS.READY]: 'teal',
-  [JOB_STATUS.DELIVERED]: 'green',
-  [JOB_STATUS.CANCELLED]: 'gray',
-};
-
 /**
  * The steps of a print job: no diagnosing. "In production" is stored as `in_repair`, the value
  * the backend validates and the dashboard counts, so it is the repair value under a print name.
@@ -41,7 +32,7 @@ export const PRINT_JOB_STATUS = {
 
 export type PrintJobStatus = (typeof PRINT_JOB_STATUS)[keyof typeof PRINT_JOB_STATUS];
 
-/** A print job's status in words. Colours come from `JOB_STATUS_COLORS`: they are the same. */
+/** A print job's status in words. Colours are the same (`styles/colors`). */
 export const PRINT_JOB_STATUS_LABELS: Record<PrintJobStatus, string> = {
   [PRINT_JOB_STATUS.RECEIVED]: 'Received',
   [PRINT_JOB_STATUS.IN_PRODUCTION]: 'In Production',

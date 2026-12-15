@@ -9,9 +9,9 @@ import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
 import { groupLabel, monthlyChart } from '../lib/reportView';
 import type { ExpenseBreakdown } from '../types';
+import { EXPENSE_GROUP_COLORS } from '@/styles/colors';
 
 /** Colours for the stacked bars, as theme names so they flip with light and dark. */
-const COLORS = ['blue.6', 'orange.6', 'teal.6', 'grape.5', 'yellow.7', 'gray.6'];
 
 // What the shop spent, by category and by month. Includes stock paid for, because it is money spent;
 // the profit and loss leaves that out.
@@ -41,7 +41,7 @@ export const ExpensesPanel = ({
             key: 'total',
             label: 'Spent in this period',
             value: formatMoney(report.totalCents),
-            color: 'orange',
+            color: 'warn',
             icon: <IconWallet size={20} />,
           },
         ]}
@@ -55,7 +55,7 @@ export const ExpensesPanel = ({
           type="stacked"
           valueFormatter={moneyFormatter}
           yAxisProps={moneyYAxis}
-          series={chart.series.map((name, i) => ({ name, color: COLORS[i] }))}
+          series={chart.series.map((name, i) => ({ name, color: EXPENSE_GROUP_COLORS[i] }))}
           withLegend
         />
       </ChartCard>

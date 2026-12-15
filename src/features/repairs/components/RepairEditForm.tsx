@@ -27,6 +27,7 @@ import { countItems } from '../lib/repairItems';
 import type { RepairJob } from '../types';
 import { RepairItemsEditor } from './RepairItemsEditor';
 import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
+import { ACCENT } from '@/styles/colors';
 
 /** The form's id, so the panel's pinned Save button can submit it from outside. */
 export const REPAIR_FORM_ID = 'repair-form';
@@ -75,25 +76,29 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
         <Stack gap="md">
           {!isMobile && (
             <KpiStrip>
-              <KpiTile icon={<IconCash size={18} />} color="blue" label={t('Total')}>
+              <KpiTile icon={<IconCash size={18} />} color="brand" label={t('Total')}>
                 <Figure
                   value={totals === null ? '—' : formatMoney(totals.totals.priceCents)}
                   hint={priced ? t('Customer pays') : (priceHint ?? t('Not priced yet'))}
-                  color="blue"
+                  color="brand"
                 />
               </KpiTile>
-              <KpiTile icon={<IconWallet size={18} />} color="teal" label={t('Profit')}>
+              <KpiTile icon={<IconWallet size={18} />} color="ok" label={t('Profit')}>
                 <Figure
                   value={priced ? formatMoney(profitCents) : '—'}
                   hint={t('Only you see this')}
-                  color="teal"
+                  color="ok"
                 />
               </KpiTile>
-              <KpiTile icon={<IconUsers size={18} />} color="grape" label={t('Technician earns')}>
+              <KpiTile
+                icon={<IconUsers size={18} />}
+                color={ACCENT.earnings}
+                label={t('Technician earns')}
+              >
                 <Figure
                   value={priced ? formatMoney(payoutCents) : '—'}
                   hint={capped ? t('Capped at the profit') : t('Commission')}
-                  color="grape"
+                  color={ACCENT.earnings}
                 />
               </KpiTile>
             </KpiStrip>
@@ -102,7 +107,7 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
           <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
             <Stack gap="md">
               {job !== null && job.kind.kind === 'warranty_rework' && (
-                <Alert color="blue" icon={<IconShieldCheck size={16} />} p="sm">
+                <Alert color="brand" icon={<IconShieldCheck size={16} />} p="sm">
                   <Text size="sm" fw={700}>
                     {t('Warranty rework: free for the customer')}
                   </Text>
@@ -210,7 +215,7 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
                 onNestedWindowChange={setNestedOpen}
               />
               {tried && workProblem !== null && (
-                <Text size="sm" c="red" role="alert">
+                <Text size="sm" c="error" role="alert">
                   {workProblem}
                 </Text>
               )}
@@ -222,7 +227,7 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
                 />
               )}
               {job !== null && job.billedInvoiceNumber !== undefined && (
-                <Alert color="teal" icon={<IconReceipt size={16} />} p="sm">
+                <Alert color="ok" icon={<IconReceipt size={16} />} p="sm">
                   <Text size="sm" fw={700}>
                     {t('Billed on')} {job.billedInvoiceNumber}
                   </Text>

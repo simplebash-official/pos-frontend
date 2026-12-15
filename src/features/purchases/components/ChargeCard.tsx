@@ -92,7 +92,7 @@ export const ChargeCard = ({
           </Text>
           <ActionIcon
             variant="light"
-            color="red"
+            color="error"
             onClick={onRemove}
             size={isMobile ? 44 : 32}
             aria-label={`${t('Remove')} ${label}`}

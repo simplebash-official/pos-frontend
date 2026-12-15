@@ -27,7 +27,7 @@ export const NotificationBell = forwardRef<HTMLButtonElement, NotificationBellPr
         <ActionIcon
           ref={ref}
           variant={opened ? 'light' : 'subtle'}
-          color={opened ? 'blue' : 'gray'}
+          color={opened ? 'brand' : 'idle'}
           size={size}
           aria-label={label}
           aria-haspopup="dialog"

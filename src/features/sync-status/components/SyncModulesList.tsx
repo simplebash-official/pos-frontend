@@ -26,12 +26,12 @@ import { usePendingRecords } from '../hooks/useSyncStatus';
 import type { SyncStatus } from '../types';
 
 const CHIPS: Record<ModuleChip, { color: string; label: string }> = {
-  upToDate: { color: 'teal', label: 'Up to date' },
-  waiting: { color: 'yellow', label: 'Waiting' },
-  sending: { color: 'blue', label: 'Sending' },
-  receiving: { color: 'blue', label: 'Receiving' },
-  done: { color: 'teal', label: 'Synced' },
-  review: { color: 'orange', label: 'Needs review' },
+  upToDate: { color: 'ok', label: 'Up to date' },
+  waiting: { color: 'warn', label: 'Waiting' },
+  sending: { color: 'brand', label: 'Sending' },
+  receiving: { color: 'brand', label: 'Receiving' },
+  done: { color: 'ok', label: 'Synced' },
+  review: { color: 'warn', label: 'Needs review' },
 };
 
 const OP_LABEL = { upsert: 'Saved', delete: 'Removed' } as const;

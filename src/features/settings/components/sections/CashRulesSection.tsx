@@ -137,7 +137,7 @@ const Form = ({
               />
               <ActionIcon
                 variant="subtle"
-                color="red"
+                color="error"
                 size={isMobile ? 44 : 36}
                 aria-label={`${t('Remove quick amount')} ${index + 1}`}
                 onClick={() =>
@@ -165,7 +165,7 @@ const Form = ({
         {error && (
           <Alert
             icon={<IconAlertCircle size={16} />}
-            color="red"
+            color="error"
             variant="light"
             title={t('Please check')}
           >

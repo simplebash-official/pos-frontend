@@ -87,7 +87,7 @@ export const LineWarrantyBadge = ({ warranty, override }: LineWarrantyBadgeProps
     <Badge
       size="xs"
       variant={override === undefined ? 'light' : 'filled'}
-      color={covered ? 'teal' : 'gray'}
+      color={covered ? 'ok' : 'idle'}
       leftSection={covered ? <IconShieldCheck size={11} /> : <IconShieldOff size={11} />}
       style={{
         textTransform: 'none',
@@ -226,7 +226,7 @@ export const LineWarrantyControl = ({
             </Stack>
           )}
           {tried && problem !== null && (
-            <Text size="xs" c="red" role="alert">
+            <Text size="xs" c="error" role="alert">
               {problem}
             </Text>
           )}

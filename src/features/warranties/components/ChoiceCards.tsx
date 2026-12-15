@@ -50,9 +50,9 @@ export const ChoiceCards = <T extends string>({
                 borderWidth: 1,
                 borderStyle: 'solid',
                 borderColor: chosen
-                  ? 'var(--mantine-color-blue-filled)'
+                  ? 'var(--mantine-color-brand-filled)'
                   : 'var(--mantine-color-default-border)',
-                backgroundColor: chosen ? 'var(--mantine-color-blue-light)' : 'var(--bg-card)',
+                backgroundColor: chosen ? 'var(--mantine-color-brand-light)' : 'var(--bg-card)',
                 opacity: reason === null ? 1 : 0.6,
                 cursor: reason === null ? 'pointer' : 'not-allowed',
               }}

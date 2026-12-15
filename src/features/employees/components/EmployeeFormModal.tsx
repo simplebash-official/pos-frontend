@@ -137,7 +137,7 @@ export const EmployeeFormModal = ({
               withBorder
               p="sm"
               radius="var(--mantine-radius-default)"
-              bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
+              bg="var(--bg-inset)"
               style={{ borderColor: 'var(--border)' }}
             >
               <Stack gap="sm">
@@ -147,7 +147,7 @@ export const EmployeeFormModal = ({
                       size={38}
                       radius="var(--mantine-radius-default)"
                       variant="light"
-                      color="blue"
+                      color="brand"
                       style={{ flexShrink: 0 }}
                     >
                       <IconCoin size={18} stroke={1.6} />
@@ -161,7 +161,7 @@ export const EmployeeFormModal = ({
                       </Text>
                     </div>
                   </Group>
-                  <Badge color="blue" variant="light" size="xs" style={{ flexShrink: 0 }}>
+                  <Badge color="brand" variant="light" size="xs" style={{ flexShrink: 0 }}>
                     {t('No Fixed Salary')}
                   </Badge>
                 </Group>
@@ -229,19 +229,16 @@ export const EmployeeFormModal = ({
                   px="sm"
                   py={7}
                   radius="var(--mantine-radius-default)"
-                  bg="light-dark(rgba(18, 184, 134, 0.06), rgba(18, 184, 134, 0.12))"
+                  bg="var(--mantine-color-ok-light)"
                   style={{
-                    borderColor: 'light-dark(rgba(18, 184, 134, 0.3), rgba(18, 184, 134, 0.4))',
+                    borderColor: 'var(--mantine-color-ok-border)',
                   }}
                 >
                   <Group gap="xs" align="center" wrap="nowrap">
-                    <ThemeIcon size={22} radius="xl" variant="light" color="teal">
+                    <ThemeIcon size={22} radius="xl" variant="light" color="ok">
                       <IconCoin size={13} />
                     </ThemeIcon>
-                    <Text
-                      size="xs"
-                      c="light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-3))"
-                    >
+                    <Text size="xs" c="var(--mantine-color-ok-text)">
                       {form.values.defaultSplitType === 'percentage'
                         ? `Employee receives ${form.values.defaultSplitValueRupeesOrPercent || 0}% of the profit on every completed task assigned to them.`
                         : `Employee receives a flat ${formatMoney(toCents(Number(form.values.defaultSplitValueRupeesOrPercent || 0)))} payout for every job completed.`}
@@ -272,7 +269,7 @@ export const EmployeeFormModal = ({
             <Button variant="default" onClick={onClose} disabled={loading}>
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={loading}>
+            <Button type="submit" color="brand" loading={loading}>
               {isEditing ? 'Save Changes' : 'Register Employee'}
             </Button>
           </Group>

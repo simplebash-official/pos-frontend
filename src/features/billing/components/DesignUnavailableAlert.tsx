@@ -18,7 +18,7 @@ export const DesignUnavailableAlert = () => {
   return (
     <Alert
       variant="light"
-      color="orange"
+      color="warn"
       icon={<IconAlertCircle size={18} />}
       title={t('This design is not available')}
       m="md"

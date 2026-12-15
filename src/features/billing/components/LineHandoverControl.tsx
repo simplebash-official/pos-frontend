@@ -42,7 +42,7 @@ export const LineHandoverControl = ({
       aria-label={`${t('Hand over')} ${ticketNumber}`}
       style={{
         borderTop: '1px solid var(--border)',
-        background: unchosen ? 'var(--status-warn-bg)' : undefined,
+        background: unchosen ? 'var(--mantine-color-warn-light)' : undefined,
       }}
     >
       <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
@@ -53,7 +53,10 @@ export const LineHandoverControl = ({
           <Text
             size="xs"
             c={unchosen ? undefined : 'dimmed'}
-            style={{ color: unchosen ? 'var(--status-warn)' : undefined, fontSize: rem(11) }}
+            style={{
+              color: unchosen ? 'var(--mantine-color-warn-text)' : undefined,
+              fontSize: rem(11),
+            }}
           >
             {t(unchosen ? 'Choose one to continue.' : HINTS[value])}
           </Text>

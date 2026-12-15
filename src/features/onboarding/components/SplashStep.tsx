@@ -26,6 +26,7 @@ import { t } from '@/shared/i18n/t';
 import { PRODUCT_NAME } from '@/config/branding';
 import { isTauri } from '@/shared/lib/runtime';
 import type { SetupStatus } from '../types';
+import { ACCENT, BRAND_GRADIENT } from '@/styles/colors';
 
 export interface SplashStepProps {
   status?: SetupStatus | null;
@@ -51,12 +52,12 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
           <Badge
             size="md"
             variant="gradient"
-            gradient={{ from: 'blue', to: 'cyan' }}
+            gradient={BRAND_GRADIENT}
             leftSection={<IconSparkles size={14} />}
           >
             {isTauri() ? t('First-Time Installation') : t('Shop Onboarding')}
           </Badge>
-          <Badge variant="outline" color="gray" size="md">
+          <Badge variant="outline" color="idle" size="md">
             v{status?.app_version || '0.7.0'}
           </Badge>
         </Group>
@@ -87,7 +88,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
       <Box>
         <Group justify="space-between" mb="md" wrap="wrap" gap="xs">
           <Group gap="xs">
-            <ThemeIcon color="blue" variant="light" size="md" radius="md">
+            <ThemeIcon color="brand" variant="light" size="md" radius="md">
               <IconServer size={18} />
             </ThemeIcon>
             <Text fw={700} size="sm">
@@ -96,7 +97,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
                 : `${t('Cloud Engine')} & ${t('Multi-Tenant Store')}`}
             </Text>
           </Group>
-          <Badge color="green" variant="light" size="sm">
+          <Badge color="ok" variant="light" size="sm">
             {t('Status: Ready for Configuration')}
           </Badge>
         </Group>
@@ -105,10 +106,10 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
           {/* Engine 1: SQLite / MongoDB */}
           <Paper p="lg" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
             <Group justify="space-between" mb="xs">
-              <ThemeIcon color="blue" variant="light" size={44} radius="md">
+              <ThemeIcon color="brand" variant="light" size={44} radius="md">
                 <IconDatabase size={24} />
               </ThemeIcon>
-              <Badge color="blue" variant="light" size="xs">
+              <Badge color="brand" variant="light" size="xs">
                 {t('Storage Engine')}
               </Badge>
             </Group>
@@ -124,7 +125,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
               size="xs"
               spacing={6}
               icon={
-                <ThemeIcon color="teal" size={14} radius="xl" variant="light">
+                <ThemeIcon color="ok" size={14} radius="xl" variant="light">
                   <IconCheck size={10} />
                 </ThemeIcon>
               }
@@ -146,10 +147,10 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
           {/* Engine 2: Typst Document Server / Cloud Document Bridge */}
           <Paper p="lg" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
             <Group justify="space-between" mb="xs">
-              <ThemeIcon color="cyan" variant="light" size={44} radius="md">
+              <ThemeIcon color={ACCENT.tour} variant="light" size={44} radius="md">
                 <IconFileText size={24} />
               </ThemeIcon>
-              <Badge color="cyan" variant="light" size="xs">
+              <Badge color={ACCENT.tour} variant="light" size="xs">
                 {t('Document Server')}
               </Badge>
             </Group>
@@ -165,7 +166,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
               size="xs"
               spacing={6}
               icon={
-                <ThemeIcon color="teal" size={14} radius="xl" variant="light">
+                <ThemeIcon color="ok" size={14} radius="xl" variant="light">
                   <IconCheck size={10} />
                 </ThemeIcon>
               }
@@ -178,10 +179,10 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
           {/* Engine 3: Offline Vault / Multi-Device Cloud Sync */}
           <Paper p="lg" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
             <Group justify="space-between" mb="xs">
-              <ThemeIcon color="teal" variant="light" size={44} radius="md">
+              <ThemeIcon color="ok" variant="light" size={44} radius="md">
                 {isTauri() ? <IconShieldLock size={24} /> : <IconCloud size={24} />}
               </ThemeIcon>
-              <Badge color="teal" variant="light" size="xs">
+              <Badge color="ok" variant="light" size="xs">
                 {isTauri() ? t('Security & Privacy') : t('Multi-Device')}
               </Badge>
             </Group>
@@ -197,7 +198,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
               size="xs"
               spacing={6}
               icon={
-                <ThemeIcon color="teal" size={14} radius="xl" variant="light">
+                <ThemeIcon color="ok" size={14} radius="xl" variant="light">
                   <IconCheck size={10} />
                 </ThemeIcon>
               }
@@ -222,7 +223,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
       <Paper p="md" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
         <Group justify="space-between" wrap="wrap" gap="sm">
           <Group gap="xs">
-            <ThemeIcon color="blue" variant="light" size="md" radius="md">
+            <ThemeIcon color="brand" variant="light" size="md" radius="md">
               {isTauri() ? <IconSparkles size={18} /> : <IconDeviceDesktopAnalytics size={18} />}
             </ThemeIcon>
             <div>
@@ -238,7 +239,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
             </div>
           </Group>
 
-          <Badge color="teal" variant="dot" size="md">
+          <Badge color="ok" variant="dot" size="md">
             {t('System Online & Healthy')}
           </Badge>
         </Group>
@@ -249,7 +250,7 @@ export const SplashStep = ({ status, onNext }: SplashStepProps) => {
         <Button
           size="lg"
           radius="md"
-          color="blue"
+          color="brand"
           rightSection={<IconArrowRight size={20} />}
           onClick={onNext}
         >

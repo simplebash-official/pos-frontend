@@ -229,7 +229,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
               : t('Change the bill itself. Each payment is changed or deleted from the bill.')}
           </Text>
           {locked && (
-            <Alert color="yellow" variant="light">
+            <Alert color="warn" variant="light">
               {t(
                 'A payment on this bill paid supplier bills, so its amount, category and who was paid cannot change.'
               )}
@@ -348,7 +348,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
             >
               <Text id={paidLabelId} size="sm" fw={500}>
                 {t('How was it paid?')}{' '}
-                <Text span c="red">
+                <Text span c="error">
                   *
                 </Text>
               </Text>
@@ -392,7 +392,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -406,7 +406,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
             </Button>
             <Button
               type="submit"
-              color="blue"
+              color="brand"
               loading={createExpense.isPending || updateExpense.isPending}
               disabled={editing !== undefined && (detail === undefined || unchanged)}
             >

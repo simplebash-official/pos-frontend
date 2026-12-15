@@ -5,13 +5,13 @@ import type { BillStatus, RecurringBill } from '../types';
 export const billLook = (status: BillStatus): { label: string; color: string } => {
   switch (status) {
     case 'overdue':
-      return { label: t('Overdue'), color: 'red' };
+      return { label: t('Overdue'), color: 'error' };
     case 'due':
-      return { label: t('Due soon'), color: 'orange' };
+      return { label: t('Due soon'), color: 'warn' };
     case 'paid':
-      return { label: t('Paid'), color: 'green' };
+      return { label: t('Paid'), color: 'ok' };
     case 'upcoming':
-      return { label: t('Coming up'), color: 'gray' };
+      return { label: t('Coming up'), color: 'idle' };
   }
 };
 

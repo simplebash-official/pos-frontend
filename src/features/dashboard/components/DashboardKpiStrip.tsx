@@ -114,8 +114,8 @@ export const DashboardKpiStrip = ({ kpis, day, shift }: DashboardKpiStripProps) 
               wrap="nowrap"
               style={{
                 borderRadius: 999,
-                background: 'var(--status-ok-bg)',
-                color: 'var(--status-ok)',
+                background: 'var(--mantine-color-ok-light)',
+                color: 'var(--mantine-color-ok-text)',
                 whiteSpace: 'nowrap',
               }}
             >

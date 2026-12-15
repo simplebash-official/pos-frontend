@@ -29,7 +29,7 @@ export const JobWarrantiesPanel = ({ job, onNestedWindowChange }: JobWarrantiesP
     <Paper withBorder p="sm" bg="var(--bg-app)">
       <Stack gap="xs">
         <Group gap={6}>
-          <IconShieldCheck size={16} style={{ color: 'var(--status-ok)' }} />
+          <IconShieldCheck size={16} style={{ color: 'var(--mantine-color-ok-text)' }} />
           <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
             {t('Warranty on this work')}
           </Text>

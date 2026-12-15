@@ -81,7 +81,7 @@ const CounterRow = memo(function CounterRow({
         position: 'relative',
         padding: rem('10px 12px'),
         borderBottom: '1px solid var(--border)',
-        background: short ? 'var(--status-error-bg)' : undefined,
+        background: short ? 'var(--mantine-color-error-light)' : undefined,
       }}
     >
       <Text
@@ -97,14 +97,14 @@ const CounterRow = memo(function CounterRow({
 
       <Box role="cell" className="counter-cell-item">
         <Group gap={6} wrap="wrap" style={{ rowGap: 2 }}>
-          <Text fw={600} size="sm" lineClamp={2} title={item.name} c={short ? 'red.7' : undefined}>
+          <Text fw={600} size="sm" lineClamp={2} title={item.name} c={short ? 'error' : undefined}>
             {item.name}
           </Text>
           {short && (
             <Tooltip label={t('Out of Stock')}>
               <IconAlertTriangle
                 size={14}
-                color="var(--mantine-color-red-6)"
+                color="var(--mantine-color-error-mark)"
                 style={{ flexShrink: 0 }}
                 aria-label={t('Out of Stock')}
               />
@@ -127,7 +127,7 @@ const CounterRow = memo(function CounterRow({
             </Group>
           )}
           {item.assignedEmployeeName && (
-            <Text size="xs" c="orange.7" fw={600}>
+            <Text size="xs" c="warn" fw={600}>
               {t('· Tech:')} {item.assignedEmployeeName}
             </Text>
           )}
@@ -173,7 +173,7 @@ const CounterRow = memo(function CounterRow({
                 fontFamily: hasDiscount ? 'monospace' : undefined,
               }}
               variant={hasDiscount ? 'light' : 'subtle'}
-              color={hasDiscount ? 'red' : 'gray'}
+              color={hasDiscount ? 'error' : 'idle'}
               leftSection={<IconTag size={12} />}
               onClick={open}
               // Nothing to take off a free item.
@@ -204,7 +204,7 @@ const CounterRow = memo(function CounterRow({
         <Tooltip label={t('Remove Line (Delete)')}>
           <ActionIcon
             variant="light"
-            color="red"
+            color="error"
             style={RAIL}
             onClick={() => onRemove(item.id)}
             aria-label={t('Remove line')}
@@ -385,7 +385,7 @@ export function CounterCartTable() {
               ` · ${checkout.totalUnitCount} ${checkout.totalUnitCount !== 1 ? t('units') : t('unit')}`}
           </Text>
           {checkout.orderDiscountCents > 0 && (
-            <Text size="sm" c="red.7" fw={600} ff="monospace">
+            <Text size="sm" c="error" fw={600} ff="monospace">
               {t('Bill discount')} -{formatMoney(checkout.orderDiscountCents)}
             </Text>
           )}

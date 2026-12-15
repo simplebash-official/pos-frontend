@@ -52,7 +52,7 @@ export function CartActions({ inline }: CartActionsProps) {
           <Button
             size="xs"
             variant="light"
-            color="blue"
+            color="brand"
             leftSection={<IconFileText size={14} />}
             disabled={
               items.length === 0 || Boolean(completedSale) || checkout === undefined || !isCurrent
@@ -87,7 +87,7 @@ export function CartActions({ inline }: CartActionsProps) {
         <Button
           size="xs"
           variant="light"
-          color="orange"
+          color="warn"
           leftSection={<IconPlayerPause size={14} />}
           disabled={items.length === 0 || Boolean(completedSale)}
           onClick={() => holdCurrentCart()}
@@ -108,7 +108,7 @@ export function CartActions({ inline }: CartActionsProps) {
         <Button
           size="xs"
           variant="light"
-          color="red"
+          color="error"
           leftSection={<IconTrash size={14} />}
           disabled={items.length === 0 || Boolean(completedSale)}
           onClick={() => setClearDialogOpen(true)}
@@ -137,7 +137,7 @@ export function CartActions({ inline }: CartActionsProps) {
         }}
         title={t('Clear Billing Cart?')}
         confirmLabel={t('Clear Cart')}
-        confirmColor="red"
+        confirmColor="error"
       >
         {t('Are you sure you want to clear')} {itemCount}{' '}
         {t('items from the current billing cart?')}

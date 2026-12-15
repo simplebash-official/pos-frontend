@@ -48,7 +48,7 @@ export const SettingsNavList = ({ active, onChange }: SettingsNavProps) => {
               className="settings-nav-item"
               active={isActive}
               data-disabled={isDisabled ? true : undefined}
-              color="blue"
+              color="brand"
               variant="light"
               label={t(section.label)}
               leftSection={<Icon size={18} stroke={1.5} />}
@@ -57,7 +57,7 @@ export const SettingsNavList = ({ active, onChange }: SettingsNavProps) => {
                   <Badge
                     size="xs"
                     variant="light"
-                    color="gray"
+                    color="idle"
                     tt="none"
                     style={{
                       flexShrink: 0,
@@ -132,7 +132,7 @@ export const SettingsNavTabs = ({ active, onChange }: SettingsNavProps) => {
                   <Badge
                     size="xs"
                     variant="light"
-                    color="gray"
+                    color="idle"
                     tt="none"
                     style={{ marginLeft: rem(4) }}
                   >
@@ -177,15 +177,15 @@ export const SettingsNavDrillDownList = ({ active, onChange }: SettingsNavProps)
               minHeight: rem(56),
               padding: rem('10px 14px'),
               borderRadius: 'var(--mantine-radius-default)',
-              border: `1px solid ${isActive ? 'var(--mantine-color-blue-light-hover)' : 'var(--border)'}`,
-              backgroundColor: isActive ? 'var(--mantine-color-blue-light)' : 'var(--bg-card)',
+              border: `1px solid ${isActive ? 'var(--mantine-color-brand-light-hover)' : 'var(--border)'}`,
+              backgroundColor: isActive ? 'var(--mantine-color-brand-light)' : 'var(--bg-card)',
               cursor: isDisabled ? 'not-allowed' : 'pointer',
               opacity: isDisabled ? 0.6 : 1,
               transition: 'background-color 150ms ease, border-color 150ms ease',
             }}
           >
             <ThemeIcon
-              color={isActive ? 'blue' : isDisabled ? 'gray' : 'blue'}
+              color={isActive ? 'brand' : isDisabled ? 'idle' : 'brand'}
               variant={isActive ? 'filled' : 'light'}
               size="lg"
               radius="var(--mantine-radius-default)"
@@ -201,11 +201,11 @@ export const SettingsNavDrillDownList = ({ active, onChange }: SettingsNavProps)
                   gap: rem(8),
                 }}
               >
-                <Text fw={isActive ? 700 : 600} size="sm" c={isActive ? 'blue' : undefined}>
+                <Text fw={isActive ? 700 : 600} size="sm" c={isActive ? 'brand' : undefined}>
                   {t(section.label)}
                 </Text>
                 {section.comingSoon && (
-                  <Badge size="xs" variant="light" color="gray" tt="none" style={{ flexShrink: 0 }}>
+                  <Badge size="xs" variant="light" color="idle" tt="none" style={{ flexShrink: 0 }}>
                     {t('Coming Soon')}
                   </Badge>
                 )}

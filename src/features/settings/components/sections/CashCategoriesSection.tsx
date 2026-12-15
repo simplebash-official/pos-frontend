@@ -166,17 +166,17 @@ export const CashCategoriesSection = () => {
                               {c.name}
                             </Text>
                             {c.reviewStatus === 'needs_review' && (
-                              <Badge size="xs" color="orange" variant="light">
+                              <Badge size="xs" color="warn" variant="light">
                                 {t('New')}
                               </Badge>
                             )}
                             {!c.active && (
-                              <Badge size="xs" color="gray" variant="light">
+                              <Badge size="xs" color="idle" variant="light">
                                 {t('Hidden')}
                               </Badge>
                             )}
                             {c.isSystem && (
-                              <Badge size="xs" color="blue" variant="light">
+                              <Badge size="xs" color="brand" variant="light">
                                 {t('Built in')}
                               </Badge>
                             )}
@@ -191,7 +191,7 @@ export const CashCategoriesSection = () => {
                             <Button
                               size="xs"
                               variant="light"
-                              color="green"
+                              color="ok"
                               h={isMobile ? 44 : undefined}
                               leftSection={<IconCheck size={14} />}
                               onClick={() => void run(c.key, { approve: true })}
@@ -202,7 +202,7 @@ export const CashCategoriesSection = () => {
                           <Tooltip label={t('Move up')}>
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size={size}
                               aria-label={`${t('Move up')} ${c.name}`}
                               onClick={() => void move(c, 'up')}
@@ -213,7 +213,7 @@ export const CashCategoriesSection = () => {
                           <Tooltip label={t('Move down')}>
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size={size}
                               aria-label={`${t('Move down')} ${c.name}`}
                               onClick={() => void move(c, 'down')}
@@ -224,7 +224,7 @@ export const CashCategoriesSection = () => {
                           <Tooltip label={c.pinned ? t('Unpin') : t('Pin to the top')}>
                             <ActionIcon
                               variant="subtle"
-                              color={c.pinned ? 'blue' : 'gray'}
+                              color={c.pinned ? 'brand' : 'idle'}
                               size={size}
                               aria-label={`${c.pinned ? t('Unpin') : t('Pin to the top')} ${c.name}`}
                               onClick={() => void run(c.key, { pinned: !c.pinned })}
@@ -235,7 +235,7 @@ export const CashCategoriesSection = () => {
                           <Tooltip label={t('Edit')}>
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size={size}
                               aria-label={`${t('Edit')} ${c.name}`}
                               onClick={() => setEditing(c)}
@@ -246,7 +246,7 @@ export const CashCategoriesSection = () => {
                           <Tooltip label={c.active ? t('Hide') : t('Show')}>
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size={size}
                               aria-label={`${c.active ? t('Hide') : t('Show')} ${c.name}`}
                               onClick={() => void run(c.key, { active: !c.active })}
@@ -258,7 +258,7 @@ export const CashCategoriesSection = () => {
                             <Tooltip label={t('Merge into another')}>
                               <ActionIcon
                                 variant="subtle"
-                                color="red"
+                                color="error"
                                 size={size}
                                 aria-label={`${t('Merge')} ${c.name}`}
                                 disabled={targetsOf(c).length === 0}

@@ -83,7 +83,7 @@ export const ResolveCreditNoteModal = ({ creditNote, onClose }: ResolveCreditNot
       )}
       reasonLabel={t('What did the inspection find?')}
       confirmLabel={t('Save inspection')}
-      confirmColor="blue"
+      confirmColor="brand"
       blocker={blocker()}
       loading={resolve.isPending}
       error={resolve.isError ? getErrorMessage(resolve.error) : null}
@@ -99,7 +99,7 @@ export const ResolveCreditNoteModal = ({ creditNote, onClose }: ResolveCreditNot
                   <Text size="sm" fw={700}>
                     {item.name}
                   </Text>
-                  <Badge variant="light" color="gray" size="sm">
+                  <Badge variant="light" color="idle" size="sm">
                     × {item.quantity}
                     {item.serialNumber === undefined ? '' : ` · ${item.serialNumber}`}
                   </Badge>

@@ -88,7 +88,7 @@ export const SwitchShopModal = ({ opened, onClose }: SwitchShopModalProps) => {
         ) : (
           <Stack gap="lg">
             {error && (
-              <Alert color="red" variant="light" role="alert">
+              <Alert color="error" variant="light" role="alert">
                 {error}
               </Alert>
             )}
@@ -116,7 +116,7 @@ export const SwitchShopModal = ({ opened, onClose }: SwitchShopModalProps) => {
                       </Stack>
                       {shop.active ? (
                         <Badge
-                          color="teal"
+                          color="ok"
                           variant="light"
                           leftSection={<IconCheck size={12} stroke={2.5} />}
                           style={{ flexShrink: 0 }}
@@ -150,7 +150,7 @@ export const SwitchShopModal = ({ opened, onClose }: SwitchShopModalProps) => {
         onConfirm={() => target && open(target)}
         title={t('Open this shop?')}
         confirmLabel={t('Open')}
-        confirmColor="blue"
+        confirmColor="brand"
         loading={activate.isPending}
       >
         {t('The app restarts and opens {shop}. Your other shops stay on this computer.').replace(

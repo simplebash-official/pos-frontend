@@ -132,7 +132,7 @@ export const ForgotPasswordScreen = () => {
         {isSubmitted ? (
           <Stack w="100%" gap="md">
             <Alert
-              color="green"
+              color="ok"
               icon={<IconCheck size={20} />}
               title={t('Check your email')}
               radius="md"
@@ -193,7 +193,7 @@ export const ForgotPasswordScreen = () => {
               {/* Staff guidance note */}
               <Alert
                 variant="light"
-                color="blue"
+                color="brand"
                 icon={<IconInfoCircle size={18} />}
                 title={t('Staff & Cashiers')}
                 radius="md"

@@ -45,7 +45,7 @@ export const HeaderUpdateIndicator = () => {
           {isMobile ? (
             <ActionIcon
               variant="filled"
-              color="blue"
+              color="brand"
               size={44}
               aria-label={t("See what's new")}
               onClick={spotlight.open}
@@ -54,11 +54,11 @@ export const HeaderUpdateIndicator = () => {
             </ActionIcon>
           ) : (
             <>
-              <IconSparkles size={16} color="var(--mantine-color-blue-light-color)" />
+              <IconSparkles size={16} color="var(--mantine-color-brand-light-color)" />
               <Text size="xs" fw={600} style={{ whiteSpace: 'nowrap' }}>
                 {t('New version')}
               </Text>
-              <Button size="compact-sm" variant="filled" color="blue" onClick={spotlight.open}>
+              <Button size="compact-sm" variant="filled" color="brand" onClick={spotlight.open}>
                 {t("See what's new")}
               </Button>
             </>
@@ -90,7 +90,7 @@ export const HeaderUpdateIndicator = () => {
                 <RingProgress
                   size={28}
                   thickness={3}
-                  sections={[{ value: percent ?? 12, color: 'blue' }]}
+                  sections={[{ value: percent ?? 12, color: 'brand' }]}
                   className={percent === null ? 'update-ring-indeterminate' : undefined}
                 />
               ) : (
@@ -151,7 +151,7 @@ export const HeaderUpdateIndicator = () => {
         {isMobile ? (
           <ActionIcon
             variant="filled"
-            color="blue"
+            color="brand"
             size={44}
             aria-label={t('Update now')}
             disabled={!canUpdate}
@@ -161,14 +161,14 @@ export const HeaderUpdateIndicator = () => {
           </ActionIcon>
         ) : (
           <>
-            <IconCircleCheck size={16} color="var(--mantine-color-blue-light-color)" />
+            <IconCircleCheck size={16} color="var(--mantine-color-brand-light-color)" />
             <Text size="xs" fw={600} style={{ whiteSpace: 'nowrap' }}>
               {t('Update ready')}
             </Text>
             <Button
               size="compact-sm"
               variant="filled"
-              color="blue"
+              color="brand"
               leftSection={<IconDownload size={14} />}
               disabled={!canUpdate}
               onClick={spotlight.open}

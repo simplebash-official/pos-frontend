@@ -305,7 +305,7 @@ export const ExpensesPage = () => {
             {canManage && canPay(row) && (
               <ActionIcon
                 variant="light"
-                color="blue"
+                color="brand"
                 size={isMobile ? 44 : 32}
                 aria-label={`${t('Pay bill')} ${row.number}`}
                 onClick={() => setPaying(row)}
@@ -350,7 +350,7 @@ export const ExpensesPage = () => {
               key: 'month',
               label: 'Spent this month',
               value: stats.data ? formatMoney(stats.data.thisMonthCents) : '-',
-              color: 'blue',
+              color: 'brand',
               icon: <IconWallet size={18} />,
               loading: stats.isLoading,
               skeletonWidth: 100,
@@ -359,7 +359,7 @@ export const ExpensesPage = () => {
               key: 'drawer',
               label: 'From the drawer',
               value: stats.data ? formatMoney(stats.data.thisMonthDrawerCents) : '-',
-              color: 'teal',
+              color: 'ok',
               icon: <IconCash size={18} />,
               loading: stats.isLoading,
               skeletonWidth: 100,
@@ -368,7 +368,7 @@ export const ExpensesPage = () => {
               key: 'owed',
               label: 'Still owed',
               value: stats.data ? formatMoney(stats.data.unpaidCents) : '-',
-              color: 'orange',
+              color: 'warn',
               icon: <IconCoins size={18} />,
               loading: stats.isLoading,
               skeletonWidth: 100,
@@ -377,7 +377,7 @@ export const ExpensesPage = () => {
               key: 'overdue',
               label: 'Overdue',
               value: stats.data ? formatMoney(stats.data.overdueCents) : '-',
-              color: 'red',
+              color: 'error',
               icon: <IconAlertTriangle size={18} />,
               loading: stats.isLoading,
               skeletonWidth: 100,

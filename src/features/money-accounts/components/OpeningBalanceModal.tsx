@@ -95,7 +95,7 @@ export const OpeningBalanceModal: React.FC<OpeningBalanceModalProps> = ({ accoun
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -106,7 +106,7 @@ export const OpeningBalanceModal: React.FC<OpeningBalanceModalProps> = ({ accoun
             <Button variant="default" onClick={onClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={setOpening.isPending}>
+            <Button type="submit" color="brand" loading={setOpening.isPending}>
               {t('Save')}
             </Button>
           </Group>

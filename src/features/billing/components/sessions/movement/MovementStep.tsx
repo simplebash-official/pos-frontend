@@ -34,7 +34,7 @@ export const MovementStep = ({ number, title, required, children }: MovementStep
       <Text fw={700} size="sm">
         {title}
         {required && (
-          <Text span c="red" ml={4}>
+          <Text span c="error" ml={4}>
             *
           </Text>
         )}

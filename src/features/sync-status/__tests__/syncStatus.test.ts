@@ -44,17 +44,17 @@ describe('badgeView', () => {
   });
 
   it.each([
-    [{ state: 'idle' }, 'teal', 'Synced'],
-    [{ state: 'syncing' }, 'blue', 'Syncing'],
-    [{ state: 'syncing', progress: { done: 8, total: 12 } }, 'blue', 'Syncing 8/12'],
-    [{ state: 'offline' }, 'gray', 'Offline'],
-    [{ state: 'suspended' }, 'yellow', 'Cloud paused'],
-    [{ state: 'offline', pendingOut: 14 }, 'gray', 'Offline · 14 waiting'],
-    [{ state: 'error' }, 'red', 'Sync error'],
-    [{ state: 'paused' }, 'yellow', 'Paused'],
-    [{ state: 'idle', pendingOut: 14 }, 'yellow', '14 waiting'],
-    [{ state: 'idle', conflictsOpen: 2 }, 'orange', 'Needs attention · 2'],
-    [{ state: 'paused', bootstrapRequired: true }, 'orange', 'Action needed'],
+    [{ state: 'idle' }, 'ok', 'Synced'],
+    [{ state: 'syncing' }, 'busy', 'Syncing'],
+    [{ state: 'syncing', progress: { done: 8, total: 12 } }, 'busy', 'Syncing 8/12'],
+    [{ state: 'offline' }, 'idle', 'Offline'],
+    [{ state: 'suspended' }, 'warn', 'Cloud paused'],
+    [{ state: 'offline', pendingOut: 14 }, 'idle', 'Offline · 14 waiting'],
+    [{ state: 'error' }, 'error', 'Sync error'],
+    [{ state: 'paused' }, 'warn', 'Paused'],
+    [{ state: 'idle', pendingOut: 14 }, 'warn', '14 waiting'],
+    [{ state: 'idle', conflictsOpen: 2 }, 'warn', 'Needs attention · 2'],
+    [{ state: 'paused', bootstrapRequired: true }, 'warn', 'Action needed'],
   ] as const)('maps %j to %s / %s', (over, color, label) => {
     expect(badgeView(linked(over as Partial<SyncStatus>))).toMatchObject({ color, label });
   });

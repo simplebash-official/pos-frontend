@@ -30,6 +30,7 @@ import type { SetupSystemPayload, SetupSystemResult } from '../types';
 import { useProvisioningOrchestrator } from '../hooks/useProvisioningOrchestrator';
 import { ProvisioningMilestones } from './ProvisioningMilestones';
 import { ProvisioningConsole } from './ProvisioningConsole';
+import { BRAND_GRADIENT } from '@/styles/colors';
 
 export interface ProgressStepProps {
   payload?: SetupSystemPayload | null;
@@ -97,11 +98,11 @@ export const ProgressStep = ({
             }}
           >
             <Stack align="center" gap="lg" py="md">
-              <ThemeIcon color="red" size={64} radius="xl" variant="light">
+              <ThemeIcon color="error" size={64} radius="xl" variant="light">
                 <IconAlertCircle size={36} />
               </ThemeIcon>
               <div>
-                <Title order={2} c="red.7" style={{ fontWeight: 800 }}>
+                <Title order={2} c="error" style={{ fontWeight: 800 }}>
                   {t('Setup Failed')}
                 </Title>
                 <Text c="dimmed" size="sm" mt="xs" maw={560} mx="auto">
@@ -111,7 +112,7 @@ export const ProgressStep = ({
 
               <Group gap="md">
                 <Button
-                  color="blue"
+                  color="brand"
                   size="lg"
                   radius="md"
                   leftSection={<IconRefresh size={20} />}
@@ -130,7 +131,7 @@ export const ProgressStep = ({
 
           {/* Show console logs on error for debugging */}
           <Box>
-            <Text size="xs" fw={700} tt="uppercase" c="red.6" mb="xs">
+            <Text size="xs" fw={700} tt="uppercase" c="error" mb="xs">
               {t('Terminal Error Log')}
             </Text>
             <ProvisioningConsole logs={logs} isFinished={false} />
@@ -150,7 +151,7 @@ export const ProgressStep = ({
             radius="md"
             style={{
               backgroundColor: 'var(--bg-card)',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
+              boxShadow: 'var(--shadow-lg)',
             }}
           >
             <Stack gap="md">
@@ -159,8 +160,8 @@ export const ProgressStep = ({
                   <Badge
                     size="md"
                     variant={showFinishedView ? 'filled' : 'gradient'}
-                    color={showFinishedView ? 'teal' : undefined}
-                    gradient={showFinishedView ? undefined : { from: 'blue', to: 'cyan' }}
+                    color={showFinishedView ? 'ok' : undefined}
+                    gradient={showFinishedView ? undefined : BRAND_GRADIENT}
                     leftSection={
                       showFinishedView ? <IconCheck size={14} /> : <IconSparkles size={14} />
                     }
@@ -173,18 +174,13 @@ export const ProgressStep = ({
                         ? t('WORKSTATION PROVISIONING')
                         : t('SHOP PROVISIONING')}
                   </Badge>
-                  <Badge color={showFinishedView ? 'teal' : 'blue'} variant="light" size="md">
+                  <Badge color={showFinishedView ? 'ok' : 'brand'} variant="light" size="md">
                     v0.7.0
                   </Badge>
                 </Group>
 
                 <Group gap="xs" align="baseline">
-                  <Text
-                    size="xl"
-                    fw={900}
-                    ff="monospace"
-                    c={showFinishedView ? 'teal.6' : 'blue.6'}
-                  >
+                  <Text size="xl" fw={900} ff="monospace" c={showFinishedView ? 'ok' : 'brand'}>
                     {progress}%
                   </Text>
                   <Text size="xs" c="dimmed">
@@ -197,13 +193,13 @@ export const ProgressStep = ({
                 value={progress}
                 size="md"
                 radius="xl"
-                color={showFinishedView ? 'teal' : 'blue'}
+                color={showFinishedView ? 'ok' : 'brand'}
                 animated={progress < 100}
                 striped={progress < 100}
               />
 
               <Group justify="space-between" align="center" wrap="wrap">
-                <Text size="sm" fw={600} c={showFinishedView ? 'teal.6' : 'blue.6'}>
+                <Text size="sm" fw={600} c={showFinishedView ? 'ok' : 'brand'}>
                   {currentStageText}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -243,11 +239,11 @@ export const ProgressStep = ({
                 {/* Database Configuration Card */}
                 <Paper p="xl" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
                   <Group justify="space-between" mb="md">
-                    <ThemeIcon color="teal" variant="light" size={44} radius="md">
+                    <ThemeIcon color="ok" variant="light" size={44} radius="md">
                       <IconDatabase size={24} />
                     </ThemeIcon>
                     <Badge
-                      color={result.sample_data_loaded ? 'blue' : 'teal'}
+                      color={result.sample_data_loaded ? 'brand' : 'ok'}
                       variant="light"
                       size="sm"
                     >
@@ -276,10 +272,10 @@ export const ProgressStep = ({
                 {/* Administrator Account Card */}
                 <Paper p="xl" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
                   <Group justify="space-between" mb="md">
-                    <ThemeIcon color="blue" variant="light" size={44} radius="md">
+                    <ThemeIcon color="brand" variant="light" size={44} radius="md">
                       <IconUserCheck size={24} />
                     </ThemeIcon>
-                    <Badge color="blue" variant="filled" size="sm">
+                    <Badge color="brand" variant="filled" size="sm">
                       {isTauri()
                         ? t('Initial Administrator Account')
                         : t('Shop Administrator Account')}
@@ -291,7 +287,7 @@ export const ProgressStep = ({
                   <Text size="xs" c="dimmed" mb={2}>
                     {t('Admin Username')}:
                   </Text>
-                  <Text fw={700} size="sm" c="blue">
+                  <Text fw={700} size="sm" c="brand">
                     {result.admin_username || result.user?.username || '—'}
                   </Text>
                   <Text size="xs" c="dimmed" mt="xs" style={{ lineHeight: 1.5 }}>
@@ -306,7 +302,7 @@ export const ProgressStep = ({
               <Paper p="md" radius="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
                 <Group justify="space-around" wrap="wrap" gap="md">
                   <Group gap="xs">
-                    <ThemeIcon color="teal" size={24} radius="xl" variant="light">
+                    <ThemeIcon color="ok" size={24} radius="xl" variant="light">
                       <IconCheck size={14} />
                     </ThemeIcon>
                     <Text size="xs" fw={600}>
@@ -317,7 +313,7 @@ export const ProgressStep = ({
                   </Group>
                   <Divider orientation="vertical" />
                   <Group gap="xs">
-                    <ThemeIcon color="teal" size={24} radius="xl" variant="light">
+                    <ThemeIcon color="ok" size={24} radius="xl" variant="light">
                       <IconCheck size={14} />
                     </ThemeIcon>
                     <Text size="xs" fw={600}>
@@ -326,7 +322,7 @@ export const ProgressStep = ({
                   </Group>
                   <Divider orientation="vertical" />
                   <Group gap="xs">
-                    <ThemeIcon color="teal" size={24} radius="xl" variant="light">
+                    <ThemeIcon color="ok" size={24} radius="xl" variant="light">
                       <IconCheck size={14} />
                     </ThemeIcon>
                     <Text size="xs" fw={600}>
@@ -343,7 +339,7 @@ export const ProgressStep = ({
                 <Button
                   size="xl"
                   radius="md"
-                  color="blue"
+                  color="brand"
                   rightSection={<IconArrowRight size={22} />}
                   onClick={onComplete}
                   style={{ minWidth: `min(${rem(280)}, 100%)` }}

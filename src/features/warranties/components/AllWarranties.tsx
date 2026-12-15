@@ -21,7 +21,7 @@ export const AllWarranties = ({
 
   if (query.isError) {
     return (
-      <Alert color="red" icon={<IconAlertTriangle size={18} />}>
+      <Alert color="error" icon={<IconAlertTriangle size={18} />}>
         {getErrorMessage(query.error)}
       </Alert>
     );
@@ -42,7 +42,7 @@ export const AllWarranties = ({
     return (
       <EmptyState
         icon={
-          <ThemeIcon size={56} variant="light" color="gray">
+          <ThemeIcon size={56} variant="light" color="idle">
             <IconShieldOff size={30} />
           </ThemeIcon>
         }

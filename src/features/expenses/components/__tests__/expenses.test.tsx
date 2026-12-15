@@ -814,7 +814,7 @@ describe('Expenses', () => {
       await click('Pay Rs. 20,000.00');
       const { notifications } = await import('@mantine/notifications');
       expect(notifications.show).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Cash Count In Progress', color: 'orange' })
+        expect.objectContaining({ title: 'Cash Count In Progress', color: 'warn' })
       );
     });
 

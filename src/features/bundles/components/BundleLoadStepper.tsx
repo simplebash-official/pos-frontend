@@ -107,7 +107,7 @@ export const BundleLoadStepper = ({
               style={{
                 height: '100%',
                 transformOrigin: 'left',
-                background: 'var(--mantine-color-blue-filled)',
+                background: 'var(--mantine-color-brand-filled)',
               }}
             />
           </Box>
@@ -251,7 +251,7 @@ export const BundleLoadStepper = ({
         <Button variant="default" onClick={handleBack}>
           {step === 0 ? t('Cancel') : t('Back')}
         </Button>
-        <Button color="blue" disabled={!canNext} onClick={handleNext}>
+        <Button color="brand" disabled={!canNext} onClick={handleNext}>
           {onReview ? `${t('Add')} ${plan.lines.length} ${t('items to cart')}` : t('Next')}
         </Button>
       </Group>

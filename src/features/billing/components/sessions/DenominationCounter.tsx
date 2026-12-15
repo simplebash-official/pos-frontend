@@ -46,7 +46,7 @@ export const DenominationCounter: React.FC<DenominationCounterProps> = ({
             {t('Denomination Breakdown')}
           </Text>
           <Group gap="xs">
-            <Badge size="lg" variant="light" color="blue">
+            <Badge size="lg" variant="light" color="brand">
               {t('Total:')}{' '}
               {count.data === undefined ? (
                 '…'
@@ -57,7 +57,7 @@ export const DenominationCounter: React.FC<DenominationCounterProps> = ({
             <Tooltip label={t('Clear all counts')}>
               <ActionIcon
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size="sm"
                 onClick={handleReset}
                 aria-label={t('Clear all')}

@@ -20,11 +20,11 @@ export interface StateLook {
 }
 
 const STATE_LOOK: Record<WarrantyState, { color: string; label: string }> = {
-  active: { color: 'green', label: 'Active' },
-  expiring_soon: { color: 'orange', label: 'Expiring soon' },
-  expired: { color: 'red', label: 'Expired' },
-  under_claim: { color: 'blue', label: 'Under claim' },
-  void: { color: 'gray', label: 'Cancelled' },
+  active: { color: 'ok', label: 'Active' },
+  expiring_soon: { color: 'warn', label: 'Expiring soon' },
+  expired: { color: 'error', label: 'Expired' },
+  under_claim: { color: 'busy', label: 'Under claim' },
+  void: { color: 'idle', label: 'Cancelled' },
 };
 
 export const stateLook = (state: WarrantyState): StateLook => ({

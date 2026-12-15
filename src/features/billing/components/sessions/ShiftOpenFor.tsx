@@ -70,7 +70,7 @@ export const ShiftOpenFor = ({ openedAt }: { openedAt: string }) => {
         <TimeTile value={days} label={t('Days')} valueColor="var(--text-primary)" />
         <TimeTile value={hours} label={t('Hrs')} valueColor="var(--text-primary)" />
         <TimeTile value={minutes} label={t('Min')} valueColor="var(--text-primary)" />
-        <TimeTile value={seconds} label={t('Sec')} valueColor="var(--status-ok)" />
+        <TimeTile value={seconds} label={t('Sec')} valueColor="var(--mantine-color-ok-text)" />
       </SimpleGrid>
       <Text size="xs" c="dimmed" mt={10}>
         {t('Since')}{' '}

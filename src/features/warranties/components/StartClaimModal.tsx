@@ -93,7 +93,7 @@ export const StartClaimModal = ({ warranty, onClose, onStarted }: StartClaimModa
         }`}
         reasonLabel={t('Why is it being accepted?')}
         confirmLabel={t('Start the claim')}
-        confirmColor="blue"
+        confirmColor="brand"
         blocker={problem}
         loading={isBusy}
         error={error}
@@ -129,7 +129,7 @@ export const StartClaimModal = ({ warranty, onClose, onStarted }: StartClaimModa
         <Stack gap="md">
           {fields}
           {error !== null && (
-            <Text size="sm" c="red" role="alert">
+            <Text size="sm" c="error" role="alert">
               {error}
             </Text>
           )}

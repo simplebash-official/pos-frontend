@@ -105,7 +105,7 @@ export const ConvertVarianceModal: React.FC<ConvertVarianceModalProps> = ({
       onClose={onClose}
       title={
         <Group gap="xs">
-          <ThemeIcon color="blue" variant="light" size="md">
+          <ThemeIcon color="brand" variant="light" size="md">
             <IconScale size={18} />
           </ThemeIcon>
           <Text fw={700}>
@@ -120,7 +120,7 @@ export const ConvertVarianceModal: React.FC<ConvertVarianceModalProps> = ({
       <Stack gap="md">
         <Alert
           icon={<IconAlertCircle size={18} />}
-          color={isShortage ? 'red' : 'blue'}
+          color={isShortage ? 'error' : 'brand'}
           title={isShortage ? t('Cash Shortage') : t('Cash Overage')}
         >
           {isShortage
@@ -160,7 +160,7 @@ export const ConvertVarianceModal: React.FC<ConvertVarianceModalProps> = ({
             {t('Cancel')}
           </Button>
           <Button
-            color="blue"
+            color="brand"
             leftSection={<IconCheck size={16} />}
             onClick={handleConvert}
             loading={convertMutation.isPending}

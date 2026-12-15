@@ -107,7 +107,7 @@ const SerialUnitPicker = ({ row, onChange }: SerialUnitPickerProps) => {
   if (isLoading) return <Skeleton height={48} />;
   if (isError) {
     return (
-      <Text size="xs" c="red">
+      <Text size="xs" c="error">
         {t('Could not load the units of this item.')}
       </Text>
     );
@@ -192,7 +192,7 @@ const LabelRowEditor = ({ row, usesPrice, onChange, onRemove }: LabelRowEditorPr
           <Tooltip label={t('Remove from this print')}>
             <ActionIcon
               variant="light"
-              color="red"
+              color="error"
               size={isMobile ? 44 : 30}
               aria-label={t('Remove from this print')}
               onClick={onRemove}
@@ -468,7 +468,7 @@ export const LabelPrintWorkspace = ({
       <Stack gap="md">
         {sectionLabel(t('How labels print on this computer'))}
         {settingsProblem !== null && (
-          <Alert color="orange" variant="light">
+          <Alert color="warn" variant="light">
             {settingsProblem}
           </Alert>
         )}
@@ -479,7 +479,7 @@ export const LabelPrintWorkspace = ({
               {t('Cancel')}
             </Button>
           )}
-          <Button color="blue" disabled={completedSettings === null} onClick={saveSetup}>
+          <Button color="brand" disabled={completedSettings === null} onClick={saveSetup}>
             {t('Save and continue')}
           </Button>
         </Group>
@@ -545,7 +545,7 @@ export const LabelPrintWorkspace = ({
         renderBulkCopies()
       )}
       {missingBarcodes.length > 0 && (
-        <Alert color="orange" variant="light" icon={<IconBarcode size={18} />}>
+        <Alert color="warn" variant="light" icon={<IconBarcode size={18} />}>
           <Stack gap="xs">
             <Text size="sm">
               {missingBarcodes.length === 1
@@ -570,7 +570,7 @@ export const LabelPrintWorkspace = ({
         </Alert>
       )}
       {suggestion !== null && settings !== null && (
-        <Alert color="blue" variant="light" icon={<IconBulb size={18} />}>
+        <Alert color="brand" variant="light" icon={<IconBulb size={18} />}>
           <Stack gap="xs">
             <Text size="sm">
               {t('Some items are out of stock, so they have no price to print.')}{' '}
@@ -611,7 +611,7 @@ export const LabelPrintWorkspace = ({
         blockers
           .filter((blocker) => blocker.kind === 'other')
           .map((blocker, index) => (
-            <Text key={`${blocker.productName}-${index}`} size="xs" c="red">
+            <Text key={`${blocker.productName}-${index}`} size="xs" c="error">
               {blocker.productName === null
                 ? blocker.message
                 : `${blocker.productName}: ${blocker.message}`}
@@ -636,7 +636,7 @@ export const LabelPrintWorkspace = ({
         />
       </Box>
       {preview.isError && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {getErrorMessage(preview.error)}
         </Text>
       )}
@@ -652,7 +652,7 @@ export const LabelPrintWorkspace = ({
     <Stack gap="md" style={fitting ? { flex: 1, minHeight: 0 } : undefined}>
       {templatesQuery.isLoading && <Skeleton height={120} />}
       {templatesQuery.isError && (
-        <Alert color="red" variant="light">
+        <Alert color="error" variant="light">
           {getErrorMessage(templatesQuery.error)}
         </Alert>
       )}
@@ -717,7 +717,7 @@ export const LabelPrintWorkspace = ({
       )}
 
       <Group justify="space-between" mt="md" gap="sm" wrap="wrap">
-        <Badge size="lg" variant="light" color="blue">
+        <Badge size="lg" variant="light" color="brand">
           {labelCount(countLabels(items))}
         </Badge>
         <Group gap="sm">
@@ -731,7 +731,7 @@ export const LabelPrintWorkspace = ({
             {t('Download PDF')}
           </Button>
           <Button
-            color="blue"
+            color="brand"
             leftSection={<IconPrinter size={16} />}
             disabled={!canPrint}
             loading={printMutation.isPending && printMutation.variables === 'print'}

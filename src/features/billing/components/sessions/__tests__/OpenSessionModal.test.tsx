@@ -230,7 +230,7 @@ describe('OpenSessionModal', () => {
     expect(mockNotifyShow).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Joined Open Shop Shift',
-        color: 'blue',
+        color: 'brand',
       })
     );
     expect(onSessionOpened).toHaveBeenCalledWith(existingSharedSession);

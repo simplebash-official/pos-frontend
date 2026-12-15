@@ -390,7 +390,7 @@ export const ProductTable = () => {
             {isAdmin && (
               <Button
                 variant="light"
-                color="gray"
+                color="idle"
                 leftSection={<IconCategory size={16} />}
                 onClick={() => setCategoryManagerOpen(true)}
               >
@@ -400,7 +400,7 @@ export const ProductTable = () => {
             {canImport && (
               <Button
                 variant="light"
-                color="blue"
+                color="brand"
                 leftSection={<IconFileSpreadsheet size={16} />}
                 onClick={() => setImportModalOpen(true)}
               >
@@ -409,7 +409,7 @@ export const ProductTable = () => {
             )}
             <Button
               leftSection={<IconPlus size={16} />}
-              color="blue"
+              color="brand"
               onClick={handleOpenAddProduct}
             >
               {t('Add Product / Material')}
@@ -438,16 +438,16 @@ export const ProductTable = () => {
 
       {/* Batch Action Bar when items are selected */}
       {selectedProductIds.length > 0 && (
-        <Paper p="xs" px="md" bg="var(--mantine-color-blue-light)" withBorder>
+        <Paper p="xs" px="md" bg="var(--mantine-color-brand-light)" withBorder>
           <Group justify="space-between" align="center">
             <Group gap="sm">
-              <Badge color="blue" size="md" variant="filled">
+              <Badge color="brand" size="md" variant="filled">
                 {selectedProductIds.length} {t('items selected')}
               </Badge>
               <Button
                 variant="subtle"
                 size="xs"
-                color="gray"
+                color="idle"
                 onClick={() => setSelectedProductIds([])}
               >
                 {t('Deselect All')}
@@ -467,7 +467,7 @@ export const ProductTable = () => {
                 </Button>
               )}
               <Button
-                color="red"
+                color="error"
                 size="xs"
                 leftSection={<IconTrash size={14} />}
                 onClick={() => setConfirmDeleteOpen(true)}
@@ -542,7 +542,7 @@ export const ProductTable = () => {
         onConfirm={handleConfirmBatchDelete}
         title={t('Delete Selected Products')}
         confirmLabel={`Delete ${selectedProductIds.length} Products`}
-        confirmColor="red"
+        confirmColor="error"
         loading={deleteBatchMutation.isPending}
       >
         {t('Are you sure you want to delete')} <strong>{selectedProductIds.length}</strong>{' '}

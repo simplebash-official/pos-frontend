@@ -122,7 +122,7 @@ describe('ForgotPasswordScreen', () => {
     expect(notifications.show).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Information Required',
-        color: 'red',
+        color: 'error',
       })
     );
   });
@@ -308,7 +308,7 @@ describe('ResetPasswordScreen', () => {
     expect(notifications.show).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Password Reset Successful',
-        color: 'teal',
+        color: 'ok',
       })
     );
 

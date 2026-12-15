@@ -48,7 +48,7 @@ export const FrameSizePicker = ({ onPick }: FrameSizePickerProps) => {
     if (sizes.isError) {
       return (
         <Alert
-          color="red"
+          color="error"
           icon={<IconAlertCircle size={16} />}
           p="sm"
           title={t('Could not load the frame sizes.')}
@@ -83,7 +83,7 @@ export const FrameSizePicker = ({ onPick }: FrameSizePickerProps) => {
   const list = sizes.data;
   if (list.length === 0) {
     return (
-      <Alert color="blue" icon={<IconFrame size={16} />} p="sm" title={t('No frame sizes yet')}>
+      <Alert color="brand" icon={<IconFrame size={16} />} p="sm" title={t('No frame sizes yet')}>
         <Text size="sm">
           {canManage
             ? t('Add them in Settings, under Frame Sizes.')

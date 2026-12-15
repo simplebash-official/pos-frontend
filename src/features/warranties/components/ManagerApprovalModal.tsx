@@ -17,7 +17,7 @@ export interface ManagerApprovalModalProps {
   reasonLabel: string;
   confirmLabel: string;
   /** `red` for a cancel, `blue` otherwise. */
-  confirmColor: 'red' | 'blue';
+  confirmColor: 'error' | 'brand';
   /** Extra fields above the sign-off (the new period of an extension). */
   children?: ReactNode;
   /** Something above still needs fixing; the confirm button stays off and this explains why. */
@@ -110,7 +110,7 @@ export const ManagerApprovalModal = ({
             </Text>
           ) : (
             <Alert
-              color="orange"
+              color="warn"
               icon={<IconLock size={18} />}
               title={t('A manager or owner must approve this')}
             >

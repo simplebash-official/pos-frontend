@@ -1,5 +1,6 @@
 import { Center, Loader, Stack, Text } from '@mantine/core';
 import { ThinkingOrb, OrbState } from './ThinkingOrb';
+import { ORB_INK } from '@/styles/colors';
 
 export interface PageLoaderProps {
   title?: string;
@@ -29,13 +30,17 @@ export const PageLoader = ({
   const isOrb = variant === 'orb';
 
   const titleColor =
-    orbTheme === 'dark' ? '#FFFFFF' : orbTheme === 'light' ? '#18181B' : 'var(--text-primary)';
+    orbTheme === 'dark'
+      ? ORB_INK.onDark
+      : orbTheme === 'light'
+        ? ORB_INK.onLight
+        : 'var(--text-primary)';
 
   const subtitleColor =
     orbTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.75)'
+      ? `color-mix(in srgb, ${ORB_INK.onDark} 75%, transparent)`
       : orbTheme === 'light'
-        ? '#6E6E73'
+        ? ORB_INK.secondary
         : 'var(--text-secondary)';
 
   return (

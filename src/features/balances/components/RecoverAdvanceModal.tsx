@@ -89,7 +89,7 @@ export const RecoverAdvanceModal: React.FC<RecoverAdvanceModalProps> = ({ advanc
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -100,7 +100,7 @@ export const RecoverAdvanceModal: React.FC<RecoverAdvanceModalProps> = ({ advanc
             <Button variant="default" onClick={onClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={recover.isPending}>
+            <Button type="submit" color="brand" loading={recover.isPending}>
               {t('Save Recovery')}
             </Button>
           </Group>

@@ -72,7 +72,7 @@ const Form = ({
           <Group>
             <Button
               variant="default"
-              color="red"
+              color="error"
               loading={save.isPending}
               onClick={() => void saveGoal(0)}
             >

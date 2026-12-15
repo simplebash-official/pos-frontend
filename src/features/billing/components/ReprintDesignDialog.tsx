@@ -142,12 +142,12 @@ const OptionCard = ({
       style={{
         backgroundColor: 'var(--bg-app)',
         minHeight: rem(44),
-        borderColor: recommended ? 'var(--mantine-color-blue-6)' : undefined,
+        borderColor: recommended ? 'var(--mantine-color-brand-mark)' : undefined,
       }}
     >
       <Group gap="md" wrap="nowrap" align="flex-start">
         <Text
-          c={recommended ? 'blue' : 'dimmed'}
+          c={recommended ? 'brand' : 'dimmed'}
           style={{ flexShrink: 0, lineHeight: 0, marginTop: 2 }}
         >
           {icon}
@@ -156,7 +156,7 @@ const OptionCard = ({
           <Group gap="xs">
             <Text fw={700}>{title}</Text>
             {recommended && (
-              <Badge size="xs" variant="light" color="blue">
+              <Badge size="xs" variant="light" color="brand">
                 {t('Shop standard')}
               </Badge>
             )}

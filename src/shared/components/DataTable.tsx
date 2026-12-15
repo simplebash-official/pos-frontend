@@ -488,15 +488,15 @@ export const DataTable = <T,>({
           p="xs"
           px="md"
           withBorder
-          bg="var(--mantine-color-blue-light)"
+          bg="var(--mantine-color-brand-light)"
           radius="var(--mantine-radius-default)"
         >
           <Group justify="space-between" align="center">
             <Group gap="sm">
-              <Badge color="blue" size="md" variant="filled">
+              <Badge color="brand" size="md" variant="filled">
                 {selectedKeys.length} {t('selected')}
               </Badge>
-              <Button variant="subtle" size="xs" color="gray" onClick={() => setSelectedKeys([])}>
+              <Button variant="subtle" size="xs" color="idle" onClick={() => setSelectedKeys([])}>
                 {t('Deselect All')}
               </Button>
             </Group>
@@ -506,7 +506,7 @@ export const DataTable = <T,>({
               {onDeleteSelected && (
                 <Tooltip label={t('Delete all selected items')}>
                   <Button
-                    color="red"
+                    color="error"
                     size="xs"
                     leftSection={<IconTrash size={14} />}
                     onClick={() => setConfirmDeleteOpen(true)}
@@ -697,7 +697,7 @@ export const DataTable = <T,>({
                         alignItems: 'center',
                         height: rem(estimatedRowHeight),
                         borderBottom: '1px solid var(--border)',
-                        background: isSelected ? 'var(--mantine-color-blue-light)' : undefined,
+                        background: isSelected ? 'var(--mantine-color-brand-light)' : undefined,
                         cursor: rowClickable ? 'pointer' : undefined,
                       }}
                     >
@@ -742,7 +742,7 @@ export const DataTable = <T,>({
                         >
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size="sm"
                             aria-label={t('View details')}
                             className="data-table-row-chevron"
@@ -773,7 +773,7 @@ export const DataTable = <T,>({
                     <Table.Tr
                       key={key}
                       className="data-table-row"
-                      bg={isSelected ? 'var(--mantine-color-blue-light)' : undefined}
+                      bg={isSelected ? 'var(--mantine-color-brand-light)' : undefined}
                       onClick={rowClickable ? () => onRowClick(item) : undefined}
                       tabIndex={rowClickable ? 0 : undefined}
                       role={rowClickable ? 'button' : undefined}
@@ -823,7 +823,7 @@ export const DataTable = <T,>({
                         >
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size="sm"
                             aria-label={t('View details')}
                             className="data-table-row-chevron"
@@ -900,7 +900,7 @@ export const DataTable = <T,>({
           onConfirm={handleConfirmDeleteBatch}
           title={t('Delete Selected Items')}
           confirmLabel={`Delete ${selectedKeys.length} Items`}
-          confirmColor="red"
+          confirmColor="error"
         >
           {t('Are you sure you want to delete')} <strong>{selectedKeys.length}</strong>{' '}
           {t('selected item(s)?\n                            This action cannot be undone.')}

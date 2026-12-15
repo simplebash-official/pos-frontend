@@ -136,7 +136,7 @@ fieldset:disabled .app-press:active {
 .hover-card:hover {
   background-color: var(--bg-hover) !important;
   border-color: var(--border-strong) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-md);
 }
 
 .search-history-item:hover {
@@ -167,14 +167,14 @@ fieldset:disabled .app-press:active {
 }
 
 .picker-card:hover {
-  background-color: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15)) !important;
-  border-color: var(--mantine-color-blue-4) !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  background-color: var(--mantine-color-brand-light) !important;
+  border-color: var(--mantine-color-brand-border) !important;
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 
 .bundle-save:active:not([data-disabled]) {
-  background-color: var(--mantine-color-blue-9);
+  background-color: var(--mantine-color-brand-filled-hover);
 }
 
 .product-catalog-card {
@@ -184,7 +184,7 @@ fieldset:disabled .app-press:active {
 }
 
 .product-catalog-card--multi-price {
-  border-color: light-dark(var(--mantine-color-orange-4), var(--mantine-color-orange-8));
+  border-color: var(--mantine-color-warn-border);
 }
 
 /* A pseudo-element, so the stripe takes no room and the blue selection ring stays visible. */
@@ -193,7 +193,7 @@ fieldset:disabled .app-press:active {
   position: absolute;
   inset: 0 auto 0 0;
   width: rem(4px);
-  background-color: var(--mantine-color-orange-6);
+  background-color: var(--mantine-color-warn-mark);
 }
 
 .product-catalog-card * {
@@ -201,9 +201,9 @@ fieldset:disabled .app-press:active {
 }
 
 .product-catalog-card:hover {
-  background-color: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15)) !important;
-  border-color: var(--mantine-color-blue-4) !important;
-  box-shadow: 0 4px 14px rgba(34, 139, 230, 0.2) !important;
+  background-color: var(--mantine-color-brand-light) !important;
+  border-color: var(--mantine-color-brand-border) !important;
+  box-shadow: 0 4px 14px var(--glow-brand-soft) !important;
   transform: translateY(-2px);
 }
 
@@ -238,9 +238,7 @@ fieldset:disabled .app-press:active {
     max-height: calc(100dvh - 2 * var(--mantine-spacing-md)) !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--mantine-radius-default) !important;
-    box-shadow:
-      0 20px 25px -5px rgba(0, 0, 0, 0.15),
-      0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    box-shadow: var(--shadow-lg) !important;
     overflow: hidden !important;
   }
 }
@@ -280,14 +278,14 @@ fieldset:disabled .app-press:active {
 
 /* The cross is a filled red button, so closing a panel is always the one red thing in its header. */
 .mantine-Drawer-close {
-  background-color: var(--mantine-color-red-6) !important;
-  color: var(--mantine-color-white) !important;
+  background-color: var(--mantine-color-error-mark) !important;
+  color: var(--on-accent) !important;
   border-radius: var(--mantine-radius-default) !important;
   transition: background-color 150ms ease !important;
 }
 
 .mantine-Drawer-close:hover {
-  background-color: var(--mantine-color-red-7) !important;
+  background-color: var(--mantine-color-error-filled-hover) !important;
 }
 
 /* Billing counter root.
@@ -440,7 +438,7 @@ fieldset:disabled .app-press:active {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-color: var(--mantine-color-yellow-light);
+  background-color: var(--mantine-color-warn-light);
   /* Resting opacity is 0 — without it, the one-shot animation below reverts to the CSS default of
      fully opaque once it finishes (no fill-mode), permanently hiding the card's content underneath. */
   opacity: 0;
@@ -460,7 +458,7 @@ fieldset:disabled .app-press:active {
 
 .segmented-toggle-indicator {
   background-color: var(--bg-card);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-sm);
   border-radius: calc(var(--mantine-radius-default) - 2px);
 }
 
@@ -476,22 +474,22 @@ fieldset:disabled .app-press:active {
 }
 
 [data-mantine-color-scheme='dark'] .segmented-toggle-root {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--on-accent) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 10%, transparent);
 }
 
 [data-mantine-color-scheme='dark'] .segmented-toggle-indicator {
-  background-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: color-mix(in srgb, var(--on-accent) 15%, transparent);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 20%, transparent);
 }
 
 [data-mantine-color-scheme='dark'] .segmented-toggle-label {
-  color: var(--mantine-color-dark-2);
+  color: var(--text-secondary);
 }
 
 [data-mantine-color-scheme='dark'] .segmented-toggle-label[data-active] {
-  color: var(--mantine-color-white);
+  color: var(--on-accent);
 }
 
 /* Reports segmented pill tabs with white active button */
@@ -528,7 +526,7 @@ fieldset:disabled .app-press:active {
   color: var(--text-primary) !important;
   font-weight: 700 !important;
   border-color: var(--border) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 @media (max-width: 47.99em) {
@@ -578,7 +576,7 @@ th.mantine-Table-th {
 }
 
 .data-table-sort-th:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-filled);
+  outline: 2px solid var(--mantine-color-brand-filled);
   outline-offset: -2px;
 }
 
@@ -639,12 +637,12 @@ th.mantine-Table-th {
 
 .entity-grid-card:hover {
   transform: translateY(-2px);
-  border-color: var(--mantine-color-blue-4);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  border-color: var(--mantine-color-brand-border);
+  box-shadow: var(--shadow-md);
 }
 
 .entity-grid-card:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-filled);
+  outline: 2px solid var(--mantine-color-brand-filled);
   outline-offset: -1px;
 }
 
@@ -659,7 +657,7 @@ th.mantine-Table-th {
 .data-table-row:hover .data-table-row-chevron,
 .data-table-row:focus-visible .data-table-row-chevron {
   opacity: 1 !important;
-  color: var(--mantine-color-blue-filled) !important;
+  color: var(--mantine-color-brand-filled) !important;
   transform: translateX(2px);
 }
 
@@ -686,13 +684,13 @@ th.mantine-Table-th {
 
 .dashboard-interactive-card:hover {
   transform: translateY(-2px);
-  border-color: light-dark(var(--mantine-color-blue-4), var(--mantine-color-blue-7)) !important;
-  background-color: light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.08)) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  border-color: var(--mantine-color-brand-border) !important;
+  background-color: var(--mantine-color-brand-light) !important;
+  box-shadow: var(--shadow-md);
 }
 
 .dashboard-interactive-card:active {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ==========================================================================
@@ -735,11 +733,11 @@ th.mantine-Table-th {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(34, 139, 230, 0.45);
+    box-shadow: 0 0 0 0 var(--glow-brand);
   }
   50% {
     transform: scale(1.03);
-    box-shadow: 0 0 0 4px rgba(34, 139, 230, 0.15);
+    box-shadow: 0 0 0 4px var(--glow-brand-soft);
   }
 }
 
@@ -751,25 +749,25 @@ th.mantine-Table-th {
 .calc-key-equals {
   background: linear-gradient(
     135deg,
-    var(--mantine-color-blue-6) 0%,
-    var(--mantine-color-blue-7) 100%
+    var(--mantine-color-brand-mark) 0%,
+    var(--mantine-color-brand-filled-hover) 100%
   ) !important;
-  color: #ffffff !important;
-  border: 1px solid var(--mantine-color-blue-7) !important;
-  box-shadow: 0 2px 8px rgba(34, 139, 230, 0.35);
+  color: var(--on-accent) !important;
+  border: 1px solid var(--mantine-color-brand-filled-hover) !important;
+  box-shadow: 0 2px 8px var(--glow-brand);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .calc-key-equals:hover:not(:active):not(.calc-key-pressed) {
     transform: translateY(-1.5px) scale(1.01) !important;
-    box-shadow: 0 4px 14px rgba(34, 139, 230, 0.45) !important;
+    box-shadow: 0 4px 14px var(--glow-brand) !important;
   }
 }
 
 .calc-key-equals:active,
 .calc-key-equals.calc-key-pressed {
   transform: scale(0.93) !important;
-  box-shadow: 0 1px 4px rgba(34, 139, 230, 0.25) !important;
+  box-shadow: 0 1px 4px var(--glow-brand) !important;
 }
 
 /* Display number pop animation on value update */
@@ -892,8 +890,8 @@ th.mantine-Table-th {
   .calc-history-item:hover {
     transform: translateY(-1px);
     background-color: var(--bg-hover) !important;
-    border-color: var(--mantine-color-blue-4) !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+    border-color: var(--mantine-color-brand-border) !important;
+    box-shadow: var(--shadow-md);
   }
 }
 
@@ -926,7 +924,7 @@ th.mantine-Table-th {
 
 /* Inactive button hover: visible across both light and dark backgrounds */
 .settings-nav-item:not([data-active]):not([data-disabled]):hover {
-  background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5)) !important;
+  background-color: var(--bg-active) !important;
   color: var(--text-primary) !important;
 }
 
@@ -936,12 +934,12 @@ th.mantine-Table-th {
 
 /* Active button default and hover */
 .settings-nav-item[data-active] {
-  background-color: var(--mantine-color-blue-light) !important;
-  color: var(--mantine-color-blue-light-color) !important;
+  background-color: var(--mantine-color-brand-light) !important;
+  color: var(--mantine-color-brand-light-color) !important;
 }
 
 .settings-nav-item[data-active]:hover {
-  background-color: var(--mantine-color-blue-light-hover) !important;
+  background-color: var(--mantine-color-brand-light-hover) !important;
 }
 
 /* Coming Soon / Disabled item hover */
@@ -951,7 +949,7 @@ th.mantine-Table-th {
 }
 
 .settings-nav-item[data-disabled]:hover {
-  background-color: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.04)) !important;
+  background-color: var(--bg-hover) !important;
 }
 
 /* ========================================================================= */
@@ -977,13 +975,13 @@ th.mantine-Table-th {
   0%,
   100% {
     box-shadow:
-      0 0 0 1px rgba(34, 139, 230, 0.4),
-      0 0 12px rgba(34, 139, 230, 0.15);
+      0 0 0 1px var(--glow-brand),
+      0 0 12px var(--glow-brand-soft);
   }
   50% {
     box-shadow:
-      0 0 0 1.5px rgba(34, 139, 230, 0.7),
-      0 0 20px rgba(34, 139, 230, 0.3);
+      0 0 0 1.5px var(--glow-brand),
+      0 0 20px var(--glow-brand-soft);
   }
 }
 
@@ -1160,7 +1158,7 @@ th.mantine-Table-th {
   /* The hairline is an inset shadow, not a border, so pinning never changes the height. */
   box-shadow:
     inset 0 -1px 0 var(--border),
-    0 6px 8px -6px rgb(0 0 0 / 0.25);
+    0 6px 8px -6px var(--shadow-color);
 }
 
 .rich-drawer-kpi-slot {
@@ -1299,7 +1297,7 @@ th.mantine-Table-th {
 
 .rich-tabs .mantine-Tabs-tab[data-active] {
   background-color: transparent;
-  color: var(--mantine-color-white);
+  color: var(--on-accent);
   opacity: 1;
 }
 
@@ -1308,10 +1306,10 @@ th.mantine-Table-th {
   inset: 0;
   z-index: 0;
   border-radius: var(--mantine-radius-default);
-  background-color: var(--mantine-color-blue-filled);
+  background-color: var(--mantine-color-brand-filled);
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 20%),
-    0 2px 8px color-mix(in srgb, var(--mantine-color-blue-filled) 35%, transparent);
+    0 1px 2px var(--shadow-color),
+    0 2px 8px color-mix(in srgb, var(--mantine-color-brand-filled) 35%, transparent);
 }
 
 /* Shift invoices list card in RegisterSessionDetailDrawer */
@@ -1334,12 +1332,12 @@ th.mantine-Table-th {
 
 .shift-invoice-row:hover {
   background: var(--bg-hover);
-  border-color: var(--mantine-color-blue-outline);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-color: var(--mantine-color-brand-outline);
+  box-shadow: var(--shadow-md);
 }
 
 .shift-invoice-row:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-filled);
+  outline: 2px solid var(--mantine-color-brand-filled);
   outline-offset: 1px;
 }
 
@@ -1436,13 +1434,13 @@ th.mantine-Table-th {
 }
 
 .sidebar-icon-tile[data-active='true'] {
-  color: var(--mantine-color-white);
+  color: var(--on-accent);
   background: var(--tile);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--tile) 40%, transparent);
 }
 
 .sidebar-icon-tile[data-active='true'][data-ink='dark'] {
-  color: var(--mantine-color-dark-9);
+  color: var(--on-accent-dark);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1488,7 +1486,7 @@ th.mantine-Table-th {
 
 .sidebar-footer-card[data-clickable='true']:hover {
   background: var(--bg-hover);
-  border-color: color-mix(in srgb, var(--border) 60%, var(--mantine-color-blue-filled) 40%);
+  border-color: color-mix(in srgb, var(--border) 60%, var(--mantine-color-brand-filled) 40%);
   box-shadow: 0 3px 8px color-mix(in srgb, var(--border) 50%, transparent);
 }
 
@@ -1507,7 +1505,7 @@ th.mantine-Table-th {
 }
 
 .sidebar-footer-identity:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-filled);
+  outline: 2px solid var(--mantine-color-brand-filled);
   outline-offset: 1px;
 }
 
@@ -1519,7 +1517,7 @@ th.mantine-Table-th {
   corner-shape: round;
   box-shadow:
     0 0 0 2px var(--bg-card),
-    0 0 0 3.5px color-mix(in srgb, var(--mantine-color-blue-filled) 35%, transparent);
+    0 0 0 3.5px color-mix(in srgb, var(--mantine-color-brand-filled) 35%, transparent);
 }
 
 .sidebar-footer-chevron {
@@ -1558,7 +1556,7 @@ th.mantine-Table-th {
 .sidebar-footer-popover-dropdown {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-lg);
   border-radius: rem(10px);
 }
 
@@ -1656,13 +1654,13 @@ th.mantine-Table-th {
 }
 
 .sidebar-section[data-holds-active='true'] .sidebar-section-tile {
-  color: var(--mantine-color-white);
+  color: var(--on-accent);
   background: var(--cat-color);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--cat-color) 40%, transparent);
 }
 
 .sidebar-section[data-holds-active='true'] .sidebar-section-tile[data-ink='dark'] {
-  color: #141414;
+  color: var(--on-accent-dark);
 }
 
 .sidebar-section-title {
@@ -1755,8 +1753,8 @@ th.mantine-Table-th {
 
 .update-pill-ready {
   padding: rem(3px) rem(4px) rem(3px) rem(10px);
-  border-color: var(--mantine-color-blue-filled);
-  background: var(--mantine-color-blue-light);
+  border-color: var(--mantine-color-brand-filled);
+  background: var(--mantine-color-brand-light);
 }
 
 @media (max-width: 47.99em) {
@@ -1781,7 +1779,7 @@ th.mantine-Table-th {
 .update-progress-bar {
   width: 100%;
   height: 100%;
-  background: var(--mantine-color-blue-filled);
+  background: var(--mantine-color-brand-filled);
   transform-origin: left center;
   transition: transform 0.4s ease-out;
 }
@@ -1888,7 +1886,7 @@ th.mantine-Table-th {
    would be unreadable on the blue, so it turns light there, in both themes. */
 .mantine-Combobox-option[data-combobox-selected] .search-combobox-sub {
   /* Mantine's `c` prop is an inline style, so only !important can override it. */
-  color: rgba(255, 255, 255, 0.85) !important;
+  color: color-mix(in srgb, var(--on-accent) 85%, transparent) !important;
 }
 
 /* Pixel grid theme switch (useColorSchemeReveal): the hook steps the new view's mask itself,
@@ -1962,7 +1960,7 @@ th.mantine-Table-th {
   border-color: var(--border-strong) !important;
 }
 .warranty-line:focus-visible {
-  outline: 2px solid var(--mantine-color-blue-filled);
+  outline: 2px solid var(--mantine-color-brand-filled);
   outline-offset: 2px;
 }
 
@@ -2042,8 +2040,8 @@ th.mantine-Table-th {
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--mantine-color-white);
-  background: var(--mantine-color-red-filled);
+  color: var(--on-accent);
+  background: var(--mantine-color-error-filled);
   box-shadow: 0 0 0 2px var(--mantine-color-body);
   pointer-events: none;
 }
@@ -2076,8 +2074,8 @@ th.mantine-Table-th {
   padding: 2px rem(8px);
   border-radius: 999px;
   corner-shape: round;
-  color: var(--mantine-color-blue-light-color);
-  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-brand-light-color);
+  background: var(--mantine-color-brand-light);
 }
 
 /* Segmented switch with a gliding highlight. */
@@ -2119,8 +2117,8 @@ th.mantine-Table-th {
   border-radius: var(--mantine-radius-default);
   background: var(--bg-card);
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 12%),
-    0 1px 6px rgb(0 0 0 / 6%);
+    0 1px 2px var(--shadow-color),
+    0 1px 6px var(--shadow-color);
 }
 
 .ntf-switch-label {
@@ -2145,8 +2143,8 @@ th.mantine-Table-th {
   font-size: rem(11px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--mantine-color-blue-light-color);
-  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-brand-light-color);
+  background: var(--mantine-color-brand-light);
 }
 
 /* Category chips in the bell. */
@@ -2175,8 +2173,8 @@ th.mantine-Table-th {
 }
 
 .ntf-chip[data-active] {
-  color: var(--mantine-color-blue-light-color);
-  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-brand-light-color);
+  background: var(--mantine-color-brand-light);
   border-color: transparent;
 }
 
@@ -2210,12 +2208,12 @@ th.mantine-Table-th {
 }
 
 .ntf-row[data-unread] .ntf-row-main {
-  background: color-mix(in srgb, var(--mantine-color-blue-light) 45%, transparent);
+  background: color-mix(in srgb, var(--mantine-color-brand-light) 45%, transparent);
 }
 
 .ntf-row[data-unread] .ntf-row-main:hover,
 .ntf-row[data-unread] .ntf-row-main:focus-visible {
-  background: var(--mantine-color-blue-light);
+  background: var(--mantine-color-brand-light);
 }
 
 .ntf-tile {
@@ -2287,8 +2285,16 @@ th.mantine-Table-th {
   border-radius: 50%;
   corner-shape: round;
   background: conic-gradient(transparent 15%, var(--mantine-primary-color-filled));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 4px),
+    var(--mask-solid) calc(100% - 3px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 4px),
+    var(--mask-solid) calc(100% - 3px)
+  );
   animation: restart-spin 0.9s linear infinite;
 }
 
@@ -2382,8 +2388,12 @@ body.app-restarting {
   background-size: rem(28px) rem(28px);
   background-position: center;
   opacity: 0.7;
-  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 60% 70% at 50% 45%,
+    var(--mask-solid) 20%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, var(--mask-solid) 20%, transparent 75%);
 }
 
 .spotlight-glow {
@@ -2415,7 +2425,7 @@ body.app-restarting {
   border: 1px solid var(--border);
   border-radius: var(--mantine-radius-default);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 1px 2px var(--shadow-color),
     0 12px 32px -8px color-mix(in srgb, var(--spotlight-tone) 28%, transparent);
 }
 
@@ -2432,7 +2442,7 @@ body.app-restarting {
   border: 1px solid var(--border);
   border-radius: var(--mantine-radius-xl);
   corner-shape: round;
-  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px -10px var(--shadow-color);
 }
 
 .spotlight-eyebrow {
@@ -2562,7 +2572,7 @@ body.app-restarting {
 }
 
 .filter-tab[aria-pressed='true'] .filter-tab-count {
-  color: var(--mantine-color-white);
+  color: var(--on-accent);
   background: var(--tab);
 }
 

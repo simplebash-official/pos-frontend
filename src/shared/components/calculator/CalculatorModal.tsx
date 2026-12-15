@@ -47,13 +47,13 @@ export const CalculatorModal = ({
       }}
       title={
         <Group gap="xs" align="center">
-          <ThemeIcon size="md" variant="light" color="blue" radius="md">
+          <ThemeIcon size="md" variant="light" color="brand" radius="md">
             <IconCalculator size={18} />
           </ThemeIcon>
           <Text fw={700} size="md">
             {title || t('Calculator')}
           </Text>
-          <Badge size="xs" variant="outline" color="gray" visibleFrom="xs">
+          <Badge size="xs" variant="outline" color="idle" visibleFrom="xs">
             Alt+C
           </Badge>
         </Group>
@@ -68,7 +68,7 @@ export const CalculatorModal = ({
           paddingTop: 0,
         },
         content: {
-          boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.2), 0 10px 15px -5px rgba(0, 0, 0, 0.08)',
+          boxShadow: 'var(--shadow-lg)',
         },
       }}
     >

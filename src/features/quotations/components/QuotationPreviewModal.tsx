@@ -124,7 +124,7 @@ export const QuotationPreviewModal = ({
               {t('Quotation')} — {quotation.quotationNumber}
             </Text>
             {cancelled && (
-              <Badge size="xs" color="red" variant="light">
+              <Badge size="xs" color="error" variant="light">
                 {t('Cancelled')}
               </Badge>
             )}
@@ -137,7 +137,7 @@ export const QuotationPreviewModal = ({
         <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -157,7 +157,7 @@ export const QuotationPreviewModal = ({
           </Button>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}

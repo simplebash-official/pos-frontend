@@ -12,7 +12,7 @@ export const CopyIconButton = ({ value, label }: { value: string; label: string 
         <Tooltip label={copied ? t('Copied') : label} withArrow>
           <ActionIcon
             variant="subtle"
-            color={copied ? 'teal' : 'gray'}
+            color={copied ? 'ok' : 'idle'}
             size={isMobile ? 44 : 'sm'}
             onClick={copy}
             aria-label={label}

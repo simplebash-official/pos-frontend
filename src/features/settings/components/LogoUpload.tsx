@@ -66,7 +66,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
         style={{
           backgroundColor: 'var(--bg-card)',
           borderStyle: 'dashed',
-          borderColor: isDragOver ? 'var(--mantine-color-blue-6)' : 'var(--border)',
+          borderColor: isDragOver ? 'var(--mantine-color-brand-mark)' : 'var(--border)',
           borderWidth: 2,
           textAlign: 'center',
           cursor: 'pointer',
@@ -93,7 +93,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
             </Text>
             <Button
               variant="filled"
-              color="blue"
+              color="brand"
               size="xs"
               onClick={(e) => {
                 e.stopPropagation();
@@ -113,7 +113,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
           </Button>
           <Button
             variant="subtle"
-            color="red"
+            color="error"
             size="xs"
             leftSection={<IconTrash size={14} />}
             onClick={() => onChange('')}
@@ -136,7 +136,7 @@ export const LogoUpload = ({ value, onChange }: LogoUploadProps) => {
       />
 
       {error && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {error}
         </Text>
       )}

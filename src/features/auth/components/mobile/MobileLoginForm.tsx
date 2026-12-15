@@ -220,14 +220,14 @@ export const MobileLoginForm = ({ onBack }: MobileLoginFormProps) => {
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.currentTarget.checked)}
                 size="md"
-                color="blue"
+                color="brand"
               />
               <Anchor
                 component={Link}
                 to={forgotPasswordUrl}
                 size="sm"
                 fw={600}
-                c="blue"
+                c="brand"
                 // 44px touch target.
                 style={{ minHeight: rem(44), display: 'inline-flex', alignItems: 'center' }}
               >
@@ -239,7 +239,7 @@ export const MobileLoginForm = ({ onBack }: MobileLoginFormProps) => {
               type="submit"
               fullWidth
               loading={isSubmitting}
-              color="blue"
+              color="brand"
               className="mobile-primary-btn"
               mt="sm"
             >

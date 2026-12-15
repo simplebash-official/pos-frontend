@@ -14,15 +14,10 @@ import { MetricCardRow, type MetricCardDef } from '@/shared/components/MetricCar
 import { formatMoney } from '@/shared/lib/money';
 import type { AnalyticsRequestParams } from '../../api/analyticsApi';
 import { useAnalyticsFeed } from '../../hooks/useAnalyticsQueries';
-import {
-  bpsToPct,
-  moneyFormatter,
-  moneyYAxis,
-  SERIES,
-  toTrendData,
-} from '../../lib/analyticsCharts';
+import { bpsToPct, moneyFormatter, moneyYAxis, toTrendData } from '../../lib/analyticsCharts';
 import { ChartCard } from '../ChartCard';
 import { DonutWithLegend } from '../DonutWithLegend';
+import { ACCENT, SERIES } from '@/styles/colors';
 
 const deltaLabel = (bps: number | null | undefined): string | undefined => {
   if (bps === null || bps === undefined) return undefined;
@@ -60,7 +55,7 @@ export const OverviewSection = ({
       key: 'revenue',
       label: 'Total revenue',
       value: withDelta(formatMoney(k?.totalRevenueCents ?? 0), d?.totalRevenueBps),
-      color: 'blue',
+      color: 'brand',
       icon: <IconReceipt2 size={18} />,
       loading: isLoading,
     },
@@ -68,7 +63,7 @@ export const OverviewSection = ({
       key: 'gross',
       label: 'Gross profit',
       value: withDelta(formatMoney(k?.grossProfitCents ?? 0), d?.grossProfitBps),
-      color: 'green',
+      color: 'ok',
       icon: <IconTrendingUp size={18} />,
       loading: isLoading,
     },
@@ -76,7 +71,7 @@ export const OverviewSection = ({
       key: 'net',
       label: 'Profit after commission',
       value: withDelta(formatMoney(k?.netProfitCents ?? 0), d?.netProfitBps),
-      color: 'teal',
+      color: 'ok',
       icon: <IconCoin size={18} />,
       loading: isLoading,
     },
@@ -84,7 +79,7 @@ export const OverviewSection = ({
       key: 'basket',
       label: 'Average sale',
       value: withDelta(formatMoney(k?.avgBasketCents ?? 0), d?.avgBasketBps),
-      color: 'grape',
+      color: ACCENT.charge,
       icon: <IconShoppingCart size={18} />,
       loading: isLoading,
     },
@@ -92,7 +87,7 @@ export const OverviewSection = ({
       key: 'invoices',
       label: 'Sales',
       value: withDelta(String(k?.invoiceCount ?? 0), d?.invoiceCountBps),
-      color: 'indigo',
+      color: ACCENT.system,
       icon: <IconReceipt2 size={18} />,
       loading: isLoading,
     },
@@ -100,7 +95,7 @@ export const OverviewSection = ({
       key: 'refunds',
       label: 'Refunds',
       value: formatMoney(k?.refundsCents ?? 0),
-      color: 'red',
+      color: 'error',
       icon: <IconArrowBackUp size={18} />,
       loading: isLoading,
     },
@@ -123,7 +118,7 @@ export const OverviewSection = ({
 
       {k && k.cogsCoverageBps < 10000 && (
         <Alert
-          color="orange"
+          color="warn"
           variant="light"
           icon={<IconInfoCircle size={16} />}
           title={t('Profit figures are partial for this period')}
@@ -183,10 +178,10 @@ export const OverviewSection = ({
             valueFormatter={(v) => formatMoney(v)}
             centerLabel={payments ? formatMoney(payments.totalCents) : undefined}
             data={[
-              { name: t('Cash'), value: pm?.cashCents ?? 0, color: 'blue.6' },
-              { name: t('Card'), value: pm?.cardCents ?? 0, color: 'grape.6' },
-              { name: t('Online'), value: pm?.onlineCents ?? 0, color: 'teal.6' },
-              { name: t('Credit'), value: pm?.creditCents ?? 0, color: 'orange.6' },
+              { name: t('Cash'), value: pm?.cashCents ?? 0, color: 'brand' },
+              { name: t('Card'), value: pm?.cardCents ?? 0, color: SERIES.card },
+              { name: t('Online'), value: pm?.onlineCents ?? 0, color: 'ok' },
+              { name: t('Credit'), value: pm?.creditCents ?? 0, color: 'warn' },
             ]}
           />
         </ChartCard>
@@ -235,7 +230,7 @@ function kpiDelta(label: string | undefined) {
         fontSize: rem(11),
         fontWeight: 600,
         marginTop: 2,
-        color: positive ? 'var(--mantine-color-green-6)' : 'var(--mantine-color-red-6)',
+        color: positive ? 'var(--mantine-color-ok-mark)' : 'var(--mantine-color-error-mark)',
       }}
     >
       {label}

@@ -145,7 +145,7 @@ export const TicketItemCard = ({
         )}
 
         {problem !== null && (
-          <Text size="xs" c="red" fw={500} role="alert">
+          <Text size="xs" c="error" fw={500} role="alert">
             {problem}
           </Text>
         )}

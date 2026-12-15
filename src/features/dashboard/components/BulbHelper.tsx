@@ -158,7 +158,14 @@ export const BulbHelper = ({ mood, cheer }: { mood: HelperMood; cheer: boolean }
         }}
         animate={move({ scale: hovered ? 1.09 : 1, transition: WINDOW_SPRING })}
       >
-        <ellipse cx="90" cy="178" rx="36" ry="5" fill="#000" opacity=".14" />
+        <ellipse
+          cx="90"
+          cy="178"
+          rx="36"
+          ry="5"
+          style={{ fill: 'var(--mask-solid)' }}
+          opacity=".14"
+        />
         <motion.g style={{ originY: 1 }} animate={wriggle}>
           <motion.g style={{ originY: 1 }} animate={move(body)}>
             <motion.g

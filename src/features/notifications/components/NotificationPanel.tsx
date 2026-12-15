@@ -98,7 +98,7 @@ export const NotificationPanel = ({
           <Tooltip label={t('Mark all as read')} withinPortal>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               size={mobile ? 44 : 32}
               disabled={unreadTotal === 0}
               aria-label={t('Mark all as read')}
@@ -110,7 +110,7 @@ export const NotificationPanel = ({
           <Tooltip label={t('Notification history')} withinPortal>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               size={mobile ? 44 : 32}
               aria-label={t('Notification history')}
               onClick={seeAll}
@@ -121,7 +121,7 @@ export const NotificationPanel = ({
           {mobile && (
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               size={44}
               aria-label={t('Close')}
               onClick={onClose}
@@ -209,7 +209,7 @@ export const NotificationPanel = ({
           )}
           {state === 'empty' && (
             <Stack align="center" gap={6} py={36} px="md">
-              <ThemeIcon size={56} variant="light" color="teal" radius="xl">
+              <ThemeIcon size={56} variant="light" color="ok" radius="xl">
                 <IconBellCheck size={28} />
               </ThemeIcon>
               <Text fw={600} mt={6}>

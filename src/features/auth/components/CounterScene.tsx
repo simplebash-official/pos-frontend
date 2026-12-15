@@ -82,8 +82,8 @@ const ProfitChip = ({ reduced }: { reduced: boolean }) => (
         background: 'var(--brand-chip-bg)',
         border: '1px solid var(--brand-chip-border)',
         backdropFilter: 'blur(10px)',
-        color: '#FFFFFF',
-        boxShadow: '0 14px 30px rgba(0, 0, 0, 0.3)',
+        color: 'var(--on-accent)',
+        boxShadow: 'var(--shadow-lg)',
         transform: 'rotate(2deg)',
       }}
     >

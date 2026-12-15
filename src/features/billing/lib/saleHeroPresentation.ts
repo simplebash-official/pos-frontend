@@ -2,6 +2,7 @@ import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
 import { PAYMENT_METHODS } from '@/constants/payment';
 import type { CalcInvoiceBalanceReply, Invoice } from '../types';
+import { SALE_HERO_COLOR } from '@/styles/colors';
 
 export interface SaleHeroPresentation {
   isCreditCompleted: boolean;
@@ -12,7 +13,7 @@ export interface SaleHeroPresentation {
   paidNowCents: number;
   /** Amount left on the customer's account. */
   balanceDueCents: number;
-  heroColor: 'amber' | 'bordeaux' | 'green';
+  heroColor: (typeof SALE_HERO_COLOR)[keyof typeof SALE_HERO_COLOR];
   heroAmountCents: number;
   heroCaption: string;
   methodLabel: string;
@@ -41,10 +42,10 @@ export const getSaleHeroPresentation = (
   const isPartialCredit = isCreditCompleted && paidNowCents > 0 && balanceDueCents > 0;
 
   const heroColor: SaleHeroPresentation['heroColor'] = isCreditCompleted
-    ? 'amber'
+    ? SALE_HERO_COLOR.onAccount
     : isChangeDue
-      ? 'bordeaux'
-      : 'green';
+      ? SALE_HERO_COLOR.changeDue
+      : SALE_HERO_COLOR.paid;
 
   const cardSuffix =
     invoice.paymentMethod === PAYMENT_METHODS.CARD && (invoice.cardLast4 || invoice.cardRef)

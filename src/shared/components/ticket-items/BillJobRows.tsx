@@ -36,7 +36,7 @@ export function BillJobRows({ rows }: { rows: BillJobRow[] }) {
             </Text>
           )}
           {row.discountCents > 0 && (
-            <Group justify="space-between" wrap="nowrap" gap="sm" c="red">
+            <Group justify="space-between" wrap="nowrap" gap="sm" c="error">
               <Group gap={4} wrap="nowrap">
                 <IconCornerDownRight size={rem(12)} />
                 <Text size="xs">{t('Discount')}</Text>

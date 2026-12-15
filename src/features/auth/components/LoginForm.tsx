@@ -176,7 +176,7 @@ export const LoginForm = () => {
       />
 
       <Stack w="100%" align="center" gap="lg" style={{ maxWidth: rem(400) }}>
-        <Text fz="xl" fw={900} c="blue">
+        <Text fz="xl" fw={900} c="brand">
           {displayShopName === SERVICE_CENTER_NAME ? t(SERVICE_CENTER_NAME) : displayShopName}
         </Text>
 
@@ -254,7 +254,7 @@ export const LoginForm = () => {
                 component={Link}
                 to={forgotPasswordUrl}
                 size="sm"
-                c="blue"
+                c="brand"
                 fw={600}
                 style={{
                   minHeight: isMobile ? rem(44) : undefined,

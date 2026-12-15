@@ -276,7 +276,7 @@ export const ReceiveStockModal = ({
                   {initialSupplierKey === undefined ? (
                     <ActionIcon
                       variant="subtle"
-                      color="red"
+                      color="error"
                       size={isMobile ? 44 : 32}
                       aria-label={t('Change supplier')}
                       onClick={() => setForm((prev) => ({ ...prev, supplierKey: null }))}
@@ -430,18 +430,18 @@ export const ReceiveStockModal = ({
               isCurrent={calc.isCurrent}
             />
             {calc.error !== null ? (
-              <Alert color="red" role="alert">
+              <Alert color="error" role="alert">
                 {t('Could not work out the figures. Check the connection and try again.')}
               </Alert>
             ) : null}
 
             {clientProblem !== null ? (
-              <Alert color="red" role="alert">
+              <Alert color="error" role="alert">
                 {clientProblem}
               </Alert>
             ) : null}
             {serverProblem !== null && serverProblem.kind === 'duplicate' ? (
-              <Alert color="orange" title={t('This bill may already be recorded')} role="alert">
+              <Alert color="warn" title={t('This bill may already be recorded')} role="alert">
                 <Stack gap="xs">
                   <Text size="sm">
                     {`${t('You already recorded a bill with this invoice number:')} ${serverProblem.receiptNumber} (${formatDate(serverProblem.date)}).`}
@@ -450,12 +450,7 @@ export const ReceiveStockModal = ({
                     <Button size="xs" variant="default" onClick={() => setServerProblem(null)}>
                       {t('Change the invoice number')}
                     </Button>
-                    <Button
-                      size="xs"
-                      color="orange"
-                      loading={isPending}
-                      onClick={() => submit(true)}
-                    >
+                    <Button size="xs" color="warn" loading={isPending} onClick={() => submit(true)}>
                       {t('This is a different bill. Record it.')}
                     </Button>
                   </Group>
@@ -463,7 +458,7 @@ export const ReceiveStockModal = ({
               </Alert>
             ) : null}
             {serverProblem !== null && serverProblem.kind !== 'duplicate' ? (
-              <Alert color={serverProblem.kind === 'approval' ? 'orange' : 'red'} role="alert">
+              <Alert color={serverProblem.kind === 'approval' ? 'warn' : 'error'} role="alert">
                 {serverProblem.message}
               </Alert>
             ) : null}
@@ -474,7 +469,7 @@ export const ReceiveStockModal = ({
               </Button>
               <Button
                 type="submit"
-                color="blue"
+                color="brand"
                 loading={isPending}
                 disabled={!calc.isCurrent}
                 data-log-id="purchases.receive-stock"

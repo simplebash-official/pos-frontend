@@ -49,6 +49,7 @@ import {
   PRODUCT_SEARCH_FIELDS,
   REPAIR_JOB_SEARCH_FIELDS,
 } from '@/shared/lib/searchFields';
+import { ACCENT } from '@/styles/colors';
 
 /** Most rows the palette ever shows. */
 const MAX_RESULTS = 15;
@@ -174,7 +175,7 @@ export const GlobalQuickSearchModal = () => {
       subtitle: `${p.sku}${p.barcode ? ` · ${p.barcode}` : ''} · ${priceText(p)} · ${p.isService ? t('Service') : `Stock: ${p.stockQuantity}`}`,
       category: 'Product',
       icon: IconPackage,
-      color: 'indigo',
+      color: ACCENT.employee,
       route: ROUTES.INVENTORY,
     }));
 
@@ -184,7 +185,7 @@ export const GlobalQuickSearchModal = () => {
       subtitle: `${c.primaryPhone}${c.email ? ` · ${c.email}` : ''}`,
       category: 'Customer',
       icon: IconUser,
-      color: 'violet',
+      color: ACCENT.units,
       route: ROUTES.CUSTOMERS,
     }));
 
@@ -194,7 +195,7 @@ export const GlobalQuickSearchModal = () => {
       subtitle: `${r.customerName} · ${r.customerPhone} · ${r.items.length > 0 ? formatMoney(r.priceCents) : t('Pending diagnosis')}`,
       category: 'Repair',
       icon: IconHammer,
-      color: 'orange',
+      color: 'warn',
       route: jobLink(r.id),
     }));
 
@@ -204,7 +205,7 @@ export const GlobalQuickSearchModal = () => {
       subtitle: `${p.customerName} · ${p.customerPhone} · ${p.items.length > 0 ? formatMoney(p.priceCents) : t('Not priced yet')}`,
       category: 'Print Job',
       icon: IconPrinter,
-      color: 'teal',
+      color: 'ok',
       route: jobLink(p.id),
     }));
 
@@ -218,7 +219,7 @@ export const GlobalQuickSearchModal = () => {
               subtitle: `${w.serialNumber === undefined ? w.invoiceNumber : w.serialNumber} · ${validUntil(w)}`,
               category: 'Warranty' as const,
               icon: IconShieldCheck,
-              color: 'teal',
+              color: 'ok',
               route: `${ROUTES.WARRANTIES}?key=${w.key}`,
             }))
           );

@@ -54,10 +54,10 @@ const isStatusFilter = (value: string | null): value is StatusFilter =>
   value === 'cancelled';
 
 const statusBadge = (quotation: Quotation) => {
-  if (quotation.status === 'cancelled') return { label: t('Cancelled'), color: 'red' };
-  if (quotation.status === 'fulfilled') return { label: t('Fulfilled'), color: 'teal' };
-  if (quotation.isExpired) return { label: t('Expired'), color: 'orange' };
-  return { label: t('Valid'), color: 'green' };
+  if (quotation.status === 'cancelled') return { label: t('Cancelled'), color: 'error' };
+  if (quotation.status === 'fulfilled') return { label: t('Fulfilled'), color: 'ok' };
+  if (quotation.isExpired) return { label: t('Expired'), color: 'warn' };
+  return { label: t('Valid'), color: 'ok' };
 };
 
 // Every quotation made so far, newest first. Search, status filter and paging all happen on the
@@ -192,7 +192,7 @@ export const QuotationsPage = () => {
           >
             <ActionIcon
               variant="light"
-              color="blue"
+              color="brand"
               size={isMobile ? 44 : 32}
               aria-label={`${t('Print quotation')} ${q.quotationNumber}`}
               onClick={() => setPreviewing(q)}
@@ -205,7 +205,7 @@ export const QuotationsPage = () => {
                 <Tooltip label={t('Fill quotation in POS')}>
                   <ActionIcon
                     variant="light"
-                    color="green"
+                    color="ok"
                     size={isMobile ? 44 : 32}
                     aria-label={`${t('Fill quotation')} ${q.quotationNumber}`}
                     onClick={() => handleFillQuotation(q)}
@@ -216,7 +216,7 @@ export const QuotationsPage = () => {
                 </Tooltip>
                 <ActionIcon
                   variant="light"
-                  color="red"
+                  color="error"
                   size={isMobile ? 44 : 32}
                   aria-label={`${t('Cancel quotation')} ${q.quotationNumber}`}
                   onClick={() => setCancelling(q)}
@@ -290,7 +290,7 @@ export const QuotationsPage = () => {
 
         {isError && (
           <Alert
-            color="red"
+            color="error"
             icon={<IconAlertCircle size={18} />}
             title={t('Could not load quotations')}
           >
@@ -298,7 +298,7 @@ export const QuotationsPage = () => {
               <Text size="sm">{getErrorMessage(error)}</Text>
               <Button
                 variant="subtle"
-                color="red"
+                color="error"
                 size="xs"
                 leftSection={<IconRefresh size={14} />}
                 onClick={() => void refetch()}

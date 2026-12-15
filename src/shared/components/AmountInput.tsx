@@ -220,10 +220,10 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
           minWidth: rem(110),
           borderRadius: 'var(--mantine-radius-default)',
           border: focused
-            ? '1px solid var(--mantine-color-blue-5)'
+            ? '1px solid var(--mantine-color-brand-mark)'
             : '1px solid var(--mantine-color-default-border)',
-          boxShadow: focused ? '0 0 0 1px var(--mantine-color-blue-5)' : undefined,
-          backgroundColor: 'light-dark(#ffffff, var(--bg-card))',
+          boxShadow: focused ? '0 0 0 1px var(--mantine-color-brand-mark)' : undefined,
+          backgroundColor: 'var(--bg-card)',
           overflow: 'hidden',
           transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
           ...style,
@@ -242,7 +242,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
             left: 0,
             // `containerWidth` is measured in screen pixels, the button's width is scaled rem.
             transform: `translateX(${isPercent ? `calc(${containerWidth}px - ${rem(buttonWidth)})` : '0px'})`,
-            backgroundColor: 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5))',
+            backgroundColor: 'var(--bg-active)',
             borderLeft: isPercent ? '1px solid var(--mantine-color-default-border)' : 'none',
             borderRight: !isPercent ? '1px solid var(--mantine-color-default-border)' : 'none',
             display: 'flex',
@@ -258,7 +258,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
           <Text
             size={size === 'xs' ? 'xs' : 'sm'}
             fw={700}
-            c={isPercent ? 'blue.6' : 'teal.6'}
+            c={isPercent ? 'brand' : 'ok'}
             style={{ transition: 'color 0.2s ease' }}
           >
             {displaySymbol}
@@ -295,7 +295,7 @@ export const AmountInput = forwardRef<HTMLInputElement, AmountInputProps>(
                   <ActionIcon
                     size={isMobile ? 44 : size === 'xs' ? 'xs' : 'sm'}
                     variant="subtle"
-                    color="gray"
+                    color="idle"
                     onClick={handleOpenCalculator}
                     aria-label="Open Calculator"
                     tabIndex={-1}

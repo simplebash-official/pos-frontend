@@ -61,6 +61,7 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { EMPLOYEE_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import type { ApiError } from '@/shared/types/common';
+import { ACCENT } from '@/styles/colors';
 
 export const EmployeeList = () => {
   const queryClient = useQueryClient();
@@ -153,7 +154,7 @@ export const EmployeeList = () => {
       sortable: true,
       render: (e) => (
         <Group gap="xs" wrap="nowrap">
-          <ThemeIcon variant="light" color="indigo" size="sm">
+          <ThemeIcon variant="light" color={ACCENT.employee} size="sm">
             <IconUser size={14} />
           </ThemeIcon>
           <div>
@@ -171,7 +172,7 @@ export const EmployeeList = () => {
       width: '20%',
       sortable: true,
       render: (e) => (
-        <Badge size="xs" color="indigo" variant="light">
+        <Badge size="xs" color={ACCENT.employee} variant="light">
           {EMPLOYEE_ROLE_LABELS[e.role]}
         </Badge>
       ),
@@ -211,7 +212,7 @@ export const EmployeeList = () => {
         >
           <Badge
             size="xs"
-            color={e.defaultSplitType === 'percentage' ? 'indigo' : 'teal'}
+            color={e.defaultSplitType === 'percentage' ? ACCENT.employee : 'ok'}
             variant="light"
           >
             {e.defaultSplitType === 'percentage'
@@ -231,7 +232,7 @@ export const EmployeeList = () => {
         <Group gap={4} justify="flex-end" onClick={(ev) => ev.stopPropagation()}>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size="sm"
             onClick={() => setSelectedEmployeeForDrawer(e)}
           >
@@ -239,13 +240,18 @@ export const EmployeeList = () => {
           </ActionIcon>
           <ActionIcon
             variant="subtle"
-            color="blue"
+            color="brand"
             size="sm"
             onClick={() => handleOpenEditModal(e)}
           >
             <IconEdit size={16} />
           </ActionIcon>
-          <ActionIcon variant="subtle" color="red" size="sm" onClick={() => setEmployeeToDelete(e)}>
+          <ActionIcon
+            variant="subtle"
+            color="error"
+            size="sm"
+            onClick={() => setEmployeeToDelete(e)}
+          >
             <IconTrash size={16} />
           </ActionIcon>
         </Group>
@@ -290,7 +296,7 @@ export const EmployeeList = () => {
               </Button>
               <Button
                 leftSection={<IconPlus size={16} />}
-                color="indigo"
+                color={ACCENT.employee}
                 onClick={handleOpenAddModal}
               >
                 {t('Register New Employee')}
@@ -305,7 +311,7 @@ export const EmployeeList = () => {
               key: 'active',
               label: 'ACTIVE STAFF MEMBERS',
               value: activeStaffCount,
-              color: 'indigo',
+              color: ACCENT.employee,
               icon: <IconUserCheck size={20} />,
               loading: isEmployeesLoading,
               skeletonWidth: 50,
@@ -314,7 +320,7 @@ export const EmployeeList = () => {
               key: 'technical',
               label: 'TECHNICIANS & PRINTERS',
               value: technicalStaffCount,
-              color: 'teal',
+              color: 'ok',
               icon: <IconTools size={20} />,
               loading: isEmployeesLoading,
               skeletonWidth: 50,
@@ -323,7 +329,7 @@ export const EmployeeList = () => {
               key: 'sales',
               label: 'SALES & SERVICE STAFF',
               value: salesStaffCount,
-              color: 'blue',
+              color: 'brand',
               icon: <IconUsers size={20} />,
               loading: isEmployeesLoading,
               skeletonWidth: 50,
@@ -474,7 +480,12 @@ export const EmployeeList = () => {
                         </Group>
 
                         {/* Role Badge */}
-                        <Badge color="indigo" variant="light" size="sm" style={{ flexShrink: 0 }}>
+                        <Badge
+                          color={ACCENT.employee}
+                          variant="light"
+                          size="sm"
+                          style={{ flexShrink: 0 }}
+                        >
                           {EMPLOYEE_ROLE_LABELS[emp.role]}
                         </Badge>
                       </Group>
@@ -489,7 +500,7 @@ export const EmployeeList = () => {
                             </Text>
                             <Badge
                               size="xs"
-                              color={emp.defaultSplitType === 'percentage' ? 'indigo' : 'teal'}
+                              color={emp.defaultSplitType === 'percentage' ? ACCENT.employee : 'ok'}
                               variant="light"
                             >
                               {emp.defaultSplitType === 'percentage'
@@ -511,7 +522,7 @@ export const EmployeeList = () => {
                     >
                       <Text
                         size="xs"
-                        c="indigo"
+                        c={ACCENT.employee}
                         fw={600}
                         style={{ cursor: 'pointer' }}
                         onClick={() => setSelectedEmployeeForDrawer(emp)}
@@ -527,7 +538,7 @@ export const EmployeeList = () => {
                           <Tooltip label={t('Edit Employee')} withArrow>
                             <ActionIcon
                               variant="subtle"
-                              color="blue"
+                              color="brand"
                               onClick={() => handleOpenEditModal(emp)}
                               aria-label={t('Edit Employee')}
                             >
@@ -537,7 +548,7 @@ export const EmployeeList = () => {
                           <Tooltip label={t('Delete Employee')} withArrow>
                             <ActionIcon
                               variant="subtle"
-                              color="red"
+                              color="error"
                               onClick={() => setEmployeeToDelete(emp)}
                               aria-label={t('Delete Employee')}
                             >
@@ -585,7 +596,7 @@ export const EmployeeList = () => {
         onConfirm={handleConfirmDelete}
         title={t('Delete Employee')}
         confirmLabel={t('Delete Employee')}
-        confirmColor="red"
+        confirmColor="error"
         loading={deleteMutation.isPending}
       >
         {t('Are you sure you want to delete')} <strong>{employeeToDelete?.name}</strong>?

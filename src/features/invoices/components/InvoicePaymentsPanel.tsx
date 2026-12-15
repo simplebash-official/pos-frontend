@@ -28,7 +28,7 @@ export const InvoicePaymentsPanel = ({
             {formatDateTime(p.recordedAt)} · {p.paymentMethod.toUpperCase()}
             {p.notes ? ` · ${p.notes}` : ''}
           </Text>
-          <Text size="sm" fw={700} c="green" style={TABULAR}>
+          <Text size="sm" fw={700} c="ok" style={TABULAR}>
             {formatMoney(p.amountCents)}
           </Text>
         </Group>
@@ -39,7 +39,7 @@ export const InvoicePaymentsPanel = ({
       <Text size="sm" fw={700}>
         {t('Remaining Balance')}
       </Text>
-      <Text size="md" fw={800} c={remainingCents > 0 ? 'red' : 'green'} style={TABULAR}>
+      <Text size="md" fw={800} c={remainingCents > 0 ? 'error' : 'ok'} style={TABULAR}>
         {formatMoney(remainingCents)}
       </Text>
     </Group>

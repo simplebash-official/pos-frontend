@@ -51,7 +51,7 @@ const AgeText = ({ claim }: { claim: WarrantyClaim }) => (
   <Text
     size="xs"
     fw={needsAttention(claim) ? 700 : 500}
-    c={needsAttention(claim) ? 'orange' : 'dimmed'}
+    c={needsAttention(claim) ? 'warn' : 'dimmed'}
   >
     {claim.supplierOverdue ? t('Supplier late') : ageLabel(claim.ageDays)}
   </Text>
@@ -82,7 +82,9 @@ const ClaimCard = ({
         className="picker-card"
         style={{
           // Drawn inside the outline, so the border stays an even 1px all round.
-          boxShadow: needsAttention(claim) ? 'inset 4px 0 0 var(--status-warn)' : undefined,
+          boxShadow: needsAttention(claim)
+            ? 'inset 4px 0 0 var(--mantine-color-warn-text)'
+            : undefined,
           minHeight: rem(44),
         }}
       >
@@ -234,7 +236,7 @@ export const ClaimsQueue = ({ onOpen }: { onOpen: (claimKey: string) => void }) 
       </Group>
 
       {late > 0 && (
-        <Alert color="orange" icon={<IconAlertTriangle size={16} />} p="xs">
+        <Alert color="warn" icon={<IconAlertTriangle size={16} />} p="xs">
           {late === 1
             ? t('1 claim has waited too long.')
             : `${late} ${t('claims have waited too long.')}`}
@@ -242,13 +244,13 @@ export const ClaimsQueue = ({ onOpen }: { onOpen: (claimKey: string) => void }) 
       )}
 
       {claims.isError ? (
-        <Alert color="red" icon={<IconAlertTriangle size={16} />}>
+        <Alert color="error" icon={<IconAlertTriangle size={16} />}>
           {getErrorMessage(claims.error)}
         </Alert>
       ) : claims.data !== undefined && items.length === 0 ? (
         <EmptyState
           icon={
-            <ThemeIcon size={56} variant="light" color="blue">
+            <ThemeIcon size={56} variant="light" color="brand">
               <IconClipboardCheck size={30} />
             </ThemeIcon>
           }

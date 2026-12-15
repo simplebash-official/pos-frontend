@@ -11,11 +11,11 @@ import {
   categoryYAxis,
   moneyFormatter,
   moneyXAxis,
-  SERIES,
 } from '../../lib/analyticsCharts';
 import { csvRupees } from '@/shared/lib/csv';
 import { ChartCard } from '../ChartCard';
 import { ReportTable } from '../ReportTable';
+import { SERIES } from '@/styles/colors';
 
 export const SalesSection = ({
   params,

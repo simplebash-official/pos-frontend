@@ -19,8 +19,8 @@ export interface LineMarginCardProps {
 const figure: React.CSSProperties = { fontVariantNumeric: 'tabular-nums' };
 
 const profitColor = (cents: number): string => {
-  if (cents < 0) return 'red';
-  if (cents > 0) return 'teal';
+  if (cents < 0) return 'error';
+  if (cents > 0) return 'ok';
   return 'dimmed';
 };
 
@@ -88,7 +88,7 @@ export const LineMarginCard = ({
               </Stack>
             </SimpleGrid>
             {margin.belowCost ? (
-              <Text size="xs" c="red" role="alert">
+              <Text size="xs" c="error" role="alert">
                 {t('You are selling for less than these units cost.')}
               </Text>
             ) : (
@@ -104,7 +104,7 @@ export const LineMarginCard = ({
         )}
 
         {chargesIncomplete ? (
-          <Text size="xs" c="orange">
+          <Text size="xs" c="warn">
             {t('Finish the extra charges to include them in this cost.')}
           </Text>
         ) : null}

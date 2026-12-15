@@ -26,7 +26,7 @@ describe('attachMutationFeedback', () => {
       expect.objectContaining({
         title: 'Thing added',
         message: 'Water Board',
-        color: 'teal',
+        color: 'ok',
       })
     );
   });
@@ -43,7 +43,7 @@ describe('attachMutationFeedback', () => {
       expect.objectContaining({
         title: 'Could not add the thing',
         message: 'That name is already used.',
-        color: 'red',
+        color: 'error',
       })
     );
   });

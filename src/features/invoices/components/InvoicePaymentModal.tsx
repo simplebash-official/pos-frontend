@@ -101,7 +101,7 @@ export const InvoicePaymentModal = ({
             {t('Cancel')}
           </Button>
           <Button
-            color={isCashPaused ? 'orange' : 'blue'}
+            color={isCashPaused ? 'warn' : 'brand'}
             loading={submitting}
             disabled={isCashPaused}
             onClick={onConfirm}

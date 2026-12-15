@@ -309,7 +309,7 @@ describe('CreditNoteModal', () => {
             expect.objectContaining({
               title: 'Cash Count In Progress',
               message: 'Cash count is in progress for this register session',
-              color: 'orange',
+              color: 'warn',
             })
           ),
         { timeout: 4000 }

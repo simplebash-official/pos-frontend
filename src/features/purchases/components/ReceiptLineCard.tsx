@@ -109,7 +109,7 @@ export const ReceiptLineCard = ({
             {onRemove ? (
               <ActionIcon
                 variant="light"
-                color="red"
+                color="error"
                 onClick={onRemove}
                 size={isMobile ? 44 : 32}
                 aria-label={`${t('Remove')} ${t('Product')} ${position}`}

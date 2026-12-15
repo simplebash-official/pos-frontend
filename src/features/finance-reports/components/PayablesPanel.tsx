@@ -27,21 +27,21 @@ export const PayablesPanel = ({
             key: 'total',
             label: 'Still to pay',
             value: formatMoney(report.totalCents),
-            color: 'orange',
+            color: 'warn',
             icon: <IconCalendarDue size={20} />,
           },
           {
             key: 'overdue',
             label: 'Overdue bills',
             value: formatMoney(report.overdueCents),
-            color: report.overdueCents > 0 ? 'red' : 'gray',
+            color: report.overdueCents > 0 ? 'error' : 'idle',
             icon: <IconAlertTriangle size={20} />,
           },
           {
             key: 'suppliers',
             label: 'Owed to suppliers',
             value: formatMoney(report.suppliersCents),
-            color: 'blue',
+            color: 'brand',
             icon: <IconTruckDelivery size={20} />,
           },
         ]}
@@ -76,7 +76,7 @@ export const PayablesPanel = ({
                       <Table.Td>
                         <Text
                           size="sm"
-                          c={b.isOverdue ? 'red' : undefined}
+                          c={b.isOverdue ? 'error' : undefined}
                           fw={b.isOverdue ? 600 : 400}
                         >
                           {b.dueDate === undefined

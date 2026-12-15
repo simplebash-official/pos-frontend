@@ -59,13 +59,13 @@ export const UndoRemoveBanner = memo(function UndoRemoveBanner({
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: 'var(--bg-hover)',
-        borderLeft: '4px solid var(--mantine-color-blue-6)',
+        borderLeft: '4px solid var(--mantine-color-brand-mark)',
         transition: 'border-color 0.15s ease',
       }}
     >
       <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
         <Group gap="xs" wrap="nowrap" style={{ minWidth: 0, flex: 1 }}>
-          <ThemeIcon size={28} radius="xl" variant="light" color="blue" style={{ flexShrink: 0 }}>
+          <ThemeIcon size={28} radius="xl" variant="light" color="brand" style={{ flexShrink: 0 }}>
             <IconArrowBackUp size={16} />
           </ThemeIcon>
           <Box style={{ minWidth: 0, flex: 1 }}>
@@ -84,7 +84,7 @@ export const UndoRemoveBanner = memo(function UndoRemoveBanner({
           <Button
             size="xs"
             variant="light"
-            color="blue"
+            color="brand"
             onClick={onUndo}
             style={{
               height: rem(28),
@@ -99,7 +99,7 @@ export const UndoRemoveBanner = memo(function UndoRemoveBanner({
           <ActionIcon
             size={28}
             variant="subtle"
-            color="gray"
+            color="idle"
             onClick={onDismiss}
             aria-label={t('Dismiss')}
           >
@@ -116,7 +116,7 @@ export const UndoRemoveBanner = memo(function UndoRemoveBanner({
           left: 0,
           height: 2,
           width: `${progressPercent}%`,
-          backgroundColor: 'var(--mantine-color-blue-6)',
+          backgroundColor: 'var(--mantine-color-brand-mark)',
           opacity: isPaused ? 0.9 : 0.6,
           transition: isPaused ? 'none' : 'width 100ms linear',
         }}

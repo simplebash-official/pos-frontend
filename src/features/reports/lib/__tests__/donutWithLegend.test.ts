@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DonutWithLegend, type DonutSlice } from '../../components/DonutWithLegend';
-import { DONUT, DONUT_COLORS, topSlicesWithOther } from '../analyticsCharts';
+import { DONUT, topSlicesWithOther } from '../analyticsCharts';
+import { DONUT_COLORS } from '@/styles/colors';
 
 describe('DonutWithLegend & Donut Charts Configuration', () => {
   it('exports DonutWithLegend component function', () => {

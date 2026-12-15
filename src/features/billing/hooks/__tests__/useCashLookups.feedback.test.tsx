@@ -64,7 +64,7 @@ describe('create hooks tell the person how the save went', () => {
       expect.objectContaining({
         title: 'Landlord or company added',
         message: 'Water Board',
-        color: 'teal',
+        color: 'ok',
       })
     );
 
@@ -78,7 +78,7 @@ describe('create hooks tell the person how the save went', () => {
       expect.objectContaining({
         title: 'Could not add the landlord or company',
         message: 'That name is already used.',
-        color: 'red',
+        color: 'error',
       })
     );
   });
@@ -92,7 +92,7 @@ describe('create hooks tell the person how the save went', () => {
       expect.objectContaining({
         title: 'Category added',
         message: 'Courier',
-        color: 'teal',
+        color: 'ok',
       })
     );
 
@@ -106,7 +106,7 @@ describe('create hooks tell the person how the save went', () => {
       expect.objectContaining({
         title: 'Could not add the category',
         message: 'That category already exists.',
-        color: 'red',
+        color: 'error',
       })
     );
   });

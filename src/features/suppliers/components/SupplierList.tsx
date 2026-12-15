@@ -60,6 +60,7 @@ import { useSetSupplierLinks } from '@/features/supplier-products';
 import { useBackendFilteredList } from '@/shared/hooks/useBackendFilteredList';
 import { SUPPLIER_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import { queryKeys } from '@/api/queryKeys';
+import { ACCENT } from '@/styles/colors';
 
 interface SupplierFilters {
   search: string;
@@ -186,11 +187,11 @@ export const SupplierList = () => {
       sortable: true,
       render: (s) => (
         <Group gap="xs" wrap="nowrap">
-          <ThemeIcon variant="light" color="blue" size="sm">
+          <ThemeIcon variant="light" color="brand" size="sm">
             <IconBuildingStore size={14} />
           </ThemeIcon>
           <div>
-            <Text size="sm" fw={700} c="blue">
+            <Text size="sm" fw={700} c="brand">
               {s.name}
             </Text>
           </div>
@@ -227,7 +228,7 @@ export const SupplierList = () => {
                 {s.contactPerson}
               </Text>
               <Tooltip label={tooltipContent} multiline withArrow>
-                <Badge size="xs" variant="light" color="blue" style={{ cursor: 'help' }}>
+                <Badge size="xs" variant="light" color="brand" style={{ cursor: 'help' }}>
                   {`+${otherCount}`}
                 </Badge>
               </Tooltip>
@@ -263,7 +264,7 @@ export const SupplierList = () => {
       render: (s) => {
         const cat = s.suppliedCategories[0] ?? t('General');
         return (
-          <Badge size="xs" variant="light" color="blue">
+          <Badge size="xs" variant="light" color="brand">
             {cat}
           </Badge>
         );
@@ -292,7 +293,7 @@ export const SupplierList = () => {
               </Button>
               <Button
                 leftSection={<IconPlus size={16} />}
-                color="blue"
+                color="brand"
                 onClick={handleOpenAddModal}
               >
                 {t('Register New Supplier')}
@@ -308,7 +309,7 @@ export const SupplierList = () => {
               key: 'total',
               label: 'ACTIVE VENDORS',
               value: stats?.totalSuppliers ?? 0,
-              color: 'blue',
+              color: 'brand',
               icon: <IconTruckDelivery size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -317,7 +318,7 @@ export const SupplierList = () => {
               key: 'categories',
               label: 'SUPPLY CATEGORIES',
               value: stats?.supplyCategoriesCount ?? 0,
-              color: 'teal',
+              color: 'ok',
               icon: <IconTags size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -326,7 +327,7 @@ export const SupplierList = () => {
               key: 'contacts',
               label: 'DIRECT CONTACTS',
               value: stats?.directContactsCount ?? 0,
-              color: 'indigo',
+              color: ACCENT.system,
               icon: <IconUserCheck size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -488,7 +489,7 @@ export const SupplierList = () => {
                                 <Badge
                                   size="xs"
                                   variant="light"
-                                  color="blue"
+                                  color="brand"
                                   style={{ flexShrink: 0 }}
                                 >
                                   {`+${s.contactPersons.length - 1}`}
@@ -499,7 +500,7 @@ export const SupplierList = () => {
                         </Group>
 
                         {/* Category Badge */}
-                        <Badge color="blue" variant="light" size="sm" style={{ flexShrink: 0 }}>
+                        <Badge color="brand" variant="light" size="sm" style={{ flexShrink: 0 }}>
                           {s.suppliedCategories[0] ?? t('Supplier')}
                         </Badge>
                       </Group>
@@ -523,7 +524,7 @@ export const SupplierList = () => {
                     >
                       <Text
                         size="xs"
-                        c="blue"
+                        c="brand"
                         fw={600}
                         style={{ cursor: 'pointer' }}
                         onClick={() => setSelectedSupplierForDrawer(s)}
@@ -535,7 +536,7 @@ export const SupplierList = () => {
                         <Tooltip label={t('Edit Supplier')} withArrow>
                           <ActionIcon
                             variant="subtle"
-                            color="blue"
+                            color="brand"
                             onClick={() => handleOpenEditModal(s)}
                             aria-label={t('Edit Supplier')}
                           >
@@ -545,7 +546,7 @@ export const SupplierList = () => {
                         <Tooltip label={t('Delete Supplier')} withArrow>
                           <ActionIcon
                             variant="subtle"
-                            color="red"
+                            color="error"
                             onClick={() => setSupplierToDelete(s)}
                             aria-label={t('Delete Supplier')}
                           >
@@ -595,7 +596,7 @@ export const SupplierList = () => {
         onConfirm={handleConfirmDelete}
         title={t('Delete Supplier')}
         confirmLabel={t('Delete Supplier')}
-        confirmColor="red"
+        confirmColor="error"
       >
         {t('Are you sure you want to delete')} <strong>{supplierToDelete?.name}</strong>?
       </ConfirmDialog>

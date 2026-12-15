@@ -32,7 +32,7 @@ export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyBu
       label={t('Warranty')}
       value={value === null ? t('Choose') : coverageLabel(value.coverage)}
       icon={covered ? <IconShieldCheck size={14} /> : <IconShieldOff size={14} />}
-      tone={covered ? 'teal' : 'none'}
+      tone={covered ? 'ok' : 'none'}
       readOnly={readOnly}
       onClick={onClick}
       aria-label={t('Change the warranty for this work')}
@@ -64,7 +64,7 @@ export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyBu
           </Text>
           <WorkWarrantyFields value={draft} onChange={setDraft} />
           {problem !== null && (
-            <Text size="xs" c="red">
+            <Text size="xs" c="error">
               {problem}
             </Text>
           )}

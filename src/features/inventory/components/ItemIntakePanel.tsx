@@ -66,16 +66,16 @@ export const ItemIntakePanel = ({
                 {purchase.supplier.name}
               </Text>
               <Group gap={6} mt={4}>
-                <Badge size="xs" variant="filled" color="blue">
+                <Badge size="xs" variant="filled" color="brand">
                   {t('Qty:')} {purchase.quantity}
                 </Badge>
-                <Badge size="xs" variant="light" color="teal">
+                <Badge size="xs" variant="light" color="ok">
                   {formatMoney(purchase.landedTotalCents)}
                 </Badge>
-                <Badge size="xs" variant="light" color="gray">
+                <Badge size="xs" variant="light" color="idle">
                   {t('Cost each')} {formatMoney(purchase.landedUnitCostCents)}
                 </Badge>
-                <Badge size="xs" variant="light" color="blue">
+                <Badge size="xs" variant="light" color="brand">
                   {t('Sells at')} {formatMoney(purchase.sellingPriceCents)}
                 </Badge>
               </Group>

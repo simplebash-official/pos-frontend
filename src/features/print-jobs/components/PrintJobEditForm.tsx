@@ -38,6 +38,7 @@ import type { PrintJob, PrintJobType } from '../types';
 import { PrintItemsEditor } from './PrintItemsEditor';
 import { WantedFrames } from './WantedFrames';
 import { JobOneLineField } from '@/shared/components/ticket-items/JobOneLineField';
+import { ACCENT } from '@/styles/colors';
 
 /** The form's id, so the panel's pinned Save button can submit it from outside. */
 export const PRINT_JOB_FORM_ID = 'print-job-form';
@@ -102,25 +103,29 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
         <Stack gap="md">
           {!isMobile && (
             <KpiStrip>
-              <KpiTile icon={<IconCash size={18} />} color="blue" label={t('Total')}>
+              <KpiTile icon={<IconCash size={18} />} color="brand" label={t('Total')}>
                 <Figure
                   value={totals === null ? '—' : formatMoney(totals.totals.priceCents)}
                   hint={priced ? t('Customer pays') : (priceHint ?? t('Not priced yet'))}
-                  color="blue"
+                  color="brand"
                 />
               </KpiTile>
-              <KpiTile icon={<IconWallet size={18} />} color="teal" label={t('Profit')}>
+              <KpiTile icon={<IconWallet size={18} />} color="ok" label={t('Profit')}>
                 <Figure
                   value={priced ? formatMoney(profitCents) : '—'}
                   hint={t('Only you see this')}
-                  color="teal"
+                  color="ok"
                 />
               </KpiTile>
-              <KpiTile icon={<IconUsers size={18} />} color="grape" label={t('Operator earns')}>
+              <KpiTile
+                icon={<IconUsers size={18} />}
+                color={ACCENT.earnings}
+                label={t('Operator earns')}
+              >
                 <Figure
                   value={priced ? formatMoney(payoutCents) : '—'}
                   hint={capped ? t('Capped at the profit') : t('Commission')}
-                  color="grape"
+                  color={ACCENT.earnings}
                 />
               </KpiTile>
             </KpiStrip>
@@ -129,7 +134,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
           <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
             <Stack gap="md">
               {job !== null && job.kind.kind === 'warranty_rework' && (
-                <Alert color="blue" icon={<IconShieldCheck size={16} />} p="sm">
+                <Alert color="brand" icon={<IconShieldCheck size={16} />} p="sm">
                   <Text size="sm" fw={700}>
                     {t('Warranty rework: free for the customer')}
                   </Text>
@@ -224,7 +229,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                   showProblems={tried}
                 />
                 {tried && frameProblem !== null && (
-                  <Text size="sm" c="red" role="alert">
+                  <Text size="sm" c="error" role="alert">
                     {frameProblem}
                   </Text>
                 )}
@@ -248,7 +253,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                 orderQuantity={orderQuantity}
               />
               {tried && workProblem !== null && (
-                <Text size="sm" c="red" role="alert">
+                <Text size="sm" c="error" role="alert">
                   {workProblem}
                 </Text>
               )}
@@ -260,7 +265,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                 />
               )}
               {job !== null && job.billedInvoiceNumber !== undefined && (
-                <Alert color="teal" icon={<IconReceipt size={16} />} p="sm">
+                <Alert color="ok" icon={<IconReceipt size={16} />} p="sm">
                   <Text size="sm" fw={700}>
                     {t('Billed on')} {job.billedInvoiceNumber}
                   </Text>
@@ -288,7 +293,7 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
               maxRows={6}
               {...form.getInputProps('note')}
             />
-            <Text size="xs" c={noteLength > NOTE_MAX ? 'red' : 'dimmed'} ta="right" mt={4}>
+            <Text size="xs" c={noteLength > NOTE_MAX ? 'error' : 'dimmed'} ta="right" mt={4}>
               {noteLength} / {NOTE_MAX}
             </Text>
           </DrawerCard>

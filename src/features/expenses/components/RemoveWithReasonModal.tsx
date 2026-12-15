@@ -90,7 +90,7 @@ export const RemoveWithReasonModal: React.FC<RemoveWithReasonModalProps> = ({
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -102,7 +102,7 @@ export const RemoveWithReasonModal: React.FC<RemoveWithReasonModalProps> = ({
             <Button variant="default" onClick={handleClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="red" loading={pending}>
+            <Button type="submit" color="error" loading={pending}>
               {confirmLabel}
             </Button>
           </Group>

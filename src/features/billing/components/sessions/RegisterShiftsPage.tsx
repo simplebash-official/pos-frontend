@@ -23,6 +23,7 @@ import { useAppSelector } from '@/store/hooks';
 import type { SettingsState } from '@/store/slices/settingsSlice';
 import { RegisterSessionDetailDrawer } from './RegisterSessionDetailDrawer';
 import type { RegisterSession } from '../../types';
+import { ACCENT } from '@/styles/colors';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: t('All Status') },
@@ -178,7 +179,7 @@ export const RegisterShiftsPage = () => {
       key: 'active-shifts',
       label: t('Active Shifts'),
       value: allTotals === undefined ? '' : `${allTotals.runningCount} ${t('Open')}`,
-      color: allTotals !== undefined && allTotals.runningCount > 0 ? 'teal' : 'gray',
+      color: allTotals !== undefined && allTotals.runningCount > 0 ? 'ok' : 'idle',
       icon: <IconClockPlay size={20} />,
       loading: isLoading || allTotals === undefined,
     },
@@ -186,7 +187,7 @@ export const RegisterShiftsPage = () => {
       key: 'total-cash-sales',
       label: t('Total Cash Sales'),
       value: shownTotals === undefined ? '' : formatMoney(shownTotals.cashSalesCents),
-      color: 'cyan',
+      color: ACCENT.sharedShift,
       icon: <IconCash size={20} />,
       loading: isLoading || shownTotals === undefined,
     },
@@ -194,7 +195,7 @@ export const RegisterShiftsPage = () => {
       key: 'total-shifts',
       label: t('Shifts in Filter'),
       value: filteredSessions.length,
-      color: 'blue',
+      color: 'brand',
       icon: <IconCashRegister size={20} />,
       loading: isLoading,
     },
@@ -209,10 +210,10 @@ export const RegisterShiftsPage = () => {
             : `${shownTotals.netVarianceCents > 0 ? '+' : ''}${formatMoney(shownTotals.netVarianceCents)}`,
       color:
         shownTotals === undefined || shownTotals.netVarianceCents === 0
-          ? 'teal'
+          ? 'ok'
           : shownTotals.netVarianceCents < 0
-            ? 'red'
-            : 'orange',
+            ? 'error'
+            : 'warn',
       icon: <IconScale size={20} />,
       loading: isLoading || shownTotals === undefined,
     },
@@ -248,7 +249,7 @@ export const RegisterShiftsPage = () => {
       render: (s) => {
         const activeShopPill =
           isSharedShopMode && s.status !== 'closed' ? (
-            <Badge variant="light" color="cyan" size="xs">
+            <Badge variant="light" color={ACCENT.sharedShift} size="xs">
               {t('Shop Shift')}
             </Badge>
           ) : null;
@@ -256,7 +257,7 @@ export const RegisterShiftsPage = () => {
         if (s.status === 'open') {
           return (
             <Stack gap={3} align="center">
-              <Badge variant="dot" color="teal" size="sm">
+              <Badge variant="dot" color="ok" size="sm">
                 {t('Open')}
               </Badge>
               {activeShopPill}
@@ -266,7 +267,7 @@ export const RegisterShiftsPage = () => {
         if (s.status === 'closing') {
           return (
             <Stack gap={3} align="center">
-              <Badge variant="light" color="amber" size="sm">
+              <Badge variant="light" color="warn" size="sm">
                 {t('Closing')}
               </Badge>
               {activeShopPill}
@@ -276,7 +277,7 @@ export const RegisterShiftsPage = () => {
         if (s.status === 'reopened') {
           return (
             <Stack gap={3} align="center">
-              <Badge variant="light" color="grape" size="sm">
+              <Badge variant="light" color={ACCENT.reopened} size="sm">
                 {t('Reopened')}
               </Badge>
               {activeShopPill}
@@ -284,7 +285,7 @@ export const RegisterShiftsPage = () => {
           );
         }
         return (
-          <Badge variant="light" color="gray" size="sm">
+          <Badge variant="light" color="idle" size="sm">
             {t('Closed')}
           </Badge>
         );
@@ -335,7 +336,7 @@ export const RegisterShiftsPage = () => {
         }
         if (s.status === 'closing' && closer) {
           return (
-            <Text size="xs" c="orange" fw={500}>
+            <Text size="xs" c="warn" fw={500}>
               {`${t('Counting by')} ${closer}`}
             </Text>
           );
@@ -370,7 +371,7 @@ export const RegisterShiftsPage = () => {
           (s.totalOnlineSalesCents || 0) +
           (s.totalCreditSalesCents || 0);
         return (
-          <Text size="xs" fw={700} color="blue" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <Text size="xs" fw={700} color="brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatMoney(sales)}
           </Text>
         );
@@ -409,20 +410,20 @@ export const RegisterShiftsPage = () => {
         const v = s.cashVarianceCents;
         if (v === 0) {
           return (
-            <Badge variant="light" color="teal" size="sm">
+            <Badge variant="light" color="ok" size="sm">
               {t('Balanced')}
             </Badge>
           );
         }
         if (v < 0) {
           return (
-            <Badge variant="filled" color="red" size="sm">
+            <Badge variant="filled" color="error" size="sm">
               {formatMoney(v)}
             </Badge>
           );
         }
         return (
-          <Badge variant="filled" color="orange" size="sm">
+          <Badge variant="filled" color="warn" size="sm">
             +{formatMoney(v)}
           </Badge>
         );
@@ -453,10 +454,10 @@ export const RegisterShiftsPage = () => {
               <Badge
                 color={
                   activeProfile.allowSharedUserSessions
-                    ? 'cyan'
+                    ? ACCENT.sharedShift
                     : activeProfile.allowStaffMultiDeviceSessions
-                      ? 'blue'
-                      : 'teal'
+                      ? 'brand'
+                      : 'ok'
                 }
                 variant="light"
                 size="md"
@@ -473,10 +474,10 @@ export const RegisterShiftsPage = () => {
                 variant="filled"
                 color={
                   currentSession.status === 'closing'
-                    ? 'orange'
+                    ? 'warn'
                     : isSharedShopMode
-                      ? 'cyan'
-                      : 'teal'
+                      ? ACCENT.sharedShift
+                      : 'ok'
                 }
                 size="sm"
                 leftSection={<IconClockPlay size={16} />}

@@ -87,14 +87,14 @@ export const QuantityInput = ({
           border: '1px solid var(--mantine-color-default-border)',
           borderRadius: borderRadiusStyle,
           overflow: 'hidden',
-          backgroundColor: 'light-dark(#ffffff, var(--bg-card))',
+          backgroundColor: 'var(--bg-card)',
           height: rem(controlHeight),
           width: 'fit-content',
         }}
       >
         <ActionIcon
           variant="subtle"
-          color="gray"
+          color="idle"
           onClick={handleDecrement}
           disabled={min !== undefined && numericVal <= min}
           aria-label={t('Decrease quantity')}
@@ -136,7 +136,7 @@ export const QuantityInput = ({
 
         <ActionIcon
           variant="subtle"
-          color="gray"
+          color="idle"
           onClick={handleIncrement}
           disabled={max !== undefined && numericVal >= max}
           aria-label={t('Increase quantity')}

@@ -80,7 +80,7 @@ export const MergeCategoryModal: React.FC<MergeCategoryModalProps> = ({
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -91,7 +91,7 @@ export const MergeCategoryModal: React.FC<MergeCategoryModalProps> = ({
             <Button variant="default" onClick={onClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="red" loading={merge.isPending}>
+            <Button type="submit" color="error" loading={merge.isPending}>
               {t('Merge')}
             </Button>
           </Group>

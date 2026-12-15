@@ -1,25 +1,6 @@
 import { fromCents, formatMoney } from '@/shared/lib/money';
 import type { TimeSeriesPoint } from '../types';
 
-/**
- * Series colours as Mantine theme colour names (never raw hex) so charts flip
- * correctly between light and dark. `@mantine/charts` resolves `"blue.6"` etc.
- * against the theme.
- */
-export const SERIES = {
-  revenue: 'blue.6',
-  retail: 'indigo.5',
-  repair: 'orange.6',
-  print: 'teal.6',
-  charge: 'grape.6',
-  profit: 'green.6',
-  cogs: 'red.6',
-  commission: 'grape.5',
-  discount: 'yellow.7',
-  margin: 'green.7',
-  net: 'green.8',
-} as const;
-
 /** Grid/axis/tooltip colours for every chart — theme CSS vars. */
 export const CHART_CHROME = {
   gridColor: 'var(--mantine-color-default-border)',
@@ -73,18 +54,6 @@ export const categoryBarChartProps = {
  * centre label.
  */
 export const DONUT = { size: 190, thickness: 32 } as const;
-
-/** A named slice palette for donuts (theme colour names, dark-mode safe). */
-export const DONUT_COLORS = [
-  'blue.6',
-  'indigo.5',
-  'teal.6',
-  'orange.6',
-  'grape.6',
-  'cyan.6',
-  'lime.6',
-  'pink.6',
-] as const;
 
 /**
  * Keep the biggest `keep` slices and roll the rest into one "Other" slice so a

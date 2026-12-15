@@ -23,9 +23,10 @@ import {
   type QuickAddCategory,
   type QuickAddSubcategory,
 } from '@/features/inventory/lib/quickAddItem';
+import { CATEGORY_COLOR_OPTIONS } from '@/styles/colors';
 
 /** Starting picks for the icon and colour of a category made at the counter; both stay editable. */
-const NEW_CATEGORY_START = { icon: 'Package', color: 'blue' } as const;
+const NEW_CATEGORY_START = { icon: 'Package', color: CATEGORY_COLOR_OPTIONS[0] } as const;
 
 export interface QuickAddCategoryFieldsProps {
   category: QuickAddCategory | null;
@@ -105,8 +106,8 @@ export const QuickAddCategoryFields = ({
         data-testid="quick-add-uncategorized"
         style={{
           padding: rem('10px 12px'),
-          border: `1px solid ${isUncategorized ? 'var(--mantine-color-blue-6)' : 'var(--border)'}`,
-          background: isUncategorized ? 'var(--mantine-color-blue-light)' : 'transparent',
+          border: `1px solid ${isUncategorized ? 'var(--mantine-color-brand-mark)' : 'var(--border)'}`,
+          background: isUncategorized ? 'var(--mantine-color-brand-light)' : 'transparent',
           borderRadius: 'var(--mantine-radius-default)',
           minHeight: rem(44),
         }}
@@ -123,7 +124,7 @@ export const QuickAddCategoryFields = ({
               </Text>
             </Box>
           </Group>
-          {isUncategorized && <IconCheck size={18} color="var(--mantine-color-blue-6)" />}
+          {isUncategorized && <IconCheck size={18} color="var(--mantine-color-brand-mark)" />}
         </Group>
       </UnstyledButton>
 

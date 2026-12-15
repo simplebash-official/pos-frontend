@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, CanvasHTMLAttributes } from 'react';
 import { useComputedColorScheme, rem } from '@mantine/core';
+import { orbShade } from '@/styles/colors';
 
 export type OrbState =
   | 'connecting'
@@ -169,28 +170,10 @@ function clampNormalizeData(rawDots: Dot[], rawLines: Line[], rMin = 0.3): OrbRe
 /* Canvas Drawing Functions                                                   */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Colour of one shape. On a dark page it is a grey that gets brighter the closer the shape is. On
- * a light page grey nearly disappears (thin pale lines on white), so the orb is drawn in a deep
- * blue instead, darker for the shapes in front, and a little more opaque.
- */
-function shade(whiteRatio: number, alpha: number, isDark: boolean): string {
-  const w = Math.min(1, Math.max(0, whiteRatio));
-  if (isDark) {
-    const channel = Math.round((1 - w) * 255);
-    return `rgba(${channel}, ${channel}, ${channel}, ${alpha})`;
-  }
-  const mix = Math.min(1, w / 0.65);
-  const r = Math.round(23 + (59 - 23) * mix);
-  const g = Math.round(37 + (130 - 37) * mix);
-  const b = Math.round(84 + (246 - 84) * mix);
-  return `rgba(${r}, ${g}, ${b}, ${Math.min(1, alpha * 1.35)})`;
-}
-
 function drawDots(ctx: CanvasRenderingContext2D, dots: Dot[], isDark: boolean): void {
   for (const dot of dots) {
     const alpha = dot.a ?? 1;
-    ctx.fillStyle = shade(dot.white, alpha, isDark);
+    ctx.fillStyle = orbShade(dot.white, alpha, isDark);
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, isDark ? dot.r : dot.r * 1.25, 0, Math.PI * 2);
     ctx.fill();
@@ -200,7 +183,7 @@ function drawDots(ctx: CanvasRenderingContext2D, dots: Dot[], isDark: boolean): 
 function drawLines(ctx: CanvasRenderingContext2D, lines: Line[], isDark: boolean): void {
   for (const line of lines) {
     const alpha = line.a ?? 1;
-    ctx.strokeStyle = shade(line.white, alpha, isDark);
+    ctx.strokeStyle = orbShade(line.white, alpha, isDark);
     // Thin pale lines vanish on a white page, so they are drawn heavier there.
     ctx.lineWidth = isDark ? line.w : line.w * 1.7;
     ctx.beginPath();

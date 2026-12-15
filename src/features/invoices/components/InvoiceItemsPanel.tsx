@@ -30,6 +30,7 @@ import type { Warranty } from '@/features/warranties';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { ACCENT } from '@/styles/colors';
 
 const TABULAR = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 const ROW_DIVIDER = '1px solid var(--mantine-color-default-border)';
@@ -239,7 +240,7 @@ export const InvoiceItemsPanel = ({
                       span
                       inherit
                       fw={700}
-                      c={itemFullyReturned ? 'dimmed' : 'orange'}
+                      c={itemFullyReturned ? 'dimmed' : 'warn'}
                       ff="inherit"
                     >
                       {item.sku ? ' · ' : ''}
@@ -280,7 +281,7 @@ export const InvoiceItemsPanel = ({
                   {lineWarranties === undefined && (
                     <Badge
                       variant="light"
-                      color="violet"
+                      color={ACCENT.units}
                       size="md"
                       mt={6}
                       style={{ textTransform: 'none' }}
@@ -345,10 +346,10 @@ export const InvoiceItemsPanel = ({
 
           {invoice.discountCents > 0 && (
             <Group justify="space-between">
-              <Text size="xs" c="red">
+              <Text size="xs" c="error">
                 {t('Discount')}
               </Text>
-              <Text size="xs" fw={600} c="red" style={TABULAR}>
+              <Text size="xs" fw={600} c="error" style={TABULAR}>
                 -{formatMoney(invoice.discountCents)}
               </Text>
             </Group>
@@ -360,7 +361,7 @@ export const InvoiceItemsPanel = ({
             <Text size="sm" fw={700}>
               {t('Grand Total')}
             </Text>
-            <Text size="md" fw={800} c="blue" style={TABULAR}>
+            <Text size="md" fw={800} c="brand" style={TABULAR}>
               {formatBillAmount(invoice.totalCents)}
             </Text>
           </Group>

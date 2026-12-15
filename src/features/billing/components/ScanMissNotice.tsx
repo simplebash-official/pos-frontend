@@ -15,18 +15,18 @@ export interface ScanMissNoticeProps {
 export function ScanMissNotice({ term, quickAdd, onSearch }: ScanMissNoticeProps) {
   return (
     <Group gap={4} mt={4} px="xs" align="center">
-      <IconAlertTriangle size={14} color="var(--status-error)" />
-      <Text size="xs" c="red" fw={600}>
+      <IconAlertTriangle size={14} color="var(--mantine-color-error-text)" />
+      <Text size="xs" c="error" fw={600}>
         {t('No product found for "')}
         {term}".
       </Text>
-      <Anchor size="xs" c="blue" underline="always" onClick={onSearch}>
+      <Anchor size="xs" c="brand" underline="always" onClick={onSearch}>
         {t('Search manually')}
       </Anchor>
       {quickAdd !== null && (
         <Anchor
           size="xs"
-          c="blue"
+          c="brand"
           underline="always"
           data-log-id="billing.quick-add-from-miss"
           onClick={() => quickAdd.open(term)}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SOLD_OUT_COLOR, tierColor } from '../tierColors';
+import { tierColor } from '../tierColors';
 import type { PriceTier } from '../../types';
+import { SOLD_OUT_COLOR } from '@/styles/colors';
 
 const tier = (sellingPriceCents: number): PriceTier => ({
   sellingPriceCents,

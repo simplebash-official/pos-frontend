@@ -66,7 +66,7 @@ export const SectionShell = ({
             <Button variant="default" onClick={onCancel} disabled={!isDirty || saving}>
               {t('Cancel')}
             </Button>
-            <Button color="blue" onClick={onSave} disabled={!isDirty} loading={saving}>
+            <Button color="brand" onClick={onSave} disabled={!isDirty} loading={saving}>
               {saveLabel}
             </Button>
           </Group>

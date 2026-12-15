@@ -112,7 +112,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
               <ActionIcon
                 variant="subtle"
                 size={isMobile ? 'lg' : 'sm'}
-                color="gray"
+                color="idle"
                 aria-label={t('Clear job search')}
                 onClick={() => {
                   setJobSearch('');
@@ -146,7 +146,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
         <Button
           size="xs"
           variant={jobFilterType === 'all' ? 'filled' : 'light'}
-          color="blue"
+          color="brand"
           leftSection={<IconLayoutGrid size={15} />}
           onClick={() => setJobFilterType('all')}
           className="billing-wrap-btn"
@@ -160,7 +160,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
         <Button
           size="xs"
           variant={jobFilterType === 'repair' ? 'filled' : 'light'}
-          color="orange"
+          color="warn"
           leftSection={<IconTools size={15} />}
           onClick={() => setJobFilterType('repair')}
           className="billing-wrap-btn"
@@ -174,7 +174,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
         <Button
           size="xs"
           variant={jobFilterType === 'print' ? 'filled' : 'light'}
-          color="teal"
+          color="ok"
           leftSection={<IconPrinter size={15} />}
           onClick={() => setJobFilterType('print')}
           className="billing-wrap-btn"
@@ -230,7 +230,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
               const iconInfo = getCategoryIconInfo({ sourceType: job.type });
               const JobIcon = iconInfo.Icon;
               const isRepair = job.type === 'repair';
-              const jobColor = isRepair ? 'orange' : 'teal';
+              const jobColor = isRepair ? 'warn' : 'ok';
 
               const metaText = [job.description, job.customerName, job.customerPhone]
                 .filter(Boolean)
@@ -268,7 +268,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
                           <Badge
                             size="xs"
                             variant="filled"
-                            color="blue"
+                            color="brand"
                             radius="var(--mantine-radius-default)"
                           >
                             <SearchHighlight text={job.ticketNumber} terms={jobSearchTerms} />
@@ -299,7 +299,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
                         <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
                           {t('Estimated Total')}
                         </Text>
-                        <Text size="sm" fw={800} c="blue" style={{ fontFamily: 'monospace' }}>
+                        <Text size="sm" fw={800} c="brand" style={{ fontFamily: 'monospace' }}>
                           {formatMoney(job.costCents)}
                         </Text>
                       </Box>
@@ -307,7 +307,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
                       <Button
                         size="xs"
                         variant="light"
-                        color="blue"
+                        color="brand"
                         leftSection={<IconPlus size={14} />}
                         radius="var(--mantine-radius-default)"
                         onClick={(e) => {

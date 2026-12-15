@@ -55,13 +55,13 @@ const renderSection = (
         }}
       >
         <Stack align="center" justify="center" gap="md" py="xl" style={{ minHeight: rem(340) }}>
-          <ThemeIcon size={64} radius="xl" variant="light" color="gray">
+          <ThemeIcon size={64} radius="xl" variant="light" color="idle">
             <Icon size={32} />
           </ThemeIcon>
           <Text fw={700} size="lg">
             {t(meta.label)}
           </Text>
-          <Badge size="md" variant="light" color="gray" tt="none">
+          <Badge size="md" variant="light" color="idle" tt="none">
             {t('Coming Soon')}
           </Badge>
           <Text size="sm" c="dimmed" ta="center" maw={420}>

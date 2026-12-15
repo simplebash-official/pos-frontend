@@ -56,6 +56,7 @@ import {
   type InventoryView,
   type StatusFilter,
 } from '../lib/inventoryView';
+import { ACCENT } from '@/styles/colors';
 
 /** `push` adds a Back step; `replace` is for typing, where every key would add one. */
 export type ViewHistory = 'push' | 'replace';
@@ -281,7 +282,7 @@ const MoreFilters = ({
               />
             </Group>
             {priceRangeReversed(view) && (
-              <Text size="xs" c="red">
+              <Text size="xs" c="error">
                 {t('"Up to" should be more than "From".')}
               </Text>
             )}
@@ -390,22 +391,28 @@ export const InventoryToolbar = ({
   };
 
   const tabs: FilterTab<StatusFilter>[] = [
-    { value: 'all', label: t('All items'), count: counts.all, icon: IconStack2, tone: 'violet' },
-    { value: 'in', label: t('In stock'), count: counts.in, icon: IconCircleCheck, tone: 'green' },
-    { value: 'low', label: t('Low'), count: counts.low, icon: IconAlertTriangle, tone: 'orange' },
+    {
+      value: 'all',
+      label: t('All items'),
+      count: counts.all,
+      icon: IconStack2,
+      tone: ACCENT.everything,
+    },
+    { value: 'in', label: t('In stock'), count: counts.in, icon: IconCircleCheck, tone: 'ok' },
+    { value: 'low', label: t('Low'), count: counts.low, icon: IconAlertTriangle, tone: 'warn' },
     {
       value: 'out',
       label: t('Out of stock'),
       count: counts.out,
       icon: IconPackageOff,
-      tone: 'red',
+      tone: 'error',
     },
     {
       value: 'noAlert',
       label: t('No alert set'),
       count: counts.noAlert,
       icon: IconBellOff,
-      tone: 'gray',
+      tone: 'idle',
     },
   ];
 
@@ -484,7 +491,7 @@ export const InventoryToolbar = ({
           {expandAll !== null && (
             <Button
               variant="subtle"
-              color="gray"
+              color="idle"
               onClick={expandAll.onToggle}
               leftSection={
                 expandAll.expanded ? (
@@ -531,7 +538,7 @@ export const InventoryToolbar = ({
           ))}
           <Button
             variant="subtle"
-            color="gray"
+            color="idle"
             size="compact-sm"
             h={isMobile ? 44 : undefined}
             ml="auto"

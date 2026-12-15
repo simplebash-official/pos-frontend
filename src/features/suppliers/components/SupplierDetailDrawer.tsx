@@ -105,7 +105,7 @@ export const SupplierDetailDrawer = ({
           </Button>
           <Button
             variant="light"
-            color="blue"
+            color="brand"
             size="sm"
             leftSection={<IconEdit size={16} />}
             onClick={() => onEdit(sup)}
@@ -114,7 +114,7 @@ export const SupplierDetailDrawer = ({
           </Button>
           <Button
             variant="filled"
-            color="blue"
+            color="brand"
             size="sm"
             leftSection={<IconCash size={16} />}
             onClick={() => setPayOpen(true)}
@@ -131,38 +131,38 @@ export const SupplierDetailDrawer = ({
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconPackage size={16} />} color="blue" label={t('Products')}>
-                <Figure value={String(linkedProducts.length)} hint={t('items')} color="blue" />
+              <KpiTile icon={<IconPackage size={16} />} color="brand" label={t('Products')}>
+                <Figure value={String(linkedProducts.length)} hint={t('items')} color="brand" />
               </KpiTile>
-              <KpiTile icon={<IconReceipt size={16} />} color="gray" label={t('Bills')}>
-                <Figure value={String(receipts.length)} hint={t('received')} color="gray" />
+              <KpiTile icon={<IconReceipt size={16} />} color="idle" label={t('Bills')}>
+                <Figure value={String(receipts.length)} hint={t('received')} color="idle" />
               </KpiTile>
               <KpiTile
                 icon={<IconCoin size={16} />}
-                color={owedCents > 0 ? 'orange' : 'teal'}
+                color={owedCents > 0 ? 'warn' : 'ok'}
                 label={t('We owe')}
               >
                 <Figure
                   value={formatMoney(owedCents)}
                   hint={owedCents > 0 ? t('on unpaid bills') : t('nothing owed')}
-                  color={owedCents > 0 ? 'orange' : 'teal'}
+                  color={owedCents > 0 ? 'warn' : 'ok'}
                 />
               </KpiTile>
-              <KpiTile icon={<IconTruckDelivery size={16} />} color="gray" label={t('Last Bill')}>
+              <KpiTile icon={<IconTruckDelivery size={16} />} color="idle" label={t('Last Bill')}>
                 <Figure
                   value={lastReceipt ? formatDate(lastReceipt.date) : '—'}
                   hint={lastReceipt ? lastReceipt.receiptNumber : t('None yet')}
-                  color="gray"
+                  color="idle"
                 />
               </KpiTile>
             </KpiStrip>
 
             <DrawerRail>
               <DrawerHero
-                accent="blue"
+                accent="brand"
                 icon={<IconBuildingStore size={32} />}
                 status={{
-                  color: linkedAny ? 'green' : 'gray',
+                  color: linkedAny ? 'ok' : 'idle',
                   label: linkedAny ? t('Active Supplier') : t('No Products Linked'),
                 }}
                 title={sup.name}
@@ -170,13 +170,13 @@ export const SupplierDetailDrawer = ({
                   <>
                     <Group gap={6} wrap="nowrap">
                       <div>
-                        <Text component="span" fw={700} c="blue" inherit>
+                        <Text component="span" fw={700} c="brand" inherit>
                           {sup.contactPerson}
                         </Text>{' '}
                         {t('(Representative)')}
                       </div>
                       {sup.contactPersons && sup.contactPersons.length > 1 && (
-                        <Badge size="xs" variant="light" color="blue">
+                        <Badge size="xs" variant="light" color="brand">
                           {`+${sup.contactPersons.length - 1} ${t('more')}`}
                         </Badge>
                       )}
@@ -208,10 +208,8 @@ export const SupplierDetailDrawer = ({
                             p="xs"
                             style={{
                               borderRadius: 'var(--mantine-radius-default)',
-                              border:
-                                '1.5px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))',
-                              backgroundColor:
-                                'light-dark(var(--mantine-color-gray-0), rgba(255, 255, 255, 0.02))',
+                              border: '1.5px dashed var(--border-strong)',
+                              backgroundColor: 'var(--bg-hover)',
                             }}
                           >
                             <Stack gap={4}>
@@ -221,7 +219,7 @@ export const SupplierDetailDrawer = ({
                                     size="xs"
                                     fw={700}
                                     lineClamp={1}
-                                    c={idx === 0 ? 'blue' : undefined}
+                                    c={idx === 0 ? 'brand' : undefined}
                                   >
                                     {cp.name}
                                   </Text>

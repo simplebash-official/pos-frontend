@@ -18,13 +18,13 @@ export const howItPrinted = (job: LabelJob): string => {
 export const outcomeView = (job: LabelJob): { label: string; color: string } => {
   switch (job.outcome) {
     case 'failed':
-      return { label: t('Did not print'), color: 'var(--status-error)' };
+      return { label: t('Did not print'), color: 'var(--mantine-color-error-text)' };
     case 'rendered':
-      return { label: t('No answer from the printer'), color: 'var(--status-warn)' };
+      return { label: t('No answer from the printer'), color: 'var(--mantine-color-warn-text)' };
     case 'sent':
       return job.action === 'download'
-        ? { label: t('Saved'), color: 'var(--status-ok)' }
-        : { label: t('Printed'), color: 'var(--status-ok)' };
+        ? { label: t('Saved'), color: 'var(--mantine-color-ok-text)' }
+        : { label: t('Printed'), color: 'var(--mantine-color-ok-text)' };
   }
 };
 

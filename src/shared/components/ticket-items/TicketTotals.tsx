@@ -38,7 +38,7 @@ export const TicketTotals = ({
       <Stack gap={2}>
         {profit !== null && (
           <>
-            <Text size="sm" fw={700} c="teal">
+            <Text size="sm" fw={700} c="ok">
               {profit.label} {profit.value}
             </Text>
             <Text size="xs" c="dimmed">
@@ -52,7 +52,7 @@ export const TicketTotals = ({
         <Row label={t('Parts')} value={formatMoney(partsCents)} />
         <Row label={t('Service fees')} value={formatMoney(servicesCents)} />
         {discountCents > 0 && (
-          <Row label={t('Discount')} value={`-${formatMoney(discountCents)}`} color="orange" />
+          <Row label={t('Discount')} value={`-${formatMoney(discountCents)}`} color="warn" />
         )}
         <Divider my={4} w="100%" />
         <Group justify="space-between" w="100%">

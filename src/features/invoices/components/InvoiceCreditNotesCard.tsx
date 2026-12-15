@@ -23,6 +23,7 @@ import {
   getItemConditionMeta,
   getItemDispositionMeta,
 } from '../lib/invoiceStatus';
+import { colorVar } from '@/styles/colors';
 
 export interface InvoiceCreditNotesCardProps {
   creditNotes: CreditNote[];
@@ -62,7 +63,7 @@ export const InvoiceCreditNotesCard = ({
       icon={<IconArrowBackUp size={14} />}
       action={
         creditNotes.length > 0 ? (
-          <Badge variant="light" color="orange" size="md">
+          <Badge variant="light" color="warn" size="md">
             {sumCreditNoteItemsCount(creditNotes)} {t('items returned')}
           </Badge>
         ) : undefined
@@ -82,8 +83,8 @@ export const InvoiceCreditNotesCard = ({
                 key={cn.id}
                 p="sm"
                 radius="md"
-                bg={`var(--mantine-color-${status.color}-light)`}
-                style={{ border: `1px solid var(--mantine-color-${status.color}-light-hover)` }}
+                bg={colorVar(status.color, 'light')}
+                style={{ border: `1px solid ${colorVar(status.color, 'light-hover')}` }}
               >
                 <Stack gap="sm">
                   <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
@@ -115,7 +116,7 @@ export const InvoiceCreditNotesCard = ({
                       <Text size="10px" c="dimmed" fw={700} tt="uppercase" lts={0.5}>
                         {cn.netRefundCents >= 0 ? t('Refunded') : t('Charged')}
                       </Text>
-                      <Text size="lg" fw={800} c={cn.status === 'voided' ? 'dimmed' : 'orange'}>
+                      <Text size="lg" fw={800} c={cn.status === 'voided' ? 'dimmed' : 'warn'}>
                         {formatMoney(Math.abs(cn.netRefundCents))}
                       </Text>
                     </Stack>
@@ -220,7 +221,7 @@ export const InvoiceCreditNotesCard = ({
                       size="xs"
                       mih={touch}
                       variant="light"
-                      color="gray"
+                      color="idle"
                       leftSection={<IconPrinter size={16} />}
                       onClick={() => onPreview(cn)}
                     >
@@ -235,7 +236,7 @@ export const InvoiceCreditNotesCard = ({
 
         {isFullyReturned ? (
           <Group gap={6} justify="center">
-            <IconCircleCheck size={16} color="var(--mantine-color-green-filled)" />
+            <IconCircleCheck size={16} color="var(--mantine-color-ok-filled)" />
             <Text size="xs" c="dimmed">
               {t('All items on this invoice have already been returned.')}
             </Text>
@@ -243,7 +244,7 @@ export const InvoiceCreditNotesCard = ({
         ) : (
           <Button
             variant="light"
-            color="orange"
+            color="warn"
             mih={touch}
             leftSection={<IconArrowBackUp size={16} />}
             onClick={onProcessReturn}

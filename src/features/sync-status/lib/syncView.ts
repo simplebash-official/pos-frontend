@@ -3,7 +3,7 @@ import type { HistoryEntry, ModuleChange, PendingRecord, SyncStatus, SyncStep } 
 /** A sentence made of static phrases (translated by the caller) and numbers (shown as is). */
 export type Phrase = ReadonlyArray<string | number>;
 
-export type HeroTone = 'teal' | 'blue' | 'yellow' | 'gray' | 'orange' | 'red';
+export type HeroTone = 'ok' | 'busy' | 'warn' | 'idle' | 'error';
 export type HeroIcon = 'ok' | 'working' | 'waiting' | 'offline' | 'attention' | 'error' | 'paused';
 
 export interface HeroView {
@@ -36,7 +36,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.bootstrapRequired) {
     return {
       ...base,
-      tone: 'orange',
+      tone: 'warn',
       icon: 'attention',
       title: 'Your confirmation is needed',
       detail: ['The cloud already has data for this shop. Choose what to do below.'],
@@ -46,7 +46,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.state === 'error') {
     return {
       ...base,
-      tone: 'red',
+      tone: 'error',
       icon: 'error',
       title: 'Sync stopped',
       detail: [status.lastError ?? 'Something went wrong. We will try again soon.'],
@@ -56,7 +56,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.state === 'suspended') {
     return {
       ...base,
-      tone: 'yellow',
+      tone: 'warn',
       icon: 'paused',
       title: 'Cloud sync is paused for this shop',
       detail:
@@ -75,7 +75,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.state === 'paused') {
     return {
       ...base,
-      tone: 'yellow',
+      tone: 'warn',
       icon: 'paused',
       title: 'Sync is paused',
       detail:
@@ -87,7 +87,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.state === 'offline') {
     return {
       ...base,
-      tone: 'gray',
+      tone: 'idle',
       icon: 'offline',
       title: 'No internet connection',
       detail:
@@ -106,7 +106,7 @@ export const heroView = (status: SyncStatus): HeroView => {
         : [STEP_TEXT[status.step] || 'Syncing…'];
     return {
       ...base,
-      tone: 'blue',
+      tone: 'busy',
       icon: 'working',
       title: uploading ? 'Sending your changes' : 'Syncing',
       detail,
@@ -116,7 +116,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (status.conflictsOpen > 0) {
     return {
       ...base,
-      tone: 'orange',
+      tone: 'warn',
       icon: 'attention',
       title: 'Some changes need a look',
       detail: [
@@ -130,7 +130,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   if (waiting > 0) {
     return {
       ...base,
-      tone: 'yellow',
+      tone: 'warn',
       icon: 'waiting',
       title: 'Changes are waiting',
       detail: [waiting, changes(waiting), 'will upload in a moment.'],
@@ -138,7 +138,7 @@ export const heroView = (status: SyncStatus): HeroView => {
   }
   return {
     ...base,
-    tone: 'teal',
+    tone: 'ok',
     icon: 'ok',
     title: 'Everything is saved to the cloud',
     detail: ['Your shop data is up to date on all your devices.'],
@@ -403,28 +403,28 @@ export const activityView = (entry: HistoryEntry): ActivityView => {
       if (entry.received > 0)
         detail.push(entry.sent > 0 ? '· Received' : 'Received', entry.received);
       return {
-        tone: entry.message ? 'orange' : 'teal',
+        tone: entry.message ? 'warn' : 'ok',
         title: 'Synced',
         detail: entry.message ? [...detail, entry.message] : detail,
       };
     }
     case 'offline':
       return {
-        tone: 'gray',
+        tone: 'idle',
         title: 'Internet lost',
         detail: ['Changes will wait until it is back.'],
       };
     case 'online':
-      return { tone: 'teal', title: 'Back online', detail: [] };
+      return { tone: 'ok', title: 'Back online', detail: [] };
     case 'error':
-      return { tone: 'red', title: 'Sync problem', detail: entry.message ? [entry.message] : [] };
+      return { tone: 'error', title: 'Sync problem', detail: entry.message ? [entry.message] : [] };
     case 'paused':
-      return { tone: 'yellow', title: 'Sync paused', detail: [] };
+      return { tone: 'warn', title: 'Sync paused', detail: [] };
     case 'resumed':
-      return { tone: 'blue', title: 'Sync resumed', detail: [] };
+      return { tone: 'busy', title: 'Sync resumed', detail: [] };
     case 'suspended':
       return {
-        tone: 'yellow',
+        tone: 'warn',
         title: 'Cloud sync paused',
         detail: ['Your shop keeps working on this computer.'],
       };

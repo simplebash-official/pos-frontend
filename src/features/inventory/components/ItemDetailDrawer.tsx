@@ -95,7 +95,7 @@ export const ItemDetailDrawer = ({
           )}
           <Button
             variant="filled"
-            color="blue"
+            color="brand"
             size="sm"
             leftSection={<IconEdit size={16} />}
             onClick={() => onEdit(item)}

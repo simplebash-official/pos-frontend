@@ -137,7 +137,7 @@ export const Header = ({
               >
                 <Button
                   size="xs"
-                  color="orange"
+                  color="warn"
                   variant="filled"
                   leftSection={<IconPlayerPause size={14} />}
                   onClick={onOpenHeldDrawer}
@@ -152,7 +152,7 @@ export const Header = ({
           <Tooltip label={`Sound Feedback: ${soundEnabled ? 'ON' : 'OFF'}`}>
             <ActionIcon
               variant={soundEnabled ? 'light' : 'subtle'}
-              color={soundEnabled ? 'blue' : 'gray'}
+              color={soundEnabled ? 'brand' : 'idle'}
               size="sm"
               onClick={toggleSoundFeedback}
             >
@@ -173,7 +173,7 @@ export const Header = ({
           >
             <ActionIcon
               variant={focusMode ? 'light' : 'subtle'}
-              color={focusMode ? 'blue' : 'gray'}
+              color={focusMode ? 'brand' : 'idle'}
               size="sm"
               visibleFrom="sm"
               onClick={onToggleFocusMode}
@@ -187,7 +187,7 @@ export const Header = ({
           <Tooltip label={t('Keyboard Shortcuts (?)')}>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               size="sm"
               visibleFrom="sm"
               onClick={onOpenShortcuts}
@@ -201,7 +201,7 @@ export const Header = ({
           <Tooltip label={t('Calculator (Alt+C)')}>
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               size={isMobile ? 44 : 'sm'}
               onClick={onOpenCalculator}
               aria-label={t('Calculator')}
@@ -223,7 +223,7 @@ export const Header = ({
               wrap="nowrap"
               aria-label={`Cashier: ${userLabel}`}
             >
-              <Avatar size={28} radius="xl" color="blue">
+              <Avatar size={28} radius="xl" color="brand">
                 {initial}
               </Avatar>
               <Text size="xs" fw={700} visibleFrom="xs">
@@ -271,7 +271,7 @@ export const Header = ({
         <Tooltip label={t('Calculator (Alt+C)')}>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 32}
             onClick={onOpenCalculator}
             aria-label={t('Calculator')}
@@ -291,7 +291,7 @@ export const Header = ({
               label={cartItemsCount}
               maxValue={99}
               size={18}
-              color="red"
+              color="error"
               disabled={cartItemsCount <= 0}
               withBorder
               offset={4}
@@ -309,7 +309,7 @@ export const Header = ({
             >
               <ActionIcon
                 variant="filled"
-                color="blue"
+                color="brand"
                 size={44}
                 aria-label={t('Billing')}
                 onClick={() => navigate(ROUTES.BILLING)}
@@ -322,13 +322,13 @@ export const Header = ({
           <Button
             leftSection={<IconShoppingCart size={18} />}
             variant="filled"
-            color="blue"
+            color="brand"
             size="sm"
             onClick={() => navigate(ROUTES.BILLING)}
           >
             {t('Billing')}
             {cartItemsCount > 0 && (
-              <Badge color="white" c="blue" size="xs" ml="xs">
+              <Badge color="var(--on-accent)" c="brand" size="xs" ml="xs">
                 {cartItemsCount}
               </Badge>
             )}

@@ -12,7 +12,7 @@ export const DeviceShiftLockAlert = ({ message, onClose }: DeviceShiftLockAlertP
 
   return (
     <Alert
-      color="orange"
+      color="warn"
       variant="light"
       icon={<IconDevicesOff size={18} />}
       title={t('Shift Open on Another Device')}

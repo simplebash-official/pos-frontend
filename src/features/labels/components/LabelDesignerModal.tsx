@@ -490,7 +490,7 @@ export const LabelDesignerModal = ({
   const previewView = (
     <Stack gap="xs">
       {problem !== null ? (
-        <Alert color="orange" variant="light">
+        <Alert color="warn" variant="light">
           {problem}
         </Alert>
       ) : (
@@ -505,7 +505,7 @@ export const LabelDesignerModal = ({
         </Box>
       )}
       {preview.isError && (
-        <Text size="sm" c="red">
+        <Text size="sm" c="error">
           {getErrorMessage(preview.error)}
         </Text>
       )}
@@ -589,7 +589,7 @@ export const LabelDesignerModal = ({
         {view === 'layout' ? layoutView : previewView}
 
         {problem !== null && view === 'layout' && elements.length > 0 && (
-          <Text size="xs" c="red">
+          <Text size="xs" c="error">
             {problem}
           </Text>
         )}
@@ -599,7 +599,7 @@ export const LabelDesignerModal = ({
             {t('Cancel')}
           </Button>
           <Button
-            color="blue"
+            color="brand"
             onClick={handleSave}
             loading={save.isPending}
             disabled={problem !== null}

@@ -67,7 +67,11 @@ export const LogsViewer = () => {
         }}
       />
       {query.isError && (
-        <Alert color="red" icon={<IconAlertCircle size={18} />} title={t('Could not read the log')}>
+        <Alert
+          color="error"
+          icon={<IconAlertCircle size={18} />}
+          title={t('Could not read the log')}
+        >
           {query.error instanceof Error ? query.error.message : String(query.error)}
         </Alert>
       )}

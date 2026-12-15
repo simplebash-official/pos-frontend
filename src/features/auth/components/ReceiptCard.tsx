@@ -42,7 +42,7 @@ export const ReceiptCard = () => {
       style={{
         width: rem(240),
         transform: 'rotate(-3deg)',
-        filter: 'drop-shadow(0 18px 30px rgba(0,0,0,0.3))',
+        filter: 'drop-shadow(0 18px 30px var(--shadow-color))',
       }}
     >
       <Box

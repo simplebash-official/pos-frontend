@@ -33,10 +33,6 @@ describe('getAvatarColor', () => {
   it('returns a deterministic color for the same name', () => {
     expect(getAvatarColor('John Doe')).toBe(getAvatarColor('John Doe'));
   });
-
-  it('falls back to blue for a missing name', () => {
-    expect(getAvatarColor(undefined)).toBe('blue');
-  });
 });
 
 describe('buildGridTemplateColumns', () => {

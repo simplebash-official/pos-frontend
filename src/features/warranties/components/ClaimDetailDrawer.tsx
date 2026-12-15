@@ -55,6 +55,7 @@ import {
 import type { WarrantyClaim } from '../types';
 import { ClaimStepDialog, type DialogAction } from './ClaimStepDialog';
 import { ClaimTimeline } from './ClaimTimeline';
+import { ACCENT } from '@/styles/colors';
 
 const ACTION_LABEL: Record<ClaimAction, string> = {
   inspect: 'Inspect',
@@ -207,7 +208,7 @@ export const ClaimDetailDrawer = ({
           }
           if (loaded.kind === 'failed') {
             return (
-              <Alert color="red" icon={<IconAlertTriangle size={18} />}>
+              <Alert color="error" icon={<IconAlertTriangle size={18} />}>
                 {loaded.message}
               </Alert>
             );
@@ -223,16 +224,16 @@ export const ClaimDetailDrawer = ({
               <KpiStrip>
                 <KpiTile
                   icon={<IconClockHour4 size={16} />}
-                  color={slow ? 'orange' : 'blue'}
+                  color={slow ? 'warn' : 'brand'}
                   label={t('Waiting')}
                 >
                   <Figure
                     value={ageLabel(c.ageDays)}
                     hint={`${t('Since')} ${formatDate(c.receivedOn)}`}
-                    color={slow ? 'orange' : 'blue'}
+                    color={slow ? 'warn' : 'brand'}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconGavel size={16} />} color="grape" label={t('Decision')}>
+                <KpiTile icon={<IconGavel size={16} />} color={ACCENT.claim} label={t('Decision')}>
                   <Figure
                     value={c.decision === undefined ? t('Not yet') : decisionLabel(c.decision)}
                     hint={
@@ -242,10 +243,10 @@ export const ClaimDetailDrawer = ({
                           : t('A manager decides')
                         : `${t('By')} ${c.decidedByName}`
                     }
-                    color="grape"
+                    color={ACCENT.claim}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconTool size={16} />} color="teal" label={t('Technician')}>
+                <KpiTile icon={<IconTool size={16} />} color="ok" label={t('Technician')}>
                   <Figure
                     value={
                       c.assignedEmployeeName === undefined
@@ -253,7 +254,7 @@ export const ClaimDetailDrawer = ({
                         : c.assignedEmployeeName
                     }
                     hint={t('Looking at it')}
-                    color="teal"
+                    color="ok"
                   />
                 </KpiTile>
               </KpiStrip>
@@ -308,7 +309,7 @@ export const ClaimDetailDrawer = ({
               <DrawerMain>
                 {c.supplierOverdue && c.supplier !== undefined && (
                   <Alert
-                    color="orange"
+                    color="warn"
                     icon={<IconAlertTriangle size={18} />}
                     title={t('The supplier is late')}
                   >
@@ -339,7 +340,7 @@ export const ClaimDetailDrawer = ({
                       ) : (
                         <Group gap="xs" wrap="wrap" mt={4}>
                           {checks.map((item) => (
-                            <Badge key={item} color="orange" variant="light" size="sm">
+                            <Badge key={item} color="warn" variant="light" size="sm">
                               {item}
                             </Badge>
                           ))}

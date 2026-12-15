@@ -39,12 +39,13 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser, selectUserPermissions, selectUserRole } from '@/store/slices/authSlice';
 import { canOpenSettings } from '@/features/settings/settingsSections';
 import { NEXT_SCHEME, SCHEME_ICON, SCHEME_LABEL, type SchemeChoice } from './colorSchemeChoice';
+import { USER_ROLE_COLOR } from '@/styles/colors';
 
 /** The role pill under the name, so the role never reads as part of the name. */
 const ROLE_LOOK: Record<UserRole, { color: string; Icon: typeof IconUser }> = {
-  [USER_ROLES.ADMIN]: { color: 'blue', Icon: IconShieldCheck },
-  [USER_ROLES.MANAGER]: { color: 'violet', Icon: IconBriefcase },
-  [USER_ROLES.STAFF]: { color: 'gray', Icon: IconUser },
+  [USER_ROLES.ADMIN]: { color: USER_ROLE_COLOR.admin, Icon: IconShieldCheck },
+  [USER_ROLES.MANAGER]: { color: USER_ROLE_COLOR.manager, Icon: IconBriefcase },
+  [USER_ROLES.STAFF]: { color: USER_ROLE_COLOR.staff, Icon: IconUser },
 };
 
 /** How each theme icon arrives when its option is chosen: the sun spins, the moon swings, the
@@ -111,7 +112,7 @@ export const SidebarFooter = ({
       <ActionIcon
         size={tap}
         variant="subtle"
-        color="gray"
+        color="idle"
         aria-label={collapseLabel}
         aria-expanded={!isRail}
         onClick={onToggleCollapse}
@@ -130,7 +131,7 @@ export const SidebarFooter = ({
       <ActionIcon
         size={isRail || isMobile ? tap : 28}
         variant="subtle"
-        color="red"
+        color="error"
         aria-label={t('Sign Out')}
         onClick={onLogout}
         className="sidebar-footer-signout"
@@ -141,7 +142,7 @@ export const SidebarFooter = ({
   );
 
   const avatar = (
-    <Avatar size={isRail ? 34 : 30} radius="xl" color="blue">
+    <Avatar size={isRail ? 34 : 30} radius="xl" color="brand">
       {name.charAt(0).toUpperCase()}
     </Avatar>
   );
@@ -169,7 +170,7 @@ export const SidebarFooter = ({
           <ActionIcon
             size={tap}
             variant="subtle"
-            color="gray"
+            color="idle"
             aria-label={schemeLabel}
             onClick={(event) => revealColorScheme(NEXT_SCHEME[scheme], event.currentTarget)}
           >
@@ -189,7 +190,7 @@ export const SidebarFooter = ({
         to={ROUTES.SETTINGS}
         size={isMobile ? tap : 30}
         variant="subtle"
-        color="gray"
+        color="idle"
         aria-label={t('Settings')}
         onClick={(event) => {
           event.stopPropagation();
@@ -265,7 +266,7 @@ export const SidebarFooter = ({
           <Divider my={6} />
           <Button
             variant="subtle"
-            color="red"
+            color="error"
             fullWidth
             justify="flex-start"
             leftSection={<IconLogout size={16} stroke={1.5} />}
@@ -325,7 +326,7 @@ export const SidebarFooter = ({
           <ActionIcon
             size={tap}
             variant="subtle"
-            color="gray"
+            color="idle"
             aria-label={foldAllLabel}
             onClick={onToggleFoldAll}
           >

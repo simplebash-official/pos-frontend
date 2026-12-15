@@ -25,6 +25,7 @@ import { formatCentsRange, tiersWithRoom, type TierWithRoom } from '../lib/price
 import { tierColor } from '../lib/tierColors';
 import type { Product } from '../types';
 import { CategoryIconTile } from './CategoryIconTile';
+import { colorVar } from '@/styles/colors';
 
 export interface PriceTierPickerModalProps {
   opened: boolean;
@@ -126,7 +127,7 @@ export const PriceTierPickerModal = ({
         <Paper
           p="sm"
           style={{
-            background: `linear-gradient(135deg, var(--mantine-color-${accent}-light) 0%, var(--bg-card) 75%)`,
+            background: `linear-gradient(135deg, ${colorVar(accent, 'light')} 0%, var(--bg-card) 75%)`,
           }}
         >
           <Group wrap="nowrap" gap="md" align="center">
@@ -160,12 +161,12 @@ export const PriceTierPickerModal = ({
                     borderWidth: 1,
                     borderStyle: 'solid',
                     borderColor: isChosen
-                      ? 'var(--mantine-color-blue-filled)'
+                      ? 'var(--mantine-color-brand-filled)'
                       : 'var(--mantine-color-default-border)',
                     backgroundColor: isChosen
-                      ? 'var(--mantine-color-blue-light)'
+                      ? 'var(--mantine-color-brand-light)'
                       : 'var(--bg-card)',
-                    boxShadow: isChosen ? '0 0 0 3px var(--mantine-color-blue-light)' : undefined,
+                    boxShadow: isChosen ? '0 0 0 3px var(--mantine-color-brand-light)' : undefined,
                     opacity: soldOut ? 0.55 : 1,
                     minHeight: isMobile ? rem(44) : undefined,
                   }}
@@ -181,7 +182,7 @@ export const PriceTierPickerModal = ({
                           <Badge
                             size="xs"
                             variant="light"
-                            color="blue"
+                            color="brand"
                             leftSection={<IconClockHour4 size={12} />}
                           >
                             {t('Oldest stock')}
@@ -242,7 +243,7 @@ export const PriceTierPickerModal = ({
                 <Button
                   key={n}
                   variant={quantity === n ? 'filled' : 'light'}
-                  color="blue"
+                  color="brand"
                   size={isMobile ? 'md' : 'compact-sm'}
                   onClick={() => setQuantity(n)}
                 >
@@ -252,7 +253,7 @@ export const PriceTierPickerModal = ({
               {maxQuantity > 0 && (
                 <Button
                   variant={quantity === maxQuantity ? 'filled' : 'light'}
-                  color="blue"
+                  color="brand"
                   size={isMobile ? 'md' : 'compact-sm'}
                   onClick={() => setQuantity(maxQuantity)}
                 >
@@ -280,7 +281,7 @@ export const PriceTierPickerModal = ({
                 </Text>
               )}
             </Box>
-            <Text fw={800} size="xl" c="blue" lh={1.1}>
+            <Text fw={800} size="xl" c="brand" lh={1.1}>
               {canAdd ? formatMoney(chosenTier.sellingPriceCents * quantity) : '—'}
             </Text>
           </Group>
@@ -290,7 +291,7 @@ export const PriceTierPickerModal = ({
           <Button variant="default" onClick={onClose}>
             {t('Cancel')}
           </Button>
-          <Button color="blue" disabled={!canAdd} onClick={handleConfirm}>
+          <Button color="brand" disabled={!canAdd} onClick={handleConfirm}>
             {t('Add to Sale')}
           </Button>
         </Group>

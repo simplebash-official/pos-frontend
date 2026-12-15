@@ -30,9 +30,9 @@ import { FILL_COLUMN, LIST_FILL } from '../lib/listScroll';
 const PAGE_SIZE = 20;
 
 const STATUS_COLOR: Record<LabelCoverageStatus, string> = {
-  never: 'var(--status-error)',
-  needed: 'var(--status-warn)',
-  labelled: 'var(--status-ok)',
+  never: 'var(--mantine-color-error-text)',
+  needed: 'var(--mantine-color-warn-text)',
+  labelled: 'var(--mantine-color-ok-text)',
 };
 
 export interface LabelCoverageTabProps {
@@ -142,14 +142,14 @@ export const LabelCoverageTab = ({ onPrint }: LabelCoverageTabProps) => {
           </Button>
         </Group>
         {tooMany && (
-          <Text size="xs" c="red" mt={4}>
+          <Text size="xs" c="error" mt={4}>
             {t('You can print labels for at most 200 items at a time.')}
           </Text>
         )}
       </Paper>
 
       {query.isError && (
-        <Alert color="red" variant="light">
+        <Alert color="error" variant="light">
           {getErrorMessage(query.error)}
         </Alert>
       )}

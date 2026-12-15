@@ -254,7 +254,7 @@ export const CustomerList = () => {
       width: '20%',
       sortable: true,
       render: (c) => (
-        <Text size="sm" fw={700} c={c.outstandingBalanceCents > 0 ? 'red' : 'teal'}>
+        <Text size="sm" fw={700} c={c.outstandingBalanceCents > 0 ? 'error' : 'ok'}>
           {formatMoney(c.outstandingBalanceCents || 0)}
         </Text>
       ),
@@ -308,7 +308,7 @@ export const CustomerList = () => {
               key: 'total',
               label: 'TOTAL REGISTERED CLIENTS',
               value: stats?.totalCustomers ?? 0,
-              color: 'blue',
+              color: 'brand',
               icon: <IconUsers size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -317,7 +317,7 @@ export const CustomerList = () => {
               key: 'balance',
               label: 'TOTAL BALANCE DUE',
               value: formatMoney(totalBalanceDue),
-              color: totalBalanceDue > 0 ? 'red' : 'teal',
+              color: totalBalanceDue > 0 ? 'error' : 'ok',
               icon: <IconReceipt size={20} />,
               loading: statsLoading,
               skeletonWidth: 100,
@@ -326,7 +326,7 @@ export const CustomerList = () => {
               key: 'debtors',
               label: 'ACTIVE DEBTORS',
               value: stats?.activeDebtorsCount ?? 0,
-              color: (stats?.activeDebtorsCount ?? 0) > 0 ? 'red' : 'gray',
+              color: (stats?.activeDebtorsCount ?? 0) > 0 ? 'error' : 'idle',
               icon: <IconTag size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -478,11 +478,11 @@ export const CustomerList = () => {
 
                         {/* Balance Due / Clear Badge */}
                         {cust.outstandingBalanceCents > 0 ? (
-                          <Badge color="red" variant="filled" size="sm" style={{ flexShrink: 0 }}>
+                          <Badge color="error" variant="filled" size="sm" style={{ flexShrink: 0 }}>
                             {t('Due:')} {formatMoney(cust.outstandingBalanceCents)}
                           </Badge>
                         ) : (
-                          <Badge color="teal" variant="light" size="sm" style={{ flexShrink: 0 }}>
+                          <Badge color="ok" variant="light" size="sm" style={{ flexShrink: 0 }}>
                             {t('Clear Balance')}
                           </Badge>
                         )}
@@ -528,7 +528,7 @@ export const CustomerList = () => {
                         <Tooltip label={t('Delete Customer')}>
                           <ActionIcon
                             variant="subtle"
-                            color="red"
+                            color="error"
                             onClick={() => setCustomerToDelete(cust)}
                             aria-label={t('Delete Customer')}
                           >
@@ -576,7 +576,7 @@ export const CustomerList = () => {
         onConfirm={handleConfirmDelete}
         title={t('Delete Customer')}
         confirmLabel={t('Delete Customer')}
-        confirmColor="red"
+        confirmColor="error"
       >
         {t('Are you sure you want to delete')} <strong>{customerToDelete?.name}</strong>?
       </ConfirmDialog>

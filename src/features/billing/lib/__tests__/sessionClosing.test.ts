@@ -54,7 +54,7 @@ describe('sessionClosing helpers', () => {
       expect.objectContaining({
         title: 'Cash Count In Progress',
         message: 'Cash count is in progress for this register session',
-        color: 'orange',
+        color: 'warn',
       })
     );
   });

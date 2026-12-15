@@ -45,7 +45,7 @@ export const ProductTableHead = ({ seesCost, showCategory, selectAll }: ProductT
 const StockBadge = ({ product }: { product: Product }) => {
   if (product.isService) {
     return (
-      <Badge color="blue" variant="light" size="sm">
+      <Badge color="brand" variant="light" size="sm">
         {t('Service')}
       </Badge>
     );
@@ -53,19 +53,19 @@ const StockBadge = ({ product }: { product: Product }) => {
   switch (stockStatus(product.stockQuantity, product.minStockThreshold)) {
     case 'out':
       return (
-        <Badge color="red" variant="light" size="sm">
+        <Badge color="error" variant="light" size="sm">
           {t('Out of stock')}
         </Badge>
       );
     case 'low':
       return (
-        <Badge color="orange" variant="light" size="sm">
+        <Badge color="warn" variant="light" size="sm">
           {product.stockQuantity} {t('units')} · {t('Low')}
         </Badge>
       );
     case 'ok':
       return (
-        <Badge color="green" variant="light" size="sm">
+        <Badge color="ok" variant="light" size="sm">
           {product.stockQuantity} {t('units')}
         </Badge>
       );
@@ -94,7 +94,7 @@ export const ProductRow = ({
 }: ProductRowProps) => (
   <Table.Tr
     className="data-table-row"
-    bg={selected ? 'var(--mantine-color-blue-light)' : undefined}
+    bg={selected ? 'var(--mantine-color-brand-light)' : undefined}
     onClick={() => onOpen(product)}
     style={{ cursor: 'pointer' }}
   >
@@ -108,13 +108,13 @@ export const ProductRow = ({
     </Table.Td>
     <Table.Td>
       {product.sku ? (
-        <Text size="xs" fw={700} c="blue">
+        <Text size="xs" fw={700} c="brand">
           <SearchHighlight text={product.sku} terms={searchTerms} />
         </Text>
       ) : (
         // Created on this device; the server assigns the SKU when it syncs.
         <Tooltip label={t('Waiting to sync — the SKU is assigned by the server')}>
-          <Badge size="xs" color="orange" variant="light">
+          <Badge size="xs" color="warn" variant="light">
             {t('Pending')}
           </Badge>
         </Tooltip>
@@ -160,7 +160,7 @@ export const ProductRow = ({
     <Table.Td style={{ width: rem(40), textAlign: 'right', verticalAlign: 'middle' }}>
       <ActionIcon
         variant="subtle"
-        color="gray"
+        color="idle"
         size="sm"
         aria-label={t('View product details')}
         className="data-table-row-chevron"

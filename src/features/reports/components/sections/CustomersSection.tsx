@@ -14,11 +14,11 @@ import {
   moneyFormatter,
   moneyXAxis,
   moneyYAxis,
-  SERIES,
 } from '../../lib/analyticsCharts';
 import type { OutstandingInvoiceEntry } from '../../types';
 import { ChartCard } from '../ChartCard';
 import { ReportTable } from '../ReportTable';
+import { SERIES } from '@/styles/colors';
 
 export const CustomersSection = ({
   params,
@@ -68,7 +68,7 @@ export const CustomersSection = ({
       align: 'right',
       render: (r) =>
         r.dueDate ? (
-          <Text c={r.isOverdue ? 'red' : undefined}>{formatDate(r.dueDate, 'D MMM YYYY')}</Text>
+          <Text c={r.isOverdue ? 'error' : undefined}>{formatDate(r.dueDate, 'D MMM YYYY')}</Text>
         ) : (
           '—'
         ),
@@ -141,7 +141,7 @@ export const CustomersSection = ({
             align: 'right',
             cell: (r) => (
               <Text
-                c={r.outstandingCents > 0 ? 'red' : undefined}
+                c={r.outstandingCents > 0 ? 'error' : undefined}
                 fw={r.outstandingCents > 0 ? 600 : 400}
               >
                 {formatMoney(r.outstandingCents)}

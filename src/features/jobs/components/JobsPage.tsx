@@ -149,7 +149,7 @@ export const JobsPage = () => {
       key: 'today',
       label: t("TODAY'S JOBS"),
       value: stats.data?.todayJobCount ?? 0,
-      color: 'orange',
+      color: 'warn',
       icon: <IconTool size={20} />,
       loading: stats.isLoading,
       skeletonWidth: 50,
@@ -158,7 +158,7 @@ export const JobsPage = () => {
       key: 'revenue',
       label: t("TODAY'S REVENUE"),
       value: formatMoney(stats.data?.todayRevenueCents ?? 0),
-      color: 'blue',
+      color: 'brand',
       icon: <IconCash size={20} />,
       loading: stats.isLoading,
       skeletonWidth: 90,
@@ -167,7 +167,7 @@ export const JobsPage = () => {
       key: 'open',
       label: t('OPEN JOBS'),
       value: openCount ?? 0,
-      color: 'amber',
+      color: 'warn',
       icon: <IconBriefcase size={20} />,
       loading: stats.isLoading,
       skeletonWidth: 50,
@@ -176,7 +176,7 @@ export const JobsPage = () => {
       key: 'overdue',
       label: t('OVERDUE'),
       value: stats.data?.overdueJobCount ?? 0,
-      color: 'red',
+      color: 'error',
       icon: <IconClockExclamation size={20} />,
       loading: stats.isLoading,
       skeletonWidth: 50,
@@ -227,10 +227,15 @@ export const JobsPage = () => {
       />
 
       {jobsQuery.isError && (
-        <Alert color="red" icon={<IconAlertCircle size={16} />} title={t('Could not load jobs')}>
+        <Alert color="error" icon={<IconAlertCircle size={16} />} title={t('Could not load jobs')}>
           <Group justify="space-between">
             <Text size="sm">{t('Check the connection and try again.')}</Text>
-            <Button size="xs" variant="light" color="red" onClick={() => void jobsQuery.refetch()}>
+            <Button
+              size="xs"
+              variant="light"
+              color="error"
+              onClick={() => void jobsQuery.refetch()}
+            >
               {t('Retry')}
             </Button>
           </Group>

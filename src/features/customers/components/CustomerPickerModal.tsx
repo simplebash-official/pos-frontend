@@ -209,7 +209,7 @@ export const CustomerPickerModal = ({
                     <IconX size={14} />
                   </ActionIcon>
                 ) : (
-                  <Badge size="xs" variant="light" color="blue">
+                  <Badge size="xs" variant="light" color="brand">
                     {filtered.length}
                   </Badge>
                 )
@@ -223,7 +223,7 @@ export const CustomerPickerModal = ({
               {selectedCustomerId && (
                 <Button
                   variant="light"
-                  color="red"
+                  color="error"
                   size="sm"
                   onClick={() => {
                     onSelectCustomer(null);
@@ -266,7 +266,7 @@ export const CustomerPickerModal = ({
                   size="compact-xs"
                   h={isMobile ? 44 : undefined}
                   variant="subtle"
-                  color="gray"
+                  color="idle"
                   leftSection={<IconArrowLeft size={14} />}
                   onClick={() => setIsCreatingInline(false)}
                 >
@@ -312,7 +312,7 @@ export const CustomerPickerModal = ({
                 <Button
                   size="xs"
                   h={isMobile ? 44 : undefined}
-                  color="blue"
+                  color="brand"
                   disabled={phoneMatch !== null}
                   loading={createCustomerMutation.isPending}
                   onClick={handleCreateQuickCustomer}
@@ -375,7 +375,7 @@ export const CustomerPickerModal = ({
                         <Button
                           size="xs"
                           variant="light"
-                          color="blue"
+                          color="brand"
                           leftSection={<IconUserPlus size={14} />}
                           onClick={startCreating}
                           mt="xs"
@@ -402,8 +402,8 @@ export const CustomerPickerModal = ({
                       style={
                         isSelected
                           ? {
-                              borderColor: 'var(--mantine-color-blue-5)',
-                              backgroundColor: 'var(--mantine-color-blue-light)',
+                              borderColor: 'var(--mantine-color-brand-mark)',
+                              backgroundColor: 'var(--mantine-color-brand-light)',
                             }
                           : undefined
                       }
@@ -421,7 +421,7 @@ export const CustomerPickerModal = ({
                           align="flex-start"
                         >
                           <ThemeIcon
-                            color="blue"
+                            color="brand"
                             variant="light"
                             size="xl"
                             radius="var(--mantine-radius-default)"
@@ -459,7 +459,7 @@ export const CustomerPickerModal = ({
                                 <Badge
                                   size="xs"
                                   variant="light"
-                                  color="red"
+                                  color="error"
                                   radius="var(--mantine-radius-default)"
                                 >
                                   {t('Balance:')} {formatMoney(cust.outstandingBalanceCents)}
@@ -470,7 +470,7 @@ export const CustomerPickerModal = ({
                                   key={tag}
                                   size="xs"
                                   variant="light"
-                                  color="gray"
+                                  color="idle"
                                   radius="var(--mantine-radius-default)"
                                 >
                                   {tag}
@@ -480,7 +480,7 @@ export const CustomerPickerModal = ({
                                 <Badge
                                   size="xs"
                                   variant="light"
-                                  color="gray"
+                                  color="idle"
                                   radius="var(--mantine-radius-default)"
                                 >
                                   +{cust.tags.length - 3}
@@ -496,7 +496,7 @@ export const CustomerPickerModal = ({
                             <Badge
                               size="sm"
                               variant="filled"
-                              color="blue"
+                              color="brand"
                               leftSection={<IconCheck size={12} />}
                               radius="var(--mantine-radius-default)"
                             >
@@ -506,7 +506,7 @@ export const CustomerPickerModal = ({
                             <Button
                               size="xs"
                               variant="light"
-                              color="blue"
+                              color="brand"
                               leftSection={<IconPlus size={14} />}
                               radius="var(--mantine-radius-default)"
                               onClick={(e) => {
@@ -537,7 +537,7 @@ export const CustomerPickerModal = ({
           filtered.length > 0 && (
             <Button
               variant="subtle"
-              color="gray"
+              color="idle"
               size="xs"
               h={isMobile ? 44 : undefined}
               leftSection={<IconUserPlus size={14} />}

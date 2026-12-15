@@ -58,6 +58,7 @@ import {
 } from '@/features/warranties';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { colorVar } from '@/styles/colors';
 
 type HistoryTab = 'invoices' | 'jobs' | 'warranties' | 'notes';
 
@@ -141,7 +142,7 @@ export const CustomerDetailDrawer = ({
             </Button>
             <Button
               variant="filled"
-              color="blue"
+              color="brand"
               size="sm"
               leftSection={<IconEdit size={16} />}
               onClick={() => onEdit(c)}
@@ -163,48 +164,48 @@ export const CustomerDetailDrawer = ({
               <KpiStrip>
                 <KpiTile
                   icon={<IconShoppingBag size={16} />}
-                  color="blue"
+                  color="brand"
                   label={t('Total Purchases')}
                 >
                   <Figure
                     value={formatMoney(c.totalPurchasesCents)}
                     hint={`${customerInvoices.length} ${t('Invoices')}`}
-                    color="blue"
+                    color="brand"
                   />
                 </KpiTile>
                 <KpiTile
                   icon={<IconScale size={16} />}
-                  color={owes ? 'red' : 'teal'}
+                  color={owes ? 'error' : 'ok'}
                   label={t('Balance Due')}
                 >
                   <Figure
                     value={formatMoney(c.outstandingBalanceCents)}
                     hint={owes ? t('Outstanding Due') : t('In Good Standing')}
-                    color={owes ? 'red' : 'teal'}
+                    color={owes ? 'error' : 'ok'}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconReceipt size={16} />} color="gray" label={t('Invoices')}>
+                <KpiTile icon={<IconReceipt size={16} />} color="idle" label={t('Invoices')}>
                   <Figure
                     value={String(customerInvoices.length)}
                     hint={lastInvoice ? `${t('Last')} ${formatDate(lastInvoice.createdAt)}` : '—'}
-                    color="gray"
+                    color="idle"
                   />
                 </KpiTile>
-                <KpiTile icon={<IconTools size={16} />} color="gray" label={t('Jobs')}>
+                <KpiTile icon={<IconTools size={16} />} color="idle" label={t('Jobs')}>
                   <Figure
                     value={jobs === undefined ? '—' : String(jobs.length)}
                     hint={openJobs === undefined ? '—' : `${openJobs} ${t('open')}`}
-                    color="gray"
+                    color="idle"
                   />
                 </KpiTile>
               </KpiStrip>
 
               <DrawerRail>
                 <DrawerHero
-                  accent={owes ? 'red' : 'blue'}
+                  accent={owes ? 'error' : 'brand'}
                   icon={<IconUser size={32} />}
                   status={{
-                    color: owes ? 'red' : 'teal',
+                    color: owes ? 'error' : 'ok',
                     label: owes ? t('Outstanding Due') : t('In Good Standing'),
                   }}
                   title={c.name || t('Unnamed Customer')}
@@ -226,9 +227,13 @@ export const CustomerDetailDrawer = ({
                     <Group gap="xs" wrap="nowrap" align="flex-start">
                       <IconAlertCircle
                         size={16}
-                        style={{ color: 'var(--status-error)', flexShrink: 0, marginTop: 2 }}
+                        style={{
+                          color: 'var(--mantine-color-error-text)',
+                          flexShrink: 0,
+                          marginTop: 2,
+                        }}
                       />
-                      <Text size="xs" c="var(--status-error)">
+                      <Text size="xs" c="var(--mantine-color-error-text)">
                         {t('This client has an outstanding balance of')}{' '}
                         <strong>{formatMoney(c.outstandingBalanceCents)}</strong>.{' '}
                         {t('Outstanding debt must be settled before this profile can be deleted.')}
@@ -352,7 +357,7 @@ export const CustomerDetailDrawer = ({
                                 <IconReceipt
                                   size={20}
                                   style={{
-                                    color: `var(--mantine-color-${inv.isCredit ? 'amber' : 'teal'}-6)`,
+                                    color: colorVar(inv.isCredit ? 'warn' : 'ok', 'filled'),
                                   }}
                                 />
                               }
@@ -363,7 +368,7 @@ export const CustomerDetailDrawer = ({
                                   <Text size="sm" fw={700}>
                                     {formatBillAmount(inv.totalCents)}
                                   </Text>
-                                  <Text size="xs" fw={700} c={inv.isCredit ? 'amber' : 'teal'}>
+                                  <Text size="xs" fw={700} c={inv.isCredit ? 'warn' : 'ok'}>
                                     {inv.isCredit ? t('Credit') : t('Paid')}
                                   </Text>
                                 </>
@@ -415,7 +420,7 @@ export const CustomerDetailDrawer = ({
                               icon={
                                 <IconShieldCheck
                                   size={20}
-                                  style={{ color: 'var(--mantine-color-teal-6)' }}
+                                  style={{ color: 'var(--mantine-color-ok-mark)' }}
                                 />
                               }
                               title={w.itemName}

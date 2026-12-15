@@ -14,10 +14,11 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { formatMoney } from '@/shared/lib/money';
 import type { AnalyticsRequestParams } from '../../api/analyticsApi';
 import { useWarrantyReport } from '../../hooks/useAnalyticsQueries';
-import { bpsToPct, moneyFormatter, moneyYAxis, rupees, SERIES } from '../../lib/analyticsCharts';
+import { bpsToPct, moneyFormatter, moneyYAxis, rupees } from '../../lib/analyticsCharts';
 import type { ClaimRateRow, SupplierClaimRow } from '../../types';
 import { ChartCard } from '../ChartCard';
 import { ReportTable, type ReportColumn } from '../ReportTable';
+import { ACCENT, SERIES } from '@/styles/colors';
 
 /** "Nov 2026" from `2026-11`. */
 const monthLabel = (month: string): string => formatDate(`${month}-01`, 'MMM YYYY');
@@ -31,7 +32,7 @@ const rateColumns = (first: ReportColumn<ClaimRateRow>): ReportColumn<ClaimRateR
     header: 'Rate',
     align: 'right',
     cell: (r) => (
-      <Text size="sm" fw={600} c={r.claimedCount > 0 ? 'orange' : undefined}>
+      <Text size="sm" fw={600} c={r.claimedCount > 0 ? 'warn' : undefined}>
         {bpsToPct(r.claimRateBps)}
       </Text>
     ),
@@ -50,7 +51,7 @@ const supplierColumns: ReportColumn<SupplierClaimRow>[] = [
       <Text
         size="sm"
         fw={r.overdueCount > 0 ? 700 : 400}
-        c={r.overdueCount > 0 ? 'red' : undefined}
+        c={r.overdueCount > 0 ? 'error' : undefined}
       >
         {r.overdueCount}
       </Text>
@@ -88,7 +89,7 @@ export const WarrantySection = ({
 
   if (report.isError) {
     return (
-      <Alert color="red" icon={<IconAlertTriangle size={16} />}>
+      <Alert color="error" icon={<IconAlertTriangle size={16} />}>
         {getErrorMessage(report.error)}
       </Alert>
     );
@@ -107,7 +108,7 @@ export const WarrantySection = ({
             key: 'given',
             label: 'Warranties given',
             value: data === undefined ? '—' : data.issuedCount,
-            color: 'teal',
+            color: 'ok',
             icon: <IconShieldCheck size={20} />,
             loading,
             skeletonWidth: 50,
@@ -116,7 +117,7 @@ export const WarrantySection = ({
             key: 'claimed',
             label: 'Came back faulty',
             value: data === undefined ? '—' : data.claimedCount,
-            color: 'orange',
+            color: 'warn',
             icon: <IconShieldExclamation size={20} />,
             loading,
             skeletonWidth: 50,
@@ -125,7 +126,7 @@ export const WarrantySection = ({
             key: 'rate',
             label: 'Claim rate',
             value: data === undefined ? '—' : bpsToPct(data.claimRateBps),
-            color: 'blue',
+            color: 'brand',
             icon: <IconPercentage size={20} />,
             loading,
             skeletonWidth: 60,
@@ -134,7 +135,7 @@ export const WarrantySection = ({
             key: 'rework',
             label: 'Rework cost',
             value: data === undefined ? '—' : formatMoney(data.reworkCostCents),
-            color: 'grape',
+            color: ACCENT.claim,
             icon: <IconTool size={20} />,
             loading,
             skeletonWidth: 90,

@@ -14,6 +14,7 @@ import {
   rem,
 } from '@mantine/core';
 import { InteractiveTooltip, InteractiveTooltipProps } from './InteractiveTooltip';
+import { colorVar } from '@/styles/colors';
 
 export interface ExpandableCardActionProps {
   icon: ReactNode;
@@ -26,7 +27,7 @@ export interface ExpandableCardActionProps {
 export const ExpandableCardAction = ({
   icon,
   tooltip,
-  color = 'blue',
+  color = 'brand',
   onClick,
   width = 44,
 }: ExpandableCardActionProps) => {
@@ -68,7 +69,7 @@ export interface ExpandableCardProps extends Omit<AccordionItemProps, 'children'
   subtitle?: ReactNode;
   /** Optional icon element rendered inside a ThemeIcon container. */
   icon?: ReactNode;
-  /** Theme color used for the left accent stripe (3px) and ThemeIcon background. Defaults to 'blue'. */
+  /** Theme color used for the left accent stripe (3px) and ThemeIcon background. Defaults to 'brand'. */
   color?: MantineColor | string;
   /** Optional flush action buttons rendered on the right side of the header. */
   actions?: ReactNode;
@@ -85,7 +86,7 @@ export const ExpandableCard = ({
   title,
   subtitle,
   icon,
-  color = 'blue',
+  color = 'brand',
   actions,
   children,
   minHeaderHeight = 48,
@@ -96,7 +97,7 @@ export const ExpandableCard = ({
   const stripeColor =
     typeof color === 'string' && (color.startsWith('#') || color.startsWith('rgb'))
       ? color
-      : `var(--mantine-color-${color}-6)`;
+      : colorVar(color, 'filled');
 
   const headerContent = (
     <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0, padding: rem('8px 12px') }}>
@@ -151,7 +152,7 @@ export const ExpandableCard = ({
       <InteractiveTooltip
         content={tooltip as ReactNode}
         title={typeof title === 'string' ? title : undefined}
-        color={typeof color === 'string' ? color : 'blue'}
+        color={typeof color === 'string' ? color : 'brand'}
       >
         {headerContent}
       </InteractiveTooltip>

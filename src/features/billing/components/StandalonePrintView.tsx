@@ -103,8 +103,8 @@ export const StandalonePrintView = () => {
     return (
       <Container size="sm" py={100} style={{ textAlign: 'center' }}>
         <Paper p="xl" radius="var(--mantine-radius-default)" withBorder>
-          <IconAlertCircle size={28} color="var(--mantine-color-orange-6)" />
-          <Text size="lg" fw={700} c="orange" mt="xs">
+          <IconAlertCircle size={28} color="var(--mantine-color-warn-mark)" />
+          <Text size="lg" fw={700} c="warn" mt="xs">
             {t('You&apos;re offline')}
           </Text>
           <Text size="sm" c="dimmed" mt="xs">
@@ -122,8 +122,8 @@ export const StandalonePrintView = () => {
     return (
       <Container size="sm" py={100} style={{ textAlign: 'center' }}>
         <Paper p="xl" radius="var(--mantine-radius-default)" withBorder>
-          <IconAlertCircle size={28} color="var(--mantine-color-red-6)" />
-          <Text size="lg" fw={700} c="red" mt="xs">
+          <IconAlertCircle size={28} color="var(--mantine-color-error-mark)" />
+          <Text size="lg" fw={700} c="error" mt="xs">
             {t('Invoice Not Found')}
           </Text>
           <Text size="sm" c="dimmed" mt="xs">
@@ -164,7 +164,7 @@ export const StandalonePrintView = () => {
           <Group gap="sm">
             <Button
               size="xs"
-              color="blue"
+              color="brand"
               leftSection={<IconPrinter size={14} />}
               onClick={() =>
                 void printPdfBlob(
@@ -189,7 +189,7 @@ export const StandalonePrintView = () => {
             <Button
               size="xs"
               variant="subtle"
-              color="gray"
+              color="idle"
               leftSection={<IconX size={14} />}
               onClick={() => window.close()}
             >

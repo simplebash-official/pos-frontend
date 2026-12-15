@@ -5,6 +5,7 @@
  */
 
 import type { LogFilters, LogLevel, LogRecord } from '../types';
+import { ACCENT } from '@/styles/colors';
 
 export const LOG_LEVELS: LogLevel[] = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
 
@@ -18,12 +19,12 @@ const LEVEL_RANK: Record<LogLevel, number> = {
 };
 
 export const LEVEL_COLOR: Record<LogLevel, string> = {
-  trace: 'gray',
-  debug: 'gray',
-  info: 'blue',
-  warn: 'yellow',
-  error: 'red',
-  fatal: 'grape',
+  trace: 'idle',
+  debug: 'idle',
+  info: 'busy',
+  warn: 'warn',
+  error: 'error',
+  fatal: ACCENT.logFatal,
 };
 
 export const levelAtLeast = (level: LogLevel, min: LogLevel | undefined): boolean =>

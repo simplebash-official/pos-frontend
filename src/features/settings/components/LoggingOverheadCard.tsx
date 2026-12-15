@@ -29,7 +29,7 @@ export const LoggingOverheadCard = ({ data }: { data: LoggingOverheadResult }) =
     <Paper p="md" withBorder radius="var(--mantine-radius-default)" bg="var(--bg-card)">
       <Stack gap="sm">
         <Group gap="xs" align="flex-start">
-          <ThemeIcon color="blue" variant="light" size="lg">
+          <ThemeIcon color="brand" variant="light" size="lg">
             <IconListDetails size={20} />
           </ThemeIcon>
           <div>
@@ -61,7 +61,7 @@ export const LoggingOverheadCard = ({ data }: { data: LoggingOverheadResult }) =
                     <Badge
                       variant={row.mode === 'off' ? 'outline' : 'light'}
                       color={
-                        row.mode === 'full' ? 'blue' : row.mode === 'standard' ? 'teal' : 'gray'
+                        row.mode === 'full' ? 'brand' : row.mode === 'standard' ? 'ok' : 'idle'
                       }
                       tt="none"
                     >
@@ -89,7 +89,7 @@ export const LoggingOverheadCard = ({ data }: { data: LoggingOverheadResult }) =
           </Table>
         </div>
 
-        <Alert color="blue" icon={<IconInfoCircle size={18} />} variant="light">
+        <Alert color="brand" icon={<IconInfoCircle size={18} />} variant="light">
           <Stack gap={4}>
             {(['standard', 'full'] as const).map((mode) => {
               const delta = overhead[mode];
@@ -113,7 +113,7 @@ export const LoggingOverheadCard = ({ data }: { data: LoggingOverheadResult }) =
         </Alert>
 
         {worstDrop > 0 && (
-          <Alert color="orange" icon={<IconInfoCircle size={18} />} variant="light">
+          <Alert color="warn" icon={<IconInfoCircle size={18} />} variant="light">
             {t('Some entries were dropped because logging could not keep up')}: {worstDrop}.{' '}
             {t('Sales were never delayed — logging is skipped rather than slowing the till.')}
           </Alert>

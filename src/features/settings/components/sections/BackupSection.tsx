@@ -82,7 +82,11 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
             </Text>
           </div>
           <Divider />
-          <Alert color="blue" icon={<IconInfoCircle size={20} />} title={t('Desktop Only Feature')}>
+          <Alert
+            color="brand"
+            icon={<IconInfoCircle size={20} />}
+            title={t('Desktop Only Feature')}
+          >
             {t(
               `Complete data export and database restore is only available in the desktop version of ${PRODUCT_NAME}.`
             )}
@@ -107,7 +111,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
           </div>
           <Divider />
           <Alert
-            color="yellow"
+            color="warn"
             icon={<IconAlertCircle size={20} />}
             title={t('Admin Access Required')}
           >
@@ -303,7 +307,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
               <Stack gap="sm">
                 <Group gap="xs">
                   <ThemeIcon
-                    color="blue"
+                    color="brand"
                     variant="light"
                     size="lg"
                     radius="var(--mantine-radius-default)"
@@ -332,7 +336,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
 
                 <Group justify="flex-start" mt="xs">
                   <Button
-                    color="blue"
+                    color="brand"
                     leftSection={<IconDownload size={16} />}
                     onClick={handleExport}
                     loading={isExporting}
@@ -349,7 +353,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
               <Stack gap="sm">
                 <Group gap="xs">
                   <ThemeIcon
-                    color="orange"
+                    color="warn"
                     variant="light"
                     size="lg"
                     radius="var(--mantine-radius-default)"
@@ -369,7 +373,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
                 </Group>
 
                 <Alert
-                  color="orange"
+                  color="warn"
                   icon={<IconAlertTriangle size={18} />}
                   title={t('Important Warning')}
                   mt="xs"
@@ -381,7 +385,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
 
                 {parseError && (
                   <Alert
-                    color="red"
+                    color="error"
                     icon={<IconAlertCircle size={18} />}
                     title={t('Invalid Backup File')}
                   >
@@ -435,7 +439,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
       >
         <Stack gap="md">
           <Alert
-            color="orange"
+            color="warn"
             icon={<IconAlertTriangle size={20} />}
             title={t('Confirm Data Replacement')}
           >
@@ -467,7 +471,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
                   <Text size="sm" c="dimmed">
                     {t('Total Records')}:
                   </Text>
-                  <Badge color="blue" variant="light" size="lg">
+                  <Badge color="brand" variant="light" size="lg">
                     {parsedBackup.totalRecords.toLocaleString()} {t('records')}
                   </Badge>
                 </Group>
@@ -475,7 +479,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
                   <Text size="sm" c="dimmed">
                     {t('Shop Settings Included')}:
                   </Text>
-                  <Badge color={parsedBackup.settings ? 'green' : 'gray'} variant="light">
+                  <Badge color={parsedBackup.settings ? 'ok' : 'idle'} variant="light">
                     {parsedBackup.settings ? t('Yes') : t('No')}
                   </Badge>
                 </Group>
@@ -521,7 +525,7 @@ export const BackupSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) =
               {t('Cancel')}
             </Button>
             <Button
-              color="red"
+              color="error"
               leftSection={<IconRefresh size={16} />}
               onClick={handleConfirmRestore}
               loading={isRestoring}

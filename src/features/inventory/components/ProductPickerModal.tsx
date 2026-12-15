@@ -29,6 +29,7 @@ import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { PRODUCT_SEARCH_FIELDS } from '@/shared/lib/searchFields';
+import { CATEGORY_NOT_LOADED } from '@/styles/colors';
 
 /** How many rows the picker draws at once. Beyond this the user should keep typing. */
 const VISIBLE_RESULT_LIMIT = 50;
@@ -130,7 +131,7 @@ export const ProductPickerModal = ({
                 <IconX size={14} />
               </ActionIcon>
             ) : (
-              <Badge size="xs" variant="light" color="blue">
+              <Badge size="xs" variant="light" color="brand">
                 {filtered.length}
               </Badge>
             )
@@ -192,7 +193,7 @@ export const ProductPickerModal = ({
                 const CatIcon = category
                   ? resolveCategoryIcon(iconMap, category.icon)
                   : IconPackage;
-                const catColor = category?.color ?? 'blue';
+                const catColor = category === undefined ? CATEGORY_NOT_LOADED : category.color;
                 const isLowStock = isAtOrBelowAlert(p.stockQuantity, p.minStockThreshold);
 
                 return (
@@ -246,7 +247,7 @@ export const ProductPickerModal = ({
                             <Badge
                               size="xs"
                               variant="subtle"
-                              color={isLowStock ? 'red' : 'gray'}
+                              color={isLowStock ? 'error' : 'idle'}
                               radius="var(--mantine-radius-default)"
                             >
                               {p.stockQuantity} {t('in stock')}
@@ -254,7 +255,7 @@ export const ProductPickerModal = ({
                             <Badge
                               size="xs"
                               variant="filled"
-                              color="blue"
+                              color="brand"
                               radius="var(--mantine-radius-default)"
                             >
                               <SearchHighlight text={p.sku} terms={searchTerms} />
@@ -271,7 +272,7 @@ export const ProductPickerModal = ({
                               <Badge
                                 size="xs"
                                 variant="outline"
-                                color="gray"
+                                color="idle"
                                 radius="var(--mantine-radius-default)"
                                 leftSection={<IconBarcode size={11} />}
                               >
@@ -293,7 +294,7 @@ export const ProductPickerModal = ({
                           <Text size="10px" c="dimmed" tt="uppercase" fw={700}>
                             {t('Default Cost')}
                           </Text>
-                          <Text size="sm" fw={800} c="blue">
+                          <Text size="sm" fw={800} c="brand">
                             {shopCostText(p)}
                           </Text>
                         </Box>
@@ -301,7 +302,7 @@ export const ProductPickerModal = ({
                         <Button
                           size="xs"
                           variant="light"
-                          color="blue"
+                          color="brand"
                           leftSection={<IconPlus size={14} />}
                           radius="var(--mantine-radius-default)"
                           onClick={(e) => {

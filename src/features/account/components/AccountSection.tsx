@@ -75,7 +75,7 @@ export const AccountSection = (_props: SectionProps) => {
       <Box style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <Stack gap="md">
           {mode === 'disabled' && (
-            <Alert color="gray" variant="light">
+            <Alert color="idle" variant="light">
               {t('Cloud features are not available in this build.')}
             </Alert>
           )}
@@ -85,12 +85,12 @@ export const AccountSection = (_props: SectionProps) => {
           {mode === 'linked' && (
             <Stack gap="xs">
               {error && (
-                <Alert color="red" variant="light">
+                <Alert color="error" variant="light">
                   {error}
                 </Alert>
               )}
               <Group gap="xs">
-                <Badge color="teal" variant="light">
+                <Badge color="ok" variant="light">
                   {t('Linked')}
                 </Badge>
                 {state.shopCode && <Badge variant="light">{state.shopCode}</Badge>}
@@ -105,7 +105,7 @@ export const AccountSection = (_props: SectionProps) => {
               )}
               <Group mt="xs">
                 <Button
-                  color="red"
+                  color="error"
                   variant="light"
                   onClick={() => setConfirmUnlink(true)}
                   data-log-id="account.unlink"

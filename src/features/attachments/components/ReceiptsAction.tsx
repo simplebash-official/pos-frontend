@@ -28,7 +28,7 @@ export const ReceiptsAction: React.FC<ReceiptsActionProps> = ({ ownerKind, owner
     <>
       <ActionIcon
         variant="subtle"
-        color="gray"
+        color="idle"
         size={isMobile ? 44 : 32}
         aria-label={`${t('Receipts')} ${number}`}
         onClick={(e) => {

@@ -35,7 +35,7 @@ export const CalculatorHistory = ({ history, onRecall, onClear }: CalculatorHist
             <ActionIcon
               size="xs"
               variant="subtle"
-              color="red"
+              color="error"
               onClick={onClear}
               aria-label={t('Clear History')}
             >
@@ -80,7 +80,7 @@ export const CalculatorHistory = ({ history, onRecall, onClear }: CalculatorHist
                   >
                     {item.expression}
                   </Text>
-                  <Text size="sm" fw={700} c="blue.6">
+                  <Text size="sm" fw={700} c="brand">
                     = {item.result}
                   </Text>
                 </Group>

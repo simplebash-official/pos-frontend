@@ -40,7 +40,7 @@ export function CartJobRows({ item, className }: { item: CartItem; className?: s
   if (job === undefined && query.isError) {
     return (
       <Group className={className} gap="xs" wrap="wrap" role="alert">
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {t("Could not load the job's items")}
         </Text>
         <Button
@@ -58,7 +58,7 @@ export function CartJobRows({ item, className }: { item: CartItem; className?: s
   // The line was priced when it was added: rows that no longer add up to it would mislead.
   if (job === undefined || job.priceCents !== item.unitPriceCents) {
     return (
-      <Group className={className} gap={6} wrap="nowrap" role="alert" c="orange.8">
+      <Group className={className} gap={6} wrap="nowrap" role="alert" c="warn">
         <IconAlertTriangle size={14} style={{ flexShrink: 0 }} />
         <Text size="xs" fw={600}>
           {t('This job changed. Remove it and add it again.')}

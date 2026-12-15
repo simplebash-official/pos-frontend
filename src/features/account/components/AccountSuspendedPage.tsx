@@ -69,9 +69,8 @@ export const AccountSuspendedPage = () => {
         p={{ base: 'xl', md: 64 }}
         w={{ base: '100%', md: '42%' }}
         style={{
-          background:
-            'linear-gradient(145deg, var(--mantine-color-blue-8), var(--mantine-color-blue-5))',
-          color: '#fff',
+          background: 'var(--hero-gradient)',
+          color: 'var(--on-accent)',
         }}
       >
         <IconPlayerPause size={64} aria-hidden />

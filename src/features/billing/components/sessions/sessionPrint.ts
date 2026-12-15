@@ -1,5 +1,6 @@
 import { formatMoney } from '@/shared/lib/money';
 import type { CashMovement, CashMovementType } from '../../types';
+import { PAPER } from '@/styles/colors';
 
 export const printCashMovementVoucher = (movement: CashMovement) => {
   const iframe = document.createElement('iframe');
@@ -51,7 +52,7 @@ export const printCashMovementVoucher = (movement: CashMovement) => {
           body {
             font-family: 'Courier New', monospace;
             font-size: 13px;
-            color: #000;
+            color: ${PAPER.ink};
             width: 80mm;
             margin: 0 auto;
             padding: 10px;
@@ -59,11 +60,11 @@ export const printCashMovementVoucher = (movement: CashMovement) => {
           .center { text-align: center; }
           .bold { font-weight: bold; }
           .title { font-size: 16px; margin-bottom: 4px; }
-          .divider { border-top: 1px dashed #000; margin: 8px 0; }
+          .divider { border-top: 1px dashed ${PAPER.ink}; margin: 8px 0; }
           .row { display: flex; justify-content: space-between; margin: 4px 0; }
           .amount { font-size: 18px; margin: 8px 0; }
           .signatures { margin-top: 35px; }
-          .sig-line { border-top: 1px solid #000; width: 45%; text-align: center; font-size: 11px; padding-top: 4px; }
+          .sig-line { border-top: 1px solid ${PAPER.ink}; width: 45%; text-align: center; font-size: 11px; padding-top: 4px; }
           .sig-row { display: flex; justify-content: space-between; margin-top: 30px; }
           @media print {
             body { width: 100%; padding: 0; }

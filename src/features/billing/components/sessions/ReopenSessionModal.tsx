@@ -69,7 +69,7 @@ export const ReopenSessionModal: React.FC<ReopenSessionModalProps> = ({
       onClose={onClose}
       title={
         <Group gap="xs">
-          <ThemeIcon color="orange" variant="light" size="md">
+          <ThemeIcon color="warn" variant="light" size="md">
             <IconRefresh size={18} />
           </ThemeIcon>
           <Text fw={700}>
@@ -84,7 +84,7 @@ export const ReopenSessionModal: React.FC<ReopenSessionModalProps> = ({
       <Stack gap="md">
         <Alert
           icon={<IconAlertTriangle size={18} />}
-          color="orange"
+          color="warn"
           title={t('Manager Authorization Required')}
         >
           {t(
@@ -106,7 +106,7 @@ export const ReopenSessionModal: React.FC<ReopenSessionModalProps> = ({
             {t('Cancel')}
           </Button>
           <Button
-            color="orange"
+            color="warn"
             leftSection={<IconRefresh size={16} />}
             onClick={handleReopen}
             loading={reopenMutation.isPending}

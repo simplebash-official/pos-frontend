@@ -101,7 +101,7 @@ export const PayeeFormModal: React.FC<PayeeFormModalProps> = ({ payee, onClose }
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -112,7 +112,7 @@ export const PayeeFormModal: React.FC<PayeeFormModalProps> = ({ payee, onClose }
             <Button variant="default" onClick={onClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={create.isPending || update.isPending}>
+            <Button type="submit" color="brand" loading={create.isPending || update.isPending}>
               {t('Save')}
             </Button>
           </Group>

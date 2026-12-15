@@ -776,7 +776,7 @@ describe('CashMovementModal', () => {
       expect(notifications.show).toHaveBeenCalledWith(
         expect.objectContaining({
           title: 'Cash Count In Progress',
-          color: 'orange',
+          color: 'warn',
         })
       );
     }, 15_000);

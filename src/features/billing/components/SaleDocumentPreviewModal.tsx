@@ -40,6 +40,7 @@ import { formatDateTime, formatTime } from '@/shared/lib/date';
 import { PdfCanvasViewer } from '@/shared/components/PdfCanvasViewer';
 import { printPdfBlob } from '@/shared/print/printService';
 import { downloadPdfBlob, pdfFileName } from '@/shared/print/pdfFileName';
+import { colorVar } from '@/styles/colors';
 
 export type DocumentPreviewSubject =
   { kind: 'invoice'; invoice: Invoice } | { kind: 'creditNote'; creditNote: CreditNote };
@@ -256,7 +257,7 @@ export const SaleDocumentPreviewModal = ({
               width: rem(8),
               height: rem(8),
               borderRadius: '50%',
-              backgroundColor: `var(--mantine-color-${heroColor}-6)`,
+              backgroundColor: colorVar(heroColor, 'filled'),
               flexShrink: 0,
             }}
           />
@@ -284,7 +285,7 @@ export const SaleDocumentPreviewModal = ({
           )}
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || !!error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -306,7 +307,7 @@ export const SaleDocumentPreviewModal = ({
           </Button>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}
@@ -461,7 +462,7 @@ export const SaleDocumentPreviewModal = ({
               <Stack gap="xs">
                 <Button
                   fullWidth
-                  color="blue"
+                  color="brand"
                   disabled={loading || !!error || !blob}
                   leftSection={<IconPrinter size={16} />}
                   onClick={handlePrint}

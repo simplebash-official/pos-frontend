@@ -71,7 +71,7 @@ export const SyncSection = ({ onOpenSection }: SyncSectionProps) => {
       <Box style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <Stack gap="lg">
           {!status.linked ? (
-            <Alert color="gray" variant="light">
+            <Alert color="idle" variant="light">
               {t(
                 'This device is not linked to a cloud account yet. Link it under Cloud Account first.'
               )}
@@ -92,7 +92,7 @@ export const SyncSection = ({ onOpenSection }: SyncSectionProps) => {
                 }
               />
               {status.bootstrapRequired && (
-                <Alert color="orange" variant="light" title={t('Your confirmation is needed')}>
+                <Alert color="warn" variant="light" title={t('Your confirmation is needed')}>
                   <Stack gap="xs">
                     <Text size="sm">
                       {t(
@@ -101,7 +101,7 @@ export const SyncSection = ({ onOpenSection }: SyncSectionProps) => {
                     </Text>
                     <Group>
                       <Button
-                        color="orange"
+                        color="warn"
                         size="xs"
                         onClick={() => setConfirmBootstrap(true)}
                         data-log-id="sync.bootstrap-start"

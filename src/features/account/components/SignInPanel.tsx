@@ -17,25 +17,26 @@ import { useBrowserSignIn } from '../hooks/useBrowserSignIn';
 import { useCloudState } from '../hooks/useCloudState';
 import { shopLabel } from '../lib/shopLabel';
 import { SwitchingNotice } from './SwitchingNotice';
+import { BRAND_MARKS } from '@/styles/colors';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const GoogleMark = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
     <path
-      fill="#EA4335"
+      fill={BRAND_MARKS.googleRed}
       d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"
     />
     <path
-      fill="#4285F4"
+      fill={BRAND_MARKS.googleBlue}
       d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"
     />
     <path
-      fill="#FBBC05"
+      fill={BRAND_MARKS.googleYellow}
       d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"
     />
     <path
-      fill="#34A853"
+      fill={BRAND_MARKS.googleGreen}
       d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"
     />
   </svg>
@@ -104,7 +105,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
           </Text>
         </Paper>
         {flow.error && (
-          <Alert color="red" variant="light" w="100%">
+          <Alert color="error" variant="light" w="100%">
             {errorText(flow.error)}
           </Alert>
         )}
@@ -119,7 +120,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
           </Button>
           <Button
             variant="subtle"
-            color="gray"
+            color="idle"
             onClick={flow.cancel}
             loading={flow.cancelling}
             data-log-id="signin.cancel"
@@ -177,7 +178,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
         </Stack>
       </form>
       {flow.error && (
-        <Alert color="red" variant="light" role="alert">
+        <Alert color="error" variant="light" role="alert">
           {errorText(flow.error)}
         </Alert>
       )}
@@ -200,7 +201,7 @@ export const SignInPanel = ({ onLinked, onSkip, embedded }: SignInPanelProps) =>
         </>
       )}
       {onSkip && (
-        <Button variant="subtle" color="gray" onClick={onSkip} data-log-id="signin.skip">
+        <Button variant="subtle" color="idle" onClick={onSkip} data-log-id="signin.skip">
           {t('Skip for now')}
         </Button>
       )}

@@ -4,6 +4,7 @@ import type {
   CreditNoteStatus,
   Invoice,
 } from '@/features/billing/types';
+import { ACCENT } from '@/styles/colors';
 
 export interface InvoiceStatusMeta {
   color: string;
@@ -11,11 +12,11 @@ export interface InvoiceStatusMeta {
 }
 
 const STATUS_META: Record<Invoice['status'], InvoiceStatusMeta> = {
-  pending: { color: 'amber', label: 'Awaiting Payment' },
-  partially_paid: { color: 'orange', label: 'Partly Paid' },
-  paid: { color: 'green', label: 'Paid' },
-  voided: { color: 'gray', label: 'Voided' },
-  closed: { color: 'violet', label: 'Closed' },
+  pending: { color: 'warn', label: 'Awaiting Payment' },
+  partially_paid: { color: 'warn', label: 'Partly Paid' },
+  paid: { color: 'ok', label: 'Paid' },
+  voided: { color: 'idle', label: 'Voided' },
+  closed: { color: ACCENT.closed, label: 'Closed' },
 };
 
 /**
@@ -35,13 +36,13 @@ export function getInvoiceStatusMeta(invoice: Invoice): InvoiceStatusMeta {
  * rather than folded into `getInvoiceStatusMeta`.
  */
 export function getOverdueMeta(invoice: Invoice): InvoiceStatusMeta | null {
-  return invoice.isOverdue ? { color: 'red', label: 'Overdue' } : null;
+  return invoice.isOverdue ? { color: 'error', label: 'Overdue' } : null;
 }
 
 const CREDIT_NOTE_STATUS_META: Record<CreditNoteStatus, InvoiceStatusMeta> = {
-  resolved: { color: 'teal', label: 'Completed' },
-  awaiting_resolution: { color: 'amber', label: 'Needs Review' },
-  voided: { color: 'gray', label: 'Voided' },
+  resolved: { color: 'ok', label: 'Completed' },
+  awaiting_resolution: { color: 'warn', label: 'Needs Review' },
+  voided: { color: 'idle', label: 'Voided' },
 };
 
 export function getCreditNoteStatusMeta(status: CreditNoteStatus): InvoiceStatusMeta {
@@ -49,10 +50,10 @@ export function getCreditNoteStatusMeta(status: CreditNoteStatus): InvoiceStatus
 }
 
 const ITEM_CONDITION_META: Record<CreditNoteItemCondition, InvoiceStatusMeta> = {
-  resalable: { color: 'green', label: 'Good — Resalable' },
-  open_box_discount: { color: 'cyan', label: 'Open Box — Discounted Resale' },
-  damaged: { color: 'red', label: 'Damaged / Faulty' },
-  pending_inspection: { color: 'amber', label: 'Pending Inspection' },
+  resalable: { color: 'ok', label: 'Good — Resalable' },
+  open_box_discount: { color: ACCENT.openBox, label: 'Open Box — Discounted Resale' },
+  damaged: { color: 'error', label: 'Damaged / Faulty' },
+  pending_inspection: { color: 'warn', label: 'Pending Inspection' },
 };
 
 export function getItemConditionMeta(condition: CreditNoteItemCondition): InvoiceStatusMeta {
@@ -60,9 +61,9 @@ export function getItemConditionMeta(condition: CreditNoteItemCondition): Invoic
 }
 
 const ITEM_DISPOSITION_META: Record<CreditNoteItemDisposition, InvoiceStatusMeta> = {
-  return_to_supplier: { color: 'violet', label: 'Return to Supplier' },
-  write_off_scrap: { color: 'gray', label: 'Write Off' },
-  repair_pending: { color: 'blue', label: 'Repair Pending' },
+  return_to_supplier: { color: ACCENT.returnToSupplier, label: 'Return to Supplier' },
+  write_off_scrap: { color: 'idle', label: 'Write Off' },
+  repair_pending: { color: 'busy', label: 'Repair Pending' },
 };
 
 export function getItemDispositionMeta(disposition: CreditNoteItemDisposition): InvoiceStatusMeta {
@@ -71,9 +72,12 @@ export function getItemDispositionMeta(disposition: CreditNoteItemDisposition): 
 
 /** Flag badges shown on a Credit Note (not tied to its `status`). */
 export const CREDIT_NOTE_FLAG_META = {
-  noReceipt: { color: 'red', label: 'No Receipt' } as InvoiceStatusMeta,
-  managerOverride: { color: 'grape', label: 'Manager Approved' } as InvoiceStatusMeta,
-  exchange: { color: 'indigo', label: 'Exchange' } as InvoiceStatusMeta,
+  noReceipt: { color: 'error', label: 'No Receipt' } as InvoiceStatusMeta,
+  managerOverride: {
+    color: ACCENT.managerApproved,
+    label: 'Manager Approved',
+  } as InvoiceStatusMeta,
+  exchange: { color: ACCENT.exchange, label: 'Exchange' } as InvoiceStatusMeta,
 };
 
 export const RETURN_REASON_OPTIONS = [

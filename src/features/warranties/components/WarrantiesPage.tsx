@@ -194,7 +194,7 @@ export const WarrantiesPage = () => {
               </Group>
 
               {lookup.isError && searching && (
-                <Alert color="red" icon={<IconAlertTriangle size={18} />}>
+                <Alert color="error" icon={<IconAlertTriangle size={18} />}>
                   {getErrorMessage(lookup.error)}
                 </Alert>
               )}
@@ -204,7 +204,7 @@ export const WarrantiesPage = () => {
               ) : result !== undefined && result.matchedBy === 'nothing' ? (
                 <EmptyState
                   icon={
-                    <ThemeIcon size={56} variant="light" color="gray">
+                    <ThemeIcon size={56} variant="light" color="idle">
                       <IconShieldSearch size={30} />
                     </ThemeIcon>
                   }

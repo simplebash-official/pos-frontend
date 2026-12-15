@@ -200,7 +200,7 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
       >
         <Stack gap={0} style={{ minWidth: 0, flex: '1 1 200px' }}>
           <Group gap="xs" wrap="nowrap">
-            <IconReceipt size={20} color="var(--mantine-color-blue-6)" />
+            <IconReceipt size={20} color="var(--mantine-color-brand-mark)" />
             <Text fw={700} size="sm" truncate>
               {t('Job slip')} {slipJobs.length > 1 ? `· ${name}` : name}
             </Text>
@@ -219,7 +219,7 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
               <Button
                 key={value}
                 size={isMobile ? 'sm' : 'md'}
-                color="gray"
+                color="idle"
                 variant={sheet === value ? 'filled' : 'default'}
                 aria-pressed={sheet === value}
                 onClick={() => handleSheetChange(value)}
@@ -235,7 +235,7 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
           </Button.Group>
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -257,7 +257,7 @@ export const JobReceiptModal = ({ target, onClose }: JobReceiptModalProps) => {
           )}
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}

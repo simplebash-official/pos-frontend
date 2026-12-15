@@ -149,7 +149,7 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
       {opened.length > 0 && (
         <Alert
           ref={startedRef}
-          color="teal"
+          color="ok"
           // Keeps the list below the window's own title bar when it is scrolled into view.
           style={{ scrollMarginTop: 72 }}
           icon={<IconCheck size={16} />}
@@ -243,7 +243,7 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
                       {validUntil(warranty)}
                     </Text>
                     {needsApproval(warranty) && (
-                      <Text size="xs" c="orange" fw={600}>
+                      <Text size="xs" c="warn" fw={600}>
                         {selfApproves
                           ? t('Warranty ended')
                           : t('Ended. A manager or owner must accept it.')}
@@ -285,17 +285,21 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
                     {summary !== null ? (
                       <IconCircleCheck
                         size={16}
-                        color="var(--mantine-color-teal-filled)"
+                        color="var(--mantine-color-ok-filled)"
                         style={{ flexShrink: 0, marginTop: 2 }}
                       />
                     ) : tried ? (
                       <IconAlertCircle
                         size={16}
-                        color="var(--mantine-color-red-filled)"
+                        color="var(--mantine-color-error-filled)"
                         style={{ flexShrink: 0, marginTop: 2 }}
                       />
                     ) : null}
-                    <Text size="sm" c={summary === null && tried ? 'red' : 'dimmed'} lineClamp={2}>
+                    <Text
+                      size="sm"
+                      c={summary === null && tried ? 'error' : 'dimmed'}
+                      lineClamp={2}
+                    >
                       {summary ??
                         (tried ? t('Not filled in yet') : t('Uses the description above'))}
                     </Text>
@@ -325,7 +329,7 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
                 )}
 
                 {failure !== null && (
-                  <Text size="sm" c="red" role="alert">
+                  <Text size="sm" c="error" role="alert">
                     {failure}
                   </Text>
                 )}
@@ -352,7 +356,7 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
         }
         reasonLabel={t('Why are they being accepted?')}
         confirmLabel={startLabel}
-        confirmColor="blue"
+        confirmColor="brand"
         blocker={null}
         loading={isBusy}
         error={error}

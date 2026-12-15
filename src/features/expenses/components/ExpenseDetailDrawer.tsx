@@ -172,7 +172,7 @@ const ExpenseBody: React.FC<BodyProps> = ({
                       <span>
                         <ActionIcon
                           variant="subtle"
-                          color="red"
+                          color="error"
                           size={iconSize}
                           disabled={settledKeys.includes(p.key)}
                           aria-label={`${t('Delete payment')} ${formatDate(p.paidOn)}`}

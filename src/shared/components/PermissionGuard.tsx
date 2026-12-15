@@ -18,7 +18,7 @@ export const PermissionGuard = ({ permissions, children, fallback }: PermissionG
   if (!allowed) {
     if (fallback) return <>{fallback}</>;
     return (
-      <Alert color="red" icon={<IconLock size={16} />} title={t('Access Restricted')}>
+      <Alert color="error" icon={<IconLock size={16} />} title={t('Access Restricted')}>
         {t('You do not have permission to view this section.')}
       </Alert>
     );

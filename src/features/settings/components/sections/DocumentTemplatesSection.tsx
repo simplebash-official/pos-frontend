@@ -130,7 +130,7 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
             {...form.getInputProps('defaultWarrantyText')}
           />
           {!form.values.defaultWarrantyText.trim() && (
-            <Text size="xs" c="orange" mt={4}>
+            <Text size="xs" c="warn" mt={4}>
               {t('Your documents will not show a warranty policy while this is empty.')}
             </Text>
           )}

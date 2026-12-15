@@ -36,7 +36,7 @@ export const badgeView = (status: SyncStatus): BadgeView | null => {
 
   if (status.bootstrapRequired) {
     return make(
-      'orange',
+      'warn',
       ['Action needed'],
       ['Waiting for your confirmation to download the cloud data'],
       true
@@ -44,7 +44,7 @@ export const badgeView = (status: SyncStatus): BadgeView | null => {
   }
   if (status.state === 'error') {
     return make(
-      'red',
+      'error',
       ['Sync error'],
       [status.lastError ?? 'Sync stopped. We will try again soon.']
     );
@@ -52,34 +52,34 @@ export const badgeView = (status: SyncStatus): BadgeView | null => {
   if (status.state === 'suspended') {
     // Not an error and nothing for the cashier to do: the shop keeps working, only the cloud is off.
     return make(
-      'yellow',
+      'warn',
       ['Cloud paused'],
       ['Cloud sync is paused for this shop. This computer keeps working and nothing is lost.']
     );
   }
   if (status.state === 'paused') {
     return make(
-      'yellow',
+      'warn',
       ['Paused'],
       waiting > 0 ? [waiting, changeWord(waiting), 'waiting to upload'] : ['Sync is paused']
     );
   }
   if (status.state === 'offline') {
-    return make('gray', waiting > 0 ? ['Offline', '·', waiting, 'waiting'] : ['Offline'], [
+    return make('idle', waiting > 0 ? ['Offline', '·', waiting, 'waiting'] : ['Offline'], [
       'Working offline; changes sync when the internet is back',
     ]);
   }
   if (status.state === 'syncing') {
     const p = status.progress;
     return make(
-      'blue',
+      'busy',
       p && p.total > 0 ? ['Syncing', `${Math.min(p.done, p.total)}/${p.total}`] : ['Syncing'],
       [STEP_TEXT[status.step] || 'Syncing…']
     );
   }
   if (status.conflictsOpen > 0) {
     return make(
-      'orange',
+      'warn',
       ['Needs attention', '·', status.conflictsOpen],
       [status.conflictsOpen, changeWord(status.conflictsOpen), 'from other devices need review'],
       true
@@ -87,12 +87,12 @@ export const badgeView = (status: SyncStatus): BadgeView | null => {
   }
   if (waiting > 0) {
     return make(
-      'yellow',
+      'warn',
       [waiting, 'waiting'],
       [waiting, changeWord(waiting), 'will upload in a moment']
     );
   }
-  return make('teal', ['Synced'], ['Everything is saved to the cloud']);
+  return make('ok', ['Synced'], ['Everything is saved to the cloud']);
 };
 
 /** The backend answers with a bare array or `{ items }`; both read as a list. */
