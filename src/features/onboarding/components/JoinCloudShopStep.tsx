@@ -161,7 +161,7 @@ export const JoinCloudShopStep = ({
       </Button>
       <Button
         variant="subtle"
-        color="gray"
+        color="idle"
         onClick={onUseForm}
         data-log-id="join.use-form"
         style={{ minHeight: rem(44) }}
@@ -176,7 +176,7 @@ export const JoinCloudShopStep = ({
       <Stack gap="lg" align="center" ta="center" data-testid="join-cloud-shop-blocked">
         <Title order={2}>{t('We cannot get your shop yet')}</Title>
         <Alert
-          color="orange"
+          color="warn"
           variant="light"
           icon={<IconAlertTriangle size={18} />}
           maw={480}
@@ -226,7 +226,7 @@ export const JoinCloudShopStep = ({
           {percent !== null && ` ${percent}%`}
         </Text>
       </Stack>
-      <Alert color="blue" variant="light" icon={<IconInfoCircle size={18} />} maw={480} ta="left">
+      <Alert color="brand" variant="light" icon={<IconInfoCircle size={18} />} maw={480} ta="left">
         {t(
           'Please wait. You can start using the POS as soon as your shop has finished downloading.'
         )}

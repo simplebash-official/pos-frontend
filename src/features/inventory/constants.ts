@@ -13,16 +13,3 @@ export const resolveCategoryIcon = (
 ): TablerIcon => {
   return resolveTablerIcon(iconMap, iconName, DEFAULT_CATEGORY_ICON);
 };
-
-export const CATEGORY_COLOR_OPTIONS = [
-  'blue',
-  'indigo',
-  'grape',
-  'teal',
-  'orange',
-  'cyan',
-  'green',
-  'red',
-  'pink',
-  'yellow',
-] as const;

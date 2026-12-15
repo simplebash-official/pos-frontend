@@ -90,7 +90,7 @@ export const MovementGroupTabs = ({ value, onChange, canUse }: MovementTypePicke
                   position: 'absolute',
                   inset: 0,
                   background: 'var(--bg-card)',
-                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
+                  boxShadow: 'var(--shadow-sm)',
                   borderRadius: 'calc(var(--mantine-radius-default) - 2px)',
                 }}
               />

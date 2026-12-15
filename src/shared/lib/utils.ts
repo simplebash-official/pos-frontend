@@ -1,5 +1,6 @@
 import { rem } from '@mantine/core';
 import { SKELETON_WIDTH_PATTERN } from '@/constants';
+import { AVATAR_COLORS } from '@/styles/colors';
 
 export const getSkeletonWidthPercent = (
   rowIndex: number,
@@ -19,14 +20,12 @@ export const getInitials = (name?: string): string => {
   return name.trim().slice(0, 2).toUpperCase();
 };
 
-export const getAvatarColor = (name?: string): string => {
-  if (!name) return 'blue';
-  const colors = ['blue', 'cyan', 'teal', 'green', 'indigo', 'violet', 'grape', 'orange'];
+export const getAvatarColor = (name: string): string => {
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return colors[Math.abs(hash) % colors.length];
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 };
 
 /**

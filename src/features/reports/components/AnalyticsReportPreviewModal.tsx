@@ -89,7 +89,7 @@ export const AnalyticsReportPreviewModal = ({
               width: rem(8),
               height: rem(8),
               borderRadius: '50%',
-              backgroundColor: 'var(--mantine-color-blue-6)',
+              backgroundColor: 'var(--mantine-color-brand-mark)',
               flexShrink: 0,
             }}
           />
@@ -106,7 +106,7 @@ export const AnalyticsReportPreviewModal = ({
         <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || !!error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -116,7 +116,7 @@ export const AnalyticsReportPreviewModal = ({
           <Button
             size={isMobile ? 'sm' : 'md'}
             variant="light"
-            color="blue"
+            color="brand"
             disabled={loading || !blob || !!error}
             leftSection={<IconDownload size={16} />}
             onClick={handleSavePdf}
@@ -128,7 +128,7 @@ export const AnalyticsReportPreviewModal = ({
           </Button>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}

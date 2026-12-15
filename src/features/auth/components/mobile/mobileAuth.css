@@ -14,25 +14,11 @@
 .mobile-auth-bg-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(2, 44, 34, 0.25) 45%,
-    rgba(2, 20, 16, 0.75) 100%
-  );
+  background: var(--splash-overlay);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 2;
   pointer-events: none;
-}
-
-[data-mantine-color-scheme='dark'] .mobile-auth-bg-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.3) 0%,
-    rgba(2, 20, 16, 0.55) 45%,
-    rgba(0, 0, 0, 0.9) 100%
-  );
 }
 
 /* Screen Content Container */
@@ -68,7 +54,7 @@
   letter-spacing: 0.5px;
   padding: 6px 14px 6px 10px;
   border-radius: 6px 9999px 9999px 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-md);
   width: fit-content;
 }
 
@@ -92,21 +78,21 @@
 }
 
 .mobile-splash-title {
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 34px;
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.5px;
   margin-bottom: 12px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 2px 12px var(--shadow-color);
 }
 
 .mobile-splash-subtitle {
-  color: rgba(255, 255, 255, 0.88);
+  color: color-mix(in srgb, var(--on-accent) 88%, transparent);
   font-size: 15px;
   line-height: 1.45;
   font-weight: 400;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 4px var(--shadow-color);
 }
 
 /* Splash Single Start / Sign In Button */
@@ -124,14 +110,14 @@
   gap: 10px;
   width: 100%;
   height: 54px;
-  background: #ffffff;
+  background: var(--on-accent);
   color: var(--brand-grad-via);
   border: none;
   font-weight: 700;
   font-size: 16px;
   border-radius: var(--mantine-radius-xl, 9999px);
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-lg);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease,
@@ -141,19 +127,18 @@
 
 .mobile-splash-start-btn:active {
   transform: scale(0.98);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-md);
 }
 
 [data-mantine-color-scheme='dark'] .mobile-splash-start-btn {
   background: var(--brand-accent);
   color: var(--brand-accent-on);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .mobile-splash-footer-note {
   text-align: center;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.65);
+  color: color-mix(in srgb, var(--on-accent) 65%, transparent);
   letter-spacing: 0.2px;
 }
 
@@ -169,9 +154,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #ffffff;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--on-accent);
+  background: var(--splash-back-bg);
+  border: 1px solid color-mix(in srgb, var(--on-accent) 20%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-radius: var(--mantine-radius-xl, 20px);
@@ -184,12 +169,7 @@
 
 .mobile-back-btn:active {
   transform: scale(0.95);
-  background: rgba(15, 23, 42, 0.65);
-}
-
-[data-mantine-color-scheme='dark'] .mobile-back-btn {
-  background: rgba(0, 0, 0, 0.55);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--splash-back-bg-active);
 }
 
 /* Bottom Sheet Card aligned with Mantine theme */
@@ -199,7 +179,7 @@
   border-top-right-radius: 36px;
   border-top: 1px solid var(--mantine-color-default-border);
   padding: 32px 24px 28px 24px;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 -10px 40px var(--shadow-color);
   display: flex;
   flex-direction: column;
   max-height: 80vh;
@@ -212,10 +192,6 @@
     border-color 0.25s ease;
 }
 
-[data-mantine-color-scheme='dark'] .mobile-auth-sheet {
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
-}
-
 /* Sheet Header */
 .mobile-sheet-header {
   text-align: center;
@@ -223,7 +199,7 @@
 }
 
 .mobile-sheet-title {
-  color: var(--mantine-color-blue-text, var(--mantine-color-blue-6));
+  color: var(--mantine-color-brand-text);
   font-size: 26px;
   font-weight: 800;
   margin: 0 0 6px 0;
@@ -250,7 +226,7 @@
   min-height: 50px;
   font-size: 16px;
   font-weight: 700;
-  box-shadow: 0 6px 18px rgba(34, 139, 230, 0.35);
+  box-shadow: 0 6px 18px var(--glow-brand);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;

@@ -73,10 +73,10 @@ export const CalculatorDisplay = ({
       className={hasError ? 'calc-display-shake' : undefined}
       style={{
         backgroundColor: 'var(--bg-app)',
-        borderColor: hasError ? 'var(--mantine-color-red-5)' : 'var(--border)',
+        borderColor: hasError ? 'var(--mantine-color-error-mark)' : 'var(--border)',
         boxShadow: hasError
-          ? '0 0 0 1px var(--mantine-color-red-5)'
-          : 'inset 0 1px 2px rgba(0, 0, 0, 0.04)',
+          ? '0 0 0 1px var(--mantine-color-error-mark)'
+          : 'inset var(--shadow-sm)',
         transition: 'border-color 150ms ease, box-shadow 150ms ease',
         userSelect: 'none',
       }}
@@ -102,7 +102,7 @@ export const CalculatorDisplay = ({
           <ActionIcon
             size="xs"
             variant="subtle"
-            color={copied ? 'teal' : 'gray'}
+            color={copied ? 'ok' : 'idle'}
             onClick={handleCopyClick}
             disabled={hasError || display === 'Error'}
             aria-label={t('Copy Result')}
@@ -125,7 +125,7 @@ export const CalculatorDisplay = ({
       <Box mt={4} style={{ textAlign: 'right', overflow: 'hidden' }}>
         <Text
           fw={700}
-          c={hasError ? 'red.6' : 'var(--text-primary)'}
+          c={hasError ? 'error' : 'var(--text-primary)'}
           key={`disp-${displayVersion}-${display}`}
           className={
             isCalculated

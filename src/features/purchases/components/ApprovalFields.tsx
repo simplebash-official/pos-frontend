@@ -12,7 +12,7 @@ export interface ApprovalFieldsProps {
 export const ApprovalFields = ({ approval, onChange, isMobile }: ApprovalFieldsProps) => {
   const fieldSize = isMobile ? 'md' : 'sm';
   return (
-    <Alert color="orange" title={t('A manager or owner must approve this')}>
+    <Alert color="warn" title={t('A manager or owner must approve this')}>
       <Stack gap="sm">
         <TextInput
           label={t('Manager or owner PIN')}

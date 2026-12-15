@@ -79,7 +79,7 @@ export const LabelElementEditor = ({
         </Text>
         <Button
           size={isMobile ? 'sm' : 'compact-sm'}
-          color="red"
+          color="error"
           variant="light"
           leftSection={<IconTrash size={14} />}
           onClick={onRemove}

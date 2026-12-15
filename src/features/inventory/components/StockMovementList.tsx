@@ -63,7 +63,7 @@ export const StockMovementList = ({ movements, loading }: StockMovementListProps
               style={{ borderTop: index === 0 ? undefined : '1px solid var(--border)' }}
             >
               <Group gap="sm" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-                <ThemeIcon variant="light" color={gained ? 'green' : 'red'} size="md">
+                <ThemeIcon variant="light" color={gained ? 'ok' : 'error'} size="md">
                   {gained ? <IconArrowDownLeft size={14} /> : <IconArrowUpRight size={14} />}
                 </ThemeIcon>
                 <Box style={{ minWidth: 0 }}>
@@ -76,7 +76,7 @@ export const StockMovementList = ({ movements, loading }: StockMovementListProps
                   </Text>
                 </Box>
               </Group>
-              <Badge size="sm" variant="light" color={gained ? 'green' : 'red'}>
+              <Badge size="sm" variant="light" color={gained ? 'ok' : 'error'}>
                 {signedQuantity(m.quantityDelta)}
               </Badge>
             </Group>

@@ -207,7 +207,7 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
                     <Text size="xs" fw={600} c="dimmed">
                       {bundle.items.length} {t('items')}
                       {outOfStock > 0 && (
-                        <Text span inherit c="red">
+                        <Text span inherit c="error">
                           {' '}
                           · {outOfStock} {t('out of stock')}
                         </Text>
@@ -221,7 +221,7 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
                             <Badge
                               key={item.productKey}
                               variant={unavailable.has(item.productKey) ? 'light' : 'default'}
-                              color="red"
+                              color="error"
                               tt="none"
                               fw={500}
                               maw={200}
@@ -236,7 +236,7 @@ export const BundlePickerModal = ({ opened, onClose }: BundlePickerModalProps) =
                           </Text>
                         )}
                       </Group>
-                      <Group gap={2} wrap="nowrap" c="blue">
+                      <Group gap={2} wrap="nowrap" c="brand">
                         <Text size="sm" fw={700}>
                           {t('Add')}
                         </Text>

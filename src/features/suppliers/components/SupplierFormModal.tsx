@@ -330,7 +330,7 @@ const SupplierFormContent = ({
       <Stack gap="md">
         {submitError && (
           <Alert
-            color="red"
+            color="error"
             variant="light"
             icon={<IconAlertCircle size={16} />}
             title={t('Failed to Save Supplier')}
@@ -385,7 +385,7 @@ const SupplierFormContent = ({
               {t('Contact & Location')}
             </Text>
             {contactPersons.length > 1 && (
-              <Badge size="xs" variant="light" color="blue">
+              <Badge size="xs" variant="light" color="brand">
                 {`${contactPersons.length} ${t('Contacts')}`}
               </Badge>
             )}
@@ -398,10 +398,8 @@ const SupplierFormContent = ({
                 p="sm"
                 style={{
                   borderRadius: 'var(--mantine-radius-default)',
-                  border:
-                    '1.5px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))',
-                  backgroundColor:
-                    'light-dark(var(--mantine-color-gray-0), rgba(255, 255, 255, 0.02))',
+                  border: '1.5px dashed var(--border-strong)',
+                  backgroundColor: 'var(--bg-hover)',
                 }}
               >
                 <Stack gap="xs">
@@ -411,11 +409,11 @@ const SupplierFormContent = ({
                         size="sm"
                         radius="xl"
                         variant={idx === 0 ? 'filled' : 'light'}
-                        color={idx === 0 ? 'blue' : 'gray'}
+                        color={idx === 0 ? 'brand' : 'idle'}
                       >
                         <IconUser size={12} />
                       </ThemeIcon>
-                      <Text size="xs" fw={700} c={idx === 0 ? 'blue' : undefined}>
+                      <Text size="xs" fw={700} c={idx === 0 ? 'brand' : undefined}>
                         {idx === 0
                           ? t('Primary Contact Person')
                           : `${t('Contact Person')} #${idx + 1}`}
@@ -425,7 +423,7 @@ const SupplierFormContent = ({
                       <Tooltip label={t('Remove this contact person')}>
                         <ActionIcon
                           variant="subtle"
-                          color="red"
+                          color="error"
                           size="sm"
                           onClick={() => handleRemoveContactPerson(idx)}
                           aria-label={t('Remove contact person')}
@@ -493,7 +491,7 @@ const SupplierFormContent = ({
 
             <Button
               variant="light"
-              color="blue"
+              color="brand"
               size="xs"
               leftSection={<IconPlus size={14} />}
               onClick={handleAddContactPerson}
@@ -537,7 +535,7 @@ const SupplierFormContent = ({
           <Button variant="default" onClick={onClose} disabled={loading || isSubmitting}>
             {t('Cancel')}
           </Button>
-          <Button type="submit" color="blue" loading={loading || isSubmitting}>
+          <Button type="submit" color="brand" loading={loading || isSubmitting}>
             {isEditing ? t('Save Changes') : t('Create Supplier')}
           </Button>
         </Group>
@@ -636,7 +634,7 @@ const SupplierFormWithLinks = ({
               {t('Linked Inventory Products')}
             </Text>
             {hasLinkedProducts && (
-              <Badge size="xs" variant="light" color="blue">
+              <Badge size="xs" variant="light" color="brand">
                 {linkedProducts.length} {linkedProducts.length === 1 ? 'Product' : 'Products'}{' '}
                 {t('Linked')}
               </Badge>
@@ -647,7 +645,7 @@ const SupplierFormWithLinks = ({
             <Button
               size="xs"
               variant="subtle"
-              color="blue"
+              color="brand"
               leftSection={<IconPlus size={14} />}
               onClick={handleStartLinking}
             >
@@ -679,9 +677,8 @@ const SupplierFormWithLinks = ({
             p="sm"
             style={{
               borderRadius: 'var(--mantine-radius-default)',
-              border:
-                '1.5px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))',
-              backgroundColor: 'light-dark(var(--mantine-color-gray-0), rgba(255, 255, 255, 0.02))',
+              border: '1.5px dashed var(--border-strong)',
+              backgroundColor: 'var(--bg-hover)',
               cursor: 'pointer',
               transition: 'all 150ms ease',
             }}
@@ -692,7 +689,7 @@ const SupplierFormWithLinks = ({
                   size={36}
                   radius="var(--mantine-radius-default)"
                   variant="light"
-                  color="blue"
+                  color="brand"
                   style={{ flexShrink: 0 }}
                 >
                   <IconPackage size={18} stroke={1.6} />
@@ -711,7 +708,7 @@ const SupplierFormWithLinks = ({
               <Button
                 size="xs"
                 variant="light"
-                color="blue"
+                color="brand"
                 leftSection={<IconPlus size={14} />}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -753,7 +750,7 @@ const SupplierFormWithLinks = ({
                 withBorder
                 p="xs"
                 radius="var(--mantine-radius-default)"
-                bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
+                bg="var(--bg-inset)"
                 style={{ borderColor: 'var(--border)' }}
               >
                 <ScrollArea.Autosize
@@ -788,7 +785,7 @@ const SupplierFormWithLinks = ({
                                 size={24}
                                 radius="var(--mantine-radius-default)"
                                 variant="light"
-                                color="blue"
+                                color="brand"
                                 style={{ flexShrink: 0 }}
                               >
                                 <IconPlus size={13} />
@@ -798,10 +795,10 @@ const SupplierFormWithLinks = ({
                                   {p.name}
                                 </Text>
                                 <Group gap={4} mt={2}>
-                                  <Badge size="xs" variant="light" color="blue">
+                                  <Badge size="xs" variant="light" color="brand">
                                     {p.sku}
                                   </Badge>
-                                  <Badge size="xs" variant="outline" color="gray">
+                                  <Badge size="xs" variant="outline" color="idle">
                                     {p.subcategory || p.category}
                                   </Badge>
                                 </Group>
@@ -834,7 +831,7 @@ const SupplierFormWithLinks = ({
                       withBorder
                       p="xs"
                       radius="var(--mantine-radius-default)"
-                      bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
+                      bg="var(--bg-inset)"
                       style={{ borderColor: 'var(--border)' }}
                     >
                       <Group justify="space-between" align="center" wrap="nowrap">
@@ -848,7 +845,7 @@ const SupplierFormWithLinks = ({
                             size={30}
                             radius="var(--mantine-radius-default)"
                             variant="light"
-                            color="blue"
+                            color="brand"
                             style={{ flexShrink: 0 }}
                           >
                             <IconPackage size={16} />
@@ -858,10 +855,10 @@ const SupplierFormWithLinks = ({
                               {p.name}
                             </Text>
                             <Group gap={6} mt={2} wrap="wrap">
-                              <Badge size="xs" variant="filled" color="blue">
+                              <Badge size="xs" variant="filled" color="brand">
                                 {p.sku}
                               </Badge>
-                              <Badge size="xs" variant="light" color="gray">
+                              <Badge size="xs" variant="light" color="idle">
                                 {p.category} · {p.subcategory}
                               </Badge>
                               <Text size="xs" c="dimmed">
@@ -876,7 +873,7 @@ const SupplierFormWithLinks = ({
                         <Tooltip label={t('Remove product link')} position="top" withArrow>
                           <ActionIcon
                             size="sm"
-                            color="red"
+                            color="error"
                             variant="subtle"
                             onClick={() => removeProduct(p.key)}
                             aria-label={`Remove ${p.name}`}
@@ -898,14 +895,14 @@ const SupplierFormWithLinks = ({
                 px="md"
                 py="xs"
                 radius="var(--mantine-radius-default)"
-                bg="light-dark(rgba(34, 139, 230, 0.04), rgba(34, 139, 230, 0.08))"
+                bg="var(--mantine-color-brand-light)"
                 style={{
-                  borderColor: 'light-dark(rgba(34, 139, 230, 0.25), rgba(34, 139, 230, 0.35))',
+                  borderColor: 'var(--mantine-color-brand-border)',
                 }}
               >
                 <Group justify="space-between" align="center" wrap="wrap" gap="xs">
                   <Group gap="xs" align="center">
-                    <ThemeIcon size={24} radius="xl" variant="light" color="blue">
+                    <ThemeIcon size={24} radius="xl" variant="light" color="brand">
                       <IconPackage size={13} />
                     </ThemeIcon>
                     <Text size="xs" c="var(--text-secondary)">

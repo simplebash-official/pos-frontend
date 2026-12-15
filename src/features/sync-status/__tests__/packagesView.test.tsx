@@ -15,13 +15,13 @@ const status = (over: Partial<PackagesStatus>): PackagesStatus => ({
 
 describe('packagesView', () => {
   it.each([
-    [{ state: 'notChecked' }, 'gray', 'Not checked yet', null],
-    [{ state: 'upToDate', installed: 3 }, 'teal', 'Up to date', 3],
-    [{ state: 'upToDate', installed: 0 }, 'teal', 'Up to date', null],
-    [{ state: 'pending', pending: 2 }, 'blue', 'Downloading', 2],
-    [{ state: 'needsAppUpdate', needsAppUpdate: 1 }, 'orange', 'Needs an app update', 1],
-    [{ state: 'error', lastError: 'boom' }, 'red', 'Could not download', null],
-    [{ state: 'paused' }, 'yellow', 'Cloud paused', null],
+    [{ state: 'notChecked' }, 'idle', 'Not checked yet', null],
+    [{ state: 'upToDate', installed: 3 }, 'ok', 'Up to date', 3],
+    [{ state: 'upToDate', installed: 0 }, 'ok', 'Up to date', null],
+    [{ state: 'pending', pending: 2 }, 'busy', 'Downloading', 2],
+    [{ state: 'needsAppUpdate', needsAppUpdate: 1 }, 'warn', 'Needs an app update', 1],
+    [{ state: 'error', lastError: 'boom' }, 'error', 'Could not download', null],
+    [{ state: 'paused' }, 'warn', 'Cloud paused', null],
   ] as const)('maps %j to %s / %s', (over, color, label, count) => {
     expect(packagesView(status(over as Partial<PackagesStatus>))).toMatchObject({
       color,

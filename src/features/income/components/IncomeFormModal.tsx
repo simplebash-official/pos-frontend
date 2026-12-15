@@ -290,7 +290,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
           <Stack gap="xs">
             <Text size="sm" fw={500} id="income-received-into">
               {t('Where did the money go?')}{' '}
-              <Text span c="red">
+              <Text span c="error">
                 *
               </Text>
             </Text>
@@ -362,7 +362,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -376,7 +376,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
             </Button>
             <Button
               type="submit"
-              color="blue"
+              color="brand"
               loading={createIncome.isPending || createMovement.isPending}
             >
               {t('Save Income')}

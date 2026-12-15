@@ -38,8 +38,8 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
       p="xs"
       style={{
         borderRadius: 'var(--mantine-radius-md)',
-        border: '1px solid color-mix(in srgb, var(--status-ok) 28%, var(--border))',
-        background: 'color-mix(in srgb, var(--status-ok) 8%, var(--bg-card))',
+        border: '1px solid color-mix(in srgb, var(--mantine-color-ok-text) 28%, var(--border))',
+        background: 'color-mix(in srgb, var(--mantine-color-ok-text) 8%, var(--bg-card))',
         transition: 'border-color 0.15s ease',
       }}
     >
@@ -55,7 +55,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor =
-            'color-mix(in srgb, var(--status-ok) 12%, transparent)';
+            'color-mix(in srgb, var(--mantine-color-ok-text) 12%, transparent)';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.backgroundColor = 'transparent';
@@ -63,7 +63,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
       >
         <Group justify="space-between" align="center" gap="xs">
           <Group gap={8} wrap="nowrap" style={{ minWidth: 0, flex: '1 1 150px' }}>
-            <ThemeIcon size={22} radius="sm" variant="light" color="teal" style={{ flexShrink: 0 }}>
+            <ThemeIcon size={22} radius="sm" variant="light" color="ok" style={{ flexShrink: 0 }}>
               <IconShieldCheck size={13} />
             </ThemeIcon>
             <Text
@@ -81,7 +81,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
             <Badge
               size="xs"
               variant="light"
-              color="teal"
+              color="ok"
               style={{ textTransform: 'none', fontWeight: 600 }}
             >
               {covered.length} {covered.length === 1 ? t('item covered') : t('items covered')}
@@ -108,14 +108,15 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
                 py={6}
                 px={4}
                 style={{
-                  borderTop: '1px solid color-mix(in srgb, var(--status-ok) 18%, transparent)',
+                  borderTop:
+                    '1px solid color-mix(in srgb, var(--mantine-color-ok-text) 18%, transparent)',
                 }}
               >
                 <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
                   <Box style={{ minWidth: 0, flex: 1 }}>
                     <Text size="xs" fw={500} lineClamp={1} title={line.name}>
                       {line.quantity > 1 ? (
-                        <Text component="span" fw={700} c="teal">
+                        <Text component="span" fw={700} c="ok">
                           {line.quantity} ×{' '}
                         </Text>
                       ) : null}
@@ -131,7 +132,7 @@ export const WarrantySummarySection = ({ lines }: { lines: WarrantySummaryLine[]
                   <Badge
                     size="xs"
                     variant="light"
-                    color="teal"
+                    color="ok"
                     style={{ flexShrink: 0, textTransform: 'none', fontWeight: 600 }}
                   >
                     {coverageLabel(line.coverage)}

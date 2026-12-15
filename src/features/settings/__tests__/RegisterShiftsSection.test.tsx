@@ -515,7 +515,7 @@ describe('RegisterShiftsSection', () => {
           expect(mockNotifyShow).toHaveBeenCalledWith(
             expect.objectContaining({
               title: 'Cannot Change Mode',
-              color: 'red',
+              color: 'error',
             })
           );
         },

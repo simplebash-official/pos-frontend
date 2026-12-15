@@ -45,6 +45,7 @@ import { LOGGING_BENCH_PRESETS, runLoggingOverheadBenchmark } from '../../lib/lo
 import { LoggingOverheadCard } from '../LoggingOverheadCard';
 import type { BenchmarkPhase, BenchmarkReportData } from '../../types/benchmark';
 import type { SectionProps } from './ShopProfileSection';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps) => {
   const [phase, setPhase] = useState<BenchmarkPhase>('idle');
@@ -68,7 +69,11 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
             </Text>
           </div>
           <Divider />
-          <Alert color="blue" icon={<IconInfoCircle size={20} />} title={t('Desktop Only Feature')}>
+          <Alert
+            color="brand"
+            icon={<IconInfoCircle size={20} />}
+            title={t('Desktop Only Feature')}
+          >
             {t(
               `Hardware diagnostics and POS system benchmark testing are exclusively available in the desktop version of ${PRODUCT_NAME}.`
             )}
@@ -209,12 +214,12 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
 
   const gradeColor =
     report?.grade === 'A+' || report?.grade === 'A'
-      ? 'teal'
+      ? 'ok'
       : report?.grade === 'B'
-        ? 'blue'
+        ? 'brand'
         : report?.grade === 'C'
-          ? 'orange'
-          : 'red';
+          ? 'warn'
+          : 'error';
 
   return (
     <Paper
@@ -240,7 +245,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
         <div>
           <Group gap="xs">
             <ThemeIcon
-              color="blue"
+              color="brand"
               variant="light"
               size="lg"
               radius="var(--mantine-radius-default)"
@@ -290,7 +295,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
             </Button>
           )}
           <Button
-            color="blue"
+            color="brand"
             size="sm"
             loading={isRunning}
             leftSection={report ? <IconRefresh size={16} /> : <IconPlayerPlay size={16} />}
@@ -314,16 +319,16 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
           >
             <Group gap="sm" wrap="wrap" justify="space-between">
               <Group gap="xs">
-                <Badge variant="dot" color="blue">
+                <Badge variant="dot" color="brand">
                   {report ? `${report.specs.os} (${report.specs.arch})` : t('Local Desktop System')}
                 </Badge>
-                <Badge variant="outline" color="gray">
+                <Badge variant="outline" color="idle">
                   {report ? `${report.specs.cpuCores} ${t('CPU Cores')}` : t('Multi-core Host')}
                 </Badge>
-                <Badge variant="outline" color="teal">
+                <Badge variant="outline" color="ok">
                   {t('SQLite 3 (WAL Mode)')}
                 </Badge>
-                <Badge variant="outline" color="indigo">
+                <Badge variant="outline" color={ACCENT.system}>
                   {t('Typst v0.12 Vector Engine')}
                 </Badge>
               </Group>
@@ -348,7 +353,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   <Text fw={600} size="sm">
                     {t('Benchmarking System Performance')}...
                   </Text>
-                  <Text fw={700} size="sm" c="blue">
+                  <Text fw={700} size="sm" c="brand">
                     {progressPercent}%
                   </Text>
                 </Group>
@@ -356,7 +361,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   value={progressPercent}
                   animated
                   striped
-                  color="blue"
+                  color="brand"
                   size="md"
                   radius="xl"
                 />
@@ -376,7 +381,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
               bg="var(--mantine-color-body)"
             >
               <Stack align="center" gap="md" py="lg">
-                <ThemeIcon color="blue" variant="light" size={56} radius="xl">
+                <ThemeIcon color="brand" variant="light" size={56} radius="xl">
                   <IconGauge size={32} />
                 </ThemeIcon>
                 <div style={{ textAlign: 'center', maxWidth: rem(500) }}>
@@ -390,7 +395,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   </Text>
                 </div>
                 <Button
-                  color="blue"
+                  color="brand"
                   size="md"
                   leftSection={<IconPlayerPlay size={18} />}
                   onClick={handleStartBenchmark}
@@ -411,8 +416,8 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                 radius="var(--mantine-radius-default)"
                 style={{
                   background:
-                    'linear-gradient(135deg, rgba(34, 139, 230, 0.08) 0%, rgba(18, 184, 134, 0.08) 100%)',
-                  borderColor: `var(--mantine-color-${gradeColor}-5)`,
+                    'linear-gradient(135deg, var(--mantine-color-brand-light) 0%, var(--mantine-color-ok-light) 100%)',
+                  borderColor: colorVar(gradeColor, 'border'),
                 }}
               >
                 <Grid align="center" gap="md">
@@ -457,7 +462,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                     {t('Storage Write Rate')}
                   </Text>
-                  <Text fw={800} size="xl" mt={4} c="blue">
+                  <Text fw={800} size="xl" mt={4} c="brand">
                     {report.disk.writeSpeedMbS.toFixed(1)}{' '}
                     <span style={{ fontSize: '0.85rem' }}>MB/s</span>
                   </Text>
@@ -475,7 +480,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                     {t('SQLite DB Latency')}
                   </Text>
-                  <Text fw={800} size="xl" mt={4} c="teal">
+                  <Text fw={800} size="xl" mt={4} c="ok">
                     {report.database.latency.p50.toFixed(1)}{' '}
                     <span style={{ fontSize: '0.85rem' }}>ms</span>
                   </Text>
@@ -493,7 +498,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                     {t('PDF Vector Compile')}
                   </Text>
-                  <Text fw={800} size="xl" mt={4} c="indigo">
+                  <Text fw={800} size="xl" mt={4} c={ACCENT.system}>
                     {report.documents.latency.p50.toFixed(1)}{' '}
                     <span style={{ fontSize: '0.85rem' }}>ms</span>
                   </Text>
@@ -511,7 +516,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   <Text size="xs" fw={700} c="dimmed" tt="uppercase">
                     {t('Loopback IPC Ping')}
                   </Text>
-                  <Text fw={800} size="xl" mt={4} c="violet">
+                  <Text fw={800} size="xl" mt={4} c={ACCENT.units}>
                     {report.ipc.pingMs.toFixed(1)} <span style={{ fontSize: '0.85rem' }}>ms</span>
                   </Text>
                   <Text size="xs" c="dimmed" mt={2}>
@@ -548,9 +553,9 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                           data={latencyChartData}
                           dataKey="operation"
                           series={[
-                            { name: 'p50', color: 'blue.6', label: t('Median (p50)') },
-                            { name: 'p95', color: 'orange.6', label: t('95th Percentile (p95)') },
-                            { name: 'p99', color: 'red.6', label: t('99th Percentile (p99)') },
+                            { name: 'p50', color: 'brand', label: t('Median (p50)') },
+                            { name: 'p95', color: 'warn', label: t('95th Percentile (p95)') },
+                            { name: 'p99', color: 'error', label: t('99th Percentile (p99)') },
                           ]}
                           unit=" ms"
                           xAxisProps={{ interval: 0, minTickGap: 0 }}
@@ -583,7 +588,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                           h={240}
                           data={throughputChartData}
                           dataKey="metric"
-                          series={[{ name: 'value', color: 'teal.6', label: t('Throughput Rate') }]}
+                          series={[{ name: 'value', color: 'ok', label: t('Throughput Rate') }]}
                           valueFormatter={(v) => `${Number(v).toFixed(0)}`}
                           xAxisProps={{ interval: 0, minTickGap: 0 }}
                         />
@@ -614,7 +619,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                       bg="var(--mantine-color-body)"
                     >
                       <Group gap="xs" mb="xs">
-                        <ThemeIcon color="blue" size="md" variant="light" radius="sm">
+                        <ThemeIcon color="brand" size="md" variant="light" radius="sm">
                           <IconDeviceDesktopAnalytics size={16} />
                         </ThemeIcon>
                         <Text fw={700} size="sm">
@@ -624,7 +629,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                       <Text size="xs" c="dimmed">
                         {t('React 19 + Mantine UI running inside WebView shell.')}
                       </Text>
-                      <Badge color="blue" variant="light" size="xs" mt="sm">
+                      <Badge color="brand" variant="light" size="xs" mt="sm">
                         {t('Active Terminal')}
                       </Badge>
                     </Paper>
@@ -637,7 +642,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                       bg="var(--mantine-color-body)"
                     >
                       <Group gap="xs" mb="xs">
-                        <ThemeIcon color="teal" size="md" variant="light" radius="sm">
+                        <ThemeIcon color="ok" size="md" variant="light" radius="sm">
                           <IconServer size={16} />
                         </ThemeIcon>
                         <Text fw={700} size="sm">
@@ -648,10 +653,10 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                         {t('Embedded SQLite WAL engine on 127.0.0.1:8080.')}
                       </Text>
                       <Group gap="xs" mt="sm">
-                        <Badge color="teal" variant="light" size="xs">
+                        <Badge color="ok" variant="light" size="xs">
                           {report.database.latency.p50.toFixed(1)} ms p50
                         </Badge>
-                        <Badge color="gray" variant="outline" size="xs">
+                        <Badge color="idle" variant="outline" size="xs">
                           {report.ipc.pingMs.toFixed(1)} ms IPC
                         </Badge>
                       </Group>
@@ -665,7 +670,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                       bg="var(--mantine-color-body)"
                     >
                       <Group gap="xs" mb="xs">
-                        <ThemeIcon color="indigo" size="md" variant="light" radius="sm">
+                        <ThemeIcon color={ACCENT.system} size="md" variant="light" radius="sm">
                           <IconFileText size={16} />
                         </ThemeIcon>
                         <Text fw={700} size="sm">
@@ -675,7 +680,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                       <Text size="xs" c="dimmed">
                         {t('Native Rust vector PDF compiler on 127.0.0.1:8090.')}
                       </Text>
-                      <Badge color="indigo" variant="light" size="xs" mt="sm">
+                      <Badge color={ACCENT.system} variant="light" size="xs" mt="sm">
                         {report.documents.latency.p50.toFixed(1)} ms p50
                       </Badge>
                     </Paper>
@@ -725,10 +730,10 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                         {report.diagnostics.map((diag) => {
                           const statusColor =
                             diag.status === 'optimal'
-                              ? 'teal'
+                              ? 'ok'
                               : diag.status === 'good'
-                                ? 'blue'
-                                : 'orange';
+                                ? 'brand'
+                                : 'warn';
                           const statusLabel =
                             diag.status === 'optimal'
                               ? t('Optimal')
@@ -800,7 +805,7 @@ export const BenchmarkSection = ({ onDirtyChange: _onDirtyChange }: SectionProps
                   {t('Copy Summary')}
                 </Button>
                 <Button
-                  color="blue"
+                  color="brand"
                   size="sm"
                   leftSection={<IconRefresh size={16} />}
                   onClick={handleStartBenchmark}

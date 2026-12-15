@@ -21,7 +21,7 @@ export const ModalFooter = ({ note, children }: { note: string | null; children:
     }}
   >
     {note !== null && (
-      <Text size="sm" c="red" role="alert">
+      <Text size="sm" c="error" role="alert">
         {note}
       </Text>
     )}

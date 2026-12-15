@@ -5,9 +5,10 @@ import { formatMoney } from '@/shared/lib/money';
 import { csvRupees } from '@/shared/lib/csv';
 import type { AnalyticsRequestParams } from '../../api/analyticsApi';
 import { useAnalyticsFeed } from '../../hooks/useAnalyticsQueries';
-import { moneyFormatter, moneyYAxis, SERIES, toTrendData } from '../../lib/analyticsCharts';
+import { moneyFormatter, moneyYAxis, toTrendData } from '../../lib/analyticsCharts';
 import { ChartCard } from '../ChartCard';
 import { ReportTable } from '../ReportTable';
+import { SERIES } from '@/styles/colors';
 
 export const ProfitSection = ({
   params,
@@ -119,7 +120,7 @@ export const ProfitSection = ({
         ]}
         footer={
           timeseries?.totals ? (
-            <Alert color="teal" variant="light" mt="xs">
+            <Alert color="ok" variant="light" mt="xs">
               {t('Total profit after commission:')} {formatMoney(timeseries.totals.netProfitCents)}
             </Alert>
           ) : undefined

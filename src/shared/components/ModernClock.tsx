@@ -113,7 +113,7 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
             width: rem(z.dot),
             height: rem(z.dot),
             borderRadius: '50%',
-            backgroundColor: 'var(--status-ok)',
+            backgroundColor: 'var(--mantine-color-ok-text)',
             flexShrink: 0,
             display: 'inline-block',
           }}
@@ -163,7 +163,7 @@ export const ModernClock = ({ variant, id, className, style }: ModernClockProps)
             fontWeight: 800,
             fontSize: z.period,
             lineHeight: 1,
-            color: 'var(--mantine-color-blue-5)',
+            color: 'var(--mantine-color-brand-mark)',
             letterSpacing: '0.02em',
             textTransform: 'uppercase',
             whiteSpace: 'nowrap',

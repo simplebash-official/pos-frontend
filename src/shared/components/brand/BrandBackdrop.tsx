@@ -20,7 +20,7 @@ export const BrandBackdrop = () => (
         position: 'absolute',
         inset: 0,
         background:
-          'radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 60%)',
+          'radial-gradient(120% 80% at 20% 0%, color-mix(in srgb, var(--brand-on) 18%, transparent) 0%, transparent 60%)',
       }}
     />
   </Box>

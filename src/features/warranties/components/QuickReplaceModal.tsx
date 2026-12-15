@@ -80,7 +80,7 @@ export const QuickReplaceModal = ({ warranty, onClose, onReplaced }: QuickReplac
       )}
       reasonLabel={t('Why is it being replaced?')}
       confirmLabel={t('Hand over the new unit')}
-      confirmColor="blue"
+      confirmColor="brand"
       blocker={problem()}
       loading={replace.isPending}
       error={replace.isError ? getErrorMessage(replace.error) : null}

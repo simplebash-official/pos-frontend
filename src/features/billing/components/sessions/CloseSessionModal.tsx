@@ -363,7 +363,12 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
   return (
     <Stack gap="md">
       {error && (
-        <Alert icon={<IconAlertCircle size={16} />} color="red" variant="light" title={t('Error')}>
+        <Alert
+          icon={<IconAlertCircle size={16} />}
+          color="error"
+          variant="light"
+          title={t('Error')}
+        >
           {error}
         </Alert>
       )}
@@ -371,7 +376,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
       {showMidCountBanner && (
         <Alert
           icon={<IconLock size={18} />}
-          color="orange"
+          color="warn"
           variant="light"
           title={t('Cash Count In Progress')}
         >
@@ -388,7 +393,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
             <Group gap="xs" wrap="wrap">
               <Button
                 size="xs"
-                color="blue"
+                color="brand"
                 onClick={() => {
                   if (activeStep !== 2) {
                     setActiveStep(2);
@@ -402,7 +407,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
               <Button
                 size="xs"
                 variant="light"
-                color="orange"
+                color="warn"
                 loading={cancelCloseMutation.isPending}
                 onClick={() => void handleCancelMidCount()}
               >
@@ -431,7 +436,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
             {heldCarts.length > 0 ? (
               <Alert
                 icon={<IconAlertTriangle size={20} />}
-                color="yellow"
+                color="warn"
                 variant="light"
                 title={t('Unfinished Held Sales Warning')}
               >
@@ -444,7 +449,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
             ) : (
               <Alert
                 icon={<IconCheck size={20} />}
-                color="teal"
+                color="ok"
                 variant="light"
                 title={t('No Unfinished Work')}
               >
@@ -457,7 +462,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                 {t('Cancel')}
               </Button>
               <Button
-                color="blue"
+                color="brand"
                 rightSection={<IconPlayerTrackNext size={16} />}
                 onClick={() => setActiveStep(1)}
               >
@@ -472,7 +477,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
           <Stack gap="md">
             <Alert
               icon={<IconCoins size={20} />}
-              color="blue"
+              color="brand"
               variant="light"
               title={t('Blind Count Protocol')}
             >
@@ -516,7 +521,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                 {t('Back')}
               </Button>
               <Button
-                color="blue"
+                color="brand"
                 loading={submitBlindCountMutation.isPending}
                 onClick={handleSubmitBlindCount}
                 disabled={enteredCents === null}
@@ -590,10 +595,10 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                     size="lg"
                     color={
                       figures.varianceCents === 0
-                        ? 'teal'
+                        ? 'ok'
                         : figures.varianceCents < 0
-                          ? 'red'
-                          : 'yellow'
+                          ? 'error'
+                          : 'warn'
                     }
                     variant="filled"
                   >
@@ -610,7 +615,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
             {figures.reasonRequired && (
               <Alert
                 icon={<IconAlertTriangle size={20} />}
-                color={figures.varianceCents < 0 ? 'red' : 'yellow'}
+                color={figures.varianceCents < 0 ? 'error' : 'warn'}
                 variant="light"
                 title={figures.varianceCents < 0 ? t('Cash Shortage') : t('Cash Overage')}
               >
@@ -639,7 +644,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                   {figures.varianceCents < 0 && !showConvertVariance && (
                     <Button
                       variant="light"
-                      color="orange"
+                      color="warn"
                       size="xs"
                       onClick={() => setShowConvertVariance(true)}
                     >
@@ -648,7 +653,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                   )}
 
                   {showConvertVariance && (
-                    <Card withBorder p="sm" radius="md" bg="var(--mantine-color-orange-light)">
+                    <Card withBorder p="sm" radius="md" bg="var(--mantine-color-warn-light)">
                       <Stack gap="xs">
                         <Text size="xs" fw={700}>
                           {t('Convert Shortage to Late Owner Withdrawal')}
@@ -676,7 +681,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                             {t('Cancel')}
                           </Button>
                           <Button
-                            color="orange"
+                            color="warn"
                             size="xs"
                             loading={convertVarianceMutation.isPending}
                             onClick={handleConvertVariance}
@@ -710,7 +715,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                       />
                       <Button
                         variant="light"
-                        color="blue"
+                        color="brand"
                         onClick={handleVerifyPin}
                         loading={verifyPinMutation.isPending}
                         type="button"
@@ -722,7 +727,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                   )}
 
                   {verifiedManager && (
-                    <Badge color="green" variant="light" leftSection={<IconCheck size={14} />}>
+                    <Badge color="ok" variant="light" leftSection={<IconCheck size={14} />}>
                       {t('Authorized by:')} {verifiedManager}
                     </Badge>
                   )}
@@ -739,7 +744,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                 {t('Recount Cash')}
               </Button>
               <Button
-                color="blue"
+                color="brand"
                 rightSection={<IconPlayerTrackNext size={16} />}
                 onClick={() => setActiveStep(3)}
                 disabled={
@@ -801,10 +806,10 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
               </Button>
             </Group>
 
-            <Card withBorder p="sm" radius="md" bg="var(--mantine-color-blue-light)">
+            <Card withBorder p="sm" radius="md" bg="var(--mantine-color-brand-light)">
               <Group justify="space-between" align="center">
                 <Group gap="xs">
-                  <IconBuildingBank size={20} color="var(--mantine-color-blue-6)" />
+                  <IconBuildingBank size={20} color="var(--mantine-color-brand-mark)" />
                   <div>
                     <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
                       {t('Cash Drop to Safe / Bank Deposit')}
@@ -814,7 +819,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                     </Text>
                   </div>
                 </Group>
-                <Text size="xl" fw={700} c="blue">
+                <Text size="xl" fw={700} c="brand">
                   {formatMoney(figures.safeDepositCents)}
                 </Text>
               </Group>
@@ -823,7 +828,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
             {figures.closingFloatCents === 0 && figures.countedCents > 0 ? (
               <Alert
                 icon={<IconAlertTriangle size={18} />}
-                color="yellow"
+                color="warn"
                 variant="light"
                 data-testid="empty-drawer-notice"
               >
@@ -853,7 +858,7 @@ const CloseSessionForm: React.FC<CloseSessionFormProps> = ({
                 {t('Back')}
               </Button>
               <Button
-                color="orange"
+                color="warn"
                 size="md"
                 leftSection={<IconLock size={18} />}
                 loading={closeSessionMutation.isPending}

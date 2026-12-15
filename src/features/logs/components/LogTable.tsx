@@ -102,7 +102,7 @@ export const LogTable = ({
                     <Badge
                       size="xs"
                       variant="outline"
-                      color="gray"
+                      color="idle"
                       tt="none"
                       style={{ flexShrink: 0 }}
                     >

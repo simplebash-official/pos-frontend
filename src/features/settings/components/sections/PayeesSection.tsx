@@ -110,12 +110,12 @@ export const PayeesSection = () => {
                           {p.name}
                         </Text>
                         {!p.active && (
-                          <Badge size="xs" color="gray" variant="light">
+                          <Badge size="xs" color="idle" variant="light">
                             {t('Hidden')}
                           </Badge>
                         )}
                         {p.payeeType === 'other' && (
-                          <Badge size="xs" color="blue" variant="light">
+                          <Badge size="xs" color="brand" variant="light">
                             {t('Typed on a payment')}
                           </Badge>
                         )}
@@ -129,7 +129,7 @@ export const PayeesSection = () => {
                       <Tooltip label={t('Edit')}>
                         <ActionIcon
                           variant="subtle"
-                          color="gray"
+                          color="idle"
                           size={size}
                           aria-label={`${t('Edit')} ${p.name}`}
                           onClick={() => setEditing(p)}
@@ -140,7 +140,7 @@ export const PayeesSection = () => {
                       <Tooltip label={p.active ? t('Hide') : t('Show')}>
                         <ActionIcon
                           variant="subtle"
-                          color="gray"
+                          color="idle"
                           size={size}
                           aria-label={`${p.active ? t('Hide') : t('Show')} ${p.name}`}
                           onClick={() => void toggle(p)}

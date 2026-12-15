@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Box, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { colorVar } from '@/styles/colors';
 
-export type ItemActionTone = 'none' | 'teal' | 'orange' | 'red';
+export type ItemActionTone = 'none' | 'ok' | 'warn' | 'error';
 
 const TONE: Record<ItemActionTone, { bg: string; border: string; value: string }> = {
   none: {
@@ -11,20 +12,20 @@ const TONE: Record<ItemActionTone, { bg: string; border: string; value: string }
     border: 'var(--border-strong)',
     value: 'var(--text-secondary)',
   },
-  teal: {
-    bg: 'light-dark(var(--mantine-color-teal-0), rgba(18, 184, 134, 0.12))',
-    border: 'var(--mantine-color-teal-6)',
-    value: 'light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-3))',
+  ok: {
+    bg: colorVar('ok', 'light'),
+    border: colorVar('ok', 'mark'),
+    value: colorVar('ok', 'light-color'),
   },
-  orange: {
-    bg: 'light-dark(var(--mantine-color-orange-0), rgba(253, 126, 20, 0.12))',
-    border: 'var(--mantine-color-orange-6)',
-    value: 'light-dark(var(--mantine-color-orange-9), var(--mantine-color-orange-3))',
+  warn: {
+    bg: colorVar('warn', 'light'),
+    border: colorVar('warn', 'mark'),
+    value: colorVar('warn', 'light-color'),
   },
-  red: {
-    bg: 'light-dark(var(--mantine-color-red-0), rgba(250, 82, 82, 0.12))',
-    border: 'var(--mantine-color-red-6)',
-    value: 'light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3))',
+  error: {
+    bg: colorVar('error', 'light'),
+    border: colorVar('error', 'mark'),
+    value: colorVar('error', 'light-color'),
   },
 };
 

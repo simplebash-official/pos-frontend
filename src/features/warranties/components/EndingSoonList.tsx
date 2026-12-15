@@ -34,7 +34,7 @@ export const EndingSoonList = ({
 
   if (query.isError) {
     return (
-      <Alert color="red" icon={<IconAlertTriangle size={16} />}>
+      <Alert color="error" icon={<IconAlertTriangle size={16} />}>
         {getErrorMessage(query.error)}
       </Alert>
     );
@@ -43,7 +43,7 @@ export const EndingSoonList = ({
     return (
       <EmptyState
         icon={
-          <ThemeIcon size={56} variant="light" color="teal">
+          <ThemeIcon size={56} variant="light" color="ok">
             <IconShieldCheck size={30} />
           </ThemeIcon>
         }
@@ -76,7 +76,7 @@ export const EndingSoonList = ({
               index={index}
               first={index === 0}
               icon={
-                <ThemeIcon variant="light" color="orange" size="lg">
+                <ThemeIcon variant="light" color="warn" size="lg">
                   <IconHourglassLow size={18} />
                 </ThemeIcon>
               }
@@ -94,7 +94,7 @@ export const EndingSoonList = ({
               }
               trailing={
                 <Group gap="xs" wrap="nowrap">
-                  <Text size="xs" fw={700} c="orange" visibleFrom="xs">
+                  <Text size="xs" fw={700} c="warn" visibleFrom="xs">
                     {daysLeftLabel(warranty)}
                   </Text>
                   <Button

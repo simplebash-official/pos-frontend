@@ -65,11 +65,9 @@ export const CalculatorKeypad = ({
       border = '1px solid var(--border)';
     } else if (variantType === 'operator') {
       const isSelected = highlightActive || isPressed;
-      bg = isSelected
-        ? 'var(--mantine-color-blue-filled)'
-        : 'light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.15))';
-      color = isSelected ? '#FFFFFF' : 'var(--mantine-color-blue-6)';
-      border = isSelected ? '1px solid var(--mantine-color-blue-6)' : '1px solid var(--border)';
+      bg = isSelected ? 'var(--mantine-color-brand-mark)' : 'var(--mantine-color-brand-light)';
+      color = isSelected ? 'var(--on-accent)' : 'var(--mantine-color-brand-mark)';
+      border = isSelected ? '1px solid var(--mantine-color-brand-mark)' : '1px solid var(--border)';
       if (highlightActive) {
         extraClass = 'calc-key-op-active';
       }
@@ -94,8 +92,8 @@ export const CalculatorKeypad = ({
             variantType === 'equals'
               ? undefined
               : isPressed
-                ? 'inset 0 1px 2px rgba(0, 0, 0, 0.1)'
-                : '0 1px 2px rgba(0, 0, 0, 0.04)',
+                ? 'inset var(--shadow-sm)'
+                : 'var(--shadow-sm)',
         }}
       >
         {label}

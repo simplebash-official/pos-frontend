@@ -170,7 +170,7 @@ const TaskRow = ({
         <Group gap="xs" wrap="nowrap" style={{ flex: '0 0 auto', marginLeft: 'auto' }}>
           <Button
             variant="subtle"
-            color="gray"
+            color="idle"
             size="sm"
             mih={44}
             onClick={() => onPutOff(item.id)}

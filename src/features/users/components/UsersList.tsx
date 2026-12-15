@@ -75,7 +75,7 @@ export const UsersList = () => {
       header: 'Role',
       align: 'left',
       render: (u) => (
-        <Badge size="xs" color="blue" variant="light">
+        <Badge size="xs" color="brand" variant="light">
           {USER_ROLE_LABELS[u.role]}
         </Badge>
       ),
@@ -85,7 +85,7 @@ export const UsersList = () => {
       header: 'Status',
       align: 'left',
       render: (u) => (
-        <Badge size="xs" color={u.isActive ? 'green' : 'gray'} variant="light">
+        <Badge size="xs" color={u.isActive ? 'ok' : 'idle'} variant="light">
           {u.isActive ? 'Active' : 'Deactivated'}
         </Badge>
       ),
@@ -96,7 +96,7 @@ export const UsersList = () => {
       align: 'left',
       render: (u) =>
         u.role === USER_ROLES.STAFF ? null : (
-          <Badge size="xs" color={u.hasPin ? 'green' : 'gray'} variant="light">
+          <Badge size="xs" color={u.hasPin ? 'ok' : 'idle'} variant="light">
             {u.hasPin ? t('Set') : t('Not set')}
           </Badge>
         ),
@@ -115,7 +115,7 @@ export const UsersList = () => {
               <Tooltip label={t('Set PIN')} withArrow>
                 <ActionIcon
                   variant="subtle"
-                  color="blue"
+                  color="brand"
                   onClick={() => openPin(u)}
                   aria-label={t('Set PIN')}
                 >
@@ -126,7 +126,7 @@ export const UsersList = () => {
             <Tooltip label={t('Remove Login')} withArrow>
               <ActionIcon
                 variant="subtle"
-                color="red"
+                color="error"
                 onClick={() => setUserToDelete(u)}
                 aria-label={t('Remove Login')}
               >
@@ -188,7 +188,7 @@ export const UsersList = () => {
         onConfirm={handleConfirmDelete}
         title={t('Remove Login')}
         confirmLabel={t('Remove Login')}
-        confirmColor="red"
+        confirmColor="error"
         loading={deleteMutation.isPending}
       >
         {userToDelete

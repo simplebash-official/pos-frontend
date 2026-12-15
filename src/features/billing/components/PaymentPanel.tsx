@@ -98,7 +98,7 @@ export const PaymentPanel = memo(
         <Stack p="md" gap="xs" align="center" justify="center" h="100%">
           <Text
             size="sm"
-            c={error === null ? 'dimmed' : 'red'}
+            c={error === null ? 'dimmed' : 'error'}
             role={error === null ? undefined : 'alert'}
           >
             {error === null
@@ -549,7 +549,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     {isCreditCompleted ? 'Sale Recorded on Account' : 'Sale Completed'}
                   </Text>
                 </Group>
-                <Badge size="sm" variant="light" color="gray">
+                <Badge size="sm" variant="light" color="idle">
                   #{invoice.invoiceNumber}
                 </Badge>
               </Group>
@@ -577,7 +577,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   {heroCaption}
                 </Text>
                 {isCreditCompleted && invoice.dueDate && (
-                  <Text size="xs" fw={600} c="amber" mt={2}>
+                  <Text size="xs" fw={600} c="warn" mt={2}>
                     {t('Payment Due by')} {invoice.dueDate}
                   </Text>
                 )}
@@ -591,7 +591,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     </Text>
                     <Text size="xs" c="dimmed">
                       {t('Still owed')}{' '}
-                      <Text span fw={700} c="amber.8">
+                      <Text span fw={700} c="warn">
                         {formatMoney(balanceDueCents)}
                       </Text>
                     </Text>
@@ -697,7 +697,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     borderRadius: 'var(--mantine-radius-default)',
                   }}
                   size="lg"
-                  color="green"
+                  color="ok"
                   leftSection={<IconPlus size={18} />}
                   onClick={() => startNextSale()}
                 >
@@ -708,7 +708,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   <Tooltip label={t('View receipt')} disabled={isMobile}>
                     <ActionIcon
                       variant="outline"
-                      color="gray"
+                      color="idle"
                       size={isMobile ? 44 : 48}
                       radius="var(--mantine-radius-default)"
                       aria-label={t('View receipt')}
@@ -723,7 +723,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   <Tooltip label={t('View invoice')} disabled={isMobile}>
                     <ActionIcon
                       variant="outline"
-                      color="gray"
+                      color="idle"
                       size={isMobile ? 44 : 48}
                       radius="var(--mantine-radius-default)"
                       aria-label={t('View invoice')}
@@ -795,7 +795,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 <Button
                   size="sm"
                   variant="light"
-                  color="red"
+                  color="error"
                   leftSection={<IconTag size={15} />}
                   disabled={isCartEmpty}
                   onClick={() => setShowDiscountInput(true)}
@@ -817,18 +817,18 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 opacity={isCartEmpty ? 0.5 : 1}
                 style={{
                   pointerEvents: isCartEmpty ? 'none' : 'auto',
-                  backgroundColor: 'light-dark(var(--mantine-color-red-0), rgba(239, 68, 68, 0.1))',
-                  borderColor: 'light-dark(var(--mantine-color-red-3), rgba(239, 68, 68, 0.3))',
+                  backgroundColor: 'var(--mantine-color-error-light)',
+                  borderColor: 'var(--mantine-color-error-border)',
                 }}
               >
                 <Stack gap="xs">
                   <Group justify="space-between" align="center">
                     <Group gap={6} align="center">
-                      <IconTag size={16} color="var(--mantine-color-red-6)" />
+                      <IconTag size={16} color="var(--mantine-color-error-mark)" />
                       <Text
                         size="xs"
                         fw={700}
-                        c="red.6"
+                        c="error"
                         tt="uppercase"
                         style={{ letterSpacing: '0.04em', fontSize: rem(11) }}
                       >
@@ -839,7 +839,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     <Group gap={6}>
                       <SegmentedToggle
                         size="sm"
-                        color="red"
+                        color="error"
                         value={discountMode}
                         onChange={(val) => {
                           const newMode = val as 'percentage' | 'amount';
@@ -861,7 +861,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       <ActionIcon
                         size="sm"
                         variant="subtle"
-                        color="gray"
+                        color="idle"
                         onClick={() => {
                           setDiscountInput('');
                           setShowDiscountInput(false);
@@ -892,7 +892,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     <Text
                       size="sm"
                       fw={700}
-                      c="red.7"
+                      c="error"
                       ta="right"
                       style={{ fontFamily: 'monospace', flex: 3, whiteSpace: 'nowrap' }}
                     >
@@ -943,7 +943,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             {isFreeSale ? (
               <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-app)' }}>
                 <Group gap="sm" wrap="nowrap">
-                  <ThemeIcon size="lg" radius="xl" variant="light" color="blue">
+                  <ThemeIcon size="lg" radius="xl" variant="light" color="brand">
                     <IconGift size={20} />
                   </ThemeIcon>
                   <Box>
@@ -987,7 +987,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         disabled: !customerId,
                       },
                     ]}
-                    color={isCredit ? 'amber' : 'blue'}
+                    color={isCredit ? 'warn' : 'brand'}
                   />
                 </Box>
               </Tooltip>
@@ -1002,7 +1002,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   p="xs"
                   style={{
                     backgroundColor: 'var(--bg-app)',
-                    borderColor: 'light-dark(var(--mantine-color-amber-4), rgba(245, 159, 0, 0.4))',
+                    borderColor: 'var(--mantine-color-warn-border)',
                     borderWidth: 1,
                     borderStyle: 'solid',
                   }}
@@ -1010,11 +1010,11 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   <Stack gap={6}>
                     <Group justify="space-between" align="center">
                       <Group gap={6} align="center">
-                        <IconAlertCircle size={15} color="var(--mantine-color-amber-7)" />
+                        <IconAlertCircle size={15} color="var(--mantine-color-warn-text)" />
                         <Text
                           size="xs"
                           fw={700}
-                          c="amber.8"
+                          c="warn"
                           tt="uppercase"
                           style={{ letterSpacing: '0.04em', fontSize: rem(11) }}
                         >
@@ -1022,7 +1022,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         </Text>
                       </Group>
                       {(customerBalanceCents || 0) > 0 && (
-                        <Badge size="xs" color="amber" variant="light">
+                        <Badge size="xs" color="warn" variant="light">
                           {t('BAL:')} {formatMoney(customerBalanceCents)}
                         </Badge>
                       )}
@@ -1041,8 +1041,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       align="center"
                       mt={2}
                       style={{
-                        borderTop:
-                          '1px dashed light-dark(var(--mantine-color-amber-3), rgba(245, 159, 0, 0.3))',
+                        borderTop: '1px dashed var(--mantine-color-warn-border)',
                         paddingTop: rem(6),
                       }}
                     >
@@ -1057,7 +1056,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       </Text>
                       <Text
                         fw={800}
-                        c="amber.8"
+                        c="warn"
                         style={{ fontFamily: 'monospace', fontSize: rem(14) }}
                       >
                         {formatMoney(newCreditBalanceCents)}
@@ -1133,15 +1132,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       align="center"
                       mt={2}
                       style={{
-                        borderTop:
-                          '1px dashed light-dark(var(--mantine-color-amber-3), rgba(245, 159, 0, 0.3))',
+                        borderTop: '1px dashed var(--mantine-color-warn-border)',
                         paddingTop: rem(6),
                       }}
                     >
                       <Text size="xs" c="dimmed">
                         {t('Paid now')} {formatMoney(creditPaidNowCents)}
                       </Text>
-                      <Text size="sm" fw={800} c="amber.8" style={{ fontFamily: 'monospace' }}>
+                      <Text size="sm" fw={800} c="warn" style={{ fontFamily: 'monospace' }}>
                         {t('Still owed')} {formatMoney(creditRemainderCents)}
                       </Text>
                     </Group>
@@ -1162,7 +1160,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     <Button
                       size="xs"
                       variant="outline"
-                      color={dueDate ? 'gray' : 'blue'}
+                      color={dueDate ? 'idle' : 'brand'}
                       leftSection={dueDate ? <IconX size={12} /> : <IconCalendar size={12} />}
                       onClick={() =>
                         changeDueDate(dueDate ? null : defaultDueDate.toISOString().split('T')[0])
@@ -1258,8 +1256,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                 position: 'absolute',
                                 inset: -1,
                                 borderRadius: 'var(--mantine-radius-default)',
-                                border: '1.5px solid var(--mantine-color-blue-5)',
-                                backgroundColor: 'var(--mantine-color-blue-light)',
+                                border: '1.5px solid var(--mantine-color-brand-mark)',
+                                backgroundColor: 'var(--mantine-color-brand-light)',
                               }}
                             />
                           )}
@@ -1267,13 +1265,13 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                             <Icon
                               size={18}
                               color={
-                                isSelected ? 'var(--mantine-color-blue-6)' : 'var(--text-muted)'
+                                isSelected ? 'var(--mantine-color-brand-mark)' : 'var(--text-muted)'
                               }
                             />
                             <Text
                               size="sm"
                               fw={isSelected ? 700 : 600}
-                              c={isSelected ? 'blue.7' : undefined}
+                              c={isSelected ? 'brand' : undefined}
                               style={{ fontSize: rem(14) }}
                             >
                               {tile.label}
@@ -1322,7 +1320,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         <Button
                           size="sm"
                           variant="light"
-                          color="blue"
+                          color="brand"
                           radius="var(--mantine-radius-default)"
                           onClick={() => setTenderedRupees(fromCents(totalCents))}
                           className="billing-wrap-btn"
@@ -1345,7 +1343,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                   key={chipCents}
                                   size="xs"
                                   variant="outline"
-                                  color="gray"
+                                  color="idle"
                                   radius="var(--mantine-radius-default)"
                                   onClick={() => setTenderedRupees(fromCents(chipCents))}
                                   style={{
@@ -1370,7 +1368,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         <Text
                           size="lg"
                           fw={800}
-                          c={isCashShort ? 'amber.7' : changeDueCents > 0 ? 'green.6' : 'dimmed'}
+                          c={isCashShort ? 'warn' : changeDueCents > 0 ? 'ok' : 'dimmed'}
                           style={{ fontFamily: 'monospace', fontSize: rem(18) }}
                         >
                           <AnimatedNumber
@@ -1407,7 +1405,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       <Button
                         size="sm"
                         variant="light"
-                        color="blue"
+                        color="brand"
                         radius="var(--mantine-radius-default)"
                         onClick={() => setTenderedRupees(fromCents(totalCents))}
                         style={{
@@ -1446,7 +1444,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           <Text size="sm" fw={600} c="dimmed">
                             {t('Short by')}
                           </Text>
-                          <Text size="sm" fw={800} c="amber.7" style={{ fontFamily: 'monospace' }}>
+                          <Text size="sm" fw={800} c="warn" style={{ fontFamily: 'monospace' }}>
                             {formatMoney(shortByCents)}
                           </Text>
                         </Group>
@@ -1531,7 +1529,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                 style={{ flex: 1, minWidth: rem(110) }}
                               />
                               <ActionIcon
-                                color="red"
+                                color="error"
                                 variant="subtle"
                                 size="xs"
                                 onClick={() => handleRemoveSplitRow(sp.id)}
@@ -1574,7 +1572,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         <Text
                           size="sm"
                           fw={700}
-                          c={splitRemainingCents === 0 ? 'green.6' : 'amber.7'}
+                          c={splitRemainingCents === 0 ? 'ok' : 'warn'}
                           style={{ fontFamily: 'monospace' }}
                         >
                           {formatMoney(splitRemainingCents)}
@@ -1625,7 +1623,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
                 <Switch
                   size="sm"
-                  color="blue"
+                  color="brand"
                   checked={showNotes}
                   onChange={(e) => {
                     const checked = e.currentTarget.checked;
@@ -1703,10 +1701,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       height: isMobile ? rem(48) : rem(36),
                       borderRadius: 'var(--mantine-radius-default)',
                       border: isSelected
-                        ? '1.5px solid var(--mantine-color-blue-5)'
+                        ? '1.5px solid var(--mantine-color-brand-mark)'
                         : '1px solid var(--border)',
                       backgroundColor: isSelected
-                        ? 'var(--mantine-color-blue-light)'
+                        ? 'var(--mantine-color-brand-light)'
                         : 'var(--bg-card)',
                       display: 'flex',
                       alignItems: 'center',
@@ -1721,7 +1719,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     <Text
                       size="sm"
                       fw={isSelected ? 700 : 600}
-                      c={isSelected ? 'blue.7' : undefined}
+                      c={isSelected ? 'brand' : undefined}
                       style={{ fontSize: rem(13), lineHeight: 1.2 }}
                     >
                       {doc.label}
@@ -1735,7 +1733,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           {hasOutOfStockItems && (
             <Alert
               icon={<IconAlertTriangle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               p="xs"
               mb="xs"
@@ -1750,7 +1748,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           {billTo.unanswered.length > 0 && (
             <Alert
               icon={<IconAlertTriangle size={16} />}
-              color="orange"
+              color="warn"
               variant="light"
               p="xs"
               mb="xs"
@@ -1763,7 +1761,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           {handoverPending && (
             <Alert
               icon={<IconAlertTriangle size={16} />}
-              color="orange"
+              color="warn"
               variant="light"
               p="xs"
               mb="xs"
@@ -1786,16 +1784,16 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             size="lg"
             color={
               isClosingSession && !isCartEmpty
-                ? 'orange'
+                ? 'warn'
                 : !hasActiveSession && !isCartEmpty
-                  ? 'orange'
+                  ? 'warn'
                   : hasOutOfStockItems
-                    ? 'red'
+                    ? 'error'
                     : isCredit
                       ? confirmCreditRequired
-                        ? 'orange'
-                        : 'amber'
-                      : 'blue'
+                        ? 'warn'
+                        : 'warn'
+                      : 'brand'
             }
             disabled={isClosingSession || (!hasActiveSession ? isCartEmpty : isButtonDisabled)}
             leftSection={
@@ -1847,7 +1845,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           <Text
             className="billing-pay-hint"
             size="xs"
-            c={isClosingSession && !isCartEmpty ? 'orange' : 'dimmed'}
+            c={isClosingSession && !isCartEmpty ? 'warn' : 'dimmed'}
             ta="center"
             mt={4}
             style={{ fontSize: rem(11) }}

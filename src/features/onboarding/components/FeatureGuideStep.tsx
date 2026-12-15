@@ -25,6 +25,7 @@ import {
 import { t } from '@/shared/i18n/t';
 import { PRODUCT_NAME } from '@/config/branding';
 import { isTauri } from '@/shared/lib/runtime';
+import { ACCENT } from '@/styles/colors';
 
 export interface FeatureGuideStepProps {
   onNext: () => void;
@@ -35,7 +36,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
   const features = [
     {
       icon: IconReceipt2,
-      color: 'blue',
+      color: 'brand',
       badge: t('Point of Sale'),
       title: t('Smart Billing & Split Tender'),
       description: t(
@@ -49,7 +50,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
     },
     {
       icon: IconTools,
-      color: 'teal',
+      color: 'ok',
       badge: t('Service Center'),
       title: t('Repair Jobs & Workshop'),
       description: t(
@@ -63,7 +64,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
     },
     {
       icon: IconBarcode,
-      color: 'indigo',
+      color: ACCENT.system,
       badge: t('Stock Control'),
       title: t('Inventory & Serial Tracking'),
       description: t(
@@ -77,7 +78,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
     },
     {
       icon: isTauri() ? IconShieldLock : IconCloud,
-      color: 'blue',
+      color: 'brand',
       badge: isTauri() ? t('Security & Privacy') : t('Cloud Collaboration'),
       title: isTauri()
         ? t('100% Offline-First Architecture')
@@ -187,7 +188,7 @@ export const FeatureGuideStep = ({ onNext, onPrev }: FeatureGuideStepProps) => {
           {t('Back')}
         </Button>
         <Button
-          color="blue"
+          color="brand"
           size="lg"
           radius="md"
           rightSection={<IconArrowRight size={20} />}

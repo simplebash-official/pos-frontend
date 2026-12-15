@@ -323,7 +323,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                 <ActionIcon
                   type="button"
                   variant={opened ? 'light' : 'default'}
-                  color="blue"
+                  color="brand"
                   size={buttonHeight as number | string}
                   radius="var(--mantine-radius-default)"
                   aria-label={t('Recent searches')}
@@ -361,7 +361,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
             maxWidth: `calc(100vw - ${rem(32)})`,
             backgroundColor: 'var(--bg-card)',
             borderColor: 'var(--border)',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+            boxShadow: 'var(--shadow-lg)',
             borderRadius: 'var(--mantine-radius-default)',
           }}
           onMouseDown={(e) => {
@@ -386,7 +386,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
               {history.length > 0 && (
                 <Button
                   variant="subtle"
-                  color="gray"
+                  color="idle"
                   size="compact-xs"
                   style={{ fontSize: rem(11), height: rem(22) }}
                   onClick={(e) => {
@@ -474,7 +474,7 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
                       <ActionIcon
                         size={isMobile ? 36 : 22}
                         variant="subtle"
-                        color="gray"
+                        color="idle"
                         aria-label={`Remove "${query}" from search history`}
                         onClick={(e) => {
                           e.stopPropagation();

@@ -208,7 +208,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
           >
             <Text id={paidLabelId} size="sm" fw={500}>
               {t('Usually paid from')}{' '}
-              <Text span c="red">
+              <Text span c="error">
                 *
               </Text>
             </Text>
@@ -236,7 +236,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
           {error && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -247,7 +247,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
             <Button variant="default" onClick={onClose} type="button">
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={create.isPending || update.isPending}>
+            <Button type="submit" color="brand" loading={create.isPending || update.isPending}>
               {t('Save Regular Bill')}
             </Button>
           </Group>

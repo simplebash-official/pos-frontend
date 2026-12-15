@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { CategoryStylingView } from '../CategoryStylingView';
 import { DataImportModal } from '../DataImportModal';
-import { CATEGORY_COLOR_OPTIONS } from '@/features/inventory/constants';
 import type { DetectedCategory } from '../../lib/categoryDetector';
+import { CATEGORY_COLOR_OPTIONS } from '@/styles/colors';
 
 describe('CategoryStylingView Component & Logic', () => {
   it('exports CategoryStylingView as a function component', () => {

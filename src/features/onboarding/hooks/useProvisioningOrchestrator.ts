@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { isTauri } from '@/shared/lib/runtime';
 import type { SetupSystemPayload, SetupSystemResult } from '../types';
+import { ACCENT } from '@/styles/colors';
 
 export type MilestoneStatus = 'pending' | 'running' | 'completed' | 'failed';
 
@@ -125,7 +126,7 @@ export const useProvisioningOrchestrator = ({
           id: `err-${Date.now()}`,
           timestamp: formatTimestamp(),
           tag: 'ERROR',
-          tagColor: 'red',
+          tagColor: 'error',
           message: `Initialization aborted: ${error}`,
         },
       ]);
@@ -156,7 +157,7 @@ export const useProvisioningOrchestrator = ({
           id: `fast-forward-${Date.now()}`,
           timestamp: formatTimestamp(),
           tag: 'OK',
-          tagColor: 'teal',
+          tagColor: 'ok',
           message: isTauri()
             ? 'All 25 SQLite tables, security credentials, and configuration records ready.'
             : 'All shop collections, security credentials, and configuration records ready.',
@@ -207,7 +208,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'KERNEL',
-          tagColor: 'cyan',
+          tagColor: ACCENT.stepConnect,
           messageTemplate: () => 'Opening embedded SQLite instance at pos.db (WAL mode enabled)',
         },
       },
@@ -218,7 +219,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'KERNEL',
-          tagColor: 'cyan',
+          tagColor: ACCENT.stepConnect,
           messageTemplate: () =>
             'PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON',
         },
@@ -230,7 +231,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'MIGRATE',
-          tagColor: 'blue',
+          tagColor: 'brand',
           messageTemplate: () =>
             'Verified 25 core tables: invoices, products, stock_movements, repairs, users',
         },
@@ -250,7 +251,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'AUTH',
-          tagColor: 'indigo',
+          tagColor: ACCENT.stepSchema,
           messageTemplate: () => `Provisioning initial Super-Admin account for ${adminUsername}`,
         },
       },
@@ -261,7 +262,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'SECURITY',
-          tagColor: 'grape',
+          tagColor: ACCENT.stepData,
           messageTemplate: () =>
             'Argon2id digest minted: 19MB memory cost, 2 iterations, 1 parallelism lane',
         },
@@ -273,7 +274,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'SECURITY',
-          tagColor: 'grape',
+          tagColor: ACCENT.stepData,
           messageTemplate: () =>
             'Local API key generated and stored in workstation credential vault',
         },
@@ -297,7 +298,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'running', 'pending', 'pending'],
         log: {
           tag: 'CATALOG',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             isDemo
               ? 'Ingested retail category tree: Phones, Laptops, Accessories, Repair Components'
@@ -313,7 +314,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'running', 'pending', 'pending'],
         log: {
           tag: 'CATALOG',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             isDemo
               ? 'Loaded 3 supplier vendors, 5 loyalty customer accounts, and demo stock'
@@ -335,7 +336,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'running', 'pending'],
         log: {
           tag: 'BRIDGE',
-          tagColor: 'orange',
+          tagColor: 'warn',
           messageTemplate: () => 'Tauri IPC bridge connected to backend port 8080',
         },
       },
@@ -346,7 +347,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'running', 'pending'],
         log: {
           tag: 'BRIDGE',
-          tagColor: 'orange',
+          tagColor: 'warn',
           messageTemplate: () =>
             'Document-server initialized on port 8090 (thermal 80mm & A4 templates)',
         },
@@ -366,7 +367,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'running'],
         log: {
           tag: 'AUTH',
-          tagColor: 'indigo',
+          tagColor: ACCENT.stepSchema,
           messageTemplate: () => 'HMAC-SHA256 JWT claims verified with role: [ADMINISTRATOR]',
         },
       },
@@ -377,7 +378,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'running'],
         log: {
           tag: 'VERIFY',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () => 'Workstation installation receipt signed and verified',
         },
       },
@@ -390,7 +391,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'completed'],
         log: {
           tag: 'OK',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             'All 25 SQLite tables, security credentials, and configuration records ready.',
         },
@@ -412,7 +413,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'STORE',
-          tagColor: 'cyan',
+          tagColor: ACCENT.stepConnect,
           messageTemplate: () =>
             `Connected to isolated tenant store (partition: ${activePayload.admin_name || 'tenant'})`,
         },
@@ -424,7 +425,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'STORE',
-          tagColor: 'cyan',
+          tagColor: ACCENT.stepConnect,
           messageTemplate: () => 'Enforcing tenant_id isolation pragma & compound query indices',
         },
       },
@@ -435,7 +436,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['running', 'pending', 'pending', 'pending', 'pending'],
         log: {
           tag: 'MIGRATE',
-          tagColor: 'blue',
+          tagColor: 'brand',
           messageTemplate: () =>
             'Verified core collections: invoices, products, stock_movements, repairs, users',
         },
@@ -455,7 +456,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'AUTH',
-          tagColor: 'indigo',
+          tagColor: ACCENT.stepSchema,
           messageTemplate: () => `Assigning Super-Admin role to account ${adminUsername}`,
         },
       },
@@ -466,7 +467,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'SECURITY',
-          tagColor: 'grape',
+          tagColor: ACCENT.stepData,
           messageTemplate: () =>
             'Access control matrix minted: billing:*, inventory:*, repairs:*, users:*',
         },
@@ -478,7 +479,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'running', 'pending', 'pending', 'pending'],
         log: {
           tag: 'SECURITY',
-          tagColor: 'grape',
+          tagColor: ACCENT.stepData,
           messageTemplate: () => 'Tenant API credentials verified and active for multi-device sync',
         },
       },
@@ -501,7 +502,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'running', 'pending', 'pending'],
         log: {
           tag: 'CATALOG',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             isDemo
               ? 'Ingested retail category tree: Phones, Laptops, Accessories, Repair Components'
@@ -517,7 +518,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'running', 'pending', 'pending'],
         log: {
           tag: 'CATALOG',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             isDemo
               ? 'Loaded 3 supplier vendors, 5 loyalty customer accounts, and demo stock'
@@ -539,7 +540,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'running', 'pending'],
         log: {
           tag: 'BRIDGE',
-          tagColor: 'orange',
+          tagColor: 'warn',
           messageTemplate: () => 'Cloud document bridge connected to generation service',
         },
       },
@@ -550,7 +551,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'running', 'pending'],
         log: {
           tag: 'BRIDGE',
-          tagColor: 'orange',
+          tagColor: 'warn',
           messageTemplate: () => 'Document service ready (thermal 80mm & A4 invoice templates)',
         },
       },
@@ -569,7 +570,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'running'],
         log: {
           tag: 'AUTH',
-          tagColor: 'indigo',
+          tagColor: ACCENT.stepSchema,
           messageTemplate: () => 'Tenant JWT claims verified with role: [ADMINISTRATOR]',
         },
       },
@@ -580,7 +581,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'running'],
         log: {
           tag: 'VERIFY',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () => 'Cloud shop instance receipt signed and verified',
         },
       },
@@ -593,7 +594,7 @@ export const useProvisioningOrchestrator = ({
         milestoneStatuses: ['completed', 'completed', 'completed', 'completed', 'completed'],
         log: {
           tag: 'OK',
-          tagColor: 'teal',
+          tagColor: 'ok',
           messageTemplate: () =>
             'All database collections, security credentials, and configuration records ready.',
         },

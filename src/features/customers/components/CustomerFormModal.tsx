@@ -164,13 +164,13 @@ const CustomerFormContent = ({
                     <Text
                       size="sm"
                       fw={700}
-                      c={customerToEdit.outstandingBalanceCents > 0 ? 'red' : 'teal'}
+                      c={customerToEdit.outstandingBalanceCents > 0 ? 'error' : 'ok'}
                     >
                       {formatMoney(customerToEdit.outstandingBalanceCents)}
                     </Text>
                     <Badge
                       size="xs"
-                      color={customerToEdit.outstandingBalanceCents > 0 ? 'red' : 'teal'}
+                      color={customerToEdit.outstandingBalanceCents > 0 ? 'error' : 'ok'}
                       variant="light"
                     >
                       {customerToEdit.outstandingBalanceCents > 0 ? 'Due' : 'Settled'}
@@ -184,7 +184,7 @@ const CustomerFormContent = ({
                   <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
                     {t('Total Purchases')}
                   </Text>
-                  <Text size="sm" fw={700} c="blue">
+                  <Text size="sm" fw={700} c="brand">
                     {formatMoney(customerToEdit.totalPurchasesCents || 0)}
                   </Text>
                 </Stack>
@@ -337,7 +337,7 @@ const CustomerFormContent = ({
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t('Cancel')}
           </Button>
-          <Button type="submit" color="blue" loading={loading}>
+          <Button type="submit" color="brand" loading={loading}>
             {isEditing ? 'Save Changes' : 'Create Customer'}
           </Button>
         </Group>

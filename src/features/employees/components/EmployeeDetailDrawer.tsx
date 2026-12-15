@@ -61,6 +61,7 @@ import {
   RichDrawer,
 } from '@/shared/components/drawer';
 import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
+import { colorVar } from '@/styles/colors';
 
 type EmployeeTab = 'history' | 'rules' | 'login';
 
@@ -173,7 +174,7 @@ export const EmployeeDetailDrawer = ({
           </Button>
           <Button
             variant="filled"
-            color="blue"
+            color="brand"
             size="sm"
             leftSection={<IconEdit size={16} />}
             onClick={() => onEdit(emp)}
@@ -194,50 +195,50 @@ export const EmployeeDetailDrawer = ({
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconCoin size={16} />} color="blue" label={t('Commission')}>
+              <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Commission')}>
                 {isEarningsLoading ? (
                   loading
                 ) : (
-                  <Figure value={formatMoney(totalEarnedCents)} hint={t('Earned')} color="blue" />
+                  <Figure value={formatMoney(totalEarnedCents)} hint={t('Earned')} color="brand" />
                 )}
               </KpiTile>
-              <KpiTile icon={<IconHammer size={16} />} color="gray" label={t('Work Done')}>
+              <KpiTile icon={<IconHammer size={16} />} color="idle" label={t('Work Done')}>
                 {isEarningsLoading ? (
                   loading
                 ) : (
-                  <Figure value={String(totalJobsCompleted)} hint={t('jobs')} color="gray" />
+                  <Figure value={String(totalJobsCompleted)} hint={t('jobs')} color="idle" />
                 )}
               </KpiTile>
-              <KpiTile icon={<IconTrendingUp size={16} />} color="teal" label={t('Revenue')}>
+              <KpiTile icon={<IconTrendingUp size={16} />} color="ok" label={t('Revenue')}>
                 {isEarningsLoading ? (
                   loading
                 ) : (
                   <Figure
                     value={formatMoney(totalRevenueGeneratedCents)}
                     hint={t('Brought in')}
-                    color="teal"
+                    color="ok"
                   />
                 )}
               </KpiTile>
               <KpiTile
                 icon={percentage ? <IconPercentage size={16} /> : <IconCoin size={16} />}
-                color={percentage ? 'blue' : 'teal'}
+                color={percentage ? 'brand' : 'ok'}
                 label={t('Default Commission Rule')}
               >
                 <Figure
                   value={ruleText}
                   hint={percentage ? t('of job profit') : t('per job')}
-                  color={percentage ? 'blue' : 'teal'}
+                  color={percentage ? 'brand' : 'ok'}
                 />
               </KpiTile>
             </KpiStrip>
 
             <DrawerRail>
               <DrawerHero
-                accent={active ? 'blue' : 'gray'}
+                accent={active ? 'brand' : 'idle'}
                 icon={<IconUserCheck size={32} />}
                 status={{
-                  color: active ? 'green' : 'gray',
+                  color: active ? 'ok' : 'idle',
                   label: active ? t('Active') : t('Inactive'),
                 }}
                 title={emp.name}
@@ -377,7 +378,7 @@ export const EmployeeDetailDrawer = ({
                                     <WorkIcon
                                       size={20}
                                       style={{
-                                        color: `var(--mantine-color-${isRepair ? 'orange' : 'teal'}-6)`,
+                                        color: colorVar(isRepair ? 'warn' : 'ok', 'filled'),
                                       }}
                                     />
                                   }
@@ -403,10 +404,10 @@ export const EmployeeDetailDrawer = ({
                                   }
                                   trailing={
                                     <>
-                                      <Text size="md" fw={800} c="blue">
+                                      <Text size="md" fw={800} c="brand">
                                         {formatMoney(rec.earnedAmountCents)}
                                       </Text>
-                                      <Text size="xs" fw={700} c={done ? 'green' : 'orange'}>
+                                      <Text size="xs" fw={700} c={done ? 'ok' : 'warn'}>
                                         {done ? t('Completed') : t('Pending')}
                                       </Text>
                                     </>
@@ -432,12 +433,12 @@ export const EmployeeDetailDrawer = ({
                               {percentage ? (
                                 <IconPercentage
                                   size={22}
-                                  style={{ color: 'var(--mantine-color-blue-6)' }}
+                                  style={{ color: 'var(--mantine-color-brand-mark)' }}
                                 />
                               ) : (
                                 <IconCoin
                                   size={22}
-                                  style={{ color: 'var(--mantine-color-teal-6)' }}
+                                  style={{ color: 'var(--mantine-color-ok-mark)' }}
                                 />
                               )}
                               <div style={{ flex: 1 }}>
@@ -465,7 +466,7 @@ export const EmployeeDetailDrawer = ({
                               <IconCalculator
                                 size={18}
                                 style={{
-                                  color: 'var(--mantine-color-blue-6)',
+                                  color: 'var(--mantine-color-brand-mark)',
                                   marginTop: 2,
                                   flexShrink: 0,
                                 }}
@@ -497,7 +498,7 @@ export const EmployeeDetailDrawer = ({
                             {emp.login.role}
                           </InfoRow>
                           <InfoRow icon={<IconUsersGroup size={16} />} label={t('Status')}>
-                            <Text span inherit c={emp.login.isActive ? 'green' : 'dimmed'}>
+                            <Text span inherit c={emp.login.isActive ? 'ok' : 'dimmed'}>
                               {emp.login.isActive ? t('Active') : t('Deactivated')}
                             </Text>
                           </InfoRow>
@@ -519,7 +520,7 @@ export const EmployeeDetailDrawer = ({
                         >
                           <Button
                             variant="light"
-                            color="blue"
+                            color="brand"
                             size="xs"
                             leftSection={<IconKey size={14} />}
                             onClick={() => setCreateLoginOpen(true)}

@@ -17,7 +17,7 @@ export const WarrantyChip = ({ coverage, hint }: WarrantyChipProps) => {
     <Badge
       size="xs"
       variant="light"
-      color={covered ? 'teal' : 'gray'}
+      color={covered ? 'ok' : 'idle'}
       leftSection={covered ? <IconShieldCheck size={11} /> : <IconShieldOff size={11} />}
       style={{ textTransform: 'none', flexShrink: 0 }}
     >

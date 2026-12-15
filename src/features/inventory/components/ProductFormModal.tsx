@@ -236,7 +236,7 @@ const ProductFormContent = ({
       <ActionIcon
         size="sm"
         variant="subtle"
-        color="gray"
+        color="idle"
         tabIndex={-1}
         onClick={() =>
           openCalculator({
@@ -578,7 +578,7 @@ const ProductFormContent = ({
                 setErrors({});
               }}
               disabled={isEditing}
-              color="blue"
+              color="brand"
               size="md"
               aria-label={t('Service (no stock count)')}
             />
@@ -632,7 +632,7 @@ const ProductFormContent = ({
                   {t('Suppliers & Stock Received')}
                 </Text>
                 {hasSupplierIntakes && (
-                  <Badge size="xs" variant="light" color="blue">
+                  <Badge size="xs" variant="light" color="brand">
                     {supplierIntakes.length}{' '}
                     {supplierIntakes.length === 1 ? 'Supplier' : 'Suppliers'} ·{' '}
                     {totalIntakeQuantity} {t('Units')}
@@ -644,7 +644,7 @@ const ProductFormContent = ({
                 <Button
                   size="xs"
                   variant="subtle"
-                  color="blue"
+                  color="brand"
                   leftSection={<IconPlus size={14} />}
                   onClick={handleAddSupplierIntake}
                 >
@@ -675,10 +675,8 @@ const ProductFormContent = ({
                 p="sm"
                 style={{
                   borderRadius: 'var(--mantine-radius-default)',
-                  border:
-                    '1.5px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4))',
-                  backgroundColor:
-                    'light-dark(var(--mantine-color-gray-0), rgba(255, 255, 255, 0.02))',
+                  border: '1.5px dashed var(--border-strong)',
+                  backgroundColor: 'var(--bg-hover)',
                   cursor: 'pointer',
                   transition: 'all 150ms ease',
                 }}
@@ -689,7 +687,7 @@ const ProductFormContent = ({
                       size={36}
                       radius="var(--mantine-radius-default)"
                       variant="light"
-                      color="blue"
+                      color="brand"
                       style={{ flexShrink: 0 }}
                     >
                       <IconBuildingStore size={18} stroke={1.6} />
@@ -708,7 +706,7 @@ const ProductFormContent = ({
                   <Button
                     size="xs"
                     variant="light"
-                    color="blue"
+                    color="brand"
                     leftSection={<IconPlus size={14} />}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -731,7 +729,7 @@ const ProductFormContent = ({
                       withBorder
                       p="sm"
                       radius="var(--mantine-radius-default)"
-                      bg="light-dark(var(--bg-card), var(--mantine-color-dark-7))"
+                      bg="var(--bg-inset)"
                       style={{
                         borderColor: 'var(--border)',
                       }}
@@ -740,14 +738,14 @@ const ProductFormContent = ({
                         {/* Card Header */}
                         <Group justify="space-between" align="center">
                           <Group gap="xs" align="center">
-                            <Badge size="sm" variant="light" color="blue">
+                            <Badge size="sm" variant="light" color="brand">
                               {t('Supplier')} {index + 1}
                             </Badge>
                           </Group>
                           <Tooltip label={t('Remove this supplier')} position="top">
                             <ActionIcon
                               size="sm"
-                              color="red"
+                              color="error"
                               variant="subtle"
                               onClick={() => handleRemoveSupplierIntake(row.id)}
                               aria-label={`Remove supplier ${index + 1}`}
@@ -858,14 +856,14 @@ const ProductFormContent = ({
                   px="md"
                   py="xs"
                   radius="var(--mantine-radius-default)"
-                  bg="light-dark(rgba(34, 139, 230, 0.04), rgba(34, 139, 230, 0.08))"
+                  bg="var(--mantine-color-brand-light)"
                   style={{
-                    borderColor: 'light-dark(rgba(34, 139, 230, 0.25), rgba(34, 139, 230, 0.35))',
+                    borderColor: 'var(--mantine-color-brand-border)',
                   }}
                 >
                   <Group justify="space-between" align="center" wrap="wrap" gap="xs">
                     <Group gap="xs" align="center">
-                      <ThemeIcon size={24} radius="xl" variant="light" color="blue">
+                      <ThemeIcon size={24} radius="xl" variant="light" color="brand">
                         <IconBox size={13} />
                       </ThemeIcon>
                       <Text size="xs" c="var(--text-secondary)">
@@ -876,7 +874,7 @@ const ProductFormContent = ({
                       </Text>
                     </Group>
                     <Group gap="xs" align="center">
-                      <ThemeIcon size={24} radius="xl" variant="light" color="teal">
+                      <ThemeIcon size={24} radius="xl" variant="light" color="ok">
                         <IconReceipt size={13} />
                       </ThemeIcon>
                       <Text size="xs" c="var(--text-secondary)">
@@ -904,9 +902,8 @@ const ProductFormContent = ({
               p="sm"
               style={{
                 borderRadius: 'var(--mantine-radius-default)',
-                border:
-                  '1.5px dashed light-dark(var(--mantine-color-amber-5), rgba(245, 159, 0, 0.4))',
-                backgroundColor: 'light-dark(rgba(255, 249, 219, 0.3), rgba(245, 159, 0, 0.04))',
+                border: '1.5px dashed var(--mantine-color-warn-mark)',
+                backgroundColor: 'var(--mantine-color-warn-light)',
               }}
             >
               <Group justify="space-between" align="center" wrap="nowrap">
@@ -915,7 +912,7 @@ const ProductFormContent = ({
                     size={38}
                     radius="var(--mantine-radius-default)"
                     variant="light"
-                    color="amber"
+                    color="warn"
                     style={{ flexShrink: 0 }}
                   >
                     <IconTag size={18} stroke={1.6} />
@@ -943,7 +940,7 @@ const ProductFormContent = ({
                       if (errors.barcode) setErrors((prev) => ({ ...prev, barcode: '' }));
                     }
                   }}
-                  color="amber"
+                  color="warn"
                   size="md"
                   aria-label={t('Create a barcode for me')}
                 />
@@ -987,7 +984,7 @@ const ProductFormContent = ({
                 <Badge
                   size="xs"
                   variant="light"
-                  color={productToEdit.barcodeSource === 'generated' ? 'blue' : 'gray'}
+                  color={productToEdit.barcodeSource === 'generated' ? 'brand' : 'idle'}
                 >
                   {productToEdit.barcodeSource === 'generated'
                     ? t('Shop-made')
@@ -1054,7 +1051,7 @@ const ProductFormContent = ({
                       size={38}
                       radius="var(--mantine-radius-default)"
                       variant="light"
-                      color="blue"
+                      color="brand"
                       style={{ flexShrink: 0 }}
                     >
                       <IconTag size={18} stroke={1.6} />
@@ -1075,7 +1072,7 @@ const ProductFormContent = ({
                   <Switch
                     checked={isSerialized}
                     onChange={(e) => setIsSerialized(e.currentTarget.checked)}
-                    color="blue"
+                    color="brand"
                     size="md"
                     aria-label={t('Track serial numbers for this item')}
                   />
@@ -1185,17 +1182,17 @@ const ProductFormContent = ({
                 radius="var(--mantine-radius-default)"
                 bg={
                   unitProfit > 0
-                    ? 'light-dark(rgba(18, 184, 134, 0.06), rgba(18, 184, 134, 0.12))'
+                    ? 'var(--mantine-color-ok-light)'
                     : unitProfit < 0
-                      ? 'light-dark(rgba(250, 82, 82, 0.06), rgba(250, 82, 82, 0.12))'
-                      : 'light-dark(var(--bg-hover), var(--mantine-color-dark-6))'
+                      ? 'var(--mantine-color-error-light)'
+                      : 'var(--bg-subtle)'
                 }
                 style={{
                   borderColor:
                     unitProfit > 0
-                      ? 'light-dark(rgba(18, 184, 134, 0.3), rgba(18, 184, 134, 0.4))'
+                      ? 'var(--mantine-color-ok-border)'
                       : unitProfit < 0
-                        ? 'light-dark(rgba(250, 82, 82, 0.3), rgba(250, 82, 82, 0.4))'
+                        ? 'var(--mantine-color-error-border)'
                         : 'var(--border)',
                 }}
               >
@@ -1205,14 +1202,14 @@ const ProductFormContent = ({
                       size={22}
                       radius="xl"
                       variant="light"
-                      color={unitProfit > 0 ? 'teal' : unitProfit < 0 ? 'red' : 'gray'}
+                      color={unitProfit > 0 ? 'ok' : unitProfit < 0 ? 'error' : 'idle'}
                     >
                       <IconTrendingUp size={13} />
                     </ThemeIcon>
                     <Text
                       size="xs"
                       fw={600}
-                      c={unitProfit > 0 ? 'teal' : unitProfit < 0 ? 'red' : 'var(--text-secondary)'}
+                      c={unitProfit > 0 ? 'ok' : unitProfit < 0 ? 'error' : 'var(--text-secondary)'}
                     >
                       {t('Unit Profit:')}{' '}
                       <Text span fw={700}>
@@ -1226,7 +1223,7 @@ const ProductFormContent = ({
                     <Badge
                       size="sm"
                       variant="light"
-                      color={profitMarginPct > 0 ? 'teal' : profitMarginPct < 0 ? 'red' : 'gray'}
+                      color={profitMarginPct > 0 ? 'ok' : profitMarginPct < 0 ? 'error' : 'idle'}
                     >
                       {t('Margin:')} {profitMarginPct.toFixed(1)}%
                     </Badge>
@@ -1318,7 +1315,7 @@ const ProductFormContent = ({
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t('Cancel')}
           </Button>
-          <Button type="submit" color="blue" loading={loading}>
+          <Button type="submit" color="brand" loading={loading}>
             {isEditing ? 'Save Changes' : 'Create Product'}
           </Button>
         </Group>

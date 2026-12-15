@@ -18,6 +18,7 @@ import { ListRow } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
 import { formatDateTime } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
+import { colorVar } from '@/styles/colors';
 
 type Filter = 'open' | 'all';
 
@@ -122,13 +123,13 @@ export const CustomerJobsTab = ({
         >
           {shown.map((job, index) => {
             const JobIcon = job.kind === 'repair' ? IconTools : IconPrinter;
-            const color = job.kind === 'repair' ? 'orange' : 'teal';
+            const color = job.kind === 'repair' ? 'warn' : 'ok';
             return (
               <ListRow
                 key={job.id}
                 index={index}
                 first={index === 0}
-                icon={<JobIcon size={20} style={{ color: `var(--mantine-color-${color}-6)` }} />}
+                icon={<JobIcon size={20} style={{ color: colorVar(color, 'filled') }} />}
                 title={`#${job.ticketNumber} · ${job.title}`}
                 meta={`${job.statusLabel} · ${formatDateTime(job.createdAt)}`}
                 trailing={

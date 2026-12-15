@@ -127,7 +127,7 @@ export const RepairDrawer = ({
               {shown.mode === 'create' && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   loading={loading}
                   onClick={() =>
@@ -139,13 +139,13 @@ export const RepairDrawer = ({
                   {t('Save & add another')}
                 </Button>
               )}
-              <Button type="submit" form={REPAIR_FORM_ID} color="blue" size="sm" loading={loading}>
+              <Button type="submit" form={REPAIR_FORM_ID} color="brand" size="sm" loading={loading}>
                 {isEditing ? t('Update Ticket') : t('Create Repair Ticket')}
               </Button>
               {editor.billJobId !== null && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   loading={loading}
                   onClick={() =>

@@ -22,7 +22,7 @@ export const SessionClosingAlert = ({
 }: SessionClosingAlertProps) => (
   <Alert
     icon={icon ?? <IconLock size={16} />}
-    color="orange"
+    color="warn"
     variant="light"
     mb={mb}
     title={t('Cash Count In Progress')}

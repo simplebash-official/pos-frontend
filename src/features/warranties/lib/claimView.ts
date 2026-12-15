@@ -9,14 +9,15 @@ import type {
   WarrantySourceType,
 } from '../types';
 import type { StateLook } from './warrantyView';
+import { ACCENT } from '@/styles/colors';
 
 const STATUS_LOOK: Record<ClaimStatus, { color: string; label: string }> = {
-  received: { color: 'blue', label: 'Received' },
-  inspected: { color: 'cyan', label: 'Inspected' },
-  decided: { color: 'grape', label: 'Decided' },
-  at_supplier: { color: 'orange', label: 'At supplier' },
-  resolved: { color: 'green', label: 'Done' },
-  returned: { color: 'gray', label: 'Given back' },
+  received: { color: 'busy', label: 'Received' },
+  inspected: { color: ACCENT.claimInspected, label: 'Inspected' },
+  decided: { color: ACCENT.claimDecided, label: 'Decided' },
+  at_supplier: { color: 'warn', label: 'At supplier' },
+  resolved: { color: 'ok', label: 'Done' },
+  returned: { color: 'idle', label: 'Given back' },
 };
 
 export const claimStatusLook = (status: ClaimStatus): StateLook => ({

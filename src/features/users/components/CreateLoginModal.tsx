@@ -156,7 +156,7 @@ export const CreateLoginModal = ({ opened, onClose, employee }: CreateLoginModal
             <Button variant="default" onClick={onClose} disabled={createMutation.isPending}>
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={createMutation.isPending}>
+            <Button type="submit" color="brand" loading={createMutation.isPending}>
               {t('Create Login')}
             </Button>
           </Group>

@@ -66,7 +66,7 @@ const JobDetails = ({ job }: { job: LabelJob }) => (
         <OutcomeDot job={job} />
       </InfoRow>
       {job.error !== null && (
-        <Text size="xs" c="red" mt="xs">
+        <Text size="xs" c="error" mt="xs">
           {job.error}
         </Text>
       )}
@@ -137,7 +137,7 @@ export const LabelHistoryTab = ({ onPrintAgain }: LabelHistoryTabProps) => {
       />
 
       {query.isError && (
-        <Alert color="red" variant="light">
+        <Alert color="error" variant="light">
           {getErrorMessage(query.error)}
         </Alert>
       )}
@@ -209,7 +209,7 @@ export const LabelHistoryTab = ({ onPrintAgain }: LabelHistoryTabProps) => {
               {t('Close')}
             </Button>
             <Button
-              color="blue"
+              color="brand"
               leftSection={<IconRepeat size={16} />}
               loading={loadingKey === job.key}
               onClick={() => void printAgain(job)}

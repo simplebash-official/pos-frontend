@@ -55,6 +55,7 @@ import { ProgressStep } from './ProgressStep';
 import type { SetupSystemPayload, SetupSystemResult } from '../types';
 import { PRODUCT_NAME } from '@/config/branding';
 import { RegisterStep, useCloudState } from '@/features/account';
+import { BRAND_GRADIENT } from '@/styles/colors';
 
 export const WelcomeWizard = () => {
   const navigate = useNavigate();
@@ -248,12 +249,7 @@ export const WelcomeWizard = () => {
           {/* Identity Header */}
           <Group justify="space-between" align="center">
             <Group gap="sm">
-              <ThemeIcon
-                variant="gradient"
-                gradient={{ from: 'blue', to: 'cyan' }}
-                size={40}
-                radius="md"
-              >
+              <ThemeIcon variant="gradient" gradient={BRAND_GRADIENT} size={40} radius="md">
                 <IconDeviceDesktop size={24} />
               </ThemeIcon>
               <div>
@@ -279,10 +275,10 @@ export const WelcomeWizard = () => {
           </Group>
 
           <Group gap="xs">
-            <Badge color="blue" variant="light" size="sm">
+            <Badge color="brand" variant="light" size="sm">
               v{status?.app_version || '0.7.0'}
             </Badge>
-            <Badge color="teal" variant="light" size="sm">
+            <Badge color="ok" variant="light" size="sm">
               {t('Initial First-Run')}
             </Badge>
           </Group>
@@ -295,7 +291,7 @@ export const WelcomeWizard = () => {
             onStepClick={activeStep < launchStepIndex ? setActiveStep : undefined}
             orientation={isMobile ? 'horizontal' : 'vertical'}
             size={isMobile ? 'xs' : 'sm'}
-            color="blue"
+            color="brand"
           >
             <Stepper.Step
               label={t('Welcome')}
@@ -339,7 +335,7 @@ export const WelcomeWizard = () => {
             {/* Workstation signature card */}
             <Paper p="xs" radius="md" style={{ backgroundColor: 'var(--bg-card)' }}>
               <Group gap="xs" mb={2}>
-                <ThemeIcon color="blue" variant="light" size="xs" radius="xl">
+                <ThemeIcon color="brand" variant="light" size="xs" radius="xl">
                   <IconCpu size={12} />
                 </ThemeIcon>
                 <Text size="xs" fw={700}>
@@ -413,7 +409,7 @@ export const WelcomeWizard = () => {
           )}
 
           {activeStep === dbStepIndex && joinMode === 'form' && cloudLinked && (
-            <Alert color="blue" variant="light" mb="md" role="status">
+            <Alert color="brand" variant="light" mb="md" role="status">
               {t(
                 "We couldn't find a ready shop in the cloud, so let's set one up on this computer."
               )}

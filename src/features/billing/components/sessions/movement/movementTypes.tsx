@@ -152,11 +152,11 @@ export const getDirectionLook = (
 ): { color: string; icon: ReactNode; label: string } => {
   switch (direction) {
     case 'in':
-      return { color: 'green', icon: <IconArrowDownRight size={14} />, label: t('Money in') };
+      return { color: 'ok', icon: <IconArrowDownRight size={14} />, label: t('Money in') };
     case 'out':
-      return { color: 'orange', icon: <IconArrowUpRight size={14} />, label: t('Money out') };
+      return { color: 'warn', icon: <IconArrowUpRight size={14} />, label: t('Money out') };
     case 'neutral':
-      return { color: 'gray', icon: <IconActivity size={14} />, label: t('Not counted') };
+      return { color: 'idle', icon: <IconActivity size={14} />, label: t('Not counted') };
   }
 };
 

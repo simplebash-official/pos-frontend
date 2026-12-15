@@ -200,7 +200,7 @@ export const NotificationHistorySection = () => {
             {filtered && (
               <Button
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size="xs"
                 leftSection={<IconFilterOff size={14} />}
                 onClick={() => setParams(writeHistoryParams(params, NO_FILTERS), { replace: true })}
@@ -248,7 +248,7 @@ export const NotificationHistorySection = () => {
             )}
             {state === 'empty' && (
               <Stack align="center" gap={6} py={48}>
-                <ThemeIcon size={56} variant="light" color="gray" radius="xl">
+                <ThemeIcon size={56} variant="light" color="idle" radius="xl">
                   <IconBellOff size={28} />
                 </ThemeIcon>
                 <Text fw={600} mt={6}>

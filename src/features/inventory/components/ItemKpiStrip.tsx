@@ -6,7 +6,7 @@ import { shopCostRange, shopLastDelivery, profitRange, sellingPriceRange } from 
 import { stockStatus } from '../lib/stockStatus';
 import type { Product } from '../types';
 
-const STATUS_COLOR = { out: 'red', low: 'orange', ok: 'green' } as const;
+const STATUS_COLOR = { out: 'error', low: 'warn', ok: 'ok' } as const;
 
 const single = (cents: number) => ({ min: cents, max: cents });
 
@@ -23,8 +23,8 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
   if (product.isService) {
     return (
       <KpiStrip>
-        <KpiTile icon={<IconCoin size={16} />} color="blue" label={t('Selling')}>
-          <RangeFigure range={sellingPriceRange(product)} color="blue" {...range} />
+        <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Selling')}>
+          <RangeFigure range={sellingPriceRange(product)} color="brand" {...range} />
         </KpiTile>
       </KpiStrip>
     );
@@ -45,33 +45,33 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
           color={STATUS_COLOR[status]}
         />
       </KpiTile>
-      <KpiTile icon={<IconCoin size={16} />} color="blue" label={t('Selling')}>
+      <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Selling')}>
         <RangeFigure
           range={sellingPriceRange(product)}
-          color="blue"
+          color="brand"
           {...range}
           singleHint={product.lastDelivery === null ? t('per unit') : t('Last price')}
         />
       </KpiTile>
       {isAdmin && (
-        <KpiTile icon={<IconReceipt2 size={16} />} color="gray" label={t('Cost')}>
+        <KpiTile icon={<IconReceipt2 size={16} />} color="idle" label={t('Cost')}>
           <RangeFigure
             range={last === null ? shopCostRange(product) : single(last.unitCostCents)}
-            color="gray"
+            color="idle"
             {...range}
             singleHint={last === null ? t('per unit') : t('Last cost')}
           />
         </KpiTile>
       )}
       {isAdmin && (
-        <KpiTile icon={<IconTrendingUp size={16} />} color="teal" label={t('Profit per unit')}>
+        <KpiTile icon={<IconTrendingUp size={16} />} color="ok" label={t('Profit per unit')}>
           <RangeFigure
             range={
               last === null
                 ? profitRange(product)
                 : single(last.sellingPriceCents - last.unitCostCents)
             }
-            color="teal"
+            color="ok"
             {...range}
             singleHint={last === null ? t('per unit') : t('At last price')}
           />

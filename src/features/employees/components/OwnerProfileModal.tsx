@@ -174,7 +174,7 @@ export const OwnerProfileModal = ({ opened, onClose, onCreated }: OwnerProfileMo
           {failure !== null && (
             <Alert
               mt="sm"
-              color="red"
+              color="error"
               variant="light"
               icon={<IconAlertCircle size={18} />}
               role="alert"

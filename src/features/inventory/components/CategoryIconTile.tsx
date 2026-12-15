@@ -22,7 +22,7 @@ export const CategoryIconTile = ({ product, size }: { product: Product; size: nu
   const { getCategory } = useCategoryLookup();
   const category = getCategory(product.categoryKey);
   return (
-    <IconTile color={category ? category.color : 'blue'} size={size}>
+    <IconTile color={category ? category.color : 'brand'} size={size}>
       <CategoryGlyph product={product} size={Math.round(size * 0.54)} />
     </IconTile>
   );

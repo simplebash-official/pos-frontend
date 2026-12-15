@@ -123,8 +123,8 @@ const PdfPageCanvas = ({
       data-page-number={pageNumber}
       style={{
         position: 'relative',
-        boxShadow: '0 8px 30px rgba(0, 0, 0, 0.18)',
-        backgroundColor: '#FFFFFF',
+        boxShadow: 'var(--shadow-lg)',
+        backgroundColor: 'var(--paper)',
         borderRadius: 2,
         flexShrink: 0,
         width: targetWidth ? `${targetWidth}px` : undefined,
@@ -422,7 +422,7 @@ export const PdfCanvasViewer = ({
             <Tooltip label={t('Zoom out')} position="left">
               <ActionIcon
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size={isMobile ? 36 : 24}
                 disabled={scale <= ZOOM_MIN}
                 onClick={zoomOut}
@@ -438,7 +438,7 @@ export const PdfCanvasViewer = ({
             >
               <Button
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size="compact-xs"
                 onClick={resetTo100}
                 style={{
@@ -457,7 +457,7 @@ export const PdfCanvasViewer = ({
             <Tooltip label={t('Zoom in')} position="left">
               <ActionIcon
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size={isMobile ? 36 : 24}
                 disabled={scale >= ZOOM_MAX}
                 onClick={zoomIn}
@@ -470,7 +470,7 @@ export const PdfCanvasViewer = ({
             <Tooltip label={autoFit ? 'Fit to width (active)' : 'Fit to width'} position="left">
               <ActionIcon
                 variant={autoFit ? 'light' : 'subtle'}
-                color={autoFit ? 'blue' : 'gray'}
+                color={autoFit ? 'brand' : 'idle'}
                 size={isMobile ? 36 : 24}
                 onClick={toggleFit}
                 aria-label={t('Fit to width')}
@@ -484,7 +484,7 @@ export const PdfCanvasViewer = ({
                 <Divider w="70%" my={0} color="var(--border)" />
                 <ActionIcon
                   variant="subtle"
-                  color="gray"
+                  color="idle"
                   size={isMobile ? 36 : 24}
                   disabled={activePage <= 1}
                   onClick={() => scrollToPage(activePage - 1)}
@@ -501,7 +501,7 @@ export const PdfCanvasViewer = ({
                 </Text>
                 <ActionIcon
                   variant="subtle"
-                  color="gray"
+                  color="idle"
                   size={isMobile ? 36 : 24}
                   disabled={activePage >= pageCount}
                   onClick={() => scrollToPage(activePage + 1)}
@@ -538,8 +538,8 @@ export const PdfCanvasViewer = ({
           >
             {isPaused ? (
               <Stack align="center" gap="xs">
-                <IconAlertCircle size={28} color="var(--mantine-color-orange-6)" />
-                <Text size="sm" c="orange" fw={600}>
+                <IconAlertCircle size={28} color="var(--mantine-color-warn-mark)" />
+                <Text size="sm" c="warn" fw={600}>
                   {t('You&apos;re offline')}
                 </Text>
                 <Text size="xs" c="dimmed" ta="center">
@@ -555,8 +555,8 @@ export const PdfCanvasViewer = ({
               </Stack>
             ) : (
               <Stack align="center" gap="xs">
-                <IconAlertCircle size={28} color="var(--mantine-color-red-6)" />
-                <Text size="sm" c="red" fw={600}>
+                <IconAlertCircle size={28} color="var(--mantine-color-error-mark)" />
+                <Text size="sm" c="error" fw={600}>
                   {t('Could not load the document')}
                 </Text>
                 <Text size="xs" c="dimmed">

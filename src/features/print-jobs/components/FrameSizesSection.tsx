@@ -46,7 +46,7 @@ export const FrameSizesSection = () => {
       if (!sizes.isError) return <Skeleton h={160} />;
       return (
         <Alert
-          color="red"
+          color="error"
           icon={<IconAlertCircle size={16} />}
           title={t('Could not load the frame sizes.')}
         >
@@ -110,14 +110,14 @@ export const FrameSizesSection = () => {
                         <Group gap={6} wrap="nowrap">
                           <Text size="sm">{frameWidthLabel(frame.widthHundredthsInch)}</Text>
                           {!frame.active && (
-                            <Badge size="xs" color="gray" variant="light">
+                            <Badge size="xs" color="idle" variant="light">
                               {t('Hidden')}
                             </Badge>
                           )}
                           <Tooltip label={frame.active ? t('Hide') : t('Show')}>
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size={isMobile ? 44 : 32}
                               aria-label={action}
                               loading={togglingKey === frame.key}

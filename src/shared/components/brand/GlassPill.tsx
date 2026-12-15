@@ -17,7 +17,7 @@ export const GlassPill = ({ children }: { children: ReactNode }) => (
         color: 'var(--brand-accent-on)',
         fontSize: rem(14),
         fontWeight: 700,
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.18)',
+        boxShadow: 'var(--shadow-md)',
       }}
     >
       {/* The tag's string hole. */}

@@ -245,7 +245,7 @@ export const SearchCombobox = ({
               >
                 <Group gap="xs" wrap="nowrap">
                   <IconPlus size={16} />
-                  <Text size="sm" fw={600} c="blue" truncate>
+                  <Text size="sm" fw={600} c="brand" truncate>
                     {typed ? create.labelFor(typed) : create.emptyLabel}
                   </Text>
                 </Group>

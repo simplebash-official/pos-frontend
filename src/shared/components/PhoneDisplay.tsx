@@ -36,7 +36,7 @@ export const PhoneDisplay = ({
       <Badge
         size="xs"
         variant="light"
-        color={displayPrimary === 'N/A' ? 'gray' : 'teal'}
+        color={displayPrimary === 'N/A' ? 'idle' : 'ok'}
         radius="var(--mantine-radius-default)"
         fw={700}
         w={badgeWidth}
@@ -50,7 +50,7 @@ export const PhoneDisplay = ({
           <Tooltip label={t('Copy Primary Phone')} withArrow position="top">
             <ActionIcon
               variant="subtle"
-              color="gray"
+              color="idle"
               radius="xl"
               onClick={(e) => handleCopyPhone(e, displayPrimary, 'Primary')}
               style={{
@@ -74,7 +74,7 @@ export const PhoneDisplay = ({
       <Badge
         size="xs"
         variant="light"
-        color="orange"
+        color="warn"
         radius="var(--mantine-radius-default)"
         fw={700}
         w={badgeWidth}
@@ -89,7 +89,7 @@ export const PhoneDisplay = ({
         <Tooltip label={`Copy ${secondaryLabel} Phone`} withArrow position="top">
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             radius="xl"
             onClick={(e) => handleCopyPhone(e, secondaryPhone, secondaryLabel)}
             style={{

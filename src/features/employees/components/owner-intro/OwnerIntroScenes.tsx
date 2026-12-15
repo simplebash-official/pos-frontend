@@ -147,9 +147,9 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                 <Box
                   w={7}
                   h={7}
-                  style={{ borderRadius: '50%', background: 'var(--status-busy)' }}
+                  style={{ borderRadius: '50%', background: 'var(--mantine-color-busy-text)' }}
                 />
-                <Text fz={11} fw={600} c="var(--status-busy)">
+                <Text fz={11} fw={600} c="var(--mantine-color-busy-text)">
                   {t('In Repair')}
                 </Text>
               </Group>
@@ -249,7 +249,7 @@ export const TechnicianScene = ({ name }: { name: string }) => {
                     size={22}
                     style={{
                       color: 'var(--text-primary)',
-                      filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))',
+                      filter: 'drop-shadow(0 2px 3px var(--shadow-color))',
                       transform: 'rotate(-12deg)',
                     }}
                   />
@@ -268,14 +268,14 @@ export const TechnicianScene = ({ name }: { name: string }) => {
               style={{ position: 'absolute', right: rem(-74), top: rem(58) }}
             >
               <span className="spotlight-chip" style={{ padding: rem('6px 12px 6px 6px') }}>
-                <ThemeIcon variant="light" color="green" size={26} radius="xl">
+                <ThemeIcon variant="light" color="ok" size={26} radius="xl">
                   <IconCoin size={15} />
                 </ThemeIcon>
                 <span>
                   <Text fz={10} c="dimmed" fw={600} lh={1.1}>
                     {t('Profit')}
                   </Text>
-                  <Text fz={13} fw={800} c="green" lh={1.2}>
+                  <Text fz={13} fw={800} c="ok" lh={1.2}>
                     <AnimatedNumber
                       value={phase >= 3 ? 100 : 0}
                       format={(value) => `${Math.round(value)}%`}
@@ -413,7 +413,7 @@ export const ProfileScene = ({ name, phone }: { name: string; phone: string }) =
           style={{ position: 'absolute', right: rem(-64), bottom: rem(-16) }}
         >
           <span className="spotlight-chip">
-            <IconShieldCheck size={15} style={{ color: 'var(--status-ok)' }} />
+            <IconShieldCheck size={15} style={{ color: 'var(--mantine-color-ok-text)' }} />
             {t('Only on your staff profile')}
           </span>
         </SpotlightFloat>

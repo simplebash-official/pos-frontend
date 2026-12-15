@@ -69,6 +69,7 @@ import { ClaimLauncher } from './ClaimLauncher';
 import { ManagerApprovalModal } from './ManagerApprovalModal';
 import { WarrantyCardModal } from './WarrantyCardModal';
 import { ClaimStatusDot, WarrantyStateDot } from './WarrantyStateDot';
+import { ACCENT } from '@/styles/colors';
 
 type DetailTab = 'overview' | 'claims' | 'activity' | 'linked';
 
@@ -230,7 +231,7 @@ export const WarrantyDetailDrawer = ({
                         </Menu.Item>
                       )}
                       <Menu.Item
-                        color="red"
+                        color="error"
                         leftSection={<IconShieldOff size={16} />}
                         onClick={() => setAction('void')}
                       >
@@ -273,7 +274,7 @@ export const WarrantyDetailDrawer = ({
           }
           if (loaded.kind === 'failed') {
             return (
-              <Alert color="red" icon={<IconAlertTriangle size={18} />}>
+              <Alert color="error" icon={<IconAlertTriangle size={18} />}>
                 {loaded.message}
               </Alert>
             );
@@ -315,19 +316,19 @@ export const WarrantyDetailDrawer = ({
                     </KpiTile>
                     <KpiTile
                       icon={<IconCalendarDue size={16} />}
-                      color="blue"
+                      color="brand"
                       label={t('Valid until')}
                     >
                       <Figure
                         value={formatDate(warranty.endsOn)}
                         hint={coverageLabel(warranty.coverage)}
-                        color="blue"
+                        color="brand"
                       />
                     </KpiTile>
                   </>
                 )}
                 {warranty.quantity > 1 && (
-                  <KpiTile icon={<IconBox size={16} />} color="teal" label={t('Units')}>
+                  <KpiTile icon={<IconBox size={16} />} color="ok" label={t('Units')}>
                     <Figure
                       value={`${warranty.claimedQuantity ?? 0} / ${warranty.quantity}`}
                       hint={
@@ -335,15 +336,15 @@ export const WarrantyDetailDrawer = ({
                           ? `${warranty.claimedQuantity ?? 0} of ${warranty.quantity} ${t('claimed')}`
                           : `${warranty.quantity} ${t('units covered')}`
                       }
-                      color="teal"
+                      color="ok"
                     />
                   </KpiTile>
                 )}
-                <KpiTile icon={<IconActivity size={16} />} color="grape" label={t('Claims')}>
+                <KpiTile icon={<IconActivity size={16} />} color={ACCENT.claim} label={t('Claims')}>
                   <Figure
                     value={String(warranty.claimCount)}
                     hint={warranty.claimCount === 0 ? t('None so far') : t('Opened on it')}
-                    color="grape"
+                    color={ACCENT.claim}
                   />
                 </KpiTile>
               </KpiStrip>
@@ -404,7 +405,7 @@ export const WarrantyDetailDrawer = ({
               <DrawerMain>
                 {UNPAID.has(invoice.status) && (
                   <Alert
-                    color="orange"
+                    color="warn"
                     icon={<IconAlertTriangle size={18} />}
                     title={t('Invoice not fully paid')}
                   >
@@ -413,7 +414,7 @@ export const WarrantyDetailDrawer = ({
                 )}
                 {warranty.state === 'void' && warranty.voidReason !== undefined && (
                   <Alert
-                    color="gray"
+                    color="idle"
                     icon={<IconInfoCircle size={18} />}
                     title={t('Why it was cancelled')}
                   >
@@ -587,7 +588,7 @@ export const WarrantyDetailDrawer = ({
             )}
             reasonLabel={t('Why is it being cancelled?')}
             confirmLabel={t('Cancel the warranty')}
-            confirmColor="red"
+            confirmColor="error"
             blocker={null}
             loading={voidMutation.isPending}
             error={voidMutation.isError ? getErrorMessage(voidMutation.error) : null}
@@ -604,7 +605,7 @@ export const WarrantyDetailDrawer = ({
             )}
             reasonLabel={t('Why is it being extended?')}
             confirmLabel={t('Extend the warranty')}
-            confirmColor="blue"
+            confirmColor="brand"
             blocker={extendBlocker}
             loading={extendMutation.isPending}
             error={extendMutation.isError ? getErrorMessage(extendMutation.error) : null}

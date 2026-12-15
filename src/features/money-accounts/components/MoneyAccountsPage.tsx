@@ -98,7 +98,7 @@ export const MoneyAccountsPage = () => {
                                   <Text size="sm">{line.label}</Text>
                                   <Text
                                     size="sm"
-                                    c={line.sign === 1 ? 'green' : 'red'}
+                                    c={line.sign === 1 ? 'ok' : 'error'}
                                     style={{ fontVariantNumeric: 'tabular-nums' }}
                                   >
                                     {`${line.sign === 1 ? '+' : '−'} ${formatMoney(line.cents)}`}

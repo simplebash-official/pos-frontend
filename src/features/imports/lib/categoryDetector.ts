@@ -1,5 +1,5 @@
 import type { Category } from '@/features/inventory/types';
-import { CATEGORY_COLOR_OPTIONS } from '@/features/inventory/constants';
+import { CATEGORY_COLOR_OPTIONS } from '@/styles/colors';
 
 export interface DetectedCategory {
   name: string;
@@ -104,7 +104,7 @@ export function detectDistinctCategories(
         productCount: cat.count,
         isExisting: true,
         existingKey: existing.key,
-        color: existing.color || 'blue',
+        color: existing.color,
         icon: existing.icon || 'Package',
         originalColor: existing.color,
         originalIcon: existing.icon,

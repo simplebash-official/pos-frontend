@@ -10,6 +10,7 @@ import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
 import { useWarrantyStats } from '../hooks/useWarranties';
 import type { WarrantyStats } from '../types';
+import { ACCENT } from '@/styles/colors';
 
 const NO_FIGURE = '—';
 
@@ -47,7 +48,7 @@ export const WarrantyMetrics = () => {
           key: 'in-force',
           label: 'Covered now',
           value: count((s) => s.inForceCount),
-          color: 'teal',
+          color: 'ok',
           icon: <IconShieldCheck size={20} />,
           loading: isLoading,
           skeletonWidth: 50,
@@ -56,7 +57,7 @@ export const WarrantyMetrics = () => {
           key: 'ending',
           label: 'Ending this week',
           value: count((s) => s.endingSoonCount),
-          color: 'orange',
+          color: 'warn',
           icon: <IconHourglassLow size={20} />,
           loading: isLoading,
           skeletonWidth: 50,
@@ -65,7 +66,7 @@ export const WarrantyMetrics = () => {
           key: 'claims',
           label: 'Open claims',
           value: <FigureWithNote figure={count((s) => s.openClaimCount)} note={lateNote} />,
-          color: stats !== undefined && stats.lateClaimCount > 0 ? 'red' : 'blue',
+          color: stats !== undefined && stats.lateClaimCount > 0 ? 'error' : 'brand',
           icon: <IconClipboardList size={20} />,
           loading: isLoading,
           skeletonWidth: 50,
@@ -74,7 +75,7 @@ export const WarrantyMetrics = () => {
           key: 'rework',
           label: 'Rework this month',
           value: stats === undefined ? NO_FIGURE : formatMoney(stats.reworkCostThisMonthCents),
-          color: 'grape',
+          color: ACCENT.claim,
           icon: <IconTool size={20} />,
           loading: isLoading,
           skeletonWidth: 90,

@@ -36,7 +36,7 @@ export const ReplacementPicker = ({
 
   if (productKey === undefined) {
     return (
-      <Alert color="orange" icon={<IconInfoCircle size={16} />}>
+      <Alert color="warn" icon={<IconInfoCircle size={16} />}>
         {t('This item was not sold from stock, so it cannot be swapped for a new one.')}
       </Alert>
     );
@@ -61,7 +61,7 @@ export const ReplacementPicker = ({
   if (products.isLoading) return <Loader size="sm" />;
   if (product === undefined) {
     return (
-      <Alert color="orange" icon={<IconInfoCircle size={16} />}>
+      <Alert color="warn" icon={<IconInfoCircle size={16} />}>
         {t('This item is no longer in the catalogue, so it cannot be swapped for a new one.')}
       </Alert>
     );
@@ -85,7 +85,7 @@ export const ReplacementPicker = ({
 
 /** Tells the customer how long the new unit is covered: as long as the old one would have been. */
 export const ReplacementEndsNote = ({ endsOn }: { endsOn: string | undefined }) => (
-  <Alert color="blue" icon={<IconInfoCircle size={16} />} p="xs">
+  <Alert color="brand" icon={<IconInfoCircle size={16} />} p="xs">
     {endsOn === undefined
       ? t('The new unit is covered for life, like the old one.')
       : `${t('The new unit is covered until')} ${formatDate(endsOn)}, ${t(

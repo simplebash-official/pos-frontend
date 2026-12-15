@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box, Group, Paper, Text, ThemeIcon } from '@mantine/core';
+import { colorVar } from '@/styles/colors';
 
 /** A filled, softly glowing icon tile in a theme colour. */
 export const IconTile = ({
@@ -16,7 +17,7 @@ export const IconTile = ({
     variant="filled"
     color={color}
     radius="var(--mantine-radius-default)"
-    style={{ boxShadow: `0 6px 16px -6px var(--mantine-color-${color}-filled)`, flexShrink: 0 }}
+    style={{ boxShadow: `0 6px 16px -6px ${colorVar(color, 'filled')}`, flexShrink: 0 }}
   >
     {children}
   </ThemeIcon>
@@ -51,7 +52,7 @@ export const DrawerHero = ({
     p="md"
     shadow="xs"
     style={{
-      background: `linear-gradient(135deg, var(--mantine-color-${accent}-light) 0%, var(--bg-card) 70%)`,
+      background: `linear-gradient(135deg, ${colorVar(accent, 'light')} 0%, var(--bg-card) 70%)`,
     }}
   >
     <Group align="flex-start" wrap="nowrap" gap="md">
@@ -72,7 +73,7 @@ export const DrawerHero = ({
                   h={8}
                   style={{
                     borderRadius: '50%',
-                    background: `var(--mantine-color-${status.color}-filled)`,
+                    background: colorVar(status.color, 'filled'),
                   }}
                 />
                 <Text

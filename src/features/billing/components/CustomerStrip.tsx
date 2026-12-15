@@ -33,8 +33,8 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
       p={0}
       withBorder
       style={{
-        backgroundColor: asking ? 'var(--status-warn-bg)' : 'var(--bg-card)',
-        borderColor: asking ? 'var(--status-warn)' : undefined,
+        backgroundColor: asking ? 'var(--mantine-color-warn-light)' : 'var(--bg-card)',
+        borderColor: asking ? 'var(--mantine-color-warn-text)' : undefined,
       }}
     >
       <Group gap={0} align="center">
@@ -57,7 +57,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                 align="center"
                 style={{ minWidth: 0, flex: hasActions ? undefined : 1 }}
               >
-                <ThemeIcon size={36} color="blue" variant="light" style={{ flexShrink: 0 }}>
+                <ThemeIcon size={36} color="brand" variant="light" style={{ flexShrink: 0 }}>
                   <IconUser size={18} />
                 </ThemeIcon>
                 <Stack gap={0} style={{ minWidth: 0, flex: 1 }}>
@@ -68,7 +68,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                     {customerBalanceCents > 0 && (
                       <Badge
                         size="xs"
-                        color="red"
+                        color="error"
                         variant="light"
                         radius="xl"
                         fw={600}
@@ -87,13 +87,13 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
               </Group>
 
               <Group gap={6} wrap="nowrap" align="center" style={{ flexShrink: 0 }}>
-                <Button size="xs" variant="light" color="blue" onClick={onOpenCustomerPicker}>
+                <Button size="xs" variant="light" color="brand" onClick={onOpenCustomerPicker}>
                   {t('Change')}
                 </Button>
                 <Button
                   size="xs"
                   variant="light"
-                  color="red"
+                  color="error"
                   onClick={() => {
                     attachCustomer(null, null);
                     focusBarcodeScanner(true);
@@ -114,7 +114,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
               <Button
                 size="xs"
                 variant="light"
-                color="blue"
+                color="brand"
                 leftSection={<IconPlus size={12} />}
                 onClick={(e) => {
                   e.stopPropagation();

@@ -73,7 +73,7 @@ export const OtherCustomerJobs = () => {
     <Box data-testid="other-customer-jobs">
       <Button
         variant="light"
-        color={ready.length > 0 ? 'green' : 'blue'}
+        color={ready.length > 0 ? 'ok' : 'brand'}
         size={isMobile ? 'sm' : 'xs'}
         leftSection={<IconClipboardList size={16} />}
         onClick={() => setOpened(true)}
@@ -153,7 +153,7 @@ function JobRow({ job, isMobile, onAdd }: JobRowProps) {
       wrap="nowrap"
       style={{
         borderRadius: 'var(--mantine-radius-default)',
-        backgroundColor: isReady ? 'var(--status-ok-bg)' : 'var(--bg-hover)',
+        backgroundColor: isReady ? 'var(--mantine-color-ok-light)' : 'var(--bg-hover)',
       }}
     >
       <ThemeIcon size={28} variant="default" style={{ flexShrink: 0 }}>
@@ -174,7 +174,7 @@ function JobRow({ job, isMobile, onAdd }: JobRowProps) {
               style={{
                 borderRadius: '50%',
                 flexShrink: 0,
-                backgroundColor: isReady ? 'var(--status-ok)' : 'var(--status-idle)',
+                backgroundColor: isReady ? 'var(--mantine-color-ok-text)' : 'var(--text-muted)',
               }}
             />
             <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>

@@ -225,7 +225,7 @@ describe('billing a repair from the repair screen', () => {
 
       await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
       expect(show).toHaveBeenCalledWith(
-        expect.objectContaining({ title: 'Could not save the repair', color: 'red' })
+        expect.objectContaining({ title: 'Could not save the repair', color: 'error' })
       );
       expect(location()).toBe('/jobs');
     });

@@ -78,7 +78,7 @@ const FooterTool = ({ label, onClick }: Omit<FooterAction, 'id'>) => {
   return (
     <Button
       variant="light"
-      color="gray"
+      color="idle"
       fullWidth
       onClick={onClick}
       styles={{

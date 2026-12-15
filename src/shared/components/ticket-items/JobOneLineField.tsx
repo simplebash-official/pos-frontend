@@ -88,7 +88,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
             borderRadius: '50%',
             border: `2px solid ${on ? 'var(--mantine-primary-color-filled)' : 'var(--border-strong)'}`,
             background: on ? 'var(--mantine-primary-color-filled)' : 'transparent',
-            color: 'var(--mantine-color-white)',
+            color: 'var(--on-accent)',
           }}
         >
           {on && (
@@ -126,7 +126,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
               readOnly={false}
             />
             {problem !== null && (
-              <Text size="sm" c="red" role="alert">
+              <Text size="sm" c="error" role="alert">
                 {problem}
               </Text>
             )}

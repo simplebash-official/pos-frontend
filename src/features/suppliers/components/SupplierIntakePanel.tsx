@@ -12,6 +12,7 @@ import { chargeLabel } from '@/features/purchases/lib/chargeKinds';
 import { receiptStatusLook } from '@/features/purchases/lib/receiptView';
 import type { PurchaseReceipt } from '@/features/purchases/types';
 import type { Supplier } from '../types';
+import { colorVar } from '@/styles/colors';
 
 export interface SupplierIntakePanelProps {
   supplier: Supplier;
@@ -92,7 +93,7 @@ export const SupplierIntakePanel = ({
                 key={receipt.key}
                 index={index}
                 first={index === 0}
-                icon={<IconReceipt size={20} style={{ color: 'var(--mantine-color-teal-6)' }} />}
+                icon={<IconReceipt size={20} style={{ color: 'var(--mantine-color-ok-mark)' }} />}
                 title={receiptLabel(receipt)}
                 meta={
                   <>
@@ -135,7 +136,7 @@ export const SupplierIntakePanel = ({
                           width: rem(8),
                           height: rem(8),
                           borderRadius: '50%',
-                          background: `var(--mantine-color-${look.color}-6)`,
+                          background: colorVar(look.color, 'filled'),
                         }}
                       />
                       <Text size="xs" fw={700}>

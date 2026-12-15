@@ -27,14 +27,14 @@ export const cashHint = (): string =>
 
 /** The status chip of a row: overdue wins over "not paid", because it is what needs attention. */
 export const statusLook = (row: ExpenseRow): { label: string; color: string } => {
-  if (row.isOverdue) return { label: t('Overdue'), color: 'red' };
+  if (row.isOverdue) return { label: t('Overdue'), color: 'error' };
   switch (row.status) {
     case 'unpaid':
-      return { label: t('Not paid'), color: 'orange' };
+      return { label: t('Not paid'), color: 'warn' };
     case 'part_paid':
-      return { label: t('Part paid'), color: 'yellow' };
+      return { label: t('Part paid'), color: 'warn' };
     case 'paid':
-      return { label: t('Paid'), color: 'green' };
+      return { label: t('Paid'), color: 'ok' };
   }
 };
 

@@ -325,7 +325,7 @@ export const PrintItemsEditor = ({
         {orderShortcut !== null && (
           <Button
             variant="light"
-            color="gray"
+            color="idle"
             size={isMobile ? 'sm' : 'compact-xs'}
             w="fit-content"
             leftSection={<IconCopy size={14} />}

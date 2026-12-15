@@ -48,7 +48,7 @@ export const CashFlowPanel = ({
                 <Text
                   size="xl"
                   fw={700}
-                  c={a.netCents < 0 ? 'red' : undefined}
+                  c={a.netCents < 0 ? 'error' : undefined}
                   style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
                   {formatMoney(Math.abs(a.netCents))}
@@ -68,7 +68,7 @@ export const CashFlowPanel = ({
                       <Text size="sm">{cashFlowLabel(l.code)}</Text>
                       <Text
                         size="sm"
-                        c={l.inCents > 0 ? 'green' : 'red'}
+                        c={l.inCents > 0 ? 'ok' : 'error'}
                         style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
                       >
                         {l.inCents > 0

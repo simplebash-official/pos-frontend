@@ -7,6 +7,7 @@ import { FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { ACCENT } from '@/styles/colors';
 
 export type InventorySection = 'items' | 'bundles';
 
@@ -25,13 +26,13 @@ export const InventorySectionTabs = ({ active }: { active: InventorySection }) =
   const navigate = useNavigate();
   if (!canManageBundles) return null;
   const tabs: FilterTab<InventorySection>[] = [
-    { value: 'items', label: t('Items'), count: undefined, icon: IconPackage, tone: 'blue' },
+    { value: 'items', label: t('Items'), count: undefined, icon: IconPackage, tone: 'brand' },
     {
       value: 'bundles',
       label: t('Bundles'),
       count: undefined,
       icon: IconBoxMultiple,
-      tone: 'violet',
+      tone: ACCENT.everything,
     },
   ];
   return (

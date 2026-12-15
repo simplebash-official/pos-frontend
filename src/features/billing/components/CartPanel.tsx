@@ -30,6 +30,7 @@ import { UndoRemoveBanner } from './UndoRemoveBanner';
 import { formatMoney } from '@/shared/lib/money';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { focusBarcodeScanner } from '../lib/focusScanner';
+import { ACCENT } from '@/styles/colors';
 
 export interface CartPanelProps {
   onOpenCustomerPicker: () => void;
@@ -172,7 +173,7 @@ export const CartPanel = memo(function CartPanel({
           {completedSale ? (
             <Badge
               size="sm"
-              color="green"
+              color="ok"
               variant="filled"
               style={{ fontWeight: 800, letterSpacing: '0.04em' }}
             >
@@ -182,7 +183,7 @@ export const CartPanel = memo(function CartPanel({
             !isMobile && (
               <Badge
                 size="sm"
-                color="blue"
+                color="brand"
                 variant="filled"
                 tt="none"
                 style={{ whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 700 }}
@@ -196,7 +197,7 @@ export const CartPanel = memo(function CartPanel({
           {isCredit && !completedSale && (
             <Badge
               size="xs"
-              color="amber"
+              color="warn"
               variant="filled"
               style={{ fontWeight: 800, whiteSpace: 'nowrap' }}
             >
@@ -287,7 +288,7 @@ export const CartPanel = memo(function CartPanel({
         <Group justify="center" gap="xs" mt="xs">
           <ActionIcon
             variant="light"
-            color="gray"
+            color="idle"
             size="md"
             disabled={!scrollState.canScrollUp}
             onClick={() => scrollByAmount(-200)}
@@ -296,7 +297,7 @@ export const CartPanel = memo(function CartPanel({
           </ActionIcon>
           <ActionIcon
             variant="light"
-            color="gray"
+            color="idle"
             size="md"
             disabled={!scrollState.canScrollDown}
             onClick={() => scrollByAmount(200)}
@@ -319,22 +320,22 @@ export const CartPanel = memo(function CartPanel({
           </Text>
           <Group gap="md">
             {sourceBreakdown.retailCents > 0 && (
-              <Text size="xs" c="blue.7" fw={600}>
+              <Text size="xs" c="brand" fw={600}>
                 {t('Retail:')} <b>{formatMoney(sourceBreakdown.retailCents)}</b>
               </Text>
             )}
             {sourceBreakdown.repairsCents > 0 && (
-              <Text size="xs" c="orange.7" fw={600}>
+              <Text size="xs" c="warn" fw={600}>
                 {t('Repairs:')} <b>{formatMoney(sourceBreakdown.repairsCents)}</b>
               </Text>
             )}
             {sourceBreakdown.printCents > 0 && (
-              <Text size="xs" c="teal.7" fw={600}>
+              <Text size="xs" c="ok" fw={600}>
                 {t('Print:')} <b>{formatMoney(sourceBreakdown.printCents)}</b>
               </Text>
             )}
             {sourceBreakdown.chargesCents > 0 && (
-              <Text size="xs" c="grape.7" fw={600}>
+              <Text size="xs" c={ACCENT.charge} fw={600}>
                 {t('Charges:')} <b>{formatMoney(sourceBreakdown.chargesCents)}</b>
               </Text>
             )}
@@ -348,7 +349,7 @@ export const CartPanel = memo(function CartPanel({
         <Button
           fullWidth
           size="lg"
-          color="blue"
+          color="brand"
           mt="xs"
           rightSection={<IconArrowRight size={18} />}
           onClick={onRequestPayment}

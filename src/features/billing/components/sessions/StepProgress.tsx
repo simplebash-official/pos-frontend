@@ -48,19 +48,19 @@ export const StepProgress = ({ steps, active, onBack }: StepProgressProps) => {
               fontWeight: 700,
               fontSize: 'var(--mantine-font-size-sm)',
               color: done
-                ? 'var(--mantine-color-white)'
+                ? 'var(--on-accent)'
                 : current
-                  ? 'var(--mantine-color-blue-6)'
+                  ? 'var(--mantine-color-brand-mark)'
                   : 'var(--text-muted)',
               background: done
-                ? 'var(--mantine-color-blue-6)'
+                ? 'var(--mantine-color-brand-mark)'
                 : current
                   ? 'var(--bg-card)'
                   : 'var(--bg-hover)',
               border: `2px solid ${
-                done || current ? 'var(--mantine-color-blue-6)' : 'var(--border)'
+                done || current ? 'var(--mantine-color-brand-mark)' : 'var(--border)'
               }`,
-              boxShadow: current ? '0 0 0 4px var(--mantine-color-blue-light)' : undefined,
+              boxShadow: current ? '0 0 0 4px var(--mantine-color-brand-light)' : undefined,
             }}
           >
             {done ? <IconCheck size={18} stroke={3} /> : index + 1}
@@ -100,7 +100,7 @@ export const StepProgress = ({ steps, active, onBack }: StepProgressProps) => {
                   right: `calc(50% + ${rem(CIRCLE / 2 + 4)})`,
                   height: rem(LINE),
                   borderRadius: rem(LINE),
-                  background: index <= active ? 'var(--mantine-color-blue-6)' : 'var(--border)',
+                  background: index <= active ? 'var(--mantine-color-brand-mark)' : 'var(--border)',
                 }}
               />
             )}

@@ -4,7 +4,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 
 export type IconActionKind = 'edit' | 'danger' | 'neutral';
 
-const COLOR: Record<IconActionKind, string> = { edit: 'blue', danger: 'red', neutral: 'gray' };
+const COLOR: Record<IconActionKind, string> = { edit: 'brand', danger: 'error', neutral: 'idle' };
 
 export interface IconActionProps {
   kind: IconActionKind;

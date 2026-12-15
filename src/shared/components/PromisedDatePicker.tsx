@@ -80,7 +80,7 @@ export const PromisedDatePicker = ({
         />
       </DatesProvider>
       <Group justify="space-between">
-        <Button variant="subtle" color="gray" size="xs" onClick={() => choose(null)}>
+        <Button variant="subtle" color="idle" size="xs" onClick={() => choose(null)}>
           {t('Clear')}
         </Button>
         <Button variant="light" size="xs" onClick={() => choose(toDateValue(new Date()))}>

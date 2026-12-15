@@ -758,7 +758,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           }}
         >
           <Stack gap="sm">
-            <Text size="sm" c="red">
+            <Text size="sm" c="error">
               {approvalProblem}
             </Text>
             <ApprovalFields approval={approval} onChange={setApproval} isMobile={isMobile} />

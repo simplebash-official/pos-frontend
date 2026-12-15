@@ -78,7 +78,7 @@ export const WantedFrames = ({ frames, onChange, readOnly, showProblems }: Wante
                     </Box>
                     <ActionIcon
                       variant="light"
-                      color="red"
+                      color="error"
                       size={isMobile ? 44 : 36}
                       aria-label={`${t('Remove')} ${name}`}
                       onClick={() =>

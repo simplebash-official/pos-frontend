@@ -113,7 +113,7 @@ export const SyncHero = ({ status, busy, onSyncNow, onTogglePause, onReview }: S
         )}
 
         {status.lastError && status.state !== 'error' && (
-          <Alert color="red" variant="light">
+          <Alert color="error" variant="light">
             {status.lastError}
           </Alert>
         )}
@@ -122,7 +122,7 @@ export const SyncHero = ({ status, busy, onSyncNow, onTogglePause, onReview }: S
           {view.action === 'review' && (
             <Button
               size={buttonSize}
-              color="orange"
+              color="warn"
               onClick={onReview}
               data-log-id="sync.review"
               style={{ minHeight: isMobile ? rem(44) : undefined }}

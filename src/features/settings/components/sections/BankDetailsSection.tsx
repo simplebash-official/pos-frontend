@@ -105,7 +105,7 @@ export const BankDetailsSection = ({ onDirtyChange }: SectionProps) => {
       </Group>
 
       {form.values.showBankDetails && !form.values.bankName.trim() && (
-        <Text size="xs" c="orange">
+        <Text size="xs" c="warn">
           {t('Add your bank name so it appears on printed invoices.')}
         </Text>
       )}

@@ -16,7 +16,7 @@ export const BusyOverlay = ({ visible, title, subtitle }: BusyOverlayProps) => {
   return (
     <Portal>
       <Overlay
-        color="#000"
+        color="var(--mask-solid)"
         backgroundOpacity={0.7}
         blur={5}
         zIndex={9999}

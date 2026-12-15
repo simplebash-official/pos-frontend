@@ -79,6 +79,6 @@ describe('bill view', () => {
     expect(needsAttention(bill(-1, 'overdue'))).toBe(true);
     expect(needsAttention(bill(9, 'upcoming'))).toBe(false);
     expect(needsAttention(bill(-1, 'paid'))).toBe(false);
-    expect(billLook('overdue').color).toBe('red');
+    expect(billLook('overdue').color).toBe('error');
   });
 });

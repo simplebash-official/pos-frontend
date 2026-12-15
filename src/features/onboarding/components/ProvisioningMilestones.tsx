@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import type { ProvisioningMilestone } from '../hooks/useProvisioningOrchestrator';
+import { BRAND_GRADIENT } from '@/styles/colors';
 
 export interface ProvisioningMilestonesProps {
   milestones: ProvisioningMilestone[];
@@ -50,13 +51,11 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
             radius="md"
             className={isRunning ? 'milestone-active-card' : undefined}
             style={{
-              backgroundColor: isRunning
-                ? 'light-dark(var(--mantine-color-blue-0), rgba(34, 139, 230, 0.12))'
-                : 'var(--bg-card)',
+              backgroundColor: isRunning ? 'var(--mantine-color-brand-light)' : 'var(--bg-card)',
               borderColor: isRunning
-                ? 'var(--mantine-color-blue-5)'
+                ? 'var(--mantine-color-brand-mark)'
                 : isCompleted
-                  ? 'light-dark(var(--mantine-color-teal-3), rgba(18, 184, 134, 0.3))'
+                  ? 'var(--mantine-color-ok-border)'
                   : 'var(--border)',
               transition: 'all 0.25s ease',
             }}
@@ -69,7 +68,7 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
                   <ThemeIcon
                     size={36}
                     radius="xl"
-                    color="teal"
+                    color="ok"
                     variant="filled"
                     className="check-pop-icon"
                   >
@@ -77,21 +76,16 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
                   </ThemeIcon>
                 ) : isRunning ? (
                   <Box style={{ position: 'relative', width: rem(36), height: rem(36) }}>
-                    <ThemeIcon
-                      size={36}
-                      radius="xl"
-                      variant="gradient"
-                      gradient={{ from: 'blue', to: 'cyan' }}
-                    >
+                    <ThemeIcon size={36} radius="xl" variant="gradient" gradient={BRAND_GRADIENT}>
                       {getMilestoneIcon(milestone.id, 18)}
                     </ThemeIcon>
                   </Box>
                 ) : isFailed ? (
-                  <ThemeIcon size={36} radius="xl" color="red" variant="filled">
+                  <ThemeIcon size={36} radius="xl" color="error" variant="filled">
                     <IconAlertCircle size={20} />
                   </ThemeIcon>
                 ) : (
-                  <ThemeIcon size={36} radius="xl" color="gray" variant="light">
+                  <ThemeIcon size={36} radius="xl" color="idle" variant="light">
                     <Text size="xs" fw={700} ff="monospace">
                       {milestone.number}
                     </Text>
@@ -104,7 +98,7 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
                     <Text
                       size="sm"
                       fw={isRunning ? 700 : isCompleted ? 600 : 500}
-                      c={isRunning ? 'blue' : isFailed ? 'red.6' : undefined}
+                      c={isRunning ? 'brand' : isFailed ? 'error' : undefined}
                     >
                       {t(milestone.title)}
                     </Text>
@@ -118,25 +112,25 @@ export const ProvisioningMilestones = ({ milestones }: ProvisioningMilestonesPro
               {/* Right State Indicator Badge */}
               <Box style={{ flexShrink: 0 }}>
                 {isCompleted && (
-                  <Badge color="teal" variant="light" size="sm">
+                  <Badge color="ok" variant="light" size="sm">
                     {t('Ready')}
                   </Badge>
                 )}
                 {isRunning && (
                   <Group gap={6} align="center">
-                    <Loader size={14} color="blue" />
-                    <Badge variant="gradient" gradient={{ from: 'blue', to: 'cyan' }} size="sm">
+                    <Loader size={14} color="brand" />
+                    <Badge variant="gradient" gradient={BRAND_GRADIENT} size="sm">
                       {t('In Progress')}
                     </Badge>
                   </Group>
                 )}
                 {isFailed && (
-                  <Badge color="red" variant="filled" size="sm">
+                  <Badge color="error" variant="filled" size="sm">
                     {t('Failed')}
                   </Badge>
                 )}
                 {milestone.status === 'pending' && (
-                  <Badge color="gray" variant="subtle" size="sm">
+                  <Badge color="idle" variant="subtle" size="sm">
                     {t('Queued')}
                   </Badge>
                 )}

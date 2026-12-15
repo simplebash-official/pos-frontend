@@ -42,10 +42,10 @@ export const CATEGORY_ORDER: NotificationCategory[] = [
 
 /** Mantine colour of each severity (its `-light` variables follow the colour scheme). */
 export const SEVERITY_COLOR: Record<NotificationSeverity, string> = {
-  info: 'blue',
-  success: 'teal',
-  warning: 'orange',
-  critical: 'red',
+  info: 'busy',
+  success: 'ok',
+  warning: 'warn',
+  critical: 'error',
 };
 
 /** English keys for `t()`, mildest first. */

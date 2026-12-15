@@ -108,7 +108,7 @@ export const KeyboardShortcutsModal = ({ opened, onClose }: KeyboardShortcutsMod
             return (
               <Stack key={category} gap="xs">
                 <Group gap="xs" align="center">
-                  <Badge size="sm" variant="light" color="blue">
+                  <Badge size="sm" variant="light" color="brand">
                     {items.length}
                   </Badge>
                   <Text

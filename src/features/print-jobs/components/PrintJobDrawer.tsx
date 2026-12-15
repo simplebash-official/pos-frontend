@@ -126,7 +126,7 @@ export const PrintJobDrawer = ({
               {shown.mode === 'create' && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   loading={loading}
                   onClick={() =>
@@ -141,7 +141,7 @@ export const PrintJobDrawer = ({
               <Button
                 type="submit"
                 form={PRINT_JOB_FORM_ID}
-                color="blue"
+                color="brand"
                 size="sm"
                 loading={loading}
               >
@@ -150,7 +150,7 @@ export const PrintJobDrawer = ({
               {editor.billJobId !== null && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   loading={loading}
                   onClick={() =>

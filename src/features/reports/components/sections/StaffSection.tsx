@@ -5,9 +5,10 @@ import { formatMoney } from '@/shared/lib/money';
 import { csvRupees } from '@/shared/lib/csv';
 import type { AnalyticsRequestParams } from '../../api/analyticsApi';
 import { useAnalyticsFeed, useAnalyticsRefunds } from '../../hooks/useAnalyticsQueries';
-import { moneyFormatter, moneyYAxis, SERIES } from '../../lib/analyticsCharts';
+import { moneyFormatter, moneyYAxis } from '../../lib/analyticsCharts';
 import { ChartCard } from '../ChartCard';
 import { ReportTable } from '../ReportTable';
+import { SERIES } from '@/styles/colors';
 
 const REASON_LABELS: Record<string, string> = {
   defective: 'Defective',

@@ -139,7 +139,7 @@ export const QuickAddChargeForm = ({
               <Text
                 size="sm"
                 fw={600}
-                c={margin.profit >= 0 ? 'teal' : 'red'}
+                c={margin.profit >= 0 ? 'ok' : 'error'}
                 data-testid="quick-add-charge-margin"
               >
                 {margin.profit >= 0
@@ -191,7 +191,7 @@ export const QuickAddChargeForm = ({
           </Button>
           <Button
             type="submit"
-            color="blue"
+            color="brand"
             data-log-id="billing.quick-add-charge-save"
             size={isMobile ? 'md' : 'sm'}
           >

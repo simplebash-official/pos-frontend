@@ -8,16 +8,16 @@ import type { Product } from '../types';
 import { CategoryGlyph } from './CategoryIconTile';
 
 const STATUS_VIEW = {
-  out: { color: 'red', label: 'Out of stock' },
-  low: { color: 'orange', label: 'Low stock' },
-  ok: { color: 'green', label: 'In Stock' },
+  out: { color: 'error', label: 'Out of stock' },
+  low: { color: 'warn', label: 'Low stock' },
+  ok: { color: 'ok', label: 'In Stock' },
 } as const;
 
 /** Who the item is: category icon, SKU, stock status, name, category path and barcode, as plain text rather than badges. */
 export const ItemHeroCard = ({ product }: { product: Product }) => {
   const accent = useCategoryAccent(product);
   const status = product.isService
-    ? { color: 'blue', label: 'Service' }
+    ? { color: 'brand', label: 'Service' }
     : STATUS_VIEW[stockStatus(product.stockQuantity, product.minStockThreshold)];
 
   return (

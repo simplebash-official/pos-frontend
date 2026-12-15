@@ -62,7 +62,7 @@ export const BackToTop = () => {
                 size={size}
                 radius="xl"
                 variant="filled"
-                color="blue"
+                color="brand"
                 aria-label={t('Back to top')}
                 onClick={() =>
                   scrollerRef.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })

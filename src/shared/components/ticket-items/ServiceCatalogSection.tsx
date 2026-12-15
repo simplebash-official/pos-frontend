@@ -138,7 +138,7 @@ export const ServiceCatalogSection = ({
                             {service.name}
                           </Text>
                           {!service.active && (
-                            <Badge size="xs" color="gray" variant="light">
+                            <Badge size="xs" color="idle" variant="light">
                               {t('Hidden')}
                             </Badge>
                           )}
@@ -157,7 +157,7 @@ export const ServiceCatalogSection = ({
                         <Tooltip label={t('Edit')}>
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size={size}
                             aria-label={`${t('Edit')} ${service.name}`}
                             onClick={() => open(service)}
@@ -168,7 +168,7 @@ export const ServiceCatalogSection = ({
                         <Tooltip label={service.active ? t('Hide') : t('Show')}>
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size={size}
                             aria-label={`${service.active ? t('Hide') : t('Show')} ${service.name}`}
                             onClick={() => toggle(service)}

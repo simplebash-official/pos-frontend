@@ -127,22 +127,22 @@ export const DataChoiceStep = ({
           style={{
             cursor: 'pointer',
             borderWidth: 2,
-            borderColor: loadSampleData ? 'var(--mantine-color-blue-6)' : 'var(--border)',
-            backgroundColor: loadSampleData ? 'var(--mantine-color-blue-light)' : 'var(--bg-card)',
+            borderColor: loadSampleData ? 'var(--mantine-color-brand-mark)' : 'var(--border)',
+            backgroundColor: loadSampleData ? 'var(--mantine-color-brand-light)' : 'var(--bg-card)',
             transition: 'all 0.2s ease',
             position: 'relative',
           }}
         >
           <Group justify="space-between" mb="md">
             <ThemeIcon
-              color="blue"
+              color="brand"
               variant={loadSampleData ? 'filled' : 'light'}
               size={46}
               radius="md"
             >
               <IconDatabase size={24} />
             </ThemeIcon>
-            <Badge color="blue" variant="filled" size="sm">
+            <Badge color="brand" variant="filled" size="sm">
               {t('Recommended for Testing')}
             </Badge>
           </Group>
@@ -152,7 +152,7 @@ export const DataChoiceStep = ({
               {t('Load Sample / Demo Data')}
             </Text>
             {loadSampleData && (
-              <ThemeIcon color="blue" size={20} radius="xl">
+              <ThemeIcon color="brand" size={20} radius="xl">
                 <IconCheck size={14} />
               </ThemeIcon>
             )}
@@ -168,7 +168,7 @@ export const DataChoiceStep = ({
             size="xs"
             spacing={6}
             icon={
-              <ThemeIcon color="teal" size={14} radius="xl" variant="light">
+              <ThemeIcon color="ok" size={14} radius="xl" variant="light">
                 <IconCheck size={10} />
               </ThemeIcon>
             }
@@ -188,22 +188,22 @@ export const DataChoiceStep = ({
           style={{
             cursor: 'pointer',
             borderWidth: 2,
-            borderColor: !loadSampleData ? 'var(--mantine-color-teal-6)' : 'var(--border)',
-            backgroundColor: !loadSampleData ? 'var(--mantine-color-teal-light)' : 'var(--bg-card)',
+            borderColor: !loadSampleData ? 'var(--mantine-color-ok-mark)' : 'var(--border)',
+            backgroundColor: !loadSampleData ? 'var(--mantine-color-ok-light)' : 'var(--bg-card)',
             transition: 'all 0.2s ease',
             position: 'relative',
           }}
         >
           <Group justify="space-between" mb="md">
             <ThemeIcon
-              color="teal"
+              color="ok"
               variant={!loadSampleData ? 'filled' : 'light'}
               size={46}
               radius="md"
             >
               <IconDatabaseOff size={24} />
             </ThemeIcon>
-            <Badge color="teal" variant="light" size="sm">
+            <Badge color="ok" variant="light" size="sm">
               {t('For Live Store')}
             </Badge>
           </Group>
@@ -213,7 +213,7 @@ export const DataChoiceStep = ({
               {t('Clean Database (Empty Tables)')}
             </Text>
             {!loadSampleData && (
-              <ThemeIcon color="teal" size={20} radius="xl">
+              <ThemeIcon color="ok" size={20} radius="xl">
                 <IconCheck size={14} />
               </ThemeIcon>
             )}
@@ -229,7 +229,7 @@ export const DataChoiceStep = ({
             size="xs"
             spacing={6}
             icon={
-              <ThemeIcon color="teal" size={14} radius="xl" variant="light">
+              <ThemeIcon color="ok" size={14} radius="xl" variant="light">
                 <IconCheck size={10} />
               </ThemeIcon>
             }
@@ -246,7 +246,7 @@ export const DataChoiceStep = ({
         <Group justify="space-between" mb="md">
           <div>
             <Group gap="xs">
-              <ThemeIcon color={isTauri() ? 'blue' : 'teal'} variant="light" size="md" radius="md">
+              <ThemeIcon color={isTauri() ? 'brand' : 'ok'} variant="light" size="md" radius="md">
                 {isTauri() ? <IconUser size={18} /> : <IconUserCheck size={18} />}
               </ThemeIcon>
               <Text fw={700} size="md">
@@ -268,7 +268,7 @@ export const DataChoiceStep = ({
             </Text>
           </div>
           {!isTauri() && (
-            <Badge color="teal" variant="light" size="sm">
+            <Badge color="ok" variant="light" size="sm">
               {t('Active Cloud Session')}
             </Badge>
           )}
@@ -277,7 +277,7 @@ export const DataChoiceStep = ({
         {error && (
           <Alert
             icon={<IconInfoCircle size={16} />}
-            color="red"
+            color="error"
             variant="light"
             mb="md"
             onClose={() => setError(null)}
@@ -348,7 +348,7 @@ export const DataChoiceStep = ({
         ) : (
           <Group justify="space-between" align="center" wrap="wrap" gap="sm">
             <Group gap="sm">
-              <ThemeIcon color="teal" variant="light" size={40} radius="md">
+              <ThemeIcon color="ok" variant="light" size={40} radius="md">
                 <IconUserCheck size={22} />
               </ThemeIcon>
               <div>
@@ -360,7 +360,7 @@ export const DataChoiceStep = ({
                 </Text>
               </div>
             </Group>
-            <Badge color="teal" variant="light" size="sm">
+            <Badge color="ok" variant="light" size="sm">
               {t('Ready')}
             </Badge>
           </Group>
@@ -380,7 +380,7 @@ export const DataChoiceStep = ({
           {t('Back')}
         </Button>
         <Button
-          color="blue"
+          color="brand"
           size="lg"
           radius="md"
           loading={loading}

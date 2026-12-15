@@ -27,6 +27,7 @@ import { DataTable, type Column } from '@/shared/components/DataTable';
 import { MetricCardRow } from '@/shared/components/MetricCard';
 import { InvoiceDetailDrawer } from './InvoiceDetailDrawer';
 import { getInvoiceStatusMeta, getOverdueMeta } from '../lib/invoiceStatus';
+import { ACCENT } from '@/styles/colors';
 
 interface InvoiceFilters {
   search: string;
@@ -231,7 +232,7 @@ export const InvoicesList = () => {
         header: 'Items',
         align: 'center',
         render: (inv) => (
-          <Badge size="xs" variant="light" color="gray">
+          <Badge size="xs" variant="light" color="idle">
             {inv.items.length} {t('items')}
           </Badge>
         ),
@@ -318,7 +319,7 @@ export const InvoicesList = () => {
               key: 'sales',
               label: "TODAY'S SALES",
               value: formatMoney(stats?.todaySalesCents ?? 0),
-              color: 'blue',
+              color: 'brand',
               icon: <IconCash size={20} />,
               loading: statsLoading,
               skeletonWidth: 90,
@@ -327,7 +328,7 @@ export const InvoicesList = () => {
               key: 'count',
               label: "TODAY'S INVOICES",
               value: stats?.todayInvoiceCount ?? 0,
-              color: 'teal',
+              color: 'ok',
               icon: <IconReceipt size={20} />,
               loading: statsLoading,
               skeletonWidth: 50,
@@ -336,7 +337,7 @@ export const InvoicesList = () => {
               key: 'credit',
               label: 'OUTSTANDING CREDIT',
               value: formatMoney(stats?.outstandingCreditCents ?? 0),
-              color: 'amber',
+              color: 'warn',
               icon: <IconAlertCircle size={20} />,
               loading: statsLoading,
               skeletonWidth: 110,
@@ -345,7 +346,7 @@ export const InvoicesList = () => {
               key: 'avg',
               label: 'AVG BASKET VALUE',
               value: formatMoney(stats?.avgBasketCents ?? 0),
-              color: 'violet',
+              color: ACCENT.everything,
               icon: <IconChartPie size={20} />,
               loading: statsLoading,
               skeletonWidth: 90,

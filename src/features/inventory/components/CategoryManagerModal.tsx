@@ -28,7 +28,7 @@ import {
   useDeleteSubcategory,
   useRenameSubcategory,
 } from '../hooks/useCategories';
-import { CATEGORY_COLOR_OPTIONS, DEFAULT_CATEGORY_ICON, resolveCategoryIcon } from '../constants';
+import { DEFAULT_CATEGORY_ICON, resolveCategoryIcon } from '../constants';
 import { Category, Subcategory } from '../types';
 import { TablerIconPicker } from '@/shared/components/TablerIconPicker';
 import { IconAction } from '@/shared/components/drawer';
@@ -41,6 +41,7 @@ import {
 } from '@/shared/components/ExpandableCard';
 import { ApiError } from '@/shared/types/common';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { CATEGORY_COLOR_OPTIONS, colorVar } from '@/styles/colors';
 
 export interface CategoryManagerModalProps {
   opened: boolean;
@@ -67,13 +68,13 @@ export const CategoryColorPicker = ({
         {CATEGORY_COLOR_OPTIONS.map((color) => (
           <Tooltip key={color} label={color} withArrow>
             <ColorSwatch
-              color={`var(--mantine-color-${color}-6)`}
+              color={colorVar(color, 'filled')}
               size={38}
               radius="var(--mantine-radius-default)"
               style={{ cursor: 'pointer' }}
               onClick={() => onChange(color)}
             >
-              {value === color && <CheckIcon size={14} color="white" />}
+              {value === color && <CheckIcon size={14} color="var(--on-accent)" />}
             </ColorSwatch>
           </Tooltip>
         ))}
@@ -313,7 +314,7 @@ const CategoryItem = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(category.name);
   const [editIcon, setEditIcon] = useState<string | null>(category.icon);
-  const [editColor, setEditColor] = useState<string | null>(category.color);
+  const [editColor, setEditColor] = useState<string>(category.color);
   const [editNameError, setEditNameError] = useState<string | undefined>();
   const [editWarranty, setEditWarranty] = useState<ProductWarranty>(
     category.warrantyTemplate === undefined
@@ -398,7 +399,7 @@ const CategoryItem = ({
         content: 'Press this card to view and manage sub-categories.',
         shortcut: 'Click to view',
         icon: catIconEl,
-        color: category.color || 'blue',
+        color: category.color,
         badge:
           category.subcategories.length === 0
             ? 'No subcategories'
@@ -409,13 +410,13 @@ const CategoryItem = ({
           <ExpandableCardAction
             icon={<IconEdit size={16} />}
             tooltip="Edit category"
-            color="blue"
+            color="brand"
             onClick={startEditing}
           />
           <ExpandableCardAction
             icon={<IconTrash size={16} />}
             tooltip="Delete category"
-            color="red"
+            color="error"
             onClick={() => onDeleteCategory(category.key)}
           />
         </>
@@ -512,7 +513,7 @@ export const CategoryManagerModal = ({ opened, onClose }: CategoryManagerModalPr
 
   const [newName, setNewName] = useState('');
   const [newIcon, setNewIcon] = useState<string | null>('Package');
-  const [newColor, setNewColor] = useState<string | null>('blue');
+  const [newColor, setNewColor] = useState<string>(CATEGORY_COLOR_OPTIONS[0]);
   const [newSubcategories, setNewSubcategories] = useState<string[]>([]);
   const [newNameError, setNewNameError] = useState<string | undefined>();
 

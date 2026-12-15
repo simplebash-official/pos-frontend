@@ -98,7 +98,7 @@ export const BillingTabBar = ({ panes, active, onChange }: BillingTabBarProps) =
               justifyContent: 'center',
               gap: 2,
               backgroundColor: isActive ? 'var(--bg-active)' : 'transparent',
-              color: isActive ? 'var(--mantine-color-blue-6)' : 'var(--text-muted)',
+              color: isActive ? 'var(--mantine-color-brand-mark)' : 'var(--text-muted)',
               transition: 'background-color 120ms ease, color 120ms ease',
             }}
           >
@@ -108,7 +108,7 @@ export const BillingTabBar = ({ panes, active, onChange }: BillingTabBarProps) =
                 <Badge
                   size="xs"
                   circle
-                  color="blue"
+                  color="brand"
                   style={{ position: 'absolute', top: rem(-6), right: rem(-10) }}
                 >
                   {itemCount}

@@ -22,6 +22,7 @@ import {
 } from './cartLineParts';
 import { CartJobRows } from './CartJobRows';
 import { LineChargeCost } from './LineChargeCost';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 export interface CartLineItemProps {
   item: CartItem;
@@ -75,14 +76,14 @@ export const CartLineItem = memo(function CartLineItem({
 
   // Stripe color assignment
   const stripeColor = isStockNegative
-    ? 'var(--mantine-color-red-6)'
+    ? 'var(--mantine-color-error-mark)'
     : sourceType === 'repair'
-      ? 'var(--mantine-color-orange-6)'
+      ? 'var(--mantine-color-warn-mark)'
       : sourceType === 'print'
-        ? 'var(--mantine-color-teal-6)'
+        ? 'var(--mantine-color-ok-mark)'
         : sourceType === 'charge'
-          ? 'var(--mantine-color-grape-6)'
-          : `var(--mantine-color-${catColor}-6)`;
+          ? colorVar(ACCENT.charge, 'filled')
+          : colorVar(catColor, 'filled');
 
   return (
     <Paper
@@ -104,7 +105,7 @@ export const CartLineItem = memo(function CartLineItem({
             className="billing-line-icon"
             size={34}
             radius="var(--mantine-radius-default)"
-            color={isStockNegative ? 'red' : catColor}
+            color={isStockNegative ? 'error' : catColor}
             variant="light"
             style={{ minWidth: rem(34), flexShrink: 0 }}
           >
@@ -117,7 +118,7 @@ export const CartLineItem = memo(function CartLineItem({
                 fw={600}
                 size="sm"
                 lineClamp={2}
-                c={isStockNegative ? 'red.7' : undefined}
+                c={isStockNegative ? 'error' : undefined}
                 style={{ flexShrink: 1, minWidth: 0 }}
                 title={item.name}
               >
@@ -126,7 +127,7 @@ export const CartLineItem = memo(function CartLineItem({
               {isStockNegative && (
                 <IconAlertTriangle
                   size={14}
-                  color="var(--mantine-color-red-6)"
+                  color="var(--mantine-color-error-mark)"
                   style={{ flexShrink: 0 }}
                 />
               )}
@@ -151,13 +152,13 @@ export const CartLineItem = memo(function CartLineItem({
                 </Text>
               )}
               {isStockNegative && (
-                <Text size="xs" c="red.6" fw={600} style={{ fontSize: rem(11), flexShrink: 0 }}>
+                <Text size="xs" c="error" fw={600} style={{ fontSize: rem(11), flexShrink: 0 }}>
                   {item.sku || (isAdmin && item.costRangeCents !== undefined) ? ' · ' : ''}
                   {t('Out of Stock')}
                 </Text>
               )}
               {item.assignedEmployeeName && (
-                <Text size="xs" c="orange.7" fw={600} style={{ fontSize: rem(10), flexShrink: 0 }}>
+                <Text size="xs" c="warn" fw={600} style={{ fontSize: rem(10), flexShrink: 0 }}>
                   {t('· Tech:')} {item.assignedEmployeeName}
                 </Text>
               )}
@@ -183,7 +184,7 @@ export const CartLineItem = memo(function CartLineItem({
               <Tooltip label={isMobile ? 'Line discount' : 'Line Discount (D)'} position="top">
                 <ActionIcon
                   variant="light"
-                  color={hasLineDiscount ? 'red' : 'blue'}
+                  color={hasLineDiscount ? 'error' : 'brand'}
                   radius={0}
                   onClick={open}
                   // Nothing to take off a free item.
@@ -204,7 +205,7 @@ export const CartLineItem = memo(function CartLineItem({
           <Tooltip label={isMobile ? 'Remove line' : 'Remove Line (Delete)'} position="top">
             <ActionIcon
               variant="light"
-              color="red"
+              color="error"
               radius={0}
               onClick={() => onRemove(item.id)}
               style={{

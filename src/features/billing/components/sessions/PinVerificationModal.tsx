@@ -96,7 +96,7 @@ export const PinVerificationModal: React.FC<PinVerificationModalProps> = ({
       onClose={handleModalClose}
       title={
         <Group gap="xs">
-          <IconLock size={20} color="var(--mantine-color-blue-6)" />
+          <IconLock size={20} color="var(--mantine-color-brand-mark)" />
           <Text fw={600}>
             {title ??
               (requiredRole === 'admin' ? t('Admin PIN Approval') : t('Manager PIN Approval'))}
@@ -130,7 +130,7 @@ export const PinVerificationModal: React.FC<PinVerificationModalProps> = ({
               >
                 <Alert
                   icon={<IconAlertCircle size={16} />}
-                  color="red"
+                  color="error"
                   variant="light"
                   title={t('Verification Failed')}
                 >
@@ -175,7 +175,7 @@ export const PinVerificationModal: React.FC<PinVerificationModalProps> = ({
             <Grid.Col span={4}>
               <Button
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size="md"
                 fullWidth
                 onClick={handleClear}
@@ -200,7 +200,7 @@ export const PinVerificationModal: React.FC<PinVerificationModalProps> = ({
             <Grid.Col span={4}>
               <Button
                 variant="subtle"
-                color="gray"
+                color="idle"
                 size="md"
                 fullWidth
                 onClick={handleBackspace}
@@ -217,7 +217,7 @@ export const PinVerificationModal: React.FC<PinVerificationModalProps> = ({
             </Button>
             <Button
               type="submit"
-              color="blue"
+              color="brand"
               loading={verifyPinMutation.isPending}
               disabled={pin.length < 4}
               onClick={() => handleVerify()}

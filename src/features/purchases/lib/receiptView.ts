@@ -5,7 +5,7 @@ import type { ReceiptStatus } from '../types';
 
 export interface ReceiptStatusLook {
   /** Mantine colour of the dot. */
-  color: 'red' | 'orange' | 'green';
+  color: 'error' | 'warn' | 'ok';
   label: string;
 }
 
@@ -13,10 +13,10 @@ export interface ReceiptStatusLook {
 export const receiptStatusLook = (status: ReceiptStatus): ReceiptStatusLook => {
   switch (status) {
     case 'unpaid':
-      return { color: 'red', label: t('Not paid') };
+      return { color: 'error', label: t('Not paid') };
     case 'partly_paid':
-      return { color: 'orange', label: t('Part paid') };
+      return { color: 'warn', label: t('Part paid') };
     case 'paid':
-      return { color: 'green', label: t('Paid') };
+      return { color: 'ok', label: t('Paid') };
   }
 };

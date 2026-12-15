@@ -125,7 +125,7 @@ export const RegularBillsPanel = ({
               {percent === undefined ? null : (
                 <Progress
                   value={percent}
-                  color={bill.status === 'overdue' ? 'red' : 'blue'}
+                  color={bill.status === 'overdue' ? 'error' : 'brand'}
                   size="sm"
                 />
               )}

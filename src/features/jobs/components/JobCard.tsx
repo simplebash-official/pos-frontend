@@ -7,6 +7,7 @@ import { JOB_KINDS } from '../lib/jobKinds';
 import { jobAmount, jobStatusLabel, jobSummary } from '../lib/jobPresentation';
 import type { Job } from '../types';
 import { JobKindBadge } from './JobKindBadge';
+import { colorVar } from '@/styles/colors';
 
 interface JobCardProps {
   job: Job;
@@ -34,7 +35,7 @@ export const JobCard = ({ job, index, terms, onOpen }: JobCardProps) => {
           className="picker-card"
           style={{
             // Drawn inside the outline, so the border stays an even 1px all round.
-            boxShadow: `inset 4px 0 0 var(--mantine-color-${JOB_KINDS[kind].color}-6)`,
+            boxShadow: `inset 4px 0 0 ${colorVar(JOB_KINDS[kind].color, 'filled')}`,
             minHeight: rem(44),
           }}
         >

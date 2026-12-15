@@ -46,7 +46,7 @@ export const FooterDelete = ({ label, hint, onClick }: FooterDeleteProps) => {
     <Tooltip label={hint} withArrow>
       <Button
         variant="light"
-        color="red"
+        color="error"
         size="sm"
         leftSection={<IconTrash size={16} />}
         onClick={onClick}

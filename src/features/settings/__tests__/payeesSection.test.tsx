@@ -151,7 +151,7 @@ describe('PayeesSection', () => {
     await render();
     await act(async () => byLabel('Hide Mr. Landlord')!.click());
     expect(notifications.show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Save Failed', message: 'Payee not found.', color: 'red' })
+      expect.objectContaining({ title: 'Save Failed', message: 'Payee not found.', color: 'error' })
     );
   });
 

@@ -23,7 +23,7 @@ export const CustomerChoiceCard = ({
     <Text size="sm" fw={500} mb={4}>
       {t('Customer')}
       {required && (
-        <Text component="span" c="red" aria-hidden="true">
+        <Text component="span" c="error" aria-hidden="true">
           {' *'}
         </Text>
       )}
@@ -31,7 +31,7 @@ export const CustomerChoiceCard = ({
     <Paper
       withBorder
       p="sm"
-      style={error === undefined ? undefined : { borderColor: 'var(--mantine-color-red-6)' }}
+      style={error === undefined ? undefined : { borderColor: 'var(--mantine-color-error-mark)' }}
     >
       <Group justify="space-between" wrap="nowrap" gap="sm">
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -53,7 +53,7 @@ export const CustomerChoiceCard = ({
       </Group>
     </Paper>
     {error !== undefined && (
-      <Text size="xs" c="red" mt={4} role="alert">
+      <Text size="xs" c="error" mt={4} role="alert">
         {error}
       </Text>
     )}

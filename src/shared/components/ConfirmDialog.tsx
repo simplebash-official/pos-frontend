@@ -23,7 +23,7 @@ export const ConfirmDialog = ({
   children,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
-  confirmColor = 'red',
+  confirmColor = 'error',
   loading = false,
   zIndex,
 }: ConfirmDialogProps) => {

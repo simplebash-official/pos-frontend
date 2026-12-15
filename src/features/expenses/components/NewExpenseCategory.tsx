@@ -89,7 +89,7 @@ export const NewExpenseCategory = ({
         {kinds.isPending ? (
           <Skeleton h={132} />
         ) : kinds.isError ? (
-          <Alert color="red" icon={<IconAlertCircle size={16} />}>
+          <Alert color="error" icon={<IconAlertCircle size={16} />}>
             <Stack gap="xs" align="flex-start">
               <Text size="sm">{getErrorMessage(kinds.error)}</Text>
               <Button
@@ -126,7 +126,7 @@ export const NewExpenseCategory = ({
           </ChoiceGroup>
         )}
         {kindError !== null && (
-          <Text size="xs" c="red" role="alert">
+          <Text size="xs" c="error" role="alert">
             {kindError}
           </Text>
         )}

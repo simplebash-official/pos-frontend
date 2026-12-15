@@ -106,7 +106,7 @@ export const LabelDesignsTab = () => {
       </Group>
 
       {templatesQuery.isError && (
-        <Text size="sm" c="red">
+        <Text size="sm" c="error">
           {getErrorMessage(templatesQuery.error)}
         </Text>
       )}

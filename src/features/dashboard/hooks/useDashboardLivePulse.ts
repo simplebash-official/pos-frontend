@@ -67,7 +67,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
       title: `Sale Completed · ${row.reference}`,
       description: `${formatMoney(row.amountCents)} (${row.paymentMethod}) · Cashier: ${row.cashierName}`,
       icon: 'IconReceipt',
-      color: 'blue',
+      color: 'brand',
       linkTo: '/invoices',
     };
   }
@@ -79,7 +79,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
       title: `Repair ${row.status?.toUpperCase()} · ${row.reference}`,
       description: `${row.deviceModel} · Customer: ${row.customerName}`,
       icon: 'IconHammer',
-      color: 'teal',
+      color: 'ok',
       linkTo: jobsLink({ kind: 'repair', stage: 'all' }),
     };
   }
@@ -90,7 +90,7 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
     title: `Print Job · ${row.reference}`,
     description: `${printJobTypeName(row.jobType as PrintJobType)} (${row.quantity} units) · Customer: ${row.customerName}`,
     icon: 'IconPrinter',
-    color: 'orange',
+    color: 'warn',
     linkTo: jobsLink({ kind: 'print', stage: 'all' }),
   };
 };

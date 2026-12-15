@@ -19,6 +19,8 @@ import {
 } from '@mantine/core';
 import type { MantineThemeOverride } from '@mantine/core';
 
+import { THEME_COLORS } from '@/styles/colors';
+
 const CONTAINER_SIZES: Record<string, string> = {
   xxs: rem('200px'),
   xs: rem('300px'),
@@ -31,32 +33,7 @@ const CONTAINER_SIZES: Record<string, string> = {
 
 export const mantineTheme: MantineThemeOverride = createTheme({
   /** Put your mantine theme override here */
-  colors: {
-    amber: [
-      '#fff9db',
-      '#fff3bf',
-      '#ffec99',
-      '#ffe066',
-      '#ffd43b',
-      '#fcc419',
-      '#fab005',
-      '#f59f00',
-      '#f08c00',
-      '#e67700',
-    ],
-    bordeaux: [
-      '#fbe9ea',
-      '#f2c9cc',
-      '#e5a4a9',
-      '#d67981',
-      '#c7515c',
-      '#a83a44',
-      '#8c2e37',
-      '#72222a',
-      '#5a1a20',
-      '#3f1216',
-    ],
-  },
+  colors: THEME_COLORS,
   fontSizes: {
     '3xs': rem('10px'),
     '2xs': rem('11px'),
@@ -81,7 +58,7 @@ export const mantineTheme: MantineThemeOverride = createTheme({
     '2xl': rem('28px'),
     '3xl': rem('32px'),
   },
-  primaryColor: 'blue',
+  primaryColor: 'brand',
   defaultRadius: 'md',
   respectReducedMotion: true,
   // Buttons, icon buttons and close buttons press with a shrink and a spring (global.css).

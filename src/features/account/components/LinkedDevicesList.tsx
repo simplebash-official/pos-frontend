@@ -31,7 +31,7 @@ const DeviceRow = ({
             {device.deviceName}
           </Text>
           {isThisDevice && (
-            <Badge color="blue" variant="light" size="xs">
+            <Badge color="brand" variant="light" size="xs">
               {t('This device')}
             </Badge>
           )}
@@ -44,7 +44,7 @@ const DeviceRow = ({
       {!isThisDevice && (
         <Button
           size="xs"
-          color="red"
+          color="error"
           variant="light"
           onClick={() => onRevoke(device)}
           data-log-id="account.revoke-device"
@@ -101,7 +101,7 @@ export const LinkedDevicesList = ({ thisDeviceId }: { thisDeviceId: string | nul
           {t('The list of linked devices cannot be shown from this computer.')}
         </Text>
       ) : error ? (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {toCloudError(error).message}
         </Text>
       ) : devices.length === 0 ? (

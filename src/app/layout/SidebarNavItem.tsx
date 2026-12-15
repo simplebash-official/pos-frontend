@@ -11,6 +11,7 @@ import {
 } from '@mantine/core';
 import { motion, useReducedMotion } from 'framer-motion';
 import { shortLabel } from './shortLabel';
+import { DARK_INK_HUES, colorVar } from '@/styles/colors';
 
 type NavIcon = ComponentType<{ size?: number | string; stroke?: number | string }>;
 
@@ -46,11 +47,9 @@ const PopCount = ({ count }: { count: number }) => {
 };
 
 /** Soft tint of an item's colour: the active pill behind the row. */
-const tint = (color: string) =>
-  `color-mix(in srgb, var(--mantine-color-${color}-filled) 14%, transparent)`;
+const tint = (color: string) => `color-mix(in srgb, ${colorVar(color, 'filled')} 14%, transparent)`;
 
 // White ink fails contrast on these light swatches, so their solid tile takes dark ink.
-const DARK_INK = new Set(['lime', 'yellow', 'amber']);
 
 /** The item's icon on a small tile in its own colour; solid while the item is open. */
 export const IconTile = ({
@@ -65,8 +64,8 @@ export const IconTile = ({
   <span
     className="sidebar-icon-tile"
     data-active={isActive}
-    data-ink={DARK_INK.has(color) ? 'dark' : 'light'}
-    style={{ '--tile': `var(--mantine-color-${color}-filled)` } as CSSProperties}
+    data-ink={DARK_INK_HUES.has(color) ? 'dark' : 'light'}
+    style={{ '--tile': colorVar(color, 'filled') } as CSSProperties}
   >
     <Icon size={18} stroke={1.75} />
   </span>
@@ -111,7 +110,7 @@ export const RailNavItem = memo(function RailNavItem({
         label={badgeCount > 0 ? <PopCount count={badgeCount} /> : undefined}
         maxValue={99}
         size={16}
-        color="red"
+        color="error"
         disabled={badgeCount <= 0}
         withBorder
         offset={2}
@@ -125,7 +124,7 @@ export const RailNavItem = memo(function RailNavItem({
             size="lg"
             className="sidebar-link"
             variant={isActive ? 'transparent' : 'subtle'}
-            color="gray"
+            color="idle"
             aria-label={label}
             onClick={onClick}
           >
@@ -185,7 +184,7 @@ export const FullNavItem = memo(function FullNavItem({
           leftSection={<IconTile Icon={Icon} color={color} isActive={isActive} />}
           rightSection={
             badgeCount > 0 ? (
-              <Badge size="xs" color="red" variant="filled">
+              <Badge size="xs" color="error" variant="filled">
                 <PopCount count={badgeCount} />
               </Badge>
             ) : undefined

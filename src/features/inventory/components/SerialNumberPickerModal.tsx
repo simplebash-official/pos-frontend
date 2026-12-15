@@ -128,7 +128,7 @@ export const SerialNumberPickerModal = ({
           <Button variant="default" onClick={onClose}>
             {t('Cancel')}
           </Button>
-          <Button color="blue" disabled={!chosen} onClick={handleConfirm}>
+          <Button color="brand" disabled={!chosen} onClick={handleConfirm}>
             {t('Add to Sale')}
           </Button>
         </Group>

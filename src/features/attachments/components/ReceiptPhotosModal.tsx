@@ -113,7 +113,7 @@ export const ReceiptPhotosModal: React.FC<ReceiptPhotosModalProps> = ({
         {error && (
           <Alert
             icon={<IconAlertCircle size={16} />}
-            color="red"
+            color="error"
             variant="light"
             title={t('Please check')}
           >

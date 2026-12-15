@@ -135,7 +135,7 @@ export const HeldSalesDrawer = ({ opened, onClose }: HeldSalesDrawerProps) => {
                             <Text size="xs" c="dimmed">
                               {h.items.length} {t('item(s)')} · {getAgeLabel(h.heldAt, nowMs)}
                               {isStale && (
-                                <Text span inherit fw={700} c="yellow">
+                                <Text span inherit fw={700} c="warn">
                                   {' '}
                                   · {t('Stale (>2h)')}
                                 </Text>
@@ -145,7 +145,7 @@ export const HeldSalesDrawer = ({ opened, onClose }: HeldSalesDrawerProps) => {
                           <Group gap="xs" wrap="nowrap">
                             <Button
                               variant="light"
-                              color="blue"
+                              color="brand"
                               leftSection={<IconPlayerPlay size={14} />}
                               style={{ flex: 1 }}
                               onClick={() => {

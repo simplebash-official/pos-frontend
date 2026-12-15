@@ -118,7 +118,7 @@ export const MobileSignUpForm = ({ onBack, onGoToSignIn }: MobileSignUpFormProps
                     href="#terms"
                     size="xs"
                     fw={600}
-                    c="blue.6"
+                    c="brand"
                     onClick={(e) => {
                       e.preventDefault();
                       notify.info({
@@ -134,7 +134,7 @@ export const MobileSignUpForm = ({ onBack, onGoToSignIn }: MobileSignUpFormProps
               checked={agreeToTerms}
               onChange={(e) => setAgreeToTerms(e.currentTarget.checked)}
               size="sm"
-              color="blue"
+              color="brand"
               mt={4}
             />
 

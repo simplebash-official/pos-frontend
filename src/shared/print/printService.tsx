@@ -4,6 +4,7 @@ import { isTauri, resolvePlatformInfo } from '@/shared/lib/platform';
 import { logger } from '@/shared/logging/logger';
 import type { LabelDpi, LabelPrintSettings } from '@/features/labels/types';
 import { printLabelPages } from './nativePrinters';
+import { PAPER } from '@/styles/colors';
 
 // Converts a Blob to a raw base64 string.
 const blobToBase64 = async (blob: Blob): Promise<string> => {
@@ -142,7 +143,7 @@ const renderPagesToImages = async (
 
       // PDF pages have a transparent background; fill white so nothing behind
       // the page contents can show through on paper.
-      context.fillStyle = '#ffffff';
+      context.fillStyle = PAPER.sheet;
       context.fillRect(0, 0, canvas.width, canvas.height);
 
       await page.render({ canvas, canvasContext: context, viewport: printViewport }).promise;

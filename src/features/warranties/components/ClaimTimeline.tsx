@@ -23,11 +23,11 @@ const StageDot = ({ stage }: { stage: ClaimStage }) => {
         borderRadius: '50%',
         display: 'grid',
         placeItems: 'center',
-        background: done ? 'var(--mantine-color-blue-filled)' : 'var(--bg-card)',
+        background: done ? 'var(--mantine-color-brand-filled)' : 'var(--bg-card)',
         border: `2px solid ${
-          done || current ? 'var(--mantine-color-blue-filled)' : 'var(--border-strong)'
+          done || current ? 'var(--mantine-color-brand-filled)' : 'var(--border-strong)'
         }`,
-        color: 'var(--mantine-color-white)',
+        color: 'var(--on-accent)',
       }}
     >
       {done && <IconCheck size={13} stroke={3} />}
@@ -38,7 +38,7 @@ const StageDot = ({ stage }: { stage: ClaimStage }) => {
             width: rem(8),
             height: rem(8),
             borderRadius: '50%',
-            background: 'var(--mantine-color-blue-filled)',
+            background: 'var(--mantine-color-brand-filled)',
           }}
           animate={reduced ? undefined : { scale: [1, 1.35, 1], opacity: [1, 0.6, 1] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -73,7 +73,7 @@ export const ClaimTimeline = ({ claim }: { claim: WarrantyClaim }) => {
   const isMobile = useIsMobile();
   const stages = claimStages(claim);
   const line = (filled: boolean) =>
-    filled ? 'var(--mantine-color-blue-filled)' : 'var(--border-strong)';
+    filled ? 'var(--mantine-color-brand-filled)' : 'var(--border-strong)';
 
   if (isMobile) {
     return (

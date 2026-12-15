@@ -7,7 +7,7 @@ Loaded when working under `src/features/reports/`. Moved here from the root `CLA
 `ChartCard` (`src/features/reports/components/ChartCard.tsx`) is the reference container for charts across analytics and reporting screens — titled `Paper`, loading skeleton, empty state, and a clean non-scrolling responsive wrapper (`overflow: 'hidden'`, `minWidth: 0`, `width: '100%'`).
 
 - **No scrollbars on charts**: Never set `overflowX: 'auto'` or `overflowY: 'auto'` on chart containers. Recharts' `ResponsiveContainer` dynamically observes parent dimensions and renders SVG elements to fit 100% of available width; overflow scrollbars degrade UX and break fluid responsiveness.
-- **Theme-aware colors**: Always use Mantine theme color tokens (e.g. `SERIES.revenue = 'blue.6'`, `SERIES.profit = 'green.6'` from `src/features/reports/lib/analyticsCharts.ts`) rather than hard-coded hex colors so charts automatically switch cleanly between light and dark themes.
+- **Theme-aware colors**: series and slice colours come from `SERIES` and `DONUT_COLORS` in `@/styles/colors` (`roles.ts`); never write a colour name or value in a report.
 - **Axis & tooltip formatting**: Use `moneyFormatter` for monetary values in tooltips, `compactMoney` (`moneyYAxis` / `moneyXAxis`) for tick marks (e.g. `Rs 24k`, `Rs 1.2M`), and `categoryYAxis` for vertical category bar charts.
 - **Donut proportions & legends**: Use `DonutWithLegend` (`src/features/reports/components/DonutWithLegend.tsx`) with fixed geometry tokens (`DONUT.size = 190`, `DONUT.thickness = 32`) and `topSlicesWithOther` to keep slice counts readable (≤6-7 slices) and stack vertically on mobile (`useIsMobile()`).
 

@@ -134,7 +134,7 @@ export const LabelPrintSetupFields = ({
             </ActionIcon>
           </Group>
           {printers.isError && (
-            <Alert color="red" mt="xs" variant="light">
+            <Alert color="error" mt="xs" variant="light">
               {getErrorMessage(printers.error)}
             </Alert>
           )}

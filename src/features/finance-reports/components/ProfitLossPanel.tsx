@@ -26,7 +26,7 @@ const Line = ({
     <Text
       size="sm"
       fw={bold ? 700 : 400}
-      c={tone === 'good' ? 'green' : tone === 'bad' ? 'red' : undefined}
+      c={tone === 'good' ? 'ok' : tone === 'bad' ? 'error' : undefined}
       style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
     >
       {formatMoney(cents)}
@@ -55,28 +55,28 @@ export const ProfitLossPanel = ({
             key: 'sales',
             label: 'Sales (after returns)',
             value: formatMoney(report.netSalesCents),
-            color: 'blue',
+            color: 'brand',
             icon: <IconReceipt2 size={20} />,
           },
           {
             key: 'gross',
             label: 'Gross profit',
             value: formatMoney(report.grossProfitCents),
-            color: 'teal',
+            color: 'ok',
             icon: <IconChartLine size={20} />,
           },
           {
             key: 'costs',
             label: 'Costs',
             value: formatMoney(report.expensesCents),
-            color: 'orange',
+            color: 'warn',
             icon: <IconCash size={20} />,
           },
           {
             key: 'net',
             label: net < 0 ? 'Loss' : 'Profit',
             value: formatMoney(net),
-            color: net < 0 ? 'red' : 'green',
+            color: net < 0 ? 'error' : 'ok',
             icon: <IconScale size={20} />,
           },
         ]}

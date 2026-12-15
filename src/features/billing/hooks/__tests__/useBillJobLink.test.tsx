@@ -130,7 +130,7 @@ describe('useBillJobLink', () => {
       quantity: 1,
     });
     expect(show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Repair added to the bill', color: 'teal' })
+      expect.objectContaining({ title: 'Repair added to the bill', color: 'ok' })
     );
     expect(search()).toBe('');
   });
@@ -155,7 +155,7 @@ describe('useBillJobLink', () => {
       expect.objectContaining({
         title: 'Already handed back',
         message: 'REP-000001: this repair was already handed back.',
-        color: 'red',
+        color: 'error',
       })
     );
     expect(search()).toBe('');
@@ -171,7 +171,7 @@ describe('useBillJobLink', () => {
       expect.objectContaining({
         title: 'Could not add the repair',
         message: 'Repair not found',
-        color: 'red',
+        color: 'error',
       })
     );
     expect(search()).toBe('');
@@ -203,7 +203,7 @@ describe('useBillJobLink', () => {
       quantity: 1,
     });
     expect(show).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Print job added to the bill', color: 'teal' })
+      expect.objectContaining({ title: 'Print job added to the bill', color: 'ok' })
     );
     expect(search()).toBe('');
   });
@@ -218,7 +218,7 @@ describe('useBillJobLink', () => {
       expect.objectContaining({
         title: 'Already billed',
         message: 'PRN-000001: this print job was already billed on INV-2026-000009.',
-        color: 'red',
+        color: 'error',
       })
     );
     expect(search()).toBe('');
@@ -234,7 +234,7 @@ describe('useBillJobLink', () => {
       expect.objectContaining({
         title: 'Could not add the print job',
         message: 'Print job not found',
-        color: 'red',
+        color: 'error',
       })
     );
     expect(search()).toBe('');

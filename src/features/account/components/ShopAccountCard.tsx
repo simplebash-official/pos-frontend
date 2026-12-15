@@ -41,8 +41,8 @@ export const ShopAccountCard = () => {
                   flexShrink: 0,
                   borderRadius: '50%',
                   backgroundColor: state.linked
-                    ? 'var(--mantine-color-teal-6)'
-                    : 'var(--mantine-color-gray-5)',
+                    ? 'var(--mantine-color-ok-mark)'
+                    : 'var(--text-muted)',
                 }}
               />
               <Text size="xs" c="dimmed" truncate>

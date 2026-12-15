@@ -39,6 +39,7 @@ import type { DrawerState, RegisterSession } from '../../types';
 import { CountMethodToggle } from './CountMethodToggle';
 import { DenominationCounter } from './DenominationCounter';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { ACCENT } from '@/styles/colors';
 
 interface OpenSessionFormProps {
   terminalId: string;
@@ -190,7 +191,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
         {submitError && (
           <Alert
             icon={<IconAlertTriangle size={16} />}
-            color="red"
+            color="error"
             variant="light"
             title={t('Cannot Open Shift')}
           >
@@ -201,7 +202,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
         {isSharedShop && (
           <Alert
             icon={<IconBuildingStore size={18} />}
-            color="cyan"
+            color={ACCENT.sharedShift}
             variant="light"
             title={t('Shared Shop Shift')}
           >
@@ -222,7 +223,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
                     : t('Expected Drawer Balance (From Last Close)')}
                 </Text>
                 {isSharedShop && (
-                  <Badge size="xs" variant="light" color="cyan">
+                  <Badge size="xs" variant="light" color={ACCENT.sharedShift}>
                     {t('Shared Shop Float')}
                   </Badge>
                 )}
@@ -230,7 +231,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
               <Text
                 size="xl"
                 fw={700}
-                c={isDrawerLoading ? 'dimmed' : isSharedShop ? 'cyan' : 'blue'}
+                c={isDrawerLoading ? 'dimmed' : isSharedShop ? ACCENT.sharedShift : 'brand'}
               >
                 {formatMoney(expectedFloatCents)}
               </Text>
@@ -282,7 +283,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
         {figures !== undefined && figures.reasonRequired && (
           <Alert
             icon={<IconAlertTriangle size={20} />}
-            color={figures.varianceCents < 0 ? 'red' : 'yellow'}
+            color={figures.varianceCents < 0 ? 'error' : 'warn'}
             variant="light"
             title={
               figures.varianceCents < 0
@@ -327,7 +328,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
                   />
                   <Button
                     variant="light"
-                    color="blue"
+                    color="brand"
                     onClick={handleVerifyPin}
                     loading={verifyPinMutation.isPending}
                     type="button"
@@ -339,7 +340,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
               )}
 
               {needsPin && verifiedManager && (
-                <Badge color="green" variant="light" leftSection={<IconCheck size={14} />}>
+                <Badge color="ok" variant="light" leftSection={<IconCheck size={14} />}>
                   {t('Authorized by:')} {verifiedManager}
                 </Badge>
               )}
@@ -360,7 +361,7 @@ const OpenSessionForm: React.FC<OpenSessionFormProps> = ({
           </Button>
           <Button
             type="submit"
-            color="teal"
+            color="ok"
             size="md"
             loading={openSessionMutation.isPending}
             disabled={

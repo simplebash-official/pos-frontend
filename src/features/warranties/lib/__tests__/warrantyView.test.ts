@@ -23,11 +23,11 @@ describe('warranty view rules', () => {
   });
 
   it('gives every state a colour and a word', () => {
-    expect(stateLook('active')).toEqual({ color: 'green', label: 'Active' });
-    expect(stateLook('expiring_soon').color).toBe('orange');
-    expect(stateLook('expired').color).toBe('red');
-    expect(stateLook('under_claim').color).toBe('blue');
-    expect(stateLook('void')).toEqual({ color: 'gray', label: 'Cancelled' });
+    expect(stateLook('active')).toEqual({ color: 'ok', label: 'Active' });
+    expect(stateLook('expiring_soon').color).toBe('warn');
+    expect(stateLook('expired').color).toBe('error');
+    expect(stateLook('under_claim').color).toBe('busy');
+    expect(stateLook('void')).toEqual({ color: 'idle', label: 'Cancelled' });
   });
 
   it('says how much cover is left', () => {

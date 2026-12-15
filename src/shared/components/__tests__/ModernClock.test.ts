@@ -53,7 +53,7 @@ describe('ModernClock component', () => {
     expect(html).toContain('var(--bg-card)');
     expect(html).toContain('var(--bg-active)');
     expect(html).toContain('var(--border)');
-    expect(html).toContain('var(--mantine-color-blue-5)');
+    expect(html).toContain('var(--mantine-color-brand-mark)');
   });
 
   it('renders hero variant for the dashboard cockpit', () => {

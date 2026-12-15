@@ -34,11 +34,12 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatDateTime } from '@/shared/lib/date';
 import type { Bundle } from '../types';
+import { ACCENT } from '@/styles/colors';
 
 const STOCK_VIEW = {
-  out: { color: 'red', label: 'Out of stock' },
-  low: { color: 'orange', label: 'Low stock' },
-  ok: { color: 'green', label: 'In stock' },
+  out: { color: 'error', label: 'Out of stock' },
+  low: { color: 'warn', label: 'Low stock' },
+  ok: { color: 'ok', label: 'In stock' },
 } as const;
 
 /** Whether the shop holds enough of a product for the bundle's quantity. A service has no stock. */
@@ -96,7 +97,7 @@ export const BundleDetailDrawer = ({
           </Button>
           <Button
             variant="filled"
-            color="blue"
+            color="brand"
             size="sm"
             h={buttonHeight}
             leftSection={<IconEdit size={16} />}
@@ -115,18 +116,22 @@ export const BundleDetailDrawer = ({
         const missing = row.items.some((item) => !byKey.has(item.productKey));
         const allReady = ready === row.items.length;
         const status = missing
-          ? { color: 'red', label: t('Has items that are no longer available') }
+          ? { color: 'error', label: t('Has items that are no longer available') }
           : allReady
-            ? { color: 'green', label: t('Ready to load') }
-            : { color: 'orange', label: t('Some items are short') };
+            ? { color: 'ok', label: t('Ready to load') }
+            : { color: 'warn', label: t('Some items are short') };
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconPackage size={16} />} color="blue" label={t('Items')}>
-                <Figure value={String(row.items.length)} hint={t('different items')} color="blue" />
+              <KpiTile icon={<IconPackage size={16} />} color="brand" label={t('Items')}>
+                <Figure
+                  value={String(row.items.length)}
+                  hint={t('different items')}
+                  color="brand"
+                />
               </KpiTile>
-              <KpiTile icon={<IconStack2 size={16} />} color="violet" label={t('Units')}>
-                <Figure value={String(units)} hint={t('in total')} color="violet" />
+              <KpiTile icon={<IconStack2 size={16} />} color={ACCENT.units} label={t('Units')}>
+                <Figure value={String(units)} hint={t('in total')} color={ACCENT.units} />
               </KpiTile>
               <KpiTile
                 icon={<IconCheck size={16} />}
@@ -143,7 +148,7 @@ export const BundleDetailDrawer = ({
 
             <DrawerRail>
               <DrawerHero
-                accent="violet"
+                accent={ACCENT.units}
                 icon={<IconBoxMultiple size={32} />}
                 status={status}
                 title={row.name}
@@ -171,7 +176,7 @@ export const BundleDetailDrawer = ({
                     product === undefined
                       ? null
                       : product.isService
-                        ? { color: 'blue', label: 'Service' }
+                        ? { color: 'brand', label: 'Service' }
                         : STOCK_VIEW[stockStatus(product.stockQuantity, product.minStockThreshold)];
                   return (
                     <ListRow
@@ -179,7 +184,7 @@ export const BundleDetailDrawer = ({
                       index={index}
                       first={index === 0}
                       icon={
-                        <IconTile color={view === null ? 'red' : view.color} size={32}>
+                        <IconTile color={view === null ? 'error' : view.color} size={32}>
                           <IconPackage size={16} />
                         </IconTile>
                       }

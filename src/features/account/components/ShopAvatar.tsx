@@ -16,7 +16,7 @@ export const ShopAvatar = ({ shop, linked, size = 44 }: ShopAvatarProps) => {
     <ThemeIcon
       size={size}
       variant={linked ? 'filled' : 'light'}
-      color={linked ? 'blue' : 'gray'}
+      color={linked ? 'brand' : 'idle'}
       aria-hidden
       style={{ flexShrink: 0 }}
     >

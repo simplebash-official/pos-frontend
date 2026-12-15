@@ -106,7 +106,7 @@ export const SupplierPickerModal = ({
                 <IconX size={14} />
               </ActionIcon>
             ) : (
-              <Badge size="xs" variant="light" color="blue">
+              <Badge size="xs" variant="light" color="brand">
                 {filtered.length}
               </Badge>
             )
@@ -175,7 +175,7 @@ export const SupplierPickerModal = ({
                       align="flex-start"
                     >
                       <ThemeIcon
-                        color="blue"
+                        color="brand"
                         variant="light"
                         size="xl"
                         radius="var(--mantine-radius-default)"
@@ -215,7 +215,7 @@ export const SupplierPickerModal = ({
                               key={cat}
                               size="xs"
                               variant="light"
-                              color="blue"
+                              color="brand"
                               radius="var(--mantine-radius-default)"
                             >
                               {cat}
@@ -225,7 +225,7 @@ export const SupplierPickerModal = ({
                             <Badge
                               size="xs"
                               variant="light"
-                              color="gray"
+                              color="idle"
                               radius="var(--mantine-radius-default)"
                             >
                               +{s.suppliedCategories.length - 3}
@@ -239,7 +239,7 @@ export const SupplierPickerModal = ({
                     <Button
                       size="xs"
                       variant="light"
-                      color="blue"
+                      color="brand"
                       leftSection={<IconPlus size={14} />}
                       radius="var(--mantine-radius-default)"
                       style={{ flexShrink: 0 }}

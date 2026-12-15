@@ -226,7 +226,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
               onPrice={(priceCents) => patch({ priceCents })}
             />
             {expired ? (
-              <Alert color="orange" icon={<IconInfoCircle size={16} />} p="xs">
+              <Alert color="warn" icon={<IconInfoCircle size={16} />} p="xs">
                 {t('This warranty has ended, so the new unit starts with no cover left.')}
               </Alert>
             ) : (
@@ -270,7 +270,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
         );
       case 'refund':
         return (
-          <Alert color="blue" icon={<IconInfoCircle size={16} />}>
+          <Alert color="brand" icon={<IconInfoCircle size={16} />}>
             {t(
               'Nothing to choose here. Saving opens the credit note with this item ticked. The warranty ends once the refund is made.'
             )}
@@ -344,7 +344,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
       <Stack gap="md">
         <Recap warranty={warranty} state={state} />
         {expired && warranty.endsOn !== undefined && (
-          <Alert color="blue" icon={<IconInfoCircle size={16} />}>
+          <Alert color="brand" icon={<IconInfoCircle size={16} />}>
             {`${t('This warranty ended on')} ${formatDate(warranty.endsOn)}. ${t(
               'Going on accepts the claim as a goodwill gesture.'
             )}`}
@@ -479,7 +479,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
         title={t('Discard this claim?')}
         confirmLabel={t('Discard')}
         cancelLabel={t('Keep editing')}
-        confirmColor="red"
+        confirmColor="error"
         zIndex={410}
       >
         {t('Nothing has been saved yet. What you filled in will be lost.')}

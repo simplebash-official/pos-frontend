@@ -100,8 +100,8 @@ export const GoalRing = ({
   const shown = Math.min(progressBasisPoints, FULL_GOAL) / FULL_GOAL;
   const rightTurn = Math.min(shown, 0.5) * 360;
   const leftTurn = Math.max(shown - 0.5, 0) * 360;
-  const color = reached ? 'var(--status-ok)' : 'var(--dash-accent-blue)';
-  const ringMask = `radial-gradient(farthest-side, transparent calc(100% - ${THICKNESS}px), #000 calc(100% - ${THICKNESS - 1}px))`;
+  const color = reached ? 'var(--mantine-color-ok-text)' : 'var(--dash-accent-blue)';
+  const ringMask = `radial-gradient(farthest-side, transparent calc(100% - ${THICKNESS}px), var(--mask-solid) calc(100% - ${THICKNESS - 1}px))`;
 
   return (
     <Paper
@@ -166,7 +166,11 @@ export const GoalRing = ({
           </Text>{' '}
           {t('of')} {formatMoney(goalCents)}
         </Text>
-        <Text size="sm" fw={700} c={reached ? 'var(--status-ok)' : 'var(--dash-accent-blue)'}>
+        <Text
+          size="sm"
+          fw={700}
+          c={reached ? 'var(--mantine-color-ok-text)' : 'var(--dash-accent-blue)'}
+        >
           {goalNudge(progressBasisPoints, remainingCents)}
         </Text>
         {canChange && (

@@ -54,7 +54,7 @@ export const LabelPrintOfferHost = () => {
         title={t('Print labels for the new stock?')}
         confirmLabel={t('Print labels')}
         cancelLabel={t('Not now')}
-        confirmColor="blue"
+        confirmColor="brand"
       >
         {offered !== null && (
           <>

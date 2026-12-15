@@ -22,7 +22,7 @@ export const BrandLogo = ({ tone = 'default', nameClassName }: BrandLogoProps) =
           height: rem(32),
           borderRadius: rem(10),
           background: onBrand ? 'var(--brand-accent)' : BRAND_GRADIENT,
-          boxShadow: onBrand ? '0 4px 12px rgba(0, 0, 0, 0.2)' : '0 4px 12px rgba(4, 120, 87, 0.3)',
+          boxShadow: onBrand ? '0 4px 12px var(--shadow-color)' : '0 4px 12px var(--glow-logo)',
           display: 'grid',
           placeItems: 'center',
           color: onBrand ? 'var(--brand-accent-on)' : 'var(--brand-on)',

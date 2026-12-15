@@ -29,6 +29,7 @@ import { isTauri, platformInfo } from '@/shared/lib/runtime';
 import { useAppUpdate, useDesktopUpdateCheck } from '@/app/update/AppUpdateContext';
 import { useSetupStatus } from '@/features/onboarding';
 import type { SectionProps } from './ShopProfileSection';
+import { ACCENT } from '@/styles/colors';
 
 // ============================================================================
 // Shared chrome — matches SectionShell's Paper/header without the Save bar
@@ -81,7 +82,7 @@ const InfoCard = ({
   value,
   secondary,
   badge,
-  badgeColor = 'blue',
+  badgeColor = 'brand',
 }: {
   icon: ReactNode;
   label: string;
@@ -160,21 +161,21 @@ const WebAbout = () => {
           label={t('System Status')}
           value={t('Running latest release')}
           badge={t('Active')}
-          badgeColor="teal"
+          badgeColor="ok"
         />
         <InfoCard
           icon={<IconServer size={15} />}
           label={t('Environment')}
           value={env.isProd ? t('Production') : t('Development')}
           badge={env.isProd ? 'Live' : 'Dev'}
-          badgeColor={env.isProd ? 'teal' : 'orange'}
+          badgeColor={env.isProd ? 'ok' : 'warn'}
         />
         <InfoCard
           icon={<IconWorld size={15} />}
           label={t('Client Platform')}
           value={getRuntimeLabel()}
           badge="Web Client"
-          badgeColor="blue"
+          badgeColor="brand"
         />
         <InfoCard
           icon={<IconGitBranch size={15} />}
@@ -185,17 +186,17 @@ const WebAbout = () => {
 
       {setupStatus && (
         <Group gap="xs" wrap="wrap" mt="xs">
-          <Badge variant="outline" color="gray" size="sm">
+          <Badge variant="outline" color="idle" size="sm">
             {t('Workstation ID')}: {setupStatus.installation_id.slice(0, 8).toUpperCase()}
           </Badge>
           {setupStatus.installed_at && (
-            <Badge variant="outline" color="gray" size="sm">
+            <Badge variant="outline" color="idle" size="sm">
               {t('Installed')}: {new Date(setupStatus.installed_at).toLocaleDateString()}
             </Badge>
           )}
           <Badge
             variant="light"
-            color={setupStatus.sample_data_loaded ? 'indigo' : 'teal'}
+            color={setupStatus.sample_data_loaded ? ACCENT.system : 'ok'}
             size="sm"
           >
             {setupStatus.sample_data_loaded ? t('Demo Data Mode') : t('Clean Production Mode')}
@@ -206,10 +207,10 @@ const WebAbout = () => {
       {update.phase === 'ready' && (
         <>
           <Divider my="sm" />
-          <Paper withBorder p="md" style={{ backgroundColor: 'var(--mantine-color-blue-light)' }}>
+          <Paper withBorder p="md" style={{ backgroundColor: 'var(--mantine-color-brand-light)' }}>
             <Group justify="space-between" wrap="wrap">
               <div>
-                <Text fw={700} size="sm" c="blue">
+                <Text fw={700} size="sm" c="brand">
                   {t('An update is ready in the background')}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -217,7 +218,7 @@ const WebAbout = () => {
                 </Text>
               </div>
               <Button
-                color="blue"
+                color="brand"
                 size="xs"
                 leftSection={<IconRefresh size={14} />}
                 onClick={spotlight.open}
@@ -285,21 +286,21 @@ const DesktopAbout = () => {
           label={t('System Status')}
           value={t('Running latest release')}
           badge={t('Active')}
-          badgeColor="teal"
+          badgeColor="ok"
         />
         <InfoCard
           icon={<IconServer size={15} />}
           label={t('Environment')}
           value={env.isProd ? t('Production') : t('Development')}
           badge={env.isProd ? 'Live' : 'Dev'}
-          badgeColor={env.isProd ? 'teal' : 'orange'}
+          badgeColor={env.isProd ? 'ok' : 'warn'}
         />
         <InfoCard
           icon={<IconWorld size={15} />}
           label={t('Client Platform')}
           value={getRuntimeLabel()}
           badge="Native Shell"
-          badgeColor="blue"
+          badgeColor="brand"
         />
         <InfoCard
           icon={<IconGitBranch size={15} />}
@@ -310,17 +311,17 @@ const DesktopAbout = () => {
 
       {setupStatus && (
         <Group gap="xs" wrap="wrap" mt="xs">
-          <Badge variant="outline" color="gray" size="sm">
+          <Badge variant="outline" color="idle" size="sm">
             {t('Workstation ID')}: {setupStatus.installation_id.slice(0, 8).toUpperCase()}
           </Badge>
           {setupStatus.installed_at && (
-            <Badge variant="outline" color="gray" size="sm">
+            <Badge variant="outline" color="idle" size="sm">
               {t('Installed')}: {new Date(setupStatus.installed_at).toLocaleDateString()}
             </Badge>
           )}
           <Badge
             variant="light"
-            color={setupStatus.sample_data_loaded ? 'indigo' : 'teal'}
+            color={setupStatus.sample_data_loaded ? ACCENT.system : 'ok'}
             size="sm"
           >
             {setupStatus.sample_data_loaded ? t('Demo Data Mode') : t('Clean Production Mode')}
@@ -333,7 +334,7 @@ const DesktopAbout = () => {
       {update.phase === 'idle' ? (
         <Stack gap="xs" align="flex-start">
           {lastResult === 'uptodate' && (
-            <Group gap={6} c="green">
+            <Group gap={6} c="ok">
               <IconCircleCheck size={18} />
               <Text size="sm">{t('You are on the latest version.')}</Text>
             </Group>
@@ -356,7 +357,7 @@ const DesktopAbout = () => {
                 ? t('Downloading the update…')
                 : t('The update is ready to install.')}
           </Text>
-          <Button color="blue" leftSection={<IconSparkles size={16} />} onClick={spotlight.open}>
+          <Button color="brand" leftSection={<IconSparkles size={16} />} onClick={spotlight.open}>
             {t('See the update')}
           </Button>
         </Group>

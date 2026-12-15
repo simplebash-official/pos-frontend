@@ -42,13 +42,13 @@ export function getJobDueMeta(
   const days = Math.round((due.getTime() - today.getTime()) / 86_400_000);
 
   if (days < 0) {
-    return { color: 'red', label: t('Overdue') };
+    return { color: 'error', label: t('Overdue') };
   }
   if (days === 0) {
-    return { color: 'orange', label: t('Due today') };
+    return { color: 'warn', label: t('Due today') };
   }
   if (days <= dueSoonDays) {
-    return { color: 'yellow', label: t('Due soon') };
+    return { color: 'warn', label: t('Due soon') };
   }
   return null;
 }
@@ -71,11 +71,11 @@ export interface DueDateNote {
 /** The short note shown beside a promised date: how far away it is. */
 export const describeDueDate = (value: string): DueDateNote => {
   const days = daysFromToday(value);
-  if (days === 0) return { label: t('Today'), color: 'orange' };
-  if (days === 1) return { label: t('Tomorrow'), color: 'blue' };
-  if (days > 1) return { label: `${days} ${t('days to go')}`, color: 'blue' };
-  if (days === -1) return { label: t('Yesterday'), color: 'red' };
-  return { label: `${-days} ${t('days late')}`, color: 'red' };
+  if (days === 0) return { label: t('Today'), color: 'warn' };
+  if (days === 1) return { label: t('Tomorrow'), color: 'busy' };
+  if (days > 1) return { label: `${days} ${t('days to go')}`, color: 'busy' };
+  if (days === -1) return { label: t('Yesterday'), color: 'error' };
+  return { label: `${-days} ${t('days late')}`, color: 'error' };
 };
 
 export interface QuickDate {

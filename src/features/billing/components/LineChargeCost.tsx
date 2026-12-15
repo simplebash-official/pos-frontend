@@ -89,7 +89,7 @@ export const LineChargeCost = ({ item, locked }: { item: CartItem; locked: boole
         <Button
           size={isMobile ? 'sm' : 'xs'}
           h={isMobile ? 44 : undefined}
-          color="orange"
+          color="warn"
           variant="light"
           onClick={() => setOpened(true)}
         >

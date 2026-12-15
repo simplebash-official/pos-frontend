@@ -51,7 +51,7 @@ export const ItemDiscountButton = ({
         : amount === ''
           ? `-${percent}%`
           : `-${percent}% · ${amount}`;
-  const tone = problem !== null ? 'red' : discount === null ? 'none' : 'orange';
+  const tone = problem !== null ? 'error' : discount === null ? 'none' : 'warn';
 
   const face = (onClick?: () => void) => (
     <ItemActionButton
@@ -82,7 +82,7 @@ export const ItemDiscountButton = ({
         </DiscountPopover>
       )}
       {problem !== null && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {problem}
         </Text>
       )}

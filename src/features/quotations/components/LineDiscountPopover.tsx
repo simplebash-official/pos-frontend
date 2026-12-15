@@ -71,7 +71,7 @@ const DiscountPreview = ({
         <Text size="xs" c="dimmed">
           {t('Discount amount')}:
         </Text>
-        <Text size="xs" fw={700} c={line !== null && line.discountCents > 0 ? 'red' : 'dimmed'}>
+        <Text size="xs" fw={700} c={line !== null && line.discountCents > 0 ? 'error' : 'dimmed'}>
           {line === null
             ? ''
             : line.discountCents > 0
@@ -182,7 +182,7 @@ export const LineDiscountPopover = ({
                     key={preset}
                     size="compact-xs"
                     variant={pct === preset ? 'filled' : 'light'}
-                    color="blue"
+                    color="brand"
                     onClick={() => setPct(preset)}
                   >
                     {preset}%
@@ -248,7 +248,7 @@ export const LineDiscountPopover = ({
             <Button
               size="xs"
               variant="subtle"
-              color="red"
+              color="error"
               leftSection={<IconTrash size={14} />}
               onClick={handleRemove}
               disabled={currentDiscountValue === undefined || currentDiscountValue <= 0}
@@ -257,7 +257,7 @@ export const LineDiscountPopover = ({
             </Button>
             <Button
               size="xs"
-              color="blue"
+              color="brand"
               leftSection={<IconCheck size={14} />}
               onClick={handleApply}
             >

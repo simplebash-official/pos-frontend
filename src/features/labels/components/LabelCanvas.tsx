@@ -14,6 +14,7 @@ import {
 } from '../lib/labelGeometry';
 import { sampleText } from '../lib/labelSample';
 import type { LabelElement, LabelSample } from '../types';
+import { PAPER } from '@/styles/colors';
 
 /** 1 pt is this many millimetres. */
 const PT_TO_MM = 25.4 / 72;
@@ -77,8 +78,7 @@ const ElementFace = ({
             style={{
               display: 'block',
               height: Math.max(element.heightMm * scale - captionPx, 2),
-              backgroundImage:
-                'repeating-linear-gradient(90deg, #000 0 2px, #fff 2px 3px, #000 3px 4px, #fff 4px 7px)',
+              backgroundImage: `repeating-linear-gradient(90deg, ${PAPER.ink} 0 2px, ${PAPER.sheet} 2px 3px, ${PAPER.ink} 3px 4px, ${PAPER.sheet} 4px 7px)`,
             }}
           />
           {element.showValue && (
@@ -105,7 +105,7 @@ const ElementFace = ({
             width: side,
             height: side,
             margin: '0 auto',
-            backgroundImage: 'conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0)',
+            backgroundImage: `conic-gradient(${PAPER.ink} 25%, ${PAPER.sheet} 0 50%, ${PAPER.ink} 0 75%, ${PAPER.sheet} 0)`,
             backgroundSize: `${Math.max(side / 9, 3)}px ${Math.max(side / 9, 3)}px`,
           }}
         />
@@ -113,7 +113,7 @@ const ElementFace = ({
     }
     case 'line':
       return (
-        <span style={{ display: 'block', width: '100%', height: '100%', background: '#000' }} />
+        <span style={{ display: 'block', width: '100%', height: '100%', background: PAPER.ink }} />
       );
   }
 };
@@ -231,10 +231,10 @@ export const LabelCanvas = ({
         position: 'relative',
         width: label.widthMm * scale,
         height: label.heightMm * scale,
-        background: '#fff',
-        color: '#000',
+        background: PAPER.sheet,
+        color: PAPER.ink,
         outline: '1px solid var(--border-strong)',
-        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.18)',
+        boxShadow: 'var(--shadow-md)',
         touchAction: 'none',
         flexShrink: 0,
       }}
@@ -264,8 +264,8 @@ export const LabelCanvas = ({
               cursor: 'move',
               touchAction: 'none',
               outline: selected
-                ? '2px solid var(--mantine-color-blue-6)'
-                : '1px dashed rgba(0, 0, 0, 0.25)',
+                ? '2px solid var(--mantine-color-brand-mark)'
+                : `1px dashed color-mix(in srgb, ${PAPER.ink} 25%, transparent)`,
               outlineOffset: 0,
               // Paint-only and tiny: the ring eases in instead of snapping when the selection moves.
               transition: 'outline-color 120ms ease',
@@ -283,7 +283,7 @@ export const LabelCanvas = ({
             left: (label.widthMm / 2) * scale,
             top: 0,
             bottom: 0,
-            borderLeft: '1px dashed var(--mantine-color-blue-6)',
+            borderLeft: '1px dashed var(--mantine-color-brand-mark)',
             pointerEvents: 'none',
           }}
         />
@@ -296,7 +296,7 @@ export const LabelCanvas = ({
             top: (label.heightMm / 2) * scale,
             left: 0,
             right: 0,
-            borderTop: '1px dashed var(--mantine-color-blue-6)',
+            borderTop: '1px dashed var(--mantine-color-brand-mark)',
             pointerEvents: 'none',
           }}
         />
@@ -317,8 +317,8 @@ export const LabelCanvas = ({
               top: (element.yMm + element.heightMm) * scale - HANDLE_PX / 2,
               width: HANDLE_PX,
               height: HANDLE_PX,
-              background: 'var(--mantine-color-blue-6)',
-              border: '2px solid #fff',
+              background: 'var(--mantine-color-brand-mark)',
+              border: `2px solid ${PAPER.sheet}`,
               borderRadius: 3,
               cursor: 'nwse-resize',
               touchAction: 'none',

@@ -67,7 +67,7 @@ export const ReceiptSummaryPanel = ({
         <Row
           label={t('Left to pay later')}
           cents={summary.leftOwedCents}
-          color={summary.leftOwedCents > 0 ? 'orange' : 'green'}
+          color={summary.leftOwedCents > 0 ? 'warn' : 'ok'}
         />
         {summary.paidToOthersCents !== 0 ? (
           <>

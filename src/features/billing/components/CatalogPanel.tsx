@@ -287,7 +287,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
         <SegmentedToggle
           fullWidth
           size="md"
-          color="blue"
+          color="brand"
           value={mode}
           onChange={(val) => onModeChange(val as CatalogMode)}
           styles={{
@@ -360,7 +360,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                     <Badge
                       size="sm"
                       variant="light"
-                      color="blue"
+                      color="brand"
                       radius="xl"
                       style={{
                         fontWeight: 800,
@@ -387,8 +387,8 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
               p="xs"
               withBorder
               style={{
-                borderColor: shakeError ? 'var(--status-error)' : 'var(--border)',
-                boxShadow: shakeError ? '0 0 0 2px var(--status-error-bg)' : undefined,
+                borderColor: shakeError ? 'var(--mantine-color-error-text)' : 'var(--border)',
+                boxShadow: shakeError ? '0 0 0 2px var(--mantine-color-error-light)' : undefined,
                 animation: shakeError ? 'shake 0.3s ease-in-out' : undefined,
                 transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
               }}
@@ -412,7 +412,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                         scanQuery ? (
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size={isMobile ? 44 : 'sm'}
                             aria-label={t('Clear scan search')}
                             onClick={() => {
@@ -518,7 +518,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                         <ActionIcon
                           type="button"
                           variant={sortMenuOpened ? 'light' : 'default'}
-                          color="blue"
+                          color="brand"
                           size={44}
                           radius="var(--mantine-radius-default)"
                           aria-label={`${t('Sort products')}: ${t(activeSort.label)}`}
@@ -605,7 +605,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                     <Button
                       size="xs"
                       variant={selectedCategory === 'all' ? 'filled' : 'light'}
-                      color="blue"
+                      color="brand"
                       leftSection={<IconLayoutGrid size={15} />}
                       onClick={() => setSelectedCategory('all')}
                       radius="var(--mantine-radius-default)"
@@ -630,7 +630,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                     <Button
                       size="xs"
                       variant={showInStockOnly ? 'filled' : 'outline'}
-                      color={showInStockOnly ? 'teal' : 'gray'}
+                      color={showInStockOnly ? 'ok' : 'idle'}
                       onClick={() => setShowInStockOnly(!showInStockOnly)}
                       radius="var(--mantine-radius-default)"
                       style={{ flexShrink: 0 }}
@@ -768,7 +768,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                           <Text
                             size="sm"
                             fw={800}
-                            c="blue.7"
+                            c="brand"
                             style={{
                               fontSize: rem(13),
                               fontFamily: 'monospace',
@@ -822,19 +822,19 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                             </Text>
                           ) : null;
                         const stockBadge = p.isService ? (
-                          <Badge size="xs" color="blue" variant="light">
+                          <Badge size="xs" color="brand" variant="light">
                             {t('Service')}
                           </Badge>
                         ) : isZeroStock ? (
-                          <Badge size="xs" color="gray" variant="filled">
+                          <Badge size="xs" color="idle" variant="filled">
                             {t('Out of stock')}
                           </Badge>
                         ) : isLowStock ? (
-                          <Badge size="xs" color="yellow" variant="filled">
+                          <Badge size="xs" color="warn" variant="filled">
                             {remainingStock} {t('Left')}
                           </Badge>
                         ) : (
-                          <Badge size="xs" color="gray" variant="light">
+                          <Badge size="xs" color="idle" variant="light">
                             {remainingStock} {t('Left')}
                           </Badge>
                         );
@@ -850,9 +850,11 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                               height: rem(CARD_HEIGHT),
                               opacity: isZeroStock ? 0.75 : 1,
                               cursor: 'pointer',
-                              borderColor: isSelected ? 'var(--mantine-color-blue-6)' : undefined,
+                              borderColor: isSelected
+                                ? 'var(--mantine-color-brand-mark)'
+                                : undefined,
                               boxShadow: isSelected
-                                ? '0 0 0 2px var(--mantine-color-blue-4)'
+                                ? '0 0 0 2px var(--mantine-color-brand-border)'
                                 : undefined,
                             }}
                             onClick={() => adder.addProduct(p)}
@@ -933,7 +935,7 @@ export const CatalogPanel = memo(function CatalogPanel({ mode, onModeChange }: C
                                   >
                                     <Badge
                                       size="xs"
-                                      color="orange"
+                                      color="warn"
                                       variant="filled"
                                       leftSection={<IconStack2 size={11} />}
                                       title={t(

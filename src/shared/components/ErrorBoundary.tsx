@@ -22,7 +22,7 @@ export const ErrorBoundary = () => {
     >
       <Paper p="xl" withBorder w="100%">
         <Stack align="center" gap="md" ta="center">
-          <IconAlertTriangle size={48} color="var(--mantine-color-red-filled)" />
+          <IconAlertTriangle size={48} color="var(--mantine-color-error-filled)" />
           <Title order={2} c="var(--text-primary)">
             {t('Something went wrong')}
           </Title>

@@ -9,15 +9,14 @@ import { useInventoryValuation } from '../../hooks/useAnalyticsQueries';
 import {
   categoryBarChartProps,
   categoryYAxis,
-  DONUT_COLORS,
   moneyFormatter,
   moneyXAxis,
-  SERIES,
   topSlicesWithOther,
 } from '../../lib/analyticsCharts';
 import { ChartCard } from '../ChartCard';
 import { DonutWithLegend } from '../DonutWithLegend';
 import { ReportTable } from '../ReportTable';
+import { ACCENT, DONUT_COLORS, SERIES } from '@/styles/colors';
 
 export const InventorySection = ({
   active,
@@ -34,7 +33,7 @@ export const InventorySection = ({
       key: 'cost',
       label: 'Stock value (at cost)',
       value: formatMoney(v?.totalCostValuationCents ?? 0),
-      color: 'blue',
+      color: 'brand',
       icon: <IconCoin size={18} />,
       loading: valuation.isLoading,
     },
@@ -42,7 +41,7 @@ export const InventorySection = ({
       key: 'retail',
       label: 'Stock value (at retail)',
       value: formatMoney(v?.totalRetailValuationCents ?? 0),
-      color: 'indigo',
+      color: ACCENT.system,
       icon: <IconBox size={18} />,
       loading: valuation.isLoading,
     },
@@ -50,7 +49,7 @@ export const InventorySection = ({
       key: 'profit',
       label: 'Profit if all sold',
       value: formatMoney(v?.potentialGrossProfitCents ?? 0),
-      color: 'green',
+      color: 'ok',
       icon: <IconTrendingUp size={18} />,
       loading: valuation.isLoading,
     },
@@ -58,7 +57,7 @@ export const InventorySection = ({
       key: 'low',
       label: 'Low / out of stock',
       value: `${v?.lowStockProductsCount ?? 0} / ${v?.outOfStockProductsCount ?? 0}`,
-      color: 'orange',
+      color: 'warn',
       icon: <IconAlertTriangle size={18} />,
       loading: valuation.isLoading,
     },

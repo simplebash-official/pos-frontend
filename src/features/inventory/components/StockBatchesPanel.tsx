@@ -302,7 +302,7 @@ export const StockBatchesPanel = ({
                     </Button>
                     <Button
                       size="xs"
-                      color="red"
+                      color="error"
                       onClick={() => takeOut(batch)}
                       loading={adjustStock.isPending}
                       disabled={
@@ -359,7 +359,7 @@ export const StockBatchesPanel = ({
               </Button>
               <Button
                 size="xs"
-                color="blue"
+                color="brand"
                 onClick={stockIn}
                 loading={adjustStock.isPending}
                 disabled={!canStockIn}
@@ -376,7 +376,7 @@ export const StockBatchesPanel = ({
           {onReceiveFromSupplier !== undefined && (
             <Button
               variant="filled"
-              color="blue"
+              color="brand"
               size={fieldSize}
               leftSection={<IconTruckDelivery size={16} />}
               onClick={onReceiveFromSupplier}

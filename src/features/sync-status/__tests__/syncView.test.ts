@@ -30,7 +30,7 @@ const record = (over: Partial<PendingRecord> = {}): PendingRecord => ({
 
 describe('heroView', () => {
   it('says everything is saved when nothing is waiting', () => {
-    expect(heroView(linked())).toMatchObject({ tone: 'teal', icon: 'ok', action: null });
+    expect(heroView(linked())).toMatchObject({ tone: 'ok', icon: 'ok', action: null });
   });
 
   it('counts waiting changes with the right plural', () => {
@@ -46,7 +46,7 @@ describe('heroView', () => {
     const view = heroView(
       linked({ state: 'syncing', step: 'uploading', progress: { done: 8, total: 12 } })
     );
-    expect(view).toMatchObject({ tone: 'blue', icon: 'working', progress: { done: 8, total: 12 } });
+    expect(view).toMatchObject({ tone: 'busy', icon: 'working', progress: { done: 8, total: 12 } });
     expect(view.detail.join(' ')).toMatch(/Sending/);
   });
 
@@ -63,20 +63,20 @@ describe('heroView', () => {
 
   it('tells an offline shop that selling is fine and what is waiting', () => {
     const view = heroView(linked({ state: 'offline', pendingOut: 5 }));
-    expect(view).toMatchObject({ tone: 'gray', icon: 'offline' });
+    expect(view).toMatchObject({ tone: 'idle', icon: 'offline' });
     expect(view.detail.join(' ')).toContain('5');
     expect(heroView(linked({ state: 'offline' })).detail.join(' ')).toMatch(/keep selling/);
   });
 
   it('offers a retry on errors and shows the reason', () => {
     const view = heroView(linked({ state: 'error', lastError: 'Cloud said no' }));
-    expect(view).toMatchObject({ tone: 'red', action: 'retry' });
+    expect(view).toMatchObject({ tone: 'error', action: 'retry' });
     expect(view.detail).toEqual(['Cloud said no']);
   });
 
   it('reassures a suspended shop instead of showing an error', () => {
     const quiet = heroView(linked({ state: 'suspended' }));
-    expect(quiet.tone).toBe('yellow');
+    expect(quiet.tone).toBe('warn');
     expect(quiet.action).toBeNull();
     expect(quiet.title).toBe('Cloud sync is paused for this shop');
     const text = phraseText(quiet.detail, (s) => s);
@@ -99,11 +99,11 @@ describe('heroView', () => {
 
   it('asks for review when conflicts exist or the cloud copy needs confirming', () => {
     expect(heroView(linked({ conflictsOpen: 2 }))).toMatchObject({
-      tone: 'orange',
+      tone: 'warn',
       action: 'review',
     });
     expect(heroView(linked({ bootstrapRequired: true, state: 'paused' }))).toMatchObject({
-      tone: 'orange',
+      tone: 'warn',
       action: 'review',
       title: 'Your confirmation is needed',
     });
@@ -119,7 +119,7 @@ describe('activityView', () => {
       received: 0,
       message: null,
     });
-    expect(view.tone).toBe('yellow');
+    expect(view.tone).toBe('warn');
     expect(view.title).toBe('Cloud sync paused');
   });
 });
@@ -292,14 +292,14 @@ describe('activityView', () => {
 
   it('summarises what was sent and received', () => {
     const v = activityView(entry({ sent: 12, received: 3 }));
-    expect(v).toMatchObject({ tone: 'teal', title: 'Synced' });
+    expect(v).toMatchObject({ tone: 'ok', title: 'Synced' });
     expect(phraseText(v.detail, (s) => s)).toBe('Sent 12 · Received 3');
     expect(phraseText(activityView(entry({ received: 4 })).detail, (s) => s)).toBe('Received 4');
   });
 
   it('turns refused changes into an orange line', () => {
     expect(activityView(entry({ sent: 1, message: '2 change(s) were refused.' })).tone).toBe(
-      'orange'
+      'warn'
     );
   });
 

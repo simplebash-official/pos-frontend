@@ -111,7 +111,7 @@ export const WarrantyCardModal = ({ warranty, onClose }: WarrantyCardModalProps)
       >
         <Stack gap={0} style={{ minWidth: 0, flex: '1 1 200px' }}>
           <Group gap="xs" wrap="nowrap">
-            <IconShieldCheck size={20} color="var(--mantine-color-blue-6)" />
+            <IconShieldCheck size={20} color="var(--mantine-color-brand-mark)" />
             <Text fw={700} size="sm" truncate>
               {t('Warranty card')} — {number}
             </Text>
@@ -137,7 +137,7 @@ export const WarrantyCardModal = ({ warranty, onClose }: WarrantyCardModalProps)
           />
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -159,7 +159,7 @@ export const WarrantyCardModal = ({ warranty, onClose }: WarrantyCardModalProps)
           )}
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}

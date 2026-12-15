@@ -48,14 +48,14 @@ export const CountChip = ({ count, active }: { count: number; active: boolean })
       fontVariantNumeric: 'tabular-nums',
       flexShrink: 0,
       background: active
-        ? 'color-mix(in srgb, var(--mantine-color-white) 24%, transparent)'
+        ? 'color-mix(in srgb, var(--on-accent) 24%, transparent)'
         : count > 0
-          ? 'var(--mantine-color-blue-light)'
+          ? 'var(--mantine-color-brand-light)'
           : 'var(--bg-card)',
       color: active
-        ? 'var(--mantine-color-white)'
+        ? 'var(--on-accent)'
         : count > 0
-          ? 'var(--mantine-color-blue-light-color)'
+          ? 'var(--mantine-color-brand-light-color)'
           : 'var(--text-secondary)',
       border: !active ? '1px solid var(--border)' : '1px solid transparent',
     }}
@@ -162,7 +162,7 @@ export const AnimatedTabs = <V extends string>({
         value={value}
         onChange={(next) => onChange((next ?? value) as V)}
         variant="pills"
-        color="blue"
+        color="brand"
         classNames={{ root: 'rich-tabs' }}
       >
         <Tabs.List

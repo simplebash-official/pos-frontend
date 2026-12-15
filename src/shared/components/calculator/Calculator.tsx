@@ -76,7 +76,7 @@ export const Calculator = ({
           <Group justify="space-between" align="center" gap="xs">
             <Button
               variant="subtle"
-              color="gray"
+              color="idle"
               size="xs"
               leftSection={<IconHistory size={14} />}
               rightSection={
@@ -97,7 +97,7 @@ export const Calculator = ({
             >
               {t('History')}
               {state.history.length > 0 && (
-                <Badge size="xs" variant="light" color="blue" ml={6}>
+                <Badge size="xs" variant="light" color="brand" ml={6}>
                   {state.history.length}
                 </Badge>
               )}
@@ -107,7 +107,7 @@ export const Calculator = ({
               <Button
                 size="xs"
                 variant="filled"
-                color="blue"
+                color="brand"
                 onClick={handleUseResult}
                 disabled={state.hasError || state.display === 'Error'}
                 style={{

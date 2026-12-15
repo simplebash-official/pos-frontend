@@ -11,6 +11,7 @@ import {
 import { useClipboard } from '@mantine/hooks';
 import { t } from '@/shared/i18n/t';
 import type { ProvisioningLogEntry } from '../hooks/useProvisioningOrchestrator';
+import { ACCENT } from '@/styles/colors';
 
 export interface ProvisioningConsoleProps {
   logs: ProvisioningLogEntry[];
@@ -46,17 +47,17 @@ export const ProvisioningConsole = ({
       style={{
         borderRadius: rem('12px'),
         overflow: 'hidden',
-        border: '1px solid rgba(255, 255, 255, 0.12)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.28)',
-        backgroundColor: '#0a0f1d',
+        border: '1px solid var(--console-border)',
+        boxShadow: 'var(--shadow-lg)',
+        backgroundColor: 'var(--console-bg)',
       }}
     >
       {/* Terminal Title Bar */}
       <Box
         style={{
           padding: rem('10px 16px'),
-          backgroundColor: '#131b2e',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          backgroundColor: 'var(--console-bar)',
+          borderBottom: '1px solid var(--console-line)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -70,7 +71,7 @@ export const ProvisioningConsole = ({
                 width: rem(10),
                 height: rem(10),
                 borderRadius: '50%',
-                backgroundColor: '#ff5f56',
+                backgroundColor: 'var(--console-dot-close)',
               }}
             />
             <Box
@@ -78,7 +79,7 @@ export const ProvisioningConsole = ({
                 width: rem(10),
                 height: rem(10),
                 borderRadius: '50%',
-                backgroundColor: '#ffbd2e',
+                backgroundColor: 'var(--console-dot-min)',
               }}
             />
             <Box
@@ -86,18 +87,18 @@ export const ProvisioningConsole = ({
                 width: rem(10),
                 height: rem(10),
                 borderRadius: '50%',
-                backgroundColor: '#27c93f',
+                backgroundColor: 'var(--console-dot-max)',
               }}
             />
           </Group>
 
           <Group gap={6} ml="xs">
-            <IconTerminal2 size={15} color="#94a3b8" />
+            <IconTerminal2 size={15} color="var(--console-muted)" />
             <Text
               size="xs"
               ff="monospace"
               fw={600}
-              style={{ color: '#cbd5e1', letterSpacing: '0.02em' }}
+              style={{ color: 'var(--console-title)', letterSpacing: '0.02em' }}
             >
               simplebash-provisioning.log
             </Text>
@@ -109,9 +110,9 @@ export const ProvisioningConsole = ({
           <Badge
             size="xs"
             variant="dot"
-            color={isFinished ? 'teal' : 'cyan'}
+            color={isFinished ? 'ok' : ACCENT.tour}
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
+              backgroundColor: 'var(--console-chip)',
               textTransform: 'none',
               fontFamily: 'monospace',
               fontSize: rem('11px'),
@@ -125,10 +126,10 @@ export const ProvisioningConsole = ({
               <ActionIcon
                 size="sm"
                 variant="subtle"
-                color="blue"
+                color="brand"
                 onClick={onFastForward}
                 aria-label={t('Fast forward')}
-                style={{ color: '#38bdf8' }}
+                style={{ color: 'var(--console-info)' }}
               >
                 <IconPlayerTrackNext size={14} />
               </ActionIcon>
@@ -143,10 +144,10 @@ export const ProvisioningConsole = ({
             <ActionIcon
               size="sm"
               variant="subtle"
-              color={clipboard.copied ? 'teal' : 'gray'}
+              color={clipboard.copied ? 'ok' : 'idle'}
               onClick={handleCopy}
               aria-label={t('Copy logs')}
-              style={{ color: clipboard.copied ? '#2dd4bf' : '#94a3b8' }}
+              style={{ color: clipboard.copied ? 'var(--console-ok)' : 'var(--console-muted)' }}
             >
               {clipboard.copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
             </ActionIcon>
@@ -155,10 +156,10 @@ export const ProvisioningConsole = ({
           <ActionIcon
             size="sm"
             variant="subtle"
-            color="gray"
+            color="idle"
             onClick={() => setOpened(!opened)}
             aria-label={opened ? t('Collapse terminal') : t('Expand terminal')}
-            style={{ color: '#94a3b8' }}
+            style={{ color: 'var(--console-muted)' }}
           >
             {opened ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
           </ActionIcon>
@@ -178,8 +179,8 @@ export const ProvisioningConsole = ({
               "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Monaco, Consolas, monospace",
             fontSize: rem('12px'),
             lineHeight: 1.6,
-            color: '#e2e8f0',
-            backgroundColor: '#0a0f1d',
+            color: 'var(--console-text)',
+            backgroundColor: 'var(--console-bg)',
           }}
         >
           {logs.length === 0 ? (
@@ -201,7 +202,7 @@ export const ProvisioningConsole = ({
                 <Text
                   component="span"
                   style={{
-                    color: '#64748b',
+                    color: 'var(--console-dim)',
                     flexShrink: 0,
                     userSelect: 'none',
                     fontSize: rem('11px'),
@@ -233,7 +234,8 @@ export const ProvisioningConsole = ({
                 <Text
                   component="span"
                   style={{
-                    color: log.tag === 'ERROR' ? '#f87171' : '#f1f5f9',
+                    color:
+                      log.tag === 'ERROR' ? 'var(--console-error)' : 'var(--console-text-bright)',
                     wordBreak: 'break-word',
                   }}
                 >
@@ -250,15 +252,15 @@ export const ProvisioningConsole = ({
               alignItems: 'center',
               gap: rem('6px'),
               marginTop: rem('6px'),
-              color: '#38bdf8',
+              color: 'var(--console-info)',
             }}
           >
-            <Text component="span" size="xs" fw={700} ff="monospace" c="cyan.4">
+            <Text component="span" size="xs" fw={700} ff="monospace" c={ACCENT.tour}>
               simplebash@pos:~$
             </Text>
             <span
               className="terminal-blinking-cursor"
-              style={{ color: '#38bdf8', fontWeight: 900 }}
+              style={{ color: 'var(--console-info)', fontWeight: 900 }}
             >
               ▋
             </span>

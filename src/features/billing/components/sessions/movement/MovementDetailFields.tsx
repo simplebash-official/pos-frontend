@@ -209,7 +209,7 @@ export const MovementDetailFields = ({
           )}
           {periodStatus !== undefined && periodStatus.paidCents > 0 && (
             <Alert
-              color={periodStatus.alreadyPaid ? 'orange' : 'blue'}
+              color={periodStatus.alreadyPaid ? 'warn' : 'brand'}
               variant="light"
               title={
                 periodStatus.alreadyPaid

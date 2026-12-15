@@ -46,12 +46,12 @@ const StockAlertBadges = ({ items }: { items: readonly Product[] }) => {
   return (
     <>
       {low > 0 && (
-        <Badge color="orange" variant="light" size="sm">
+        <Badge color="warn" variant="light" size="sm">
           {low} {t('low')}
         </Badge>
       )}
       {out > 0 && (
-        <Badge color="red" variant="light" size="sm">
+        <Badge color="error" variant="light" size="sm">
           {out} {t('out of stock')}
         </Badge>
       )}
@@ -107,7 +107,7 @@ export const ProductCatalogTree = memo(
           const CatIcon = categoryMeta
             ? resolveCategoryIcon(iconMap, categoryMeta.icon)
             : IconPackage;
-          const catColor = categoryMeta === undefined ? 'blue' : categoryMeta.color;
+          const catColor = categoryMeta === undefined ? 'brand' : categoryMeta.color;
 
           return (
             <Accordion.Item key={categoryKey} value={categoryKey}>
@@ -153,7 +153,7 @@ export const ProductCatalogTree = memo(
                           <Group gap="xs">
                             <ActionIcon
                               variant="subtle"
-                              color="gray"
+                              color="idle"
                               size="sm"
                               aria-label={t('Toggle subcategory items')}
                               onClick={(e) => {
@@ -172,7 +172,7 @@ export const ProductCatalogTree = memo(
                               {items[0].subcategory}
                             </Text>
 
-                            <Badge color="gray" variant="light" size="xs">
+                            <Badge color="idle" variant="light" size="xs">
                               {items.length} {items.length === 1 ? t('item') : t('items')}
                             </Badge>
                           </Group>

@@ -317,7 +317,7 @@ const QuickAddItemContent = ({
               <Text
                 size="sm"
                 fw={600}
-                c={margin.profit >= 0 ? 'teal' : 'red'}
+                c={margin.profit >= 0 ? 'ok' : 'error'}
                 data-testid="quick-add-margin"
               >
                 {margin.profit >= 0
@@ -347,7 +347,7 @@ const QuickAddItemContent = ({
             </Anchor>
           </Group>
           {errors.warranty !== undefined && !warrantyOpen && (
-            <Text size="xs" c="red">
+            <Text size="xs" c="error">
               {errors.warranty}
             </Text>
           )}
@@ -385,7 +385,7 @@ const QuickAddItemContent = ({
           </Button>
           <Button
             type="submit"
-            color="blue"
+            color="brand"
             loading={isSaving}
             data-log-id="billing.quick-add-save"
             size={isMobile ? 'md' : 'sm'}

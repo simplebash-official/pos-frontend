@@ -16,7 +16,7 @@ import {
   IconUser,
   IconWallet,
 } from '@tabler/icons-react';
-import { JOB_STATUS_COLORS, PRINT_JOB_STATUS, PRINT_JOB_STATUS_LABELS, ROUTES } from '@/constants';
+import { PRINT_JOB_STATUS, PRINT_JOB_STATUS_LABELS, ROUTES } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
 import { coverageLabel } from '@/features/warranties';
 import { useTicketInvoice } from '@/features/billing/hooks/useTicketInvoice';
@@ -75,6 +75,7 @@ import {
   toOneLine,
   type OneLineDraft,
 } from '@/shared/components/ticket-items/jobOneLine';
+import { ACCENT, JOB_STATUS_COLORS } from '@/styles/colors';
 
 /** What the footer's buttons do; the panel that shows this view supplies them. */
 export interface PrintJobDetailActions {
@@ -119,7 +120,7 @@ const ItemList = ({ job }: { job: PrintJob }) => {
             key={item.key}
             index={index}
             first={index === 0}
-            icon={<IconTool size={20} style={{ color: 'var(--mantine-color-blue-6)' }} />}
+            icon={<IconTool size={20} style={{ color: 'var(--mantine-color-brand-mark)' }} />}
             title={item.description}
             meta={
               <>
@@ -276,7 +277,7 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
         orderQuantity={job.quantity}
       />
       {tried && problem !== null && (
-        <Text size="sm" c="red" role="alert">
+        <Text size="sm" c="error" role="alert">
           {problem}
         </Text>
       )}
@@ -342,46 +343,50 @@ export const PrintJobDetailView = ({
   return (
     <DrawerGrid>
       <KpiStrip>
-        <KpiTile icon={<IconCash size={16} />} color="blue" label={t('Amount')}>
+        <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Amount')}>
           {rework ? (
-            <Figure value={t('Free')} hint={t('Warranty rework')} color="teal" />
+            <Figure value={t('Free')} hint={t('Warranty rework')} color="ok" />
           ) : priced ? (
-            <Figure value={formatMoney(job.priceCents)} hint={t('Customer pays')} color="blue" />
+            <Figure value={formatMoney(job.priceCents)} hint={t('Customer pays')} color="brand" />
           ) : (
-            <Figure value="—" hint={t('Not priced yet')} color="gray" />
+            <Figure value="—" hint={t('Not priced yet')} color="idle" />
           )}
         </KpiTile>
-        <KpiTile icon={<IconChartPie size={16} />} color="green" label={t('Profit')}>
+        <KpiTile icon={<IconChartPie size={16} />} color="ok" label={t('Profit')}>
           {priced && earnings.data !== undefined ? (
             <Figure
               value={formatMoney(earnings.data.profitCents)}
               hint={t('After costs')}
-              color="green"
+              color="ok"
             />
           ) : (
-            <Figure value="—" hint={t('Not priced yet')} color="gray" />
+            <Figure value="—" hint={t('Not priced yet')} color="idle" />
           )}
         </KpiTile>
-        <KpiTile icon={<IconWallet size={16} />} color="indigo" label={t('Operator earns')}>
+        <KpiTile
+          icon={<IconWallet size={16} />}
+          color={ACCENT.earnings}
+          label={t('Operator earns')}
+        >
           {job.assignedEmployeeName === undefined ? (
-            <Figure value="—" hint={t('Unassigned')} color="gray" />
+            <Figure value="—" hint={t('Unassigned')} color="idle" />
           ) : (
             <Figure
               value={formatMoney(job.employeeEarningsCents ?? 0)}
               hint={job.assignedEmployeeName}
-              color="indigo"
+              color={ACCENT.earnings}
             />
           )}
         </KpiTile>
         <KpiTile
           icon={<IconCalendarDue size={16} />}
-          color={due === null ? 'gray' : due.color}
+          color={due === null ? 'idle' : due.color}
           label={t('Promised')}
         >
           <Figure
             value={job.promisedReadyAt === undefined ? '—' : formatDate(job.promisedReadyAt)}
             hint={due === null ? t('No date flagged') : due.label}
-            color={due === null ? 'gray' : due.color}
+            color={due === null ? 'idle' : due.color}
           />
         </KpiTile>
       </KpiStrip>
@@ -579,7 +584,7 @@ export const PrintJobDetailFooter = ({
         label={t('Bill')}
         icon={<IconArrowRight size={16} />}
         iconSide="right"
-        color="blue"
+        color="brand"
         onClick={() => onBill(job)}
         logId="print-jobs.bill"
       />
@@ -611,7 +616,7 @@ export const PrintJobDetailFooter = ({
         }}
         title={t('Hand it back?')}
         confirmLabel={t('Hand back')}
-        confirmColor="teal"
+        confirmColor="ok"
         loading={update.isPending}
         zIndex={400}
       >

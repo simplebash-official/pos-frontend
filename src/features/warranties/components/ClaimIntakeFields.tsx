@@ -34,6 +34,7 @@ import {
 } from '../lib/claimIntake';
 import type { Warranty } from '../types';
 import { WarrantyStateDot } from './WarrantyStateDot';
+import { colorVar } from '@/styles/colors';
 
 const sectionLabel = (text: string, required = false) => (
   <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
@@ -78,7 +79,7 @@ export const ClaimItemSummary = ({ warranty }: { warranty: Warranty }) => {
                 <Text
                   component="span"
                   fw={600}
-                  c={(warranty.claimedQuantity ?? 0) > 0 ? 'orange' : 'dimmed'}
+                  c={(warranty.claimedQuantity ?? 0) > 0 ? 'warn' : 'dimmed'}
                 >
                   {(warranty.claimedQuantity ?? 0) > 0
                     ? `${warranty.claimedQuantity} of ${warranty.quantity} ${t('units claimed')}`
@@ -189,8 +190,8 @@ export const ConditionsField = <T extends Story>({
   const createConditionMutation = useCreateWarrantyCondition();
   const [newConditionInput, setNewConditionInput] = useState('');
   const damageChoices: { damage: Damage; label: string; color: string }[] = [
-    { damage: 'undamaged', label: t('Undamaged'), color: 'teal' },
-    { damage: 'damaged', label: t('Has damage'), color: 'orange' },
+    { damage: 'undamaged', label: t('Undamaged'), color: 'ok' },
+    { damage: 'damaged', label: t('Has damage'), color: 'warn' },
   ];
 
   const availableOptions = useMemo(() => {
@@ -242,7 +243,7 @@ export const ConditionsField = <T extends Story>({
               key={damage}
               type="button"
               variant={isChosen ? 'light' : 'default'}
-              color={isChosen ? color : 'gray'}
+              color={isChosen ? color : 'idle'}
               leftSection={
                 damage === 'undamaged' ? (
                   <IconCircleCheck size={18} />
@@ -255,7 +256,7 @@ export const ConditionsField = <T extends Story>({
               onClick={() => onChange(withDamage(value, damage))}
               style={{
                 minHeight: isMobile ? rem(44) : rem(40),
-                borderColor: isChosen ? `var(--mantine-color-${color}-filled)` : undefined,
+                borderColor: isChosen ? colorVar(color, 'filled') : undefined,
                 fontWeight: isChosen ? 600 : 500,
               }}
             >
@@ -265,7 +266,7 @@ export const ConditionsField = <T extends Story>({
         })}
       </Group>
       {error !== null && (
-        <Text size="xs" c="red" role="alert">
+        <Text size="xs" c="error" role="alert">
           {error}
         </Text>
       )}
@@ -281,12 +282,12 @@ export const ConditionsField = <T extends Story>({
                   type="button"
                   size="xs"
                   variant={isSelected ? 'light' : 'default'}
-                  color={isSelected ? 'orange' : 'gray'}
+                  color={isSelected ? 'warn' : 'idle'}
                   leftSection={isSelected ? <IconCheck size={14} /> : undefined}
                   onClick={() => toggleCondition(name)}
                   style={{
                     minHeight: rem(36),
-                    borderColor: isSelected ? 'var(--mantine-color-orange-filled)' : undefined,
+                    borderColor: isSelected ? 'var(--mantine-color-warn-filled)' : undefined,
                     fontWeight: isSelected ? 600 : 500,
                   }}
                 >
@@ -311,7 +312,7 @@ export const ConditionsField = <T extends Story>({
                 <ActionIcon
                   size="sm"
                   variant="light"
-                  color="blue"
+                  color="brand"
                   onClick={handleAddCondition}
                   aria-label={t('Add condition')}
                 >
@@ -324,13 +325,13 @@ export const ConditionsField = <T extends Story>({
 
           {!selfApproves &&
             (value.conditions.length > 0 ? (
-              <Alert color="orange" icon={<IconAlertTriangle size={16} />} p="xs">
+              <Alert color="warn" icon={<IconAlertTriangle size={16} />} p="xs">
                 {t(
                   'This may mean the warranty does not cover the fault. Selecting an item flags the claim for manager review during inspection, rather than auto-rejecting it.'
                 )}
               </Alert>
             ) : (
-              <Alert color="blue" variant="light" icon={<IconInfoCircle size={16} />} p="xs">
+              <Alert color="brand" variant="light" icon={<IconInfoCircle size={16} />} p="xs">
                 {t(
                   'Ticking any item flags the claim for manager review during inspection; it does not automatically reject the claim.'
                 )}

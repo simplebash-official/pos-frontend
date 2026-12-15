@@ -6,6 +6,7 @@ import { t } from '@/shared/i18n/t';
 import { staggerDelay, useMotionPresets } from '@/shared/motion';
 import { CATEGORY_VIEW, SEVERITY_COLOR, rowTime } from '../lib/notificationView';
 import type { AppNotification } from '../types';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 export interface NotificationRowProps {
   notification: AppNotification;
@@ -64,8 +65,8 @@ export const NotificationRow = ({
           <Box
             className="ntf-tile"
             style={{
-              background: `var(--mantine-color-${color}-light)`,
-              color: `var(--mantine-color-${color}-light-color)`,
+              background: colorVar(color, 'light'),
+              color: colorVar(color, 'light-color'),
             }}
           >
             <Icon size={18} stroke={1.8} />
@@ -96,7 +97,7 @@ export const NotificationRow = ({
                 {t(view.label)}
               </Text>
               {notification.source === 'service' && (
-                <Badge size="xs" variant="light" color="violet" tt="none">
+                <Badge size="xs" variant="light" color={ACCENT.units} tt="none">
                   {t('From SimpleBash')}
                 </Badge>
               )}
@@ -106,7 +107,7 @@ export const NotificationRow = ({
                 </Text>
               )}
               {notification.link !== undefined && (
-                <Text size="xs" fw={600} c={`${color}.6`} className="ntf-row-link">
+                <Text size="xs" fw={600} c={colorVar(color, 'text')} className="ntf-row-link">
                   {notification.link.label}
                   <IconArrowRight size={12} />
                 </Text>
@@ -117,15 +118,12 @@ export const NotificationRow = ({
       </UnstyledButton>
       {unread && (
         <Box className="ntf-row-side">
-          <span
-            className="ntf-dot"
-            style={{ background: `var(--mantine-color-${color}-filled)` }}
-          />
+          <span className="ntf-dot" style={{ background: colorVar(color, 'filled') }} />
           <Tooltip label={t('Mark as read')} withinPortal>
             <ActionIcon
               className="ntf-row-action"
               variant="subtle"
-              color="gray"
+              color="idle"
               size={touch ? 44 : 28}
               aria-label={`${t('Mark as read')}: ${notification.title}`}
               onClick={() => onMarkRead(notification)}

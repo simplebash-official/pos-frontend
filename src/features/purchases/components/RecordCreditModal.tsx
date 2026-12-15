@@ -184,7 +184,7 @@ export const RecordCreditModal = ({
             size={fieldSize}
           />
           {problem !== null ? (
-            <Alert color="red" role="alert">
+            <Alert color="error" role="alert">
               {problem}
             </Alert>
           ) : null}
@@ -192,7 +192,7 @@ export const RecordCreditModal = ({
             <Button variant="default" onClick={onClose} disabled={create.isPending}>
               {t('Cancel')}
             </Button>
-            <Button type="submit" color="blue" loading={create.isPending}>
+            <Button type="submit" color="brand" loading={create.isPending}>
               {t('Record credit')}
             </Button>
           </Group>

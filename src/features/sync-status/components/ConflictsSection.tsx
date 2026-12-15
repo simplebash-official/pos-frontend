@@ -42,7 +42,7 @@ const ConflictRow = ({
       <Group justify="space-between" wrap="nowrap" align="flex-start">
         <Stack gap={2} style={{ minWidth: 0 }}>
           <Group gap="xs">
-            <Badge color="orange" variant="light">
+            <Badge color="warn" variant="light">
               {t(conflictLabel(conflict.kind))}
             </Badge>
             <Text size="sm" fw={600} truncate>
@@ -167,17 +167,17 @@ export const ConflictsSection = (_props: SectionProps) => {
 
       <Box style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {!status.linked ? (
-          <Alert color="gray" variant="light">
+          <Alert color="idle" variant="light">
             {t(
               'This device is not linked to a cloud account yet. Link it under Cloud Account first.'
             )}
           </Alert>
         ) : error ? (
-          <Alert color="red" variant="light">
+          <Alert color="error" variant="light">
             {toSyncError(error).message}
           </Alert>
         ) : open.length === 0 && !isLoading ? (
-          <Alert color="teal" variant="light">
+          <Alert color="ok" variant="light">
             {t('No conflicts to review.')}
           </Alert>
         ) : (

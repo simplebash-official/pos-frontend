@@ -33,7 +33,7 @@ export interface TablerIconPickerProps {
   /** Whether to show the icon name text next to the icon. Defaults to false. */
   showName?: boolean;
   /** Optional theme color to style the preview icon background and color. */
-  color?: string | null;
+  color: string;
 }
 
 const MAX_RESULTS = 180;
@@ -80,7 +80,7 @@ export const TablerIconPicker = ({
   );
 
   const iconContent = (
-    <ThemeIcon color={color || 'blue'} variant="light" size={28}>
+    <ThemeIcon color={color} variant="light" size={28}>
       {selectedIconEl}
     </ThemeIcon>
   );
@@ -93,7 +93,7 @@ export const TablerIconPicker = ({
         alignItems: 'center',
         gap: showName ? rem(8) : rem(4),
         padding: showName ? rem('6px 10px') : rem('4px 6px 4px 4px'),
-        border: `1px solid ${error ? 'var(--mantine-color-red-6)' : 'var(--mantine-color-default-border)'}`,
+        border: `1px solid ${error ? 'var(--mantine-color-error-mark)' : 'var(--mantine-color-default-border)'}`,
         borderRadius: 'var(--mantine-radius-default)',
         width: 'fit-content',
         minWidth: showName ? rem(160) : undefined,
@@ -162,7 +162,7 @@ export const TablerIconPicker = ({
                         <Tooltip key={name} label={name} withArrow openDelay={300}>
                           <ActionIcon
                             variant={isSelected ? 'filled' : 'subtle'}
-                            color={isSelected ? color || 'blue' : 'gray'}
+                            color={isSelected ? color : 'idle'}
                             size="lg"
                             aria-label={name}
                             onClick={() => {
@@ -195,7 +195,7 @@ export const TablerIconPicker = ({
         </Popover.Dropdown>
       </Popover>
       {error && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="error">
           {error}
         </Text>
       )}

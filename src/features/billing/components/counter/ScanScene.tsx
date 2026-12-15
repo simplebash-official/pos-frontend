@@ -34,7 +34,7 @@ export function ScanScene() {
       <path
         d="M8 30V16q0-8 8-8h14M180 8h14q8 0 8 8v14M202 100v14q0 8-8 8h-14M30 122H16q-8 0-8-8v-14"
         fill="none"
-        stroke="var(--mantine-color-blue-5)"
+        stroke="var(--mantine-color-brand-mark)"
         strokeWidth="5"
         strokeLinecap="round"
       />
@@ -55,10 +55,17 @@ export function ScanScene() {
           width="174"
           height="14"
           rx="7"
-          fill="var(--mantine-color-red-5)"
+          fill="var(--mantine-color-error-mark)"
           opacity="0.18"
         />
-        <rect x="18" y="63.5" width="174" height="3" rx="1.5" fill="var(--mantine-color-red-6)" />
+        <rect
+          x="18"
+          y="63.5"
+          width="174"
+          height="3"
+          rx="1.5"
+          fill="var(--mantine-color-error-mark)"
+        />
       </motion.g>
     </svg>
   );

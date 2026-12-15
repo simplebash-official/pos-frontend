@@ -20,7 +20,7 @@ export const CustomerMatchPanel = ({ phoneMatch, nameMatches, onUse }: CustomerM
   return (
     <Stack gap="sm">
       {phoneMatch !== null && (
-        <Alert color="orange" icon={<IconAlertTriangle size={18} />} role="alert">
+        <Alert color="warn" icon={<IconAlertTriangle size={18} />} role="alert">
           <Group justify="space-between" align="center" wrap={isMobile ? 'wrap' : 'nowrap'}>
             <div style={{ minWidth: 0 }}>
               <Text size="sm" fw={600}>

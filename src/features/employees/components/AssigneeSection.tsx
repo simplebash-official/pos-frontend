@@ -120,7 +120,7 @@ export const AssigneeSection = ({
                 </span>
               </span>
               {!chosenIsOwner && (
-                <Badge color="blue" variant="light" size="xs">
+                <Badge color="brand" variant="light" size="xs">
                   {t('Commission Payout')}
                 </Badge>
               )}
@@ -236,7 +236,7 @@ export const AssigneeSection = ({
 
             {figures.capped && (
               <Alert
-                color="orange"
+                color="warn"
                 icon={<IconAlertTriangle size={16} />}
                 title={t('Fixed Commission Capped')}
                 p="xs"
@@ -256,7 +256,7 @@ export const AssigneeSection = ({
                 <Text size="xs" fw={600}>
                   {t('Employee Commission Payout:')}
                 </Text>
-                <Text fw={800} size="md" c={figures.priced ? 'blue' : 'dimmed'}>
+                <Text fw={800} size="md" c={figures.priced ? 'brand' : 'dimmed'}>
                   {figures.priced ? formatMoney(figures.payoutCents) : figures.hint}
                 </Text>
               </Group>

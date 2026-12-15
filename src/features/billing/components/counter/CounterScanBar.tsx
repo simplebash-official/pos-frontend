@@ -37,6 +37,7 @@ import { useCartItems } from '../../hooks/useCart';
 import { useProductAdder } from '../../hooks/useProductAdder';
 import { getCategoryIconInfo } from '../../lib/categoryIcons';
 import { ScanMissNotice } from '../ScanMissNotice';
+import { ACCENT } from '@/styles/colors';
 
 /** How many matches the drop-down lists; a scan bar is for picking, the rest is a longer search. */
 const MAX_SUGGESTIONS = 8;
@@ -132,8 +133,8 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
         p={6}
         withBorder
         style={{
-          borderColor: miss ? 'var(--status-error)' : 'var(--border)',
-          boxShadow: miss ? '0 0 0 2px var(--status-error-bg)' : undefined,
+          borderColor: miss ? 'var(--mantine-color-error-text)' : 'var(--border)',
+          boxShadow: miss ? '0 0 0 2px var(--mantine-color-error-light)' : undefined,
           animation: miss ? 'shake 0.3s ease-in-out' : undefined,
           transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
         }}
@@ -164,7 +165,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               leftSection={
-                <ThemeIcon variant="light" color="blue" size={34}>
+                <ThemeIcon variant="light" color="brand" size={34}>
                   <IconBarcode size={20} />
                 </ThemeIcon>
               }
@@ -293,10 +294,8 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                           padding: rem('8px 10px'),
                           cursor: 'pointer',
                           borderRadius: 'var(--mantine-radius-default)',
-                          background: outOfStock
-                            ? 'light-dark(var(--mantine-color-red-2), rgba(239, 68, 68, 0.3))'
-                            : undefined,
-                          borderLeft: `3px solid ${outOfStock ? 'var(--status-error)' : 'transparent'}`,
+                          background: outOfStock ? 'var(--mantine-color-error-border)' : undefined,
+                          borderLeft: `3px solid ${outOfStock ? 'var(--mantine-color-error-text)' : 'transparent'}`,
                         }}
                       >
                         {isHighlighted && (
@@ -308,7 +307,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                               inset: 0,
                               borderRadius: 'var(--mantine-radius-default)',
                               background: outOfStock
-                                ? 'color-mix(in srgb, var(--mantine-primary-color-light), light-dark(var(--mantine-color-red-3), rgba(239, 68, 68, 0.3)))'
+                                ? 'color-mix(in srgb, var(--mantine-primary-color-light), var(--mantine-color-error-border))'
                                 : 'var(--mantine-primary-color-light)',
                               boxShadow: 'inset 0 0 0 1px var(--mantine-primary-color-filled)',
                             }}
@@ -316,7 +315,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                         )}
                         <ThemeIcon
                           variant="light"
-                          color={outOfStock ? 'gray' : color}
+                          color={outOfStock ? 'idle' : color}
                           size={36}
                           style={{ gridArea: 'icon', zIndex: 1 }}
                         >
@@ -335,7 +334,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                             <Badge
                               size="xs"
                               variant="light"
-                              color="violet"
+                              color={ACCENT.units}
                               leftSection={<IconListNumbers size={11} />}
                               tt="none"
                             >
@@ -346,7 +345,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                             <Badge
                               size="xs"
                               variant="filled"
-                              color="orange"
+                              color="warn"
                               leftSection={<IconStack2 size={11} />}
                               tt="none"
                             >
@@ -354,11 +353,11 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                             </Badge>
                           )}
                           {product.isService ? (
-                            <Badge size="xs" variant="light" color="blue" tt="none">
+                            <Badge size="xs" variant="light" color="brand" tt="none">
                               {t('Service')}
                             </Badge>
                           ) : outOfStock ? (
-                            <Badge size="xs" variant="filled" color="red" tt="none">
+                            <Badge size="xs" variant="filled" color="error" tt="none">
                               {t('Out of stock')}
                             </Badge>
                           ) : (
@@ -371,8 +370,8 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                               }
                               color={
                                 isAtOrBelowAlert(remaining, product.minStockThreshold)
-                                  ? 'yellow'
-                                  : 'gray'
+                                  ? 'warn'
+                                  : 'idle'
                               }
                               tt="none"
                             >
@@ -385,7 +384,7 @@ export function CounterScanBar({ onNudgeNewestQty, onOpenJobs }: CounterScanBarP
                           fw={800}
                           ff="monospace"
                           ta="right"
-                          c={outOfStock ? 'dimmed' : 'blue.7'}
+                          c={outOfStock ? 'dimmed' : 'brand'}
                           style={{ gridArea: 'price', zIndex: 1 }}
                         >
                           {prices === null

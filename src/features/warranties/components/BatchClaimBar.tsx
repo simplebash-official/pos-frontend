@@ -64,7 +64,7 @@ export const BatchClaimBar = ({
   const clear = count > 0 && (
     <Button
       variant="subtle"
-      color="gray"
+      color="idle"
       size={isMobile ? 'md' : 'xs'}
       h={isMobile ? 44 : undefined}
       onClick={() => onSelectionChange(new Set())}

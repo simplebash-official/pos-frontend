@@ -601,7 +601,7 @@ export const CreditNoteModal = ({
     >
       <Stack gap="md">
         {warrantyClaim !== null && (
-          <Alert color="blue" icon={<IconInfoCircle size={16} />}>
+          <Alert color="brand" icon={<IconInfoCircle size={16} />}>
             {t('Refund for warranty claim')} {warrantyClaim.claimNumber}.{' '}
             {t('The claimed item is picked below. The return time limit does not apply.')}
           </Alert>
@@ -610,7 +610,7 @@ export const CreditNoteModal = ({
           answer !== undefined &&
           answer.pastReturnWindow &&
           !noReceipt && (
-            <Alert color="amber" icon={<IconAlertTriangle size={16} />}>
+            <Alert color="warn" icon={<IconAlertTriangle size={16} />}>
               {t('This sale was made')} {answer.daysSinceSale} {t('days ago — outside our')}{' '}
               {answer.returnWindowDays}
               {t('-day return window.')}{' '}
@@ -793,11 +793,7 @@ export const CreditNoteModal = ({
                           </Stack>
                         </Table.Td>
                         <Table.Td style={{ verticalAlign: 'top', textAlign: 'right' }}>
-                          <Text
-                            size="sm"
-                            fw={700}
-                            c={itemSerialLines.length ? 'orange.8' : 'dimmed'}
-                          >
+                          <Text size="sm" fw={700} c={itemSerialLines.length ? 'warn' : 'dimmed'}>
                             {itemRefundCents === null ? '' : formatMoney(itemRefundCents)}
                           </Text>
                         </Table.Td>
@@ -874,7 +870,7 @@ export const CreditNoteModal = ({
                       <Table.Td style={{ verticalAlign: 'top', textAlign: 'center' }}>
                         {isFullyReturned ? (
                           <Stack gap={2} align="center">
-                            <Badge size="xs" color="gray" variant="light">
+                            <Badge size="xs" color="idle" variant="light">
                               {t('0 available')}
                             </Badge>
                             {item.quantity > 0 && (
@@ -899,7 +895,7 @@ export const CreditNoteModal = ({
                             />
                             {warrantyClaim !== null &&
                             items.indexOf(item) === warrantyClaim.lineIndex ? (
-                              <Badge size="xs" color="blue" variant="light">
+                              <Badge size="xs" color="brand" variant="light">
                                 {t('Claimed:')} {warrantyClaim.quantity}
                               </Badge>
                             ) : (
@@ -914,7 +910,7 @@ export const CreditNoteModal = ({
                                 <Button
                                   size="compact-xs"
                                   variant="light"
-                                  color="blue"
+                                  color="brand"
                                   disabled={
                                     warrantyClaim !== null ||
                                     (state.selected && state.quantity >= remaining)
@@ -946,7 +942,7 @@ export const CreditNoteModal = ({
                         )}
                       </Table.Td>
                       <Table.Td style={{ verticalAlign: 'top', textAlign: 'right' }}>
-                        <Text size="sm" fw={700} c={line ? 'orange.8' : 'dimmed'}>
+                        <Text size="sm" fw={700} c={line ? 'warn' : 'dimmed'}>
                           {line === undefined || refundOf(selectedLines.indexOf(line)) === null
                             ? ''
                             : formatMoney(refundOf(selectedLines.indexOf(line)) as number)}
@@ -1009,7 +1005,7 @@ export const CreditNoteModal = ({
                     <Button
                       size="compact-xs"
                       variant="subtle"
-                      color="red"
+                      color="error"
                       onClick={() =>
                         setExchangeLines((prev) => prev.filter((l) => l.key !== line.key))
                       }
@@ -1079,7 +1075,7 @@ export const CreditNoteModal = ({
                   ? 'Refund Due to Customer'
                   : 'Customer Pays Extra'}
               </Text>
-              <Text size="lg" fw={800} c="orange.8">
+              <Text size="lg" fw={800} c="warn">
                 {netRefundCents === null ? '' : formatMoney(Math.abs(netRefundCents))}
               </Text>
             </Group>
@@ -1098,7 +1094,7 @@ export const CreditNoteModal = ({
             {t('Cancel')}
           </Button>
           <Button
-            color="blue"
+            color="brand"
             loading={isSubmitting}
             disabled={!canSubmit || isCashPaused}
             onClick={handleSubmit}

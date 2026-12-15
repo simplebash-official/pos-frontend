@@ -23,7 +23,7 @@ const iso = (offsetDays: number): string => {
 describe('getJobDueMeta', () => {
   it('flags a past promised date on an open job as overdue', () => {
     expect(getJobDueMeta({ promisedReadyAt: iso(-1), status: 'in_repair' })).toEqual({
-      color: 'red',
+      color: 'error',
       label: 'Overdue',
     });
   });
@@ -72,11 +72,11 @@ describe('promised date helpers', () => {
   });
 
   it('says how far away the date is', () => {
-    expect(describeDueDate(iso(0))).toEqual({ label: 'Today', color: 'orange' });
+    expect(describeDueDate(iso(0))).toEqual({ label: 'Today', color: 'warn' });
     expect(describeDueDate(iso(1)).label).toBe('Tomorrow');
-    expect(describeDueDate(iso(5))).toEqual({ label: '5 days to go', color: 'blue' });
-    expect(describeDueDate(iso(-1))).toEqual({ label: 'Yesterday', color: 'red' });
-    expect(describeDueDate(iso(-4))).toEqual({ label: '4 days late', color: 'red' });
+    expect(describeDueDate(iso(5))).toEqual({ label: '5 days to go', color: 'busy' });
+    expect(describeDueDate(iso(-1))).toEqual({ label: 'Yesterday', color: 'error' });
+    expect(describeDueDate(iso(-4))).toEqual({ label: '4 days late', color: 'error' });
   });
 
   it('offers today, tomorrow, in 3 days, next week and next month', () => {

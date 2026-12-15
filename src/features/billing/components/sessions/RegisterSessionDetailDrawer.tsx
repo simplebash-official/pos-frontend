@@ -86,6 +86,7 @@ import type { CashMovement, RegisterSession } from '../../types';
 import { getDirectionLook, getTypeLabel } from './movement/movementTypes';
 import { filterMovements, kindsPresent, type KindFilter } from './movement/movementLog';
 import { printCashMovementVoucher } from './sessionPrint';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 export interface RegisterSessionDetailDrawerProps {
   opened: boolean;
@@ -101,31 +102,31 @@ const getStatusBadge = (status: RegisterSession['status']) => {
     case 'open':
       return {
         label: t('Open Shift'),
-        color: 'teal',
+        color: 'ok',
         icon: <IconClockPlay size={14} />,
       };
     case 'closing':
       return {
         label: t('Closing'),
-        color: 'amber',
+        color: 'warn',
         icon: <IconClock size={14} />,
       };
     case 'closed':
       return {
         label: t('Closed'),
-        color: 'gray',
+        color: 'idle',
         icon: <IconHistory size={14} />,
       };
     case 'reopened':
       return {
         label: t('Reopened'),
-        color: 'grape',
+        color: ACCENT.reopened,
         icon: <IconRefresh size={14} />,
       };
     default:
       return {
         label: String(status),
-        color: 'gray',
+        color: 'idle',
         icon: null,
       };
   }
@@ -331,7 +332,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
             start={
               <Button
                 variant="filled"
-                color="blue"
+                color="brand"
                 size="sm"
                 leftSection={<IconFileText size={16} />}
                 onClick={() => setZReportModalOpened(true)}
@@ -343,7 +344,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
             {canManage && s.status === 'closed' && (
               <Button
                 variant="light"
-                color="orange"
+                color="warn"
                 size="sm"
                 leftSection={<IconRefresh size={16} />}
                 onClick={() => setReopenModalOpened(true)}
@@ -355,7 +356,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
             {canManage && s.status === 'closed' && s.cashVarianceCents !== 0 && (
               <Button
                 variant="light"
-                color="indigo"
+                color={ACCENT.employee}
                 size="sm"
                 leftSection={<IconScale size={16} />}
                 onClick={() => setConvertModalOpened(true)}
@@ -373,29 +374,25 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
         {(s) => (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconCash size={16} />} color="blue" label={t('Total Gross Sales')}>
+              <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Total Gross Sales')}>
                 <Figure
                   value={formatMoney(totalSales)}
                   hint={t('All payment methods')}
-                  color="blue"
+                  color="brand"
                 />
               </KpiTile>
 
-              <KpiTile
-                icon={<IconBuildingBank size={16} />}
-                color="teal"
-                label={t('Opening Float')}
-              >
+              <KpiTile icon={<IconBuildingBank size={16} />} color="ok" label={t('Opening Float')}>
                 <Figure
                   value={formatMoney(s.openingFloatCents)}
                   hint={t('Starting drawer balance')}
-                  color="teal"
+                  color="ok"
                 />
               </KpiTile>
 
               <KpiTile
                 icon={<IconWallet size={16} />}
-                color="cyan"
+                color={ACCENT.sharedShift}
                 label={s.status === 'closed' ? t('Counted Cash') : t('Expected Cash')}
               >
                 <Figure
@@ -409,15 +406,13 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                       ? `${t('Expected')}: ${formatMoney(expectedCash)}`
                       : t('Ledger balance')
                   }
-                  color="cyan"
+                  color={ACCENT.sharedShift}
                 />
               </KpiTile>
 
               <KpiTile
                 icon={<IconScale size={16} />}
-                color={
-                  variance === 0 || variance == null ? 'teal' : variance < 0 ? 'red' : 'orange'
-                }
+                color={variance === 0 || variance == null ? 'ok' : variance < 0 ? 'error' : 'warn'}
                 label={t('Cash Variance')}
               >
                 <Figure
@@ -438,7 +433,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                           : t('Overage')
                   }
                   color={
-                    variance === 0 || variance == null ? 'teal' : variance < 0 ? 'red' : 'orange'
+                    variance === 0 || variance == null ? 'ok' : variance < 0 ? 'error' : 'warn'
                   }
                 />
               </KpiTile>
@@ -457,7 +452,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                 subtitle={
                   <Stack gap={4}>
                     {isSharedShop && s.status !== 'closed' && (
-                      <Badge size="xs" color="cyan" variant="light" w="fit-content">
+                      <Badge size="xs" color={ACCENT.sharedShift} variant="light" w="fit-content">
                         {t('Shared Shop Shift')}
                       </Badge>
                     )}
@@ -465,7 +460,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                       {t('Terminal')}: <strong>{s.terminalId}</strong>
                     </Text>
                     {(s.closingCashierNameSnapshot || s.closingCashierId) && (
-                      <Text size="xs" c={s.status === 'closing' ? 'orange' : 'dimmed'}>
+                      <Text size="xs" c={s.status === 'closing' ? 'warn' : 'dimmed'}>
                         {s.status === 'closing' ? t('Counting By') : t('Closing Cashier')}:{' '}
                         <strong>{s.closingCashierNameSnapshot || s.closingCashierId}</strong>
                       </Text>
@@ -486,12 +481,12 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                       <IconAlertCircle
                         size={16}
                         style={{
-                          color: variance < 0 ? 'var(--status-error)' : 'orange',
+                          color: variance < 0 ? 'var(--mantine-color-error-text)' : 'warn',
                           flexShrink: 0,
                           marginTop: 2,
                         }}
                       />
-                      <Text size="xs" c={variance < 0 ? 'red' : 'orange'}>
+                      <Text size="xs" c={variance < 0 ? 'error' : 'warn'}>
                         <strong>{variance < 0 ? t('Cash Shortage') : t('Cash Overage')}:</strong>{' '}
                         {formatMoney(Math.abs(variance))}.{' '}
                         {s.varianceReason
@@ -618,10 +613,10 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             variant={variance === 0 || variance == null ? 'light' : 'filled'}
                             color={
                               variance === 0 || variance == null
-                                ? 'teal'
+                                ? 'ok'
                                 : variance < 0
-                                  ? 'red'
-                                  : 'orange'
+                                  ? 'error'
+                                  : 'warn'
                             }
                             size="sm"
                           >
@@ -654,7 +649,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                           icon={<IconReceipt size={16} />}
                           action={
                             invoicesTotal !== undefined ? (
-                              <Badge variant="light" color="blue" size="sm">
+                              <Badge variant="light" color="brand" size="sm">
                                 {invoicesTotal} {invoicesTotal === 1 ? t('Invoice') : t('Invoices')}
                               </Badge>
                             ) : undefined
@@ -667,7 +662,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                           ) : invoices.length === 0 ? (
                             <Stack gap="md" py="lg">
                               <Center>
-                                <ThemeIcon size={52} radius="xl" variant="light" color="gray">
+                                <ThemeIcon size={52} radius="xl" variant="light" color="idle">
                                   <IconReceipt size={26} />
                                 </ThemeIcon>
                               </Center>
@@ -732,7 +727,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                               <Badge
                                                 size="xs"
                                                 variant="outline"
-                                                color="gray"
+                                                color="idle"
                                                 tt="uppercase"
                                               >
                                                 {inv.paymentMethod}
@@ -824,7 +819,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Text size="xs" c="dimmed">
                                 {t('Total Inflows')}
                               </Text>
-                              <Text size="sm" fw={700} c="teal">
+                              <Text size="sm" fw={700} c="ok">
                                 +{formatMoney(totalMovementsInCents)}
                               </Text>
                             </Paper>
@@ -832,7 +827,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Text size="xs" c="dimmed">
                                 {t('Total Outflows')}
                               </Text>
-                              <Text size="sm" fw={700} c="orange">
+                              <Text size="sm" fw={700} c="warn">
                                 -{formatMoney(totalMovementsOutCents)}
                               </Text>
                             </Paper>
@@ -894,7 +889,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                           label={t('Cash Movements Log')}
                           icon={<IconCoins size={16} />}
                           action={
-                            <Badge variant="light" color="blue" size="sm">
+                            <Badge variant="light" color="brand" size="sm">
                               {movements.length} {t('Movements')}
                             </Badge>
                           }
@@ -906,7 +901,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                           ) : movements.length === 0 ? (
                             <Stack gap="md" py="lg">
                               <Center>
-                                <ThemeIcon size={52} radius="xl" variant="light" color="gray">
+                                <ThemeIcon size={52} radius="xl" variant="light" color="idle">
                                   <IconCoins size={26} />
                                 </ThemeIcon>
                               </Center>
@@ -923,7 +918,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                   <Text size="xs" c="dimmed">
                                     {t('Pay-Ins')}
                                   </Text>
-                                  <Text size="sm" fw={700} c="teal">
+                                  <Text size="sm" fw={700} c="ok">
                                     +{formatMoney(s.totalPayInCents || 0)}
                                   </Text>
                                 </Paper>
@@ -931,7 +926,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                   <Text size="xs" c="dimmed">
                                     {t('Pay-Outs')}
                                   </Text>
-                                  <Text size="sm" fw={700} c="orange">
+                                  <Text size="sm" fw={700} c="warn">
                                     -{formatMoney(s.totalPayOutCents || 0)}
                                   </Text>
                                 </Paper>
@@ -939,7 +934,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                   <Text size="xs" c="dimmed">
                                     {t('Cash Drops')}
                                   </Text>
-                                  <Text size="sm" fw={700} c="blue">
+                                  <Text size="sm" fw={700} c="brand">
                                     -{formatMoney(s.totalCashDropsCents || 0)}
                                   </Text>
                                 </Paper>
@@ -1019,7 +1014,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                               </Text>
                                             )}
                                             {m.reversedByKey && (
-                                              <Text size="xs" c="red">
+                                              <Text size="xs" c="error">
                                                 {t('Reversed')}
                                               </Text>
                                             )}
@@ -1087,7 +1082,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                                                   session.status === 'reopened') && (
                                                   <ActionIcon
                                                     variant="light"
-                                                    color="red"
+                                                    color="error"
                                                     size={isMobile ? 44 : 32}
                                                     aria-label={`${t('Reverse entry')} ${m.movementNumber}`}
                                                     onClick={() => setReversing(m)}
@@ -1126,7 +1121,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             {s.openingNote ? (
                               <Paper p="sm" withBorder>
                                 <Group gap="xs" mb={4}>
-                                  <ThemeIcon size="sm" variant="light" color="teal">
+                                  <ThemeIcon size="sm" variant="light" color="ok">
                                     <IconClockPlay size={12} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={700}>
@@ -1142,7 +1137,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             {s.closingNote ? (
                               <Paper p="sm" withBorder>
                                 <Group gap="xs" mb={4}>
-                                  <ThemeIcon size="sm" variant="light" color="gray">
+                                  <ThemeIcon size="sm" variant="light" color="idle">
                                     <IconClock size={12} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={700}>
@@ -1159,17 +1154,17 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Paper
                                 p="sm"
                                 withBorder
-                                style={{ borderColor: 'var(--status-error)' }}
+                                style={{ borderColor: 'var(--mantine-color-error-text)' }}
                               >
                                 <Group gap="xs" mb={4}>
-                                  <ThemeIcon size="sm" variant="light" color="orange">
+                                  <ThemeIcon size="sm" variant="light" color="warn">
                                     <IconAlertCircle size={12} />
                                   </ThemeIcon>
-                                  <Text size="xs" fw={700} c="orange">
+                                  <Text size="xs" fw={700} c="warn">
                                     {t('Cash Discrepancy Explanation')}
                                   </Text>
                                 </Group>
-                                <Text size="xs" c="orange">
+                                <Text size="xs" c="warn">
                                   {s.varianceReason}
                                 </Text>
                               </Paper>
@@ -1179,13 +1174,13 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Paper
                                 p="sm"
                                 withBorder
-                                style={{ borderColor: 'var(--mantine-color-grape-6)' }}
+                                style={{ borderColor: colorVar(ACCENT.reopened, 'filled') }}
                               >
                                 <Group gap="xs" mb={4}>
-                                  <ThemeIcon size="sm" variant="light" color="grape">
+                                  <ThemeIcon size="sm" variant="light" color={ACCENT.reopened}>
                                     <IconRefresh size={12} />
                                   </ThemeIcon>
-                                  <Text size="xs" fw={700} c="grape">
+                                  <Text size="xs" fw={700} c={ACCENT.reopened}>
                                     {t('Shift Reopened Event')}
                                   </Text>
                                 </Group>
@@ -1229,7 +1224,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Badge
                                 size="xs"
                                 variant="light"
-                                color={s.hasLateMovements ? 'red' : 'teal'}
+                                color={s.hasLateMovements ? 'error' : 'ok'}
                               >
                                 {s.hasLateMovements
                                   ? t('Late movements detected')
@@ -1260,7 +1255,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             <Paper p="sm" withBorder>
                               <Stack gap="xs">
                                 <Group gap="xs" wrap="nowrap">
-                                  <ThemeIcon color="teal" variant="light" size="sm">
+                                  <ThemeIcon color="ok" variant="light" size="sm">
                                     <IconCash size={14} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={600} c="dimmed">
@@ -1280,7 +1275,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             <Paper p="sm" withBorder>
                               <Stack gap="xs">
                                 <Group gap="xs" wrap="nowrap">
-                                  <ThemeIcon color="blue" variant="light" size="sm">
+                                  <ThemeIcon color="brand" variant="light" size="sm">
                                     <IconCreditCard size={14} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={600} c="dimmed">
@@ -1300,7 +1295,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             <Paper p="sm" withBorder>
                               <Stack gap="xs">
                                 <Group gap="xs" wrap="nowrap">
-                                  <ThemeIcon color="grape" variant="light" size="sm">
+                                  <ThemeIcon color={ACCENT.reopened} variant="light" size="sm">
                                     <IconBuildingBank size={14} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={600} c="dimmed">
@@ -1320,7 +1315,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             <Paper p="sm" withBorder>
                               <Stack gap="xs">
                                 <Group gap="xs" wrap="nowrap">
-                                  <ThemeIcon color="orange" variant="light" size="sm">
+                                  <ThemeIcon color="warn" variant="light" size="sm">
                                     <IconScale size={14} />
                                   </ThemeIcon>
                                   <Text size="xs" fw={600} c="dimmed">
@@ -1346,7 +1341,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Text
                                 size="md"
                                 fw={800}
-                                c="blue"
+                                c="brand"
                                 style={{ fontVariantNumeric: 'tabular-nums' }}
                               >
                                 {formatMoney(totalSales)}
@@ -1369,7 +1364,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Text
                                 size="md"
                                 fw={800}
-                                c="teal"
+                                c="ok"
                                 style={{ fontVariantNumeric: 'tabular-nums' }}
                               >
                                 +{formatMoney(totalDrawerInflows)}
@@ -1388,7 +1383,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               <Text
                                 size="md"
                                 fw={800}
-                                c="orange"
+                                c="warn"
                                 style={{ fontVariantNumeric: 'tabular-nums' }}
                               >
                                 -{formatMoney(totalDrawerOutflows)}

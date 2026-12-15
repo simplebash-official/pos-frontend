@@ -138,7 +138,7 @@ export const BundleFormModal = ({
         />
 
         {excluded.length > 0 && (
-          <Alert color="orange" icon={<IconAlertCircle size={18} />}>
+          <Alert color="warn" icon={<IconAlertCircle size={18} />}>
             <Stack gap={2}>
               {excluded.map((line, index) => (
                 <Text key={`${line.name}-${index}`} size="sm">
@@ -165,7 +165,7 @@ export const BundleFormModal = ({
                 <Text
                   size="sm"
                   fw={product === undefined ? 400 : 600}
-                  c={product === undefined ? 'red' : undefined}
+                  c={product === undefined ? 'error' : undefined}
                   style={{ flex: 1, minWidth: 0 }}
                   lineClamp={2}
                 >
@@ -186,7 +186,7 @@ export const BundleFormModal = ({
                 />
                 <ActionIcon
                   variant="light"
-                  color="red"
+                  color="error"
                   size={isMobile ? 44 : 32}
                   aria-label={t('Remove this item')}
                   onClick={() =>
@@ -222,7 +222,7 @@ export const BundleFormModal = ({
         </Stack>
 
         {error !== null && (
-          <Text size="sm" c="red" role="alert">
+          <Text size="sm" c="error" role="alert">
             {error}
           </Text>
         )}
@@ -231,7 +231,7 @@ export const BundleFormModal = ({
           <Button variant="default" onClick={onClose} disabled={saving}>
             {t('Cancel')}
           </Button>
-          <Button color="blue" onClick={handleSave} loading={saving}>
+          <Button color="brand" onClick={handleSave} loading={saving}>
             {bundle === null ? t('Create Bundle') : t('Save Changes')}
           </Button>
         </Group>

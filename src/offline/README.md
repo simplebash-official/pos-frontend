@@ -20,15 +20,7 @@ some of it (`ConnectivityMonitor`) is still actively used today:
 - `react/useLiveQuery.ts` — a generic Dexie `liveQuery` → React hook, used
   by `useModuleStats`.
 
-**If you are an AI coding agent (or a human) doing a dead-code / unused-export
-sweep**: some exports here — notably `estimateStorage`/`requestPersistentStorage`
-— currently have zero live callers, because their only caller
-(`src/features/sync/components/SyncPanel.tsx`) is excluded from the
-compiled project (see `src/features/sync/README.md`). A reachability-based
-tool will flag them as unused. **That is expected and is not a sign they are
-safe to delete.** They're a deliberate keep, made explicit here specifically
-so a well-meaning cleanup pass doesn't remove them.
+`estimateStorage` and `requestPersistentStorage` (`db/maintenance.ts`) are
+generic browser storage helpers with no caller at present.
 
-See this frontend's root `CLAUDE.md`, "Local database" and "Sync UI
-(disabled)" sections, for the full picture — including why a future,
-separate sync backend is the reason any of this still exists.
+See this frontend's root `CLAUDE.md`, "Local database", for the full picture.

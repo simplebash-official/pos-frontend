@@ -125,7 +125,7 @@ export const DiscountPopover = ({
               size="sm"
               h={isMobile ? 44 : undefined}
               variant="subtle"
-              color="red"
+              color="error"
               onClick={handleClear}
             >
               {t('Remove')}
@@ -133,7 +133,7 @@ export const DiscountPopover = ({
             <Button
               size="sm"
               h={isMobile ? 44 : undefined}
-              color="blue"
+              color="brand"
               onClick={handleApply}
               style={{ flex: 1 }}
             >

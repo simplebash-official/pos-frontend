@@ -94,7 +94,7 @@ export const BalancesPage = () => {
         align: 'right',
         render: (row) =>
           row.balanceCents === undefined ? (
-            <Badge variant="light" color="gray">
+            <Badge variant="light" color="idle">
               {t('Not set up')}
             </Badge>
           ) : (
@@ -102,7 +102,7 @@ export const BalancesPage = () => {
               <Text
                 size="sm"
                 fw={700}
-                c={row.balanceCents > 0 ? 'orange' : undefined}
+                c={row.balanceCents > 0 ? 'warn' : undefined}
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {formatMoney(row.balanceCents)}
@@ -218,7 +218,7 @@ export const BalancesPage = () => {
           <Text
             size="sm"
             fw={700}
-            c={row.outstandingCents > 0 ? 'orange' : undefined}
+            c={row.outstandingCents > 0 ? 'warn' : undefined}
             style={{ fontVariantNumeric: 'tabular-nums' }}
           >
             {formatMoney(row.outstandingCents)}

@@ -131,7 +131,7 @@ export const PhoneVerification = ({
   if (verified) {
     return (
       <Stack gap={4}>
-        <Text size="sm" fw={600} c="teal">
+        <Text size="sm" fw={600} c="ok">
           {t('Your phone number is verified.')}
         </Text>
         <Group gap="md">
@@ -198,7 +198,7 @@ export const PhoneVerification = ({
           </Group>
         </Radio.Group>
         {error && (
-          <Alert color="red" variant="light">
+          <Alert color="error" variant="light">
             {error}
           </Alert>
         )}
@@ -237,12 +237,12 @@ export const PhoneVerification = ({
         data-log-redact
       />
       {challenge.uncertain && !error && (
-        <Alert color="blue" variant="light">
+        <Alert color="brand" variant="light">
           {t('The code can take a minute to arrive. You can ask for a new one below.')}
         </Alert>
       )}
       {error && (
-        <Alert color="red" variant="light">
+        <Alert color="error" variant="light">
           {error}
         </Alert>
       )}

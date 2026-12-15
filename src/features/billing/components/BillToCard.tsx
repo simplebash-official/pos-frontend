@@ -40,7 +40,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
   const differentButton = (
     <Button
       variant="light"
-      color="blue"
+      color="brand"
       size={isMobile ? 'md' : 'xs'}
       leftSection={<IconUserPlus size={14} />}
       onClick={onOpenCustomerPicker}
@@ -52,7 +52,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
 
   const balance =
     customerBalanceCents > 0 ? (
-      <Badge size="xs" color="red" variant="light" radius="xl" fw={600}>
+      <Badge size="xs" color="error" variant="light" radius="xl" fw={600}>
         {t('Bal:')} {formatMoney(customerBalanceCents)}
       </Badge>
     ) : null;
@@ -105,7 +105,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
       {status === 'error' && (
         <Stack gap={6}>
           <Group gap="xs" wrap="nowrap" role="alert">
-            <IconAlertTriangle size={16} color="var(--status-warn)" />
+            <IconAlertTriangle size={16} color="var(--mantine-color-warn-text)" />
             <Text size="sm">{t('Could not check whose job this is.')}</Text>
           </Group>
           <Group gap="xs">
@@ -128,7 +128,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
             <Group gap={6} wrap="nowrap" align="flex-start" role="alert">
               <IconAlertTriangle
                 size={16}
-                color="var(--status-warn)"
+                color="var(--mantine-color-warn-text)"
                 style={{ flexShrink: 0, marginTop: 1 }}
               />
               <Text size="xs" fw={600}>

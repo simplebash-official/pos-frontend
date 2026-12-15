@@ -15,6 +15,7 @@ import { focusBarcodeScanner } from '../lib/focusScanner';
 import { effectiveHandover } from '../lib/handover';
 import { LineHandoverControl } from './LineHandoverControl';
 import { isTicketLine } from '../lib/cartLine';
+import { ACCENT } from '@/styles/colors';
 
 /** The small tag beside a line's name for a repair, a print job or a one-time charge. */
 export function LineSourceBadge({ item }: { item: CartItem }) {
@@ -22,7 +23,7 @@ export function LineSourceBadge({ item }: { item: CartItem }) {
     return (
       <Badge
         size="xs"
-        color="orange"
+        color="warn"
         variant="light"
         leftSection={<IconTools size={10} />}
         style={{ flexShrink: 0 }}
@@ -35,7 +36,7 @@ export function LineSourceBadge({ item }: { item: CartItem }) {
     return (
       <Badge
         size="xs"
-        color="teal"
+        color="ok"
         variant="light"
         leftSection={<IconPrinter size={10} />}
         style={{ flexShrink: 0 }}
@@ -48,7 +49,7 @@ export function LineSourceBadge({ item }: { item: CartItem }) {
     return (
       <Badge
         size="xs"
-        color="grape"
+        color={ACCENT.charge}
         variant="light"
         leftSection={<IconReceipt2 size={10} />}
         style={{ flexShrink: 0 }}
@@ -72,7 +73,7 @@ export interface LineQuantityProps {
 export function LineQuantity({ item, isNewest, size, onUpdateQty }: LineQuantityProps) {
   if (isTicketLine(item)) {
     return (
-      <Badge size="sm" variant="outline" color={item.sourceType === 'repair' ? 'orange' : 'teal'}>
+      <Badge size="sm" variant="outline" color={item.sourceType === 'repair' ? 'warn' : 'ok'}>
         {t('1 (Locked)')}
       </Badge>
     );
@@ -151,10 +152,10 @@ export function LineWarrantyButton({ item, style }: LineWarrantyButtonProps) {
           variant="light"
           color={
             item.warrantyOverride !== undefined
-              ? 'teal'
+              ? 'ok'
               : item.warranty.coverage.kind !== 'none'
-                ? 'blue'
-                : 'gray'
+                ? 'brand'
+                : 'idle'
           }
           radius={0}
           style={style}

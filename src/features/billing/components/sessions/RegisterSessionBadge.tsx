@@ -39,6 +39,7 @@ import { CloseSessionModal } from './CloseSessionModal';
 import { OpenSessionModal } from './OpenSessionModal';
 import { ShiftOpenFor } from './ShiftOpenFor';
 import { ZReportModal } from './ZReportModal';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 /** A small dot that breathes (opacity only) while the shift is open. */
 const LiveDot = ({ isShopShift = false }: { isShopShift?: boolean }) => {
@@ -52,7 +53,9 @@ const LiveDot = ({ isShopShift = false }: { isShopShift?: boolean }) => {
         width: rem(6),
         height: rem(6),
         borderRadius: '50%',
-        background: isShopShift ? 'var(--mantine-color-cyan-6)' : 'var(--mantine-color-teal-6)',
+        background: isShopShift
+          ? colorVar(ACCENT.sharedShift, 'mark')
+          : 'var(--mantine-color-ok-mark)',
         display: 'inline-block',
       }}
     />
@@ -141,7 +144,7 @@ export const RegisterSessionBadge: React.FC = () => {
     shopProfile !== null &&
     !shopProfile.allowSharedUserSessions &&
     Boolean(session && session.terminalId !== terminalId);
-  const badgeColor = isReopened ? 'grape' : isShopShift ? 'cyan' : 'teal';
+  const badgeColor = isReopened ? ACCENT.reopened : isShopShift ? ACCENT.sharedShift : 'ok';
   const shiftKindLabel = isReopened
     ? t('Reopened for Audit')
     : isShopShift
@@ -173,11 +176,11 @@ export const RegisterSessionBadge: React.FC = () => {
                 style={isMobile ? { minHeight: rem(44) } : undefined}
                 leftSection={
                   isReopened ? (
-                    <IconLockOpen size={14} color="var(--mantine-color-grape-6)" />
+                    <IconLockOpen size={14} color={colorVar(ACCENT.reopened, 'filled')} />
                   ) : isShopShift ? (
-                    <IconBuildingStore size={14} color="var(--mantine-color-cyan-6)" />
+                    <IconBuildingStore size={14} color={colorVar(ACCENT.sharedShift, 'filled')} />
                   ) : (
-                    <IconLockOpen size={14} color="var(--mantine-color-teal-6)" />
+                    <IconLockOpen size={14} color="var(--mantine-color-ok-mark)" />
                   )
                 }
               >
@@ -187,7 +190,7 @@ export const RegisterSessionBadge: React.FC = () => {
                     {session.sessionNumber}
                   </Text>
                   {isReopened && (
-                    <Badge size="xs" variant="light" color="grape">
+                    <Badge size="xs" variant="light" color={ACCENT.reopened}>
                       {t('Reopened')}
                     </Badge>
                   )}
@@ -195,7 +198,7 @@ export const RegisterSessionBadge: React.FC = () => {
                     <Badge
                       size="xs"
                       variant="light"
-                      color="cyan"
+                      color={ACCENT.sharedShift}
                       leftSection={<IconBuildingStore size={12} />}
                     >
                       {t('Shop Shift')}
@@ -257,7 +260,7 @@ export const RegisterSessionBadge: React.FC = () => {
                   <ShiftFigure
                     label={t('Cash sales')}
                     cents={session.totalCashSalesCents}
-                    valueColor="var(--status-ok)"
+                    valueColor="var(--mantine-color-ok-text)"
                   />
                 </SimpleGrid>
                 {session.terminalId !== terminalId && (
@@ -266,16 +269,16 @@ export const RegisterSessionBadge: React.FC = () => {
                     p="xs"
                     style={{
                       background:
-                        'color-mix(in srgb, var(--mantine-color-blue-6) 16%, var(--bg-card))',
+                        'color-mix(in srgb, var(--mantine-color-brand-mark) 16%, var(--bg-card))',
                       border:
-                        '1px solid color-mix(in srgb, var(--mantine-color-blue-6) 45%, var(--bg-card))',
+                        '1px solid color-mix(in srgb, var(--mantine-color-brand-mark) 45%, var(--bg-card))',
                       borderRadius: 'var(--mantine-radius-default)',
                     }}
                   >
                     <Group gap="sm" wrap="nowrap" align="flex-start">
                       <IconDevices
                         size={18}
-                        color="var(--mantine-color-blue-light-color)"
+                        color="var(--mantine-color-brand-light-color)"
                         style={{ flexShrink: 0, marginTop: 2 }}
                         aria-hidden
                       />
@@ -296,7 +299,7 @@ export const RegisterSessionBadge: React.FC = () => {
 
               <Menu.Item
                 py={8}
-                leftSection={<MenuIcon color="blue" icon={<IconCoins size={16} />} />}
+                leftSection={<MenuIcon color="brand" icon={<IconCoins size={16} />} />}
                 onClick={handleOpenMovementModal}
               >
                 <Text size="sm" fw={600}>
@@ -309,7 +312,7 @@ export const RegisterSessionBadge: React.FC = () => {
 
               <Menu.Item
                 py={8}
-                leftSection={<MenuIcon color="gray" icon={<IconReceipt size={16} />} />}
+                leftSection={<MenuIcon color="idle" icon={<IconReceipt size={16} />} />}
                 onClick={() => {
                   setZReportSessionKey(session.key);
                   setZReportModalOpen(true);
@@ -327,11 +330,11 @@ export const RegisterSessionBadge: React.FC = () => {
 
               <Menu.Item
                 py={8}
-                color="orange"
-                leftSection={<MenuIcon color="orange" icon={<IconDoorExit size={16} />} />}
+                color="warn"
+                leftSection={<MenuIcon color="warn" icon={<IconDoorExit size={16} />} />}
                 onClick={() => setCloseModalOpen(true)}
               >
-                <Text size="sm" fw={700} c="orange">
+                <Text size="sm" fw={700} c="warn">
                   {t('Close register shift')}
                 </Text>
                 <Text size="xs" c="dimmed">
@@ -348,9 +351,9 @@ export const RegisterSessionBadge: React.FC = () => {
             <Button
               size={isMobile ? 'sm' : 'xs'}
               variant="light"
-              color="orange"
+              color="warn"
               style={isMobile ? { minHeight: rem(44) } : undefined}
-              leftSection={<IconLock size={14} color="var(--mantine-color-orange-6)" />}
+              leftSection={<IconLock size={14} color="var(--mantine-color-warn-mark)" />}
               onClick={() => setCloseModalOpen(true)}
             >
               <Text size="xs" fw={700}>
@@ -368,7 +371,7 @@ export const RegisterSessionBadge: React.FC = () => {
             <Button
               size={isMobile ? 'sm' : 'xs'}
               variant="filled"
-              color="red"
+              color="error"
               style={isMobile ? { minHeight: rem(44) } : undefined}
               leftSection={<IconLock size={14} />}
               onClick={() => setOpenModalOpen(true)}

@@ -26,28 +26,28 @@ export const packagesView = (packages: PackagesStatus): PackagesView => {
   switch (packages.state) {
     case 'upToDate':
       return packages.installed > 0
-        ? view('teal', 'Up to date', packages.installed)
-        : view('teal', 'Up to date', null, 'Your shop has no custom designs yet.');
+        ? view('ok', 'Up to date', packages.installed)
+        : view('ok', 'Up to date', null, 'Your shop has no custom designs yet.');
     case 'pending':
-      return view('blue', 'Downloading', packages.pending, 'They will be ready in a moment.');
+      return view('busy', 'Downloading', packages.pending, 'They will be ready in a moment.');
     case 'needsAppUpdate':
       return view(
-        'orange',
+        'warn',
         'Needs an app update',
         packages.needsAppUpdate,
         'Update this app to use these designs.'
       );
     case 'error':
       return view(
-        'red',
+        'error',
         'Could not download',
         null,
         packages.lastError ?? 'We will try again after the next sync.',
         packages.lastError !== null
       );
     case 'paused':
-      return view('yellow', 'Cloud paused', null, 'Designs already on this computer keep working.');
+      return view('warn', 'Cloud paused', null, 'Designs already on this computer keep working.');
     case 'notChecked':
-      return view('gray', 'Not checked yet');
+      return view('idle', 'Not checked yet');
   }
 };

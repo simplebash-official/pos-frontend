@@ -7,6 +7,7 @@ import {
   IconBrandGoogle,
   IconBrandApple,
 } from '@tabler/icons-react';
+import { BRAND_MARKS } from '@/styles/colors';
 
 interface MobileSocialButtonsProps {
   mode?: 'signin' | 'signup';
@@ -28,7 +29,7 @@ export const MobileSocialButtons = ({ mode = 'signin' }: MobileSocialButtonsProp
         onClick={() => handleSocialClick('Facebook')}
         aria-label={t('Sign in with Facebook')}
       >
-        <IconBrandFacebook size={22} color="#1877F2" />
+        <IconBrandFacebook size={22} color={BRAND_MARKS.facebook} />
       </button>
 
       <button
@@ -37,7 +38,7 @@ export const MobileSocialButtons = ({ mode = 'signin' }: MobileSocialButtonsProp
         onClick={() => handleSocialClick('Twitter')}
         aria-label={t('Sign in with Twitter')}
       >
-        <IconBrandTwitter size={22} color="#1DA1F2" />
+        <IconBrandTwitter size={22} color={BRAND_MARKS.twitter} />
       </button>
 
       <button
@@ -46,7 +47,7 @@ export const MobileSocialButtons = ({ mode = 'signin' }: MobileSocialButtonsProp
         onClick={() => handleSocialClick('Google')}
         aria-label={t('Sign in with Google')}
       >
-        <IconBrandGoogle size={22} color="#EA4335" />
+        <IconBrandGoogle size={22} color={BRAND_MARKS.googleRed} />
       </button>
 
       <button
@@ -55,7 +56,7 @@ export const MobileSocialButtons = ({ mode = 'signin' }: MobileSocialButtonsProp
         onClick={() => handleSocialClick('Apple')}
         aria-label={t('Sign in with Apple')}
       >
-        <IconBrandApple size={22} color="#000000" />
+        <IconBrandApple size={22} color={BRAND_MARKS.appleOnLight} />
       </button>
     </div>
   );

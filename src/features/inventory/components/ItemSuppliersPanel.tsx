@@ -135,7 +135,7 @@ export const ItemSuppliersPanel = ({
               </Button>
               <Button
                 size="sm"
-                color="blue"
+                color="brand"
                 onClick={link}
                 disabled={!supplierKey}
                 loading={linkMutation.isPending}
@@ -181,12 +181,12 @@ export const ItemSuppliersPanel = ({
                 </Text>
                 <Group gap={4} mt={4}>
                   {ls.costPriceCents && (
-                    <Badge size="xs" variant="light" color="teal">
+                    <Badge size="xs" variant="light" color="ok">
                       {t('Supplier Cost:')} {formatMoney(ls.costPriceCents)}
                     </Badge>
                   )}
                   {ls.supplierSku && (
-                    <Badge size="xs" variant="outline" color="gray">
+                    <Badge size="xs" variant="outline" color="idle">
                       {t('SKU:')} {ls.supplierSku}
                     </Badge>
                   )}
@@ -200,7 +200,7 @@ export const ItemSuppliersPanel = ({
               <Tooltip label={t('Unlink supplier')} withArrow>
                 <ActionIcon
                   variant="subtle"
-                  color="red"
+                  color="error"
                   size={isMobile ? 44 : 'md'}
                   onClick={() => unlink(ls.supplierKey)}
                   loading={unlinkMutation.isPending}

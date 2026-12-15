@@ -15,7 +15,6 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import { FilterTabButton, FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
-import { toneText } from '@/shared/lib/tone';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { useAllEmployees } from '@/features/employees/hooks/useEmployees';
@@ -24,6 +23,7 @@ import { t } from '@/shared/i18n/t';
 import { JOB_KIND_LIST, JOB_KINDS, type JobKindSpec } from '../lib/jobKinds';
 import { moreStageOptions } from '../lib/jobPresentation';
 import type { JobKind, JobsView, JobStage, JobStats } from '../types';
+import { ACCENT, colorVar } from '@/styles/colors';
 
 interface JobsToolbarProps {
   view: JobsView;
@@ -49,7 +49,7 @@ const KindLabel = ({
     <span
       style={{
         display: 'flex',
-        color: color ? toneText(color) : undefined,
+        color: color ? colorVar(color, 'light-color') : undefined,
       }}
     >
       <KindIcon size={16} />
@@ -106,34 +106,40 @@ export const JobsToolbar = ({
   const isMobile = useIsMobile();
   const height = isMobile ? 44 : 36;
   const tabs: FilterTab<JobStage | 'all'>[] = [
-    { value: 'all', label: t('All jobs'), count: undefined, icon: IconList, tone: 'violet' },
+    {
+      value: 'all',
+      label: t('All jobs'),
+      count: undefined,
+      icon: IconList,
+      tone: ACCENT.everything,
+    },
     {
       value: 'open',
       label: t('Open jobs'),
       count: stats?.openJobCount,
       icon: IconBriefcase,
-      tone: 'blue',
+      tone: 'brand',
     },
     {
       value: 'overdue',
       label: t('Overdue'),
       count: stats?.overdueJobCount,
       icon: IconAlarm,
-      tone: 'red',
+      tone: 'error',
     },
     {
       value: 'ready',
       label: t('Ready for Pickup'),
       count: stats?.readyJobCount,
       icon: IconCircleCheck,
-      tone: 'teal',
+      tone: 'ok',
     },
     {
       value: 'delivered',
       label: t('Delivered'),
       count: undefined,
       icon: IconPackage,
-      tone: 'green',
+      tone: 'ok',
     },
   ];
   const activeTab = view.stage === null ? 'all' : view.stage;
@@ -155,7 +161,7 @@ export const JobsToolbar = ({
         <Menu position="bottom-start" shadow="md" width={230}>
           <Menu.Target>
             <FilterTabButton
-              tone="orange"
+              tone="warn"
               layoutId="jobs-stage-highlight"
               active={moreStage !== undefined}
             >

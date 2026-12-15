@@ -48,7 +48,7 @@ export const CostToShopField = ({
         disabled={disabled}
       />
       {profitCents !== null && (
-        <Text size="xs" fw={700} c={profitCents >= 0 ? 'teal' : 'red'}>
+        <Text size="xs" fw={700} c={profitCents >= 0 ? 'ok' : 'error'}>
           {`${t('Profit')} ${formatMoney(profitCents)}`}
         </Text>
       )}

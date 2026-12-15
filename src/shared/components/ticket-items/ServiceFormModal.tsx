@@ -157,7 +157,7 @@ const ServiceForm = ({ service, copy, actions, onClose, onLoadLatest }: ServiceF
           {sectionLabel(t('Usual warranty'))}
           <WorkWarrantyFields value={warranty} onChange={typed(setWarranty)} />
           {tried && warrantyProblem !== null && (
-            <Text size="xs" c="red">
+            <Text size="xs" c="error">
               {warrantyProblem}
             </Text>
           )}
@@ -169,7 +169,7 @@ const ServiceForm = ({ service, copy, actions, onClose, onLoadLatest }: ServiceF
           onChange={(event) => typed(setActive)(event.currentTarget.checked)}
         />
         {stale ? (
-          <Alert color="orange" icon={<IconAlertTriangle size={16} />} role="alert">
+          <Alert color="warn" icon={<IconAlertTriangle size={16} />} role="alert">
             <Stack gap="xs" align="flex-start">
               <Text size="sm">{t('This service was changed by someone else.')}</Text>
               <Text size="sm">{t('Loading the latest replaces what you typed.')}</Text>
@@ -184,7 +184,7 @@ const ServiceForm = ({ service, copy, actions, onClose, onLoadLatest }: ServiceF
           </Alert>
         ) : (
           actions.failure !== null && (
-            <Text size="sm" c="red" role="alert">
+            <Text size="sm" c="error" role="alert">
               {getErrorMessage(actions.failure)}
             </Text>
           )
@@ -195,7 +195,7 @@ const ServiceForm = ({ service, copy, actions, onClose, onLoadLatest }: ServiceF
           </Button>
           <Button
             type="submit"
-            color="blue"
+            color="brand"
             loading={actions.saving}
             disabled={stale}
             data-log-id={copy.logId}

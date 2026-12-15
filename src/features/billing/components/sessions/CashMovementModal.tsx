@@ -380,7 +380,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
       {completed ? (
         <Stack gap="md">
           <FadeIn>
-            <Alert color="teal" variant="light" icon={<IconCheck size={20} />} title={t('Saved')}>
+            <Alert color="ok" variant="light" icon={<IconCheck size={20} />} title={t('Saved')}>
               {t('The cash movement is recorded and the drawer has been updated.')}
             </Alert>
           </FadeIn>
@@ -448,7 +448,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
               {canUndo && (
                 <Button
                   variant="default"
-                  color="red"
+                  color="error"
                   leftSection={<IconArrowBackUp size={18} />}
                   loading={reverseMovement.isPending}
                   onClick={handleUndo}
@@ -464,7 +464,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
           {submitError && (
             <Alert
               icon={<IconAlertCircle size={16} />}
-              color="red"
+              color="error"
               variant="light"
               title={t('Please check')}
             >
@@ -532,7 +532,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                             <IconCash size={16} color="var(--text-muted)" aria-hidden />
                             <Text
                               size="sm"
-                              c={figures.cashAfterCents < 0 ? 'red' : 'dimmed'}
+                              c={figures.cashAfterCents < 0 ? 'error' : 'dimmed'}
                               data-testid="drawer-preview"
                             >
                               {form.amountCents > 0 && figures.drawerDeltaCents !== 0 ? (
@@ -565,7 +565,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                             <Reveal key="over-drawer">
                               <Alert
                                 icon={<IconAlertTriangle size={16} />}
-                                color="orange"
+                                color="warn"
                                 variant="light"
                                 title={t('More than the drawer holds')}
                               >
@@ -621,7 +621,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                 <Reveal key="pin">
                   <Alert
                     icon={<IconLock size={18} />}
-                    color="blue"
+                    color="brand"
                     variant="light"
                     title={t('Manager or owner approval needed')}
                   >
@@ -661,7 +661,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                         </Button>
                       </Group>
                       {verifiedApprover && (
-                        <Badge color="green" variant="light" leftSection={<IconCheck size={14} />}>
+                        <Badge color="ok" variant="light" leftSection={<IconCheck size={14} />}>
                           {verifiedApprover.name
                             ? `${t('Approved by')} ${verifiedApprover.name}`
                             : t('PIN accepted')}
@@ -676,7 +676,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
                 <Reveal key="error">
                   <Alert
                     icon={<IconAlertCircle size={16} />}
-                    color="red"
+                    color="error"
                     variant="light"
                     title={t('Please check')}
                   >
@@ -709,7 +709,7 @@ export const CashMovementModal: React.FC<CashMovementModalProps> = ({
               </Button>
               <Button
                 type="submit"
-                color="blue"
+                color="brand"
                 disabled={shiftClosing}
                 loading={createMovement.isPending}
                 h={isMobile ? 44 : undefined}

@@ -19,7 +19,7 @@ describe('notify', () => {
     notify.warning({ message: 'Check this' });
     notify.info({ message: 'FYI', autoClose: 2000 });
     const calls = vi.mocked(notifications.show).mock.calls.map(([arg]) => arg);
-    expect(calls.map((c) => c.color)).toEqual(['teal', 'red', 'orange', 'blue']);
+    expect(calls.map((c) => c.color)).toEqual(['ok', 'error', 'warn', 'brand']);
     expect(calls.every((c) => c.icon !== undefined)).toBe(true);
     expect(calls[0]).toMatchObject({ title: 'Saved', message: 'Water Board' });
     expect(calls[3]).toMatchObject({ message: 'FYI', autoClose: 2000 });
@@ -29,7 +29,7 @@ describe('notify', () => {
     notify.update('success', { id: 'sync', message: 'Done' });
     notify.hide('sync');
     expect(notifications.update).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'sync', message: 'Done', color: 'teal' })
+      expect.objectContaining({ id: 'sync', message: 'Done', color: 'ok' })
     );
     expect(notifications.hide).toHaveBeenCalledWith('sync');
   });

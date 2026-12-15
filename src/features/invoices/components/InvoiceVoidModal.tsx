@@ -58,7 +58,7 @@ export const InvoiceVoidModal = ({
         </Text>
       )}
       {hasChargeCost && (
-        <Text size="sm" c="orange">
+        <Text size="sm" c="warn">
           {t(
             'Money paid for a one-time charge on this bill is not taken back. If you get it back, reverse that payment on the Cash or Expenses page.'
           )}
@@ -76,7 +76,7 @@ export const InvoiceVoidModal = ({
         <Button variant="default" onClick={onClose} disabled={voiding}>
           {t('Cancel')}
         </Button>
-        <Button color="red" onClick={onConfirm} loading={voiding} disabled={!reason.trim()}>
+        <Button color="error" onClick={onConfirm} loading={voiding} disabled={!reason.trim()}>
           {t('Void Invoice')}
         </Button>
       </Group>

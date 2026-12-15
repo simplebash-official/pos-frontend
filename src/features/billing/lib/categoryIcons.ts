@@ -7,6 +7,7 @@ import {
   TablerIcon,
 } from '@/features/inventory/constants';
 import { TablerIconMap } from '@/shared/lib/tablerIcons';
+import { ITEM_SOURCE_COLOR } from '@/styles/colors';
 
 export interface CategoryIconInfo {
   Icon: TablerIcon;
@@ -43,13 +44,13 @@ export const getCategoryIconInfo = (params: {
   const { category, categoryLabel, sourceType, iconMap = null } = params;
 
   if (sourceType === 'repair') {
-    return { Icon: IconTools, color: 'orange', label: 'Phone Repair Service' };
+    return { Icon: IconTools, color: ITEM_SOURCE_COLOR.repair, label: 'Phone Repair Service' };
   }
   if (sourceType === 'print') {
-    return { Icon: IconPrinter, color: 'teal', label: 'Print Service Job' };
+    return { Icon: IconPrinter, color: ITEM_SOURCE_COLOR.print, label: 'Print Service Job' };
   }
   if (sourceType === 'charge') {
-    return { Icon: IconReceipt2, color: 'grape', label: 'One-time charge' };
+    return { Icon: IconReceipt2, color: ITEM_SOURCE_COLOR.charge, label: 'One-time charge' };
   }
 
   if (category) {
@@ -60,5 +61,9 @@ export const getCategoryIconInfo = (params: {
     };
   }
 
-  return { Icon: DEFAULT_CATEGORY_ICON, color: 'blue', label: categoryLabel || 'Product' };
+  return {
+    Icon: DEFAULT_CATEGORY_ICON,
+    color: ITEM_SOURCE_COLOR.product,
+    label: categoryLabel || 'Product',
+  };
 };

@@ -18,6 +18,7 @@ import { tierColor } from '../lib/tierColors';
 import type { Product } from '../types';
 import { StockBatchesPanel } from './StockBatchesPanel';
 import { SectionLabel } from '@/shared/components/drawer';
+import { shadeVar } from '@/styles/colors';
 
 export interface ItemStockCardProps {
   product: Product;
@@ -49,10 +50,7 @@ const StockByPrice = ({ product }: { product: Product }) => {
       <Group gap="md">
         {tiers.map((tier) => (
           <Group key={tier.sellingPriceCents} gap={6} wrap="nowrap">
-            <ColorSwatch
-              size={10}
-              color={`var(--mantine-color-${tierColor(tiers, tier.sellingPriceCents).replace('.', '-')})`}
-            />
+            <ColorSwatch size={10} color={shadeVar(tierColor(tiers, tier.sellingPriceCents))} />
             <Text size="xs" c="dimmed">
               <Text span fw={700} c="var(--text-primary)">
                 {formatMoney(tier.sellingPriceCents)}
@@ -85,7 +83,7 @@ export const ItemStockCard = ({
               {t('Current Stock Level')}
             </Text>
             <Group gap={6} align="baseline" wrap="nowrap">
-              <Text size="2xl" fw={800} c="blue" lh={1.1}>
+              <Text size="2xl" fw={800} c="brand" lh={1.1}>
                 {product.stockQuantity}
               </Text>
               <Text size="xs" c="dimmed" fw={500}>
@@ -94,7 +92,7 @@ export const ItemStockCard = ({
             </Group>
           </Box>
 
-          <Badge variant="light" color={status === 'ok' ? 'gray' : 'red'} size="sm">
+          <Badge variant="light" color={status === 'ok' ? 'idle' : 'error'} size="sm">
             {product.minStockThreshold === null
               ? t('No alert set')
               : `${t('Min Threshold:')} ${product.minStockThreshold} ${t('units')}`}

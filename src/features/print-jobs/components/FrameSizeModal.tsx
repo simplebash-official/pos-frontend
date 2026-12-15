@@ -123,7 +123,7 @@ export const FrameSizeModal = ({ size: listedSize, onClose }: FrameSizeModalProp
             data-autofocus={!isMobile && !newSize ? true : undefined}
           />
           {create.error !== null && (
-            <Text size="sm" c="red" role="alert">
+            <Text size="sm" c="error" role="alert">
               {getErrorMessage(create.error)}
             </Text>
           )}
@@ -144,7 +144,7 @@ export const FrameSizeModal = ({ size: listedSize, onClose }: FrameSizeModalProp
             )}
             <Button
               type="submit"
-              color="blue"
+              color="brand"
               loading={create.isPending}
               h={touch}
               data-log-id="print-jobs.save-frame-size"

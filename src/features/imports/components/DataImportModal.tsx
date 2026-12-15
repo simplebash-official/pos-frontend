@@ -383,7 +383,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
   const renderCellValue = (key: string, val: unknown, hasError: boolean) => {
     if (hasError) {
       return (
-        <Text size="xs" c="red" fw={600}>
+        <Text size="xs" c="error" fw={600}>
           {val !== undefined && val !== null ? String(val) : '—'}
         </Text>
       );
@@ -429,7 +429,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
 
     if (key === 'isSerialized') {
       return (
-        <Badge size="xs" variant={val ? 'filled' : 'light'} color={val ? 'blue' : 'gray'}>
+        <Badge size="xs" variant={val ? 'filled' : 'light'} color={val ? 'brand' : 'idle'}>
           {val ? t('Yes') : t('No')}
         </Badge>
       );
@@ -520,7 +520,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                 onChange={handleFileInputChange}
               />
               <Stack align="center" gap="xs">
-                <ThemeIcon size={52} radius="md" color="blue" variant="light">
+                <ThemeIcon size={52} radius="md" color="brand" variant="light">
                   <IconUpload size={28} />
                 </ThemeIcon>
                 <div>
@@ -531,7 +531,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                     {t('Drag and drop your file here, or click to browse')}
                   </Text>
                 </div>
-                <Badge variant="light" color="gray" size="sm">
+                <Badge variant="light" color="idle" size="sm">
                   {t('Supports .xlsx, .xls, and .csv')}
                 </Badge>
               </Stack>
@@ -540,7 +540,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
 
           {parseError && (
             <Alert
-              color="red"
+              color="error"
               icon={<IconAlertCircle size={16} />}
               title={t('Unable to read file')}
             >
@@ -570,7 +570,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                     <Badge
                       size="xs"
                       variant={col.required ? 'filled' : 'light'}
-                      color={col.required ? 'blue' : 'gray'}
+                      color={col.required ? 'brand' : 'idle'}
                     >
                       {col.required ? t('Required') : t('Optional')}
                     </Badge>
@@ -599,7 +599,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           <Paper p="sm" withBorder bg="var(--mantine-color-body)">
             <Group justify="space-between" align="center" wrap="wrap" gap="xs">
               <Group gap="xs">
-                <ThemeIcon color="blue" variant="light" size="md">
+                <ThemeIcon color="brand" variant="light" size="md">
                   <IconFileSpreadsheet size={18} />
                 </ThemeIcon>
                 <div>
@@ -614,11 +614,11 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               </Group>
 
               <Group gap="xs">
-                <Badge color="blue" variant="filled" size="md">
+                <Badge color="brand" variant="filled" size="md">
                   {selectedValidCount} / {parsedResult.validRowCount} {t('Selected to Import')}
                 </Badge>
                 {selectedIssuesCount > 0 && (
-                  <Badge color="red" variant="light" size="md">
+                  <Badge color="error" variant="light" size="md">
                     {selectedIssuesCount} {t('Invalid Selected')}
                   </Badge>
                 )}
@@ -641,7 +641,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                       <Badge
                         size="xs"
                         variant={selectedValidCount > 0 ? 'filled' : 'light'}
-                        color="blue"
+                        color="brand"
                       >
                         {selectedValidCount} / {parsedResult.validRowCount}
                       </Badge>
@@ -657,7 +657,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                       <Badge
                         size="xs"
                         variant={detectedCategories.some((c) => !c.isExisting) ? 'filled' : 'light'}
-                        color={detectedCategories.some((c) => !c.isExisting) ? 'green' : 'gray'}
+                        color={detectedCategories.some((c) => !c.isExisting) ? 'ok' : 'idle'}
                       >
                         {detectedCategories.length}
                         {detectedCategories.some((c) => !c.isExisting) &&
@@ -683,7 +683,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           {previewTab === 'table' && (
             <>
               {selectedIssuesCount > 0 && (
-                <Alert color="orange" icon={<IconAlertTriangle size={16} />} p="xs">
+                <Alert color="warn" icon={<IconAlertTriangle size={16} />} p="xs">
                   <Text size="xs">
                     {selectedIssuesCount}{' '}
                     {t(
@@ -861,7 +861,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                             backgroundColor: 'var(--bg-card)',
                             borderRight: '1px solid var(--border)',
                             borderBottom: '1px solid var(--border)',
-                            boxShadow: '3px 0 6px -2px rgba(0,0,0,0.12)',
+                            boxShadow: '3px 0 6px -2px var(--shadow-color)',
                           }}
                         >
                           {t('Status')}
@@ -907,19 +907,19 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
 
                           // Solid opaque backgrounds for alternating stripes and selection states
                           const rowBg = isInvalid
-                            ? 'var(--status-error-bg)'
+                            ? 'var(--mantine-color-error-light)'
                             : isChecked
                               ? index % 2 === 1
-                                ? 'light-dark(#edf5fc, var(--mantine-color-dark-5))'
-                                : 'light-dark(#f7faff, var(--mantine-color-dark-6))'
+                                ? 'var(--row-selected-bg-alt)'
+                                : 'var(--row-selected-bg)'
                               : index % 2 === 1
                                 ? 'var(--bg-hover)'
                                 : 'var(--bg-card)';
 
                           const borderLeft = isInvalid
-                            ? '3px solid var(--mantine-color-red-filled)'
+                            ? '3px solid var(--mantine-color-error-filled)'
                             : isChecked
-                              ? '3px solid var(--mantine-color-blue-filled)'
+                              ? '3px solid var(--mantine-color-brand-filled)'
                               : '3px solid transparent';
 
                           return (
@@ -973,11 +973,11 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                                   backgroundColor: rowBg,
                                   borderRight: '1px solid var(--border)',
                                   borderBottom: '1px solid var(--border)',
-                                  boxShadow: '3px 0 6px -2px rgba(0,0,0,0.12)',
+                                  boxShadow: '3px 0 6px -2px var(--shadow-color)',
                                 }}
                               >
                                 {row._isValid ? (
-                                  <Badge color="green" size="xs" variant="filled">
+                                  <Badge color="ok" size="xs" variant="filled">
                                     {t('Valid')}
                                   </Badge>
                                 ) : (
@@ -988,7 +988,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                                     withArrow
                                   >
                                     <Badge
-                                      color="red"
+                                      color="error"
                                       size="xs"
                                       variant="filled"
                                       style={{ cursor: 'help' }}
@@ -1085,7 +1085,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           )}
 
           {processMutation.isError && (
-            <Alert color="red" icon={<IconAlertCircle size={16} />} title={t('Import Failed')}>
+            <Alert color="error" icon={<IconAlertCircle size={16} />} title={t('Import Failed')}>
               {processMutation.error instanceof Error
                 ? processMutation.error.message
                 : t('Failed to process import. Please try again.')}
@@ -1106,7 +1106,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               {previewTab === 'table' && detectedCategories.length > 0 && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   onClick={() => setPreviewTab('categories')}
                   disabled={isImporting || processMutation.isPending}
                 >
@@ -1117,7 +1117,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               {previewTab === 'categories' && (
                 <Button
                   variant="light"
-                  color="blue"
+                  color="brand"
                   onClick={() => setPreviewTab('table')}
                   disabled={isImporting || processMutation.isPending}
                 >
@@ -1134,7 +1134,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               </Button>
 
               <Button
-                color="blue"
+                color="brand"
                 onClick={handleConfirmImport}
                 loading={isImporting || processMutation.isPending}
                 disabled={selectedValidCount === 0}
@@ -1158,10 +1158,10 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                 radius="xl"
                 color={
                   importResult.status === 'completed'
-                    ? 'green'
+                    ? 'ok'
                     : importResult.status === 'partially_completed'
-                      ? 'orange'
-                      : 'red'
+                      ? 'warn'
+                      : 'error'
                 }
                 variant="light"
               >
@@ -1187,11 +1187,11 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               </Text>
 
               <Group gap="sm" mt="xs">
-                <Badge color="green" size="lg" variant="filled">
+                <Badge color="ok" size="lg" variant="filled">
                   {importResult.successfulRows} {t('Added')}
                 </Badge>
                 {importResult.failedRows > 0 && (
-                  <Badge color="red" size="lg" variant="filled">
+                  <Badge color="error" size="lg" variant="filled">
                     {importResult.failedRows} {t('Skipped')}
                   </Badge>
                 )}
@@ -1204,7 +1204,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
             <div>
               <Button
                 variant="subtle"
-                color="red"
+                color="error"
                 size="xs"
                 fullWidth
                 rightSection={
@@ -1242,7 +1242,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                               </Text>
                             </Table.Td>
                             <Table.Td>
-                              <Text size="xs" c="red">
+                              <Text size="xs" c="error">
                                 {err.message}
                               </Text>
                             </Table.Td>
@@ -1257,7 +1257,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           )}
 
           <Group justify="flex-end" mt="md" gap="sm">
-            <Button color="blue" onClick={handleClose}>
+            <Button color="brand" onClick={handleClose}>
               {t('Done')}
             </Button>
           </Group>

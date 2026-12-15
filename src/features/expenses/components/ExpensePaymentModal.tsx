@@ -234,7 +234,7 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
             {error && (
               <Alert
                 icon={<IconAlertCircle size={16} />}
-                color="red"
+                color="error"
                 variant="light"
                 title={t('Please check')}
               >
@@ -248,7 +248,7 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
               </Button>
               <Button
                 type="submit"
-                color="blue"
+                color="brand"
                 loading={addPayment.isPending || updatePayment.isPending}
                 disabled={editing !== undefined && fresh === undefined}
               >

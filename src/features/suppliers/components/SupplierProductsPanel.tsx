@@ -187,7 +187,7 @@ export const SupplierProductsPanel = ({
               </Button>
               <Button
                 size="sm"
-                color="blue"
+                color="brand"
                 onClick={linkInline}
                 disabled={!productKey}
                 loading={linkMutation.isPending}
@@ -234,7 +234,7 @@ export const SupplierProductsPanel = ({
               key={lp.productKey}
               index={index}
               first={index === 0}
-              icon={<IconPackage size={20} style={{ color: 'var(--mantine-color-blue-6)' }} />}
+              icon={<IconPackage size={20} style={{ color: 'var(--mantine-color-brand-mark)' }} />}
               title={lp.product.name}
               meta={
                 <>

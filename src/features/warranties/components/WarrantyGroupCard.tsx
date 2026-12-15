@@ -146,7 +146,7 @@ export const WarrantyGroupCard = ({
     <FadeIn index={index}>
       <Paper p="md" bg="var(--bg-card)" shadow="xs" h="100%">
         <Group gap="md" wrap="nowrap" align="flex-start" mb="sm">
-          <IconTile color="blue" size={44}>
+          <IconTile color="brand" size={44}>
             {getItemIcon(group.itemName, group.warranties)}
           </IconTile>
           <Box style={{ minWidth: 0, flex: 1 }}>

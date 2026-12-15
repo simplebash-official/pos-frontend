@@ -34,6 +34,7 @@ import { printPdfBlob } from '@/shared/print/printService';
 import { downloadPdfBlob, pdfFileName } from '@/shared/print/pdfFileName';
 import { useAppSelector } from '@/store/hooks';
 import type { SettingsState } from '@/store/slices/settingsSlice';
+import { ACCENT } from '@/styles/colors';
 
 export interface ZReportModalProps {
   opened: boolean;
@@ -137,17 +138,17 @@ export const ZReportModal = ({ opened, onClose, sessionKey }: ZReportModalProps)
       >
         <Stack gap={0} style={{ minWidth: 0 }}>
           <Group gap="xs" wrap="nowrap">
-            <IconReceipt size={20} color="var(--mantine-color-blue-6)" />
+            <IconReceipt size={20} color="var(--mantine-color-brand-mark)" />
             <Text fw={700} size="sm" truncate>
               {t('Z-Report')} — {sessionNumber}
             </Text>
             {report?.session && (
-              <Badge size="xs" color={isClosed ? 'green' : 'orange'} variant="light">
+              <Badge size="xs" color={isClosed ? 'ok' : 'warn'} variant="light">
                 {isClosed ? t('Closed') : t('Active Shift')}
               </Badge>
             )}
             {report?.session && isSharedShop && !isClosed && (
-              <Badge size="xs" color="cyan" variant="light">
+              <Badge size="xs" color={ACCENT.sharedShift} variant="light">
                 {t('Shop Shift')}
               </Badge>
             )}
@@ -166,7 +167,7 @@ export const ZReportModal = ({ opened, onClose, sessionKey }: ZReportModalProps)
         <Group gap="sm" wrap="nowrap" style={{ flexShrink: 0 }}>
           <Button
             size={isMobile ? 'sm' : 'md'}
-            color="blue"
+            color="brand"
             disabled={loading || error || !blob}
             leftSection={<IconPrinter size={16} />}
             onClick={handlePrint}
@@ -186,7 +187,7 @@ export const ZReportModal = ({ opened, onClose, sessionKey }: ZReportModalProps)
           </Button>
           <ActionIcon
             variant="subtle"
-            color="gray"
+            color="idle"
             size={isMobile ? 44 : 36}
             aria-label={t('Close preview')}
             onClick={onClose}

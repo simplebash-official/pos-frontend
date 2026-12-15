@@ -26,6 +26,7 @@ import {
 } from '@tabler/icons-react';
 import { ROUTES, PERMISSIONS } from '@/constants';
 import type { Permission } from '@/constants/permissions';
+import { NAV_COLOR } from '@/styles/colors';
 
 export interface NavItemConfig {
   label: string;
@@ -52,19 +53,19 @@ export const NAV_PINNED: NavItemConfig[] = [
     label: 'Dashboard',
     icon: IconLayoutDashboard,
     to: ROUTES.DASHBOARD,
-    color: 'blue',
+    color: NAV_COLOR.dashboard,
   },
   {
     label: 'Billing',
     icon: IconCashRegister,
     to: ROUTES.BILLING,
-    color: 'cyan',
+    color: NAV_COLOR.billing,
   },
   {
     label: 'Jobs',
     icon: IconHammer,
     to: ROUTES.JOBS,
-    color: 'orange',
+    color: NAV_COLOR.jobs,
   },
 ];
 
@@ -74,32 +75,32 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     id: 'sales',
     title: 'Sales',
     icon: IconShoppingCart,
-    color: 'cyan',
+    color: NAV_COLOR.sales,
     items: [
       {
         label: 'Invoices',
         icon: IconFileDollar,
         to: ROUTES.INVOICES,
-        color: 'grape',
+        color: NAV_COLOR.invoices,
       },
       {
         label: 'Customers',
         icon: IconUsers,
         to: ROUTES.CUSTOMERS,
-        color: 'violet',
+        color: NAV_COLOR.customers,
       },
       {
         label: 'Warranties',
         icon: IconShieldCheck,
         to: ROUTES.WARRANTIES,
-        color: 'blue',
+        color: NAV_COLOR.warranties,
         requiredPermissions: [PERMISSIONS.WARRANTIES_VIEW],
       },
       {
         label: 'Quotations',
         icon: IconMessage2Dollar,
         to: ROUTES.QUOTATIONS,
-        color: 'lime',
+        color: NAV_COLOR.quotations,
         requiredPermissions: [PERMISSIONS.QUOTATIONS_MANAGE],
       },
     ],
@@ -108,26 +109,26 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     id: 'stock',
     title: 'Stock',
     icon: IconBox,
-    color: 'lime',
+    color: NAV_COLOR.stock,
     items: [
       {
         label: 'Items & Stock',
         icon: IconPackage,
         to: ROUTES.INVENTORY,
-        color: 'indigo',
+        color: NAV_COLOR.items,
       },
       {
         label: 'Suppliers',
         icon: IconTruckDelivery,
         to: ROUTES.SUPPLIERS,
-        color: 'amber',
+        color: NAV_COLOR.suppliers,
         adminOnly: true,
       },
       {
         label: 'Labels',
         icon: IconTags,
         to: ROUTES.LABELS,
-        color: 'blue',
+        color: NAV_COLOR.labels,
         requiredPermissions: [PERMISSIONS.INVENTORY_WRITE],
       },
     ],
@@ -136,41 +137,41 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     id: 'money',
     title: 'Money',
     icon: IconCoins,
-    color: 'green',
+    color: NAV_COLOR.money,
     items: [
       {
         label: 'Cash Shifts',
         icon: IconClockDollar,
         to: ROUTES.SHIFTS,
-        color: 'teal',
+        color: NAV_COLOR.shifts,
         requiredPermissions: [PERMISSIONS.REGISTER_SESSIONS_VIEW],
       },
       {
         label: 'Expenses',
         icon: IconWallet,
         to: ROUTES.EXPENSES,
-        color: 'red',
+        color: NAV_COLOR.expenses,
         requiredPermissions: [PERMISSIONS.EXPENSES_VIEW],
       },
       {
         label: 'Income',
         icon: IconCashBanknote,
         to: ROUTES.INCOME,
-        color: 'green',
+        color: NAV_COLOR.income,
         requiredPermissions: [PERMISSIONS.INCOME_VIEW],
       },
       {
         label: 'Dues & Advances',
         icon: IconReportMoney,
         to: ROUTES.BALANCES,
-        color: 'orange',
+        color: NAV_COLOR.balances,
         requiredPermissions: [PERMISSIONS.BALANCES_VIEW],
       },
       {
         label: 'Cash & Bank',
         icon: IconBuildingBank,
         to: ROUTES.MONEY_ACCOUNTS,
-        color: 'indigo',
+        color: NAV_COLOR.accounts,
         requiredPermissions: [PERMISSIONS.ACCOUNTS_VIEW],
       },
     ],
@@ -179,34 +180,34 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
     id: 'business',
     title: 'Business',
     icon: IconChartPie,
-    color: 'orange',
+    color: NAV_COLOR.business,
     items: [
       {
         label: 'Reports',
         icon: IconChartBar,
         to: ROUTES.REPORTS,
-        color: 'green',
+        color: NAV_COLOR.reports,
         requiredPermissions: [PERMISSIONS.REPORTS_VIEW],
       },
       {
         label: 'Money Reports',
         icon: IconChartHistogram,
         to: ROUTES.MONEY_REPORTS,
-        color: 'teal',
+        color: NAV_COLOR.moneyReports,
         requiredPermissions: [PERMISSIONS.REPORTS_VIEW],
       },
       {
         label: 'Employees',
         icon: IconUserCheck,
         to: ROUTES.EMPLOYEES,
-        color: 'pink',
+        color: NAV_COLOR.employees,
         requiredPermissions: [PERMISSIONS.EMPLOYEES_READ],
       },
       {
         label: 'Login Accounts',
         icon: IconKey,
         to: ROUTES.ACCOUNTS,
-        color: 'red',
+        color: NAV_COLOR.logins,
         requiredPermissions: [PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_MANAGE_STAFF],
       },
     ],

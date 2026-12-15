@@ -28,13 +28,10 @@ import {
 import { TablerIconPicker } from '@/shared/components/TablerIconPicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import {
-  CATEGORY_COLOR_OPTIONS,
-  DEFAULT_CATEGORY_ICON,
-  resolveCategoryIcon,
-} from '@/features/inventory/constants';
+import { DEFAULT_CATEGORY_ICON, resolveCategoryIcon } from '@/features/inventory/constants';
 import { useCategoryIcons } from '@/features/inventory/hooks/useCategories';
 import type { DetectedCategory } from '../lib/categoryDetector';
+import { CATEGORY_COLOR_OPTIONS, colorVar } from '@/styles/colors';
 
 export interface CategoryStylingViewProps {
   categories: DetectedCategory[];
@@ -118,16 +115,16 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
               <Text fw={700} size="sm">
                 {t('Detected Categories & Visual Styling')}
               </Text>
-              <Badge color="blue" size="sm" variant="light">
+              <Badge color="brand" size="sm" variant="light">
                 {categories.length} {t('Total')}
               </Badge>
               {newCount > 0 && (
-                <Badge color="green" size="sm" variant="filled">
+                <Badge color="ok" size="sm" variant="filled">
                   {newCount} {t('New')}
                 </Badge>
               )}
               {existingCount > 0 && (
-                <Badge color="gray" size="sm" variant="light">
+                <Badge color="idle" size="sm" variant="light">
                   {existingCount} {t('Existing')}
                 </Badge>
               )}
@@ -248,7 +245,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                           </Tooltip>
                           <Badge
                             size="xs"
-                            color={cat.isExisting ? 'gray' : 'green'}
+                            color={cat.isExisting ? 'idle' : 'ok'}
                             variant={cat.isExisting ? 'light' : 'filled'}
                             leftSection={!cat.isExisting ? <IconSparkles size={10} /> : undefined}
                             style={{ flexShrink: 0 }}
@@ -277,13 +274,13 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                         {CATEGORY_COLOR_OPTIONS.map((c) => (
                           <Tooltip key={c} label={c} withArrow>
                             <ColorSwatch
-                              color={`var(--mantine-color-${c}-6)`}
+                              color={colorVar(c, 'filled')}
                               size={22}
                               radius="sm"
                               style={{ cursor: 'pointer' }}
                               onClick={() => handleUpdate(cat.name, { color: c })}
                             >
-                              {cat.color === c && <CheckIcon size={11} color="white" />}
+                              {cat.color === c && <CheckIcon size={11} color="var(--on-accent)" />}
                             </ColorSwatch>
                           </Tooltip>
                         ))}
@@ -300,7 +297,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                         >
                           <ActionIcon
                             variant="subtle"
-                            color="gray"
+                            color="idle"
                             size="sm"
                             aria-label={
                               isExpanded ? t('Collapse subcategories') : t('Expand subcategories')
@@ -336,7 +333,7 @@ export function CategoryStylingView({ categories, onChangeCategories }: Category
                         </Text>
                         <Group gap={6} wrap="wrap">
                           {cat.subcategories.map((sub) => (
-                            <Badge key={sub} size="sm" variant="outline" color="gray">
+                            <Badge key={sub} size="sm" variant="outline" color="idle">
                               {sub}
                             </Badge>
                           ))}

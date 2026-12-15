@@ -62,6 +62,7 @@ import { InvoicePaymentModal } from './InvoicePaymentModal';
 import { InvoicePaymentsPanel } from './InvoicePaymentsPanel';
 import { InvoiceVoidModal } from './InvoiceVoidModal';
 import { ResolveCreditNoteModal } from './ResolveCreditNoteModal';
+import { ACCENT } from '@/styles/colors';
 
 const SaleDocumentPreviewModal = lazy(() =>
   import('@/features/billing/components/SaleDocumentPreviewModal').then((m) => ({
@@ -337,7 +338,7 @@ export const InvoiceDetailDrawer = ({
                 isAdmin && d.canVoid ? (
                   <Button
                     variant="light"
-                    color="red"
+                    color="error"
                     size="sm"
                     leftSection={<IconBan size={16} />}
                     onClick={() => setVoidModalOpen(true)}
@@ -357,7 +358,7 @@ export const InvoiceDetailDrawer = ({
               ) : (
                 <Button
                   variant="subtle"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   leftSection={<IconCopy size={16} />}
                   onClick={handleCopyInvoiceNumber}
@@ -368,7 +369,7 @@ export const InvoiceDetailDrawer = ({
               {isAdmin && d.canClose && (
                 <Button
                   variant="light"
-                  color="violet"
+                  color={ACCENT.units}
                   size="sm"
                   leftSection={<IconSquareCheck size={16} />}
                   loading={isClosing}
@@ -383,7 +384,7 @@ export const InvoiceDetailDrawer = ({
               {d.isCreditPending && (
                 <Button
                   variant="filled"
-                  color="blue"
+                  color="brand"
                   size="sm"
                   leftSection={<IconCash size={16} />}
                   onClick={handleOpenPaymentModal}
@@ -444,16 +445,16 @@ export const InvoiceDetailDrawer = ({
           return (
             <DrawerGrid>
               <KpiStrip>
-                <KpiTile icon={<IconCash size={16} />} color="blue" label={t('Grand Total')}>
+                <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Grand Total')}>
                   <Figure
                     value={formatBillAmount(inv.totalCents)}
                     hint={`${inv.items.length} ${t('Items')}`}
-                    color="blue"
+                    color="brand"
                   />
                 </KpiTile>
                 <KpiTile
                   icon={<IconWallet size={16} />}
-                  color={d.isCreditPending ? 'red' : inv.changeDueCents ? 'green' : 'gray'}
+                  color={d.isCreditPending ? 'error' : inv.changeDueCents ? 'ok' : 'idle'}
                   label={
                     d.isCreditPending
                       ? t('Balance Due')
@@ -477,10 +478,10 @@ export const InvoiceDetailDrawer = ({
                         ? `${t('Due')} ${formatDate(inv.dueDate)}`
                         : t(d.statusMeta.label)
                     }
-                    color={d.isCreditPending ? 'red' : inv.changeDueCents ? 'green' : 'gray'}
+                    color={d.isCreditPending ? 'error' : inv.changeDueCents ? 'ok' : 'idle'}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconPackage size={16} />} color="teal" label={t('Items')}>
+                <KpiTile icon={<IconPackage size={16} />} color="ok" label={t('Items')}>
                   <Figure
                     value={String(inv.items.length)}
                     hint={
@@ -488,7 +489,7 @@ export const InvoiceDetailDrawer = ({
                         ? `${d.totalReturnedUnits} ${t('returned')}`
                         : t('none returned')
                     }
-                    color="teal"
+                    color="ok"
                   />
                 </KpiTile>
               </KpiStrip>
@@ -507,7 +508,7 @@ export const InvoiceDetailDrawer = ({
                       {inv.hasCreditNotes || claimCount > 0 ? (
                         <Group gap={6} mt={4} wrap="wrap">
                           {inv.hasCreditNotes && (
-                            <Badge size="xs" color="orange" variant="light">
+                            <Badge size="xs" color="warn" variant="light">
                               {inv.creditNoteCount}{' '}
                               {inv.creditNoteCount === 1 ? t('Return') : t('Returns')}
                               {d.isFullyReturned
@@ -520,7 +521,7 @@ export const InvoiceDetailDrawer = ({
                           {claimCount > 0 && (
                             <Badge
                               size="xs"
-                              color="blue"
+                              color="brand"
                               variant="light"
                               leftSection={<IconShieldCheck size={10} />}
                               style={{ cursor: 'pointer' }}
@@ -581,7 +582,7 @@ export const InvoiceDetailDrawer = ({
                           ) : null}
                           {inv.changeDueCents ? (
                             <InfoRow icon={<IconWallet size={16} />} label={t('Change Due')}>
-                              <Text span inherit c="green">
+                              <Text span inherit c="ok">
                                 {formatMoney(inv.changeDueCents)}
                               </Text>
                             </InfoRow>
@@ -602,7 +603,7 @@ export const InvoiceDetailDrawer = ({
                     <Group grow gap="sm">
                       <Button
                         variant="light"
-                        color="blue"
+                        color="brand"
                         leftSection={<IconReceipt size={16} />}
                         onClick={() => setPreviewDocumentKind('receipt')}
                       >
@@ -610,7 +611,7 @@ export const InvoiceDetailDrawer = ({
                       </Button>
                       <Button
                         variant="light"
-                        color="blue"
+                        color="brand"
                         leftSection={<IconFileText size={16} />}
                         onClick={() => setPreviewDocumentKind('invoice')}
                       >
