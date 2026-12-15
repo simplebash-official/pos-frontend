@@ -70,8 +70,8 @@ export const tintVariables = (scheme: 'light' | 'dark'): Record<string, string> 
         scheme === 'light'
           ? {
               text: ramp[7],
-              light: ramp[0],
-              hover: ramp[1],
+              light: ramp[1],
+              hover: ramp[2],
               lightColor: ramp[9],
               outline: ramp[6],
               border: ramp[3],
