@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1222" height="92" viewBox="0 0 1222 92" role="img">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace}</style>
+<g transform="translate(0 0)">
+<rect x="1" y="1" width="290" height="88" rx="16" fill="#1c7ed6" fill-opacity="0.1" stroke="#1c7ed6" stroke-width="2"/>
+<rect x="18" y="22" width="44" height="44" rx="12" fill="#1c7ed6" fill-opacity="1"/>
+<g transform="translate(28 32) scale(1)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17H6V3H4M6 5l14 1-1 7H6"/></g>
+<text x="76" y="42" font-size="17" font-weight="700" fill="#1f2328">pos-frontend</text>
+<text x="76" y="64" font-size="13" fill="#59636e">React · Vite · Mantine</text>
+<text x="274" y="24" font-size="10" font-weight="800" fill="#1c7ed6" text-anchor="end" letter-spacing="1">YOU ARE HERE</text>
+</g><path d="M294 45h12" stroke="#d1d9e0" stroke-width="2" stroke-dasharray="3 3"/><g transform="translate(310 0)">
+<rect x="1" y="1" width="290" height="88" rx="16" fill="#ffffff" fill-opacity="1" stroke="#d1d9e0" stroke-width="1"/>
+<rect x="18" y="22" width="44" height="44" rx="12" fill="#e8590c" fill-opacity="0.14"/>
+<g transform="translate(28 32) scale(1)" fill="none" stroke="#e8590c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/></g>
+<text x="76" y="42" font-size="17" font-weight="700" fill="#1f2328">pos-backend</text>
+<text x="76" y="64" font-size="13" fill="#59636e">Rust · Axum · SQLite/Mongo</text>
+
+</g><path d="M604 45h12" stroke="#d1d9e0" stroke-width="2" stroke-dasharray="3 3"/><g transform="translate(620 0)">
+<rect x="1" y="1" width="290" height="88" rx="16" fill="#ffffff" fill-opacity="1" stroke="#d1d9e0" stroke-width="1"/>
+<rect x="18" y="22" width="44" height="44" rx="12" fill="#0ca678" fill-opacity="0.14"/>
+<g transform="translate(28 32) scale(1)" fill="none" stroke="#0ca678" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/></g>
+<text x="76" y="42" font-size="17" font-weight="700" fill="#1f2328">document-server</text>
+<text x="76" y="64" font-size="13" fill="#59636e">Rust · Typst → PDF</text>
+
+</g><path d="M914 45h12" stroke="#d1d9e0" stroke-width="2" stroke-dasharray="3 3"/><g transform="translate(930 0)">
+<rect x="1" y="1" width="290" height="88" rx="16" fill="#ffffff" fill-opacity="1" stroke="#d1d9e0" stroke-width="1"/>
+<rect x="18" y="22" width="44" height="44" rx="12" fill="#7048e8" fill-opacity="0.14"/>
+<g transform="translate(28 32) scale(1)" fill="none" stroke="#7048e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="8" width="8" height="12" rx="1"/><path d="M18 8V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h9M16 9h2"/></g>
+<text x="76" y="42" font-size="17" font-weight="700" fill="#1f2328">pos-desktop</text>
+<text x="76" y="64" font-size="13" fill="#59636e">Tauri · bundles all three</text>
+
+</g>
+</svg>
