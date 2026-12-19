@@ -43,6 +43,7 @@ import {
 
 import { getDeviceId } from '@/api/deviceId';
 import { useCurrentSession } from '../hooks/useRegisterSession';
+import { AdvanceUsePanel } from './AdvanceUsePanel';
 import { OpenSessionModal } from './sessions/OpenSessionModal';
 import { SessionClosingAlert } from './sessions/SessionClosingAlert';
 
@@ -127,6 +128,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
       quickTenderCents: quickChips,
     } = checkout;
     const { splitRemainingCents } = paymentState;
+    // Advances that pay the whole bill leave no money to take, so no method or card is asked.
+    const { payableCents } = paymentState;
+    const advanceCoversAll = paymentState.advanceCents > 0 && payableCents === 0;
     const { customerId, customerName, customerBalanceCents } = useCartCustomer();
     const billTo = useBillTo();
     const {
@@ -282,12 +286,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
         paymentMethod === PAYMENT_METHODS.CARD &&
         prevPaymentMethodRef.current !== PAYMENT_METHODS.CARD &&
         !isCredit &&
-        totalCents > 0
+        payableCents > 0
       ) {
-        setTenderedRupees(fromCents(totalCents));
+        setTenderedRupees(fromCents(payableCents));
       }
       prevPaymentMethodRef.current = paymentMethod;
-    }, [paymentMethod, isCredit, completedSale, totalCents, isMobile]);
+    }, [paymentMethod, isCredit, completedSale, payableCents, isMobile]);
 
     // Sync tendered amount to Redux store
     useEffect(() => {
@@ -327,6 +331,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
     // Split payment validation
     const isSplitIncomplete =
+      !advanceCoversAll &&
       paymentMethod === PAYMENT_METHODS.SPLIT &&
       (splitRemainingCents !== 0 || splitPayments.length === 0);
 
@@ -356,9 +361,13 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
     // Card validation (last 4 digits required)
     const isCardDigitsMissing =
-      paymentMethod === PAYMENT_METHODS.CARD && !isCredit && cardRef.trim().length !== 4;
+      !advanceCoversAll &&
+      paymentMethod === PAYMENT_METHODS.CARD &&
+      !isCredit &&
+      cardRef.trim().length !== 4;
 
     const isSplitCardDigitsMissing =
+      !advanceCoversAll &&
       paymentMethod === PAYMENT_METHODS.SPLIT &&
       !isCredit &&
       splitPayments.some(
@@ -1208,8 +1217,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
               </Stack>
             )}
 
+            {!isFreeSale && <AdvanceUsePanel customerKey={customerId} totalCents={totalCents} />}
+
             {/* 7. PAY NOW MODE: Collapsible Payment Method & Tendered Inputs */}
-            {!isCredit && !isFreeSale && (
+            {!isCredit && !isFreeSale && !advanceCoversAll && (
               <Stack gap="xs">
                 <Box mt={2}>
                   <Text
@@ -1322,7 +1333,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           variant="light"
                           color="brand"
                           radius="var(--mantine-radius-default)"
-                          onClick={() => setTenderedRupees(fromCents(totalCents))}
+                          onClick={() => setTenderedRupees(fromCents(payableCents))}
                           className="billing-wrap-btn"
                           style={{
                             ['--wrap-btn-h' as string]: `${isMobile ? 48 : 40}px`,
@@ -1330,13 +1341,13 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                             fontSize: rem(13),
                           }}
                         >
-                          {t('Exact Cash ·')} {formatMoney(totalCents)}
+                          {t('Exact Cash ·')} {formatMoney(payableCents)}
                         </Button>
 
-                        {quickChips.filter((c) => c !== totalCents).length > 0 && (
+                        {quickChips.filter((c) => c !== payableCents).length > 0 && (
                           <Box className="billing-quick-chips">
                             {quickChips
-                              .filter((c) => c !== totalCents)
+                              .filter((c) => c !== payableCents)
                               .slice(0, 3)
                               .map((chipCents) => (
                                 <Button
@@ -1393,10 +1404,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       </Text>
 
                       <AmountInput
-                        placeholder={fromCents(totalCents).toString()}
+                        placeholder={fromCents(payableCents).toString()}
                         mode="amount"
                         size="lg"
-                        value={tenderedRupees === '' ? fromCents(totalCents) : tenderedRupees}
+                        value={tenderedRupees === '' ? fromCents(payableCents) : tenderedRupees}
                         onChange={(val) => setTenderedRupees(val)}
                         withCalculator
                       />
@@ -1407,14 +1418,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         variant="light"
                         color="brand"
                         radius="var(--mantine-radius-default)"
-                        onClick={() => setTenderedRupees(fromCents(totalCents))}
+                        onClick={() => setTenderedRupees(fromCents(payableCents))}
                         style={{
                           height: isMobile ? rem(48) : rem(40),
                           fontWeight: 700,
                           fontSize: rem(13),
                         }}
                       >
-                        {t('Exact Total ·')} {formatMoney(totalCents)}
+                        {t('Exact Total ·')} {formatMoney(payableCents)}
                       </Button>
 
                       <TextInput
@@ -1830,17 +1841,19 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           ? t('Choose hand over to continue')
                           : isFreeSale
                             ? t('Complete Free Sale')
-                            : isCredit
-                              ? confirmCreditRequired
-                                ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
-                                : creditPaidNowCents > 0
-                                  ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
-                                  : `Issue on Credit · ${formatMoney(totalCents)}`
-                              : isCashShort || isCardShort
-                                ? `Short by ${formatMoney(shortByCents)}`
-                                : isCardDigitsMissing || isSplitCardDigitsMissing
-                                  ? 'Enter Card Last 4 Digits'
-                                  : `Complete · ${formatMoney(totalCents)}`}
+                            : advanceCoversAll
+                              ? `${t('Paid from advance')} · ${formatMoney(totalCents)}`
+                              : isCredit
+                                ? confirmCreditRequired
+                                  ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
+                                  : creditPaidNowCents > 0
+                                    ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
+                                    : `Issue on Credit · ${formatMoney(totalCents)}`
+                                : isCashShort || isCardShort
+                                  ? `Short by ${formatMoney(shortByCents)}`
+                                  : isCardDigitsMissing || isSplitCardDigitsMissing
+                                    ? 'Enter Card Last 4 Digits'
+                                    : `Complete · ${formatMoney(payableCents)}`}
           </Button>
           <Text
             className="billing-pay-hint"

@@ -107,6 +107,16 @@ export const queryKeys = {
     card: (key: string, paper: string, template: string | undefined, version: number) =>
       ['warranties', 'card', key, paper, template, version] as const,
   },
+  advances: {
+    all: ['advances'] as const,
+    list: (filters: Record<string, unknown>) => ['advances', 'list', filters] as const,
+    forCustomer: (customerKey: string | null) => ['advances', 'customer', customerKey] as const,
+    forJob: (jobKey: string | null) => ['advances', 'job', jobKey] as const,
+    detail: (key: string | null) => ['advances', 'detail', key] as const,
+    heldSummary: () => ['advances', 'held-summary'] as const,
+    receipt: (key: string, paper: string, template: string | undefined) =>
+      ['advances', 'receipt', key, paper, template] as const,
+  },
   jobReceipts: {
     pdf: (jobIds: readonly string[], paper: string, template: string | undefined) =>
       ['jobReceipts', jobIds, paper, template] as const,

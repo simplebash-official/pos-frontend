@@ -48,6 +48,7 @@ export interface CalcCheckoutPayment {
     customerBalanceCents: number;
     isCredit: boolean;
     creditDepositCents: number;
+    advanceCents: number;
 }
 
 export interface CalcCheckoutReply {
@@ -124,6 +125,8 @@ export interface CalcPayment {
 }
 
 export interface CalcPaymentReply {
+    advanceCents: number;
+    payableCents: number;
     effectiveTenderedCents: number;
     changeDueCents: number;
     shortByCents: number;

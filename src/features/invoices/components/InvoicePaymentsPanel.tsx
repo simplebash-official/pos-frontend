@@ -8,7 +8,7 @@ const TABULAR = { fontVariantNumeric: 'tabular-nums' } as const;
 
 type Payments = ReturnType<typeof useInvoicePayments>['data'];
 
-/** The instalments paid so far against a credit invoice, and what is still owed. */
+/** Every payment on a bill with its date and time, advances included, and what is still owed. */
 export const InvoicePaymentsPanel = ({
   payments,
   remainingCents,
@@ -25,7 +25,8 @@ export const InvoicePaymentsPanel = ({
       >
         <Group justify="space-between" wrap="nowrap" gap="sm">
           <Text size="xs" c="dimmed">
-            {formatDateTime(p.recordedAt)} · {p.paymentMethod.toUpperCase()}
+            {formatDateTime(p.recordedAt)} ·{' '}
+            {p.advanceKey === undefined ? p.paymentMethod.toUpperCase() : t('ADVANCE PAID EARLIER')}
             {p.notes ? ` · ${p.notes}` : ''}
           </Text>
           <Text size="sm" fw={700} c="ok" style={TABULAR}>

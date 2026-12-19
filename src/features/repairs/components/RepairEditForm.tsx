@@ -1,3 +1,4 @@
+import { CancelWithAdvanceModal } from '@/features/advances';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Anchor, Select, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
@@ -278,6 +279,11 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
           setPickerOpen(false);
           setNestedOpen(false);
         }}
+      />
+      <CancelWithAdvanceModal
+        jobKey={editor.cancelAsk === null || job === null ? null : job.id}
+        onCancelJob={editor.confirmCancel}
+        onClose={editor.dismissCancel}
       />
     </>
   );

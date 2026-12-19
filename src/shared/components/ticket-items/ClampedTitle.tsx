@@ -15,7 +15,7 @@ export const ClampedTitle = ({ text }: { text: string }) => {
     return () => observer.disconnect();
   }, [text]);
   return (
-    <Tooltip label={text} disabled={!cut} multiline maw={320} position="top-start" zIndex={401}>
+    <Tooltip label={text} disabled={!cut} multiline maw={320} position="top-start">
       <Text ref={ref} size="sm" fw={600} lineClamp={2}>
         {text}
       </Text>

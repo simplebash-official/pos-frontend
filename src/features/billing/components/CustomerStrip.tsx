@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { t } from '@/shared/i18n/t';
+import { HeldAdvanceChip } from '@/features/advances';
 import { Box, Paper, Group, Text, Button, Stack, Badge, ThemeIcon } from '@mantine/core';
 import { IconUser, IconPlus } from '@tabler/icons-react';
 import { useCartCustomer } from '../hooks/useCart';
@@ -18,7 +19,8 @@ export interface CustomerStripProps {
 
 /** Who the bill is for: the job owners, an attached customer, or a walk-in. */
 export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStripProps) {
-  const { customerName, customerPhone, customerBalanceCents, attachCustomer } = useCartCustomer();
+  const { customerId, customerName, customerPhone, customerBalanceCents, attachCustomer } =
+    useCartCustomer();
   const billTo = useBillTo();
   const isMobile = useIsMobile();
   const asking = billTo.unanswered.length > 0;
@@ -65,6 +67,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                     <Text size="sm" fw={700} lineClamp={1}>
                       {customerName}
                     </Text>
+                    <HeldAdvanceChip customerKey={customerId} />
                     {customerBalanceCents > 0 && (
                       <Badge
                         size="xs"

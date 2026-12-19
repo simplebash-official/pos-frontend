@@ -158,6 +158,11 @@ export interface ModuleDef {
 /** Display order; every module is always listed so "up to date" is visible too. */
 export const MODULES: readonly ModuleDef[] = [
   { id: 'sales', label: 'Sales & Invoices', resources: ['invoices', 'payments', 'creditNotes'] },
+  {
+    id: 'advances',
+    label: 'Customer Advances',
+    resources: ['advances', 'advanceSettlements'],
+  },
   { id: 'quotations', label: 'Quotations', resources: ['quotations'] },
   { id: 'bundles', label: 'Bundles', resources: ['bundles'] },
   { id: 'repairs', label: 'Repair Jobs', resources: ['repairs', 'repairServices'] },

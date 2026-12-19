@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '@/constants/payment';
+import type { ADVANCE_PAYMENT_METHOD, PaymentMethod } from '@/constants/payment';
 import type { PaidFrom } from '@/features/expenses/types';
 import type { ReceiptSettlementInput } from '@/features/purchases/types';
 import type { CalcDiscount } from '@/shared/types/discount';
@@ -199,7 +199,9 @@ export interface Invoice {
   discountType?: 'percentage' | 'fixed';
   discountValue?: number;
   totalCents: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PaymentMethod | typeof ADVANCE_PAYMENT_METHOD;
+  /** How much of the total customer advances paid; 0 when none were applied. */
+  advanceCents: number;
   splitPayments?: SplitPaymentDetail[];
   isCredit?: boolean;
   amountReceivedCents?: number;
@@ -474,6 +476,10 @@ export interface ZReportCashReconciliation {
   payInCents: number;
   payOutCents: number;
   cashRefundsCents: number;
+  /** Cash taken in as customer advances (not sales). */
+  cashAdvancesCents: number;
+  /** Cash paid back out as refunded advances. */
+  cashAdvanceRefundsCents: number;
   ownerWithdrawalsCents: number;
   cashDropsCents: number;
   expectedCashCents: number;
@@ -492,6 +498,14 @@ export interface ZReportMovementGroup {
   totalCents: number;
 }
 
+/** Customer advances taken in a shift by payment method; advance money is not sales. */
+export interface ZReportAdvanceTotals {
+  method: 'cash' | 'card' | 'online';
+  count: number;
+  receivedCents: number;
+  refundedCents: number;
+}
+
 export interface ZReportResponse {
   session: RegisterSession;
   grossSalesCents: number;
@@ -502,6 +516,7 @@ export interface ZReportResponse {
   paymentMethods: ZReportPaymentMethodSummary[];
   cashMovements: CashMovement[];
   movementSummary: ZReportMovementGroup[];
+  advances: ZReportAdvanceTotals[];
   cashReconciliation: ZReportCashReconciliation;
   generatedAt: string;
 }
@@ -666,6 +681,10 @@ export interface CalcLineReply {
 }
 
 export interface CalcCheckoutPaymentReply {
+  /** What the advances on this bill pay. */
+  advanceCents: number;
+  /** The bill's total less the advances: the money still to take. */
+  payableCents: number;
   effectiveTenderedCents: number;
   changeDueCents: number;
   shortByCents: number;

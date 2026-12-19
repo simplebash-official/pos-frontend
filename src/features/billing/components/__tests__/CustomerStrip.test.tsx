@@ -36,7 +36,15 @@ describe('the customer strip with the bill actions inside it', () => {
   let container: HTMLDivElement;
   let root: Root;
   const makeStore = () =>
-    configureStore({ reducer: { cart: cartReducer, settings: settingsReducer } });
+    configureStore({
+      reducer: {
+        cart: cartReducer,
+        settings: settingsReducer,
+        auth: () => ({
+          user: { id: 'u1', name: 'T', username: 't', role: 'staff', permissions: [] },
+        }),
+      },
+    });
   let store: ReturnType<typeof makeStore>;
 
   const settle = () =>

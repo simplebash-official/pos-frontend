@@ -1,3 +1,4 @@
+import { CancelWithAdvanceModal } from '@/features/advances';
 import { useNavigate } from 'react-router-dom';
 import {
   Alert,
@@ -186,7 +187,6 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                   data={JOB_TYPES.map((type) => ({ value: type, label: printJobTypeLabel(type) }))}
                   allowDeselect={false}
                   required
-                  comboboxProps={{ zIndex: 400 }}
                   {...form.getInputProps('jobType')}
                 />
                 <NumberInput
@@ -210,7 +210,6 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                     data={statusOptions}
                     allowDeselect={false}
                     required
-                    comboboxProps={{ zIndex: 400 }}
                     description={statusHint}
                     {...form.getInputProps('status')}
                   />
@@ -336,6 +335,11 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
           setPickerOpen(false);
           setNestedOpen(false);
         }}
+      />
+      <CancelWithAdvanceModal
+        jobKey={editor.cancelAsk === null || job === null ? null : job.id}
+        onCancelJob={editor.confirmCancel}
+        onClose={editor.dismissCancel}
       />
     </>
   );

@@ -224,7 +224,6 @@ export const PrintItemsEditor = ({
                 unitPriceCents: cents,
               }));
             }}
-            comboboxProps={{ zIndex: 400 }}
           />
         );
       }

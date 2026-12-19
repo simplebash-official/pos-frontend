@@ -38,7 +38,10 @@ describe('sidebar order', () => {
     ).toEqual([
       ['Sales', ['Invoices', 'Customers', 'Warranties', 'Quotations']],
       ['Stock', ['Items & Stock', 'Suppliers', 'Labels']],
-      ['Money', ['Cash Shifts', 'Expenses', 'Income', 'Dues & Advances', 'Cash & Bank']],
+      [
+        'Money',
+        ['Cash Shifts', 'Expenses', 'Income', 'Dues & Advances', 'Advances Held', 'Cash & Bank'],
+      ],
       ['Business', ['Reports', 'Money Reports', 'Employees', 'Login Accounts']],
     ]);
   });

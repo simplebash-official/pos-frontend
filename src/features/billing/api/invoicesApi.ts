@@ -71,6 +71,8 @@ export interface CompleteSalePricingAdjustments {
 
 export interface CompleteSalePaymentInput {
   paymentMethod: string;
+  /** Advances this bill takes; an empty list when none. */
+  advances: { advanceKey: string; amountCents: number }[];
   isCredit?: boolean;
   amountReceivedCents?: number;
   /** Credit sale only: how an up-front partial payment was taken ('cash' | 'card'). */
@@ -150,6 +152,7 @@ export interface BackendInvoice {
   discountValue: number;
   totalCents: number;
   paymentMethod: string;
+  advanceCents: number;
   splitPayments?: BackendSplitPayment[];
   isCredit: boolean;
   amountReceivedCents?: number;
@@ -247,6 +250,7 @@ export const toInvoice = (inv: BackendInvoice): Invoice => ({
   discountValue: inv.discountValue,
   totalCents: inv.totalCents,
   paymentMethod: inv.paymentMethod as Invoice['paymentMethod'],
+  advanceCents: inv.advanceCents,
   splitPayments: inv.splitPayments?.map(toSplitPayment),
   isCredit: inv.isCredit,
   amountReceivedCents: inv.amountReceivedCents,

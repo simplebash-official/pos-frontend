@@ -238,7 +238,6 @@ export const StockPartPicker = ({
         width="target"
         shadow="lg"
         withinPortal
-        zIndex={400}
         radius="md"
       >
         <Popover.Target>

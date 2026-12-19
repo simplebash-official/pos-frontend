@@ -15,6 +15,7 @@ import {
   IconLayoutDashboard,
   IconMessage2Dollar,
   IconPackage,
+  IconPigMoney,
   IconReportMoney,
   IconShieldCheck,
   IconShoppingCart,
@@ -166,6 +167,13 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
         to: ROUTES.BALANCES,
         color: NAV_COLOR.balances,
         requiredPermissions: [PERMISSIONS.BALANCES_VIEW],
+      },
+      {
+        label: 'Advances Held',
+        icon: IconPigMoney,
+        to: ROUTES.HELD_ADVANCES,
+        color: NAV_COLOR.balances,
+        requiredPermissions: [PERMISSIONS.ADVANCES_VIEW],
       },
       {
         label: 'Cash & Bank',

@@ -422,7 +422,7 @@ export const InvoiceDetailDrawer = ({
               icon: <IconPackage size={16} />,
               count: inv.items.length,
             },
-            ...(inv.isCredit && payments.length > 0
+            ...(payments.length > 0
               ? [
                   {
                     value: 'payments' as const,
