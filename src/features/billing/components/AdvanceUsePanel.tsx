@@ -17,6 +17,7 @@ import { formatDateTime } from '@/shared/lib/date';
 import { t } from '@/shared/i18n/t';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
+  selectActiveCartItems,
   selectAdvanceCents,
   selectAppliedAdvances,
   setAppliedAdvance,
@@ -40,7 +41,17 @@ export const AdvanceUsePanel = ({ customerKey, totalCents }: AdvanceUsePanelProp
   const applied = useAppSelector(selectAppliedAdvances);
   const appliedTotal = useAppSelector(selectAdvanceCents);
   const advances = useCustomerAdvances(mayView ? customerKey : null);
-  const held: Advance[] = advances.data === undefined ? [] : advances.data.advances.filter(isHeld);
+  const items = useAppSelector(selectActiveCartItems);
+  const billedTickets = new Set(items.map((item) => item.sourceTicketNumber));
+  const forThisBill = (advance: Advance): boolean =>
+    advance.job !== undefined && billedTickets.has(advance.job.ticketNumber);
+  // Money taken for the job being billed comes first; the sort keeps newest first within each.
+  const held: Advance[] =
+    advances.data === undefined
+      ? []
+      : advances.data.advances
+          .filter(isHeld)
+          .sort((a, b) => Number(forThisBill(b)) - Number(forThisBill(a)));
 
   const appliedTo = (key: string): number => {
     const found = applied.find((a) => a.advanceKey === key);

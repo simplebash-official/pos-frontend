@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
 import {
   forfeitAdvance,
@@ -61,6 +67,15 @@ export const useAdvanceDetail = (key: string | null) =>
     queryKey: queryKeys.advances.detail(key),
     queryFn: () => getAdvance(key as string),
     enabled: key !== null,
+  });
+
+/** Each of these advances, for screens that only know their keys (a bill's payment rows). */
+export const useAdvancesByKey = (keys: readonly string[]) =>
+  useQueries({
+    queries: keys.map((key) => ({
+      queryKey: queryKeys.advances.detail(key),
+      queryFn: () => getAdvance(key),
+    })),
   });
 
 export const useHeldAdvanceSummary = (enabled: boolean) =>

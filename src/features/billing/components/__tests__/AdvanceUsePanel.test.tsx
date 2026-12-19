@@ -11,7 +11,7 @@ import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { UiScaleProvider } from '@/shared/ui-scale';
 import { PERMISSIONS } from '@/constants/permissions';
 import type { Advance } from '@/features/advances';
-import cartReducer, { selectAppliedAdvances } from '@/store/slices/cartSlice';
+import cartReducer, { addItem, selectAppliedAdvances } from '@/store/slices/cartSlice';
 import { AdvanceUsePanel } from '../AdvanceUsePanel';
 
 const advance = (key: string, remainingCents: number): Advance =>
@@ -49,11 +49,28 @@ afterEach(() => {
   root = null;
 });
 
-const mount = (customerKey: string | null, totalCents: number, permissions: string[]) => {
+const mount = (
+  customerKey: string | null,
+  totalCents: number,
+  permissions: string[],
+  ticket?: string
+) => {
   const host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
   store = makeStore(permissions);
+  if (ticket !== undefined) {
+    store.dispatch(
+      addItem({
+        id: 'repair-1',
+        name: 'Repair',
+        price: 8000,
+        quantity: 1,
+        sourceType: 'repair',
+        sourceTicketNumber: ticket,
+      } as unknown as Parameters<typeof addItem>[0])
+    );
+  }
   act(() => {
     root?.render(
       <Provider store={store}>
@@ -104,5 +121,17 @@ describe('AdvanceUsePanel', () => {
     expect(store.getState().cart.appliedAdvances).toEqual([
       { advanceKey: 'a1', amountCents: 3000 },
     ]);
+  });
+
+  it('lists the advance of the job being billed first', () => {
+    const forJob = {
+      ...advance('a2', 1000),
+      job: { kind: 'repair', key: 'rep_1', ticketNumber: 'REP-000002' },
+    } as Advance;
+    advances = [advance('a1', 5000), forJob];
+    const host = mount('cus_1', 8000, [PERMISSIONS.ADVANCES_VIEW], 'REP-000002');
+    const text = host.textContent;
+    expect(text.indexOf('ADV-a2')).toBeGreaterThan(-1);
+    expect(text.indexOf('ADV-a2')).toBeLessThan(text.indexOf('ADV-a1'));
   });
 });
