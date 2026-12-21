@@ -135,7 +135,6 @@ export const FrameSizePicker = ({ onPick }: FrameSizePickerProps) => {
       }}
       nothingFoundMessage={t('No frame size matches. Write another size in the note.')}
       maxDropdownHeight={300}
-      comboboxProps={{ zIndex: 400 }}
       size={size}
     />
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
+import { heldTotal, useJobAdvances } from '@/features/advances';
 import { useOwnerSelfAssignment } from '@/features/employees/hooks/useOwnerSelfAssignment';
 import {
   PRINT_JOB_STATUS,
@@ -85,6 +86,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const [loadedOneLine, setLoadedOneLine] = useState(() => snapshot(null));
   const [nestedOpen, setNestedOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  /** What was typed when Cancel was chosen for a job that still holds an advance. */
+  const [cancelAsk, setCancelAsk] = useState<PrintJobFormValues | null>(null);
   /** The values, rows and wanted frames as the form opened with them. */
   const [loaded, setLoaded] = useState(() => ({
     values: fromPrintJob(null),
@@ -234,7 +237,22 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     return true;
   };
 
-  const handleSubmit = async (values: PrintJobFormValues, billAfterSave: string | null) => {
+  const advances = useJobAdvances(job === null ? null : job.id);
+  const heldCents = advances.data === undefined ? 0 : heldTotal(advances.data.advances);
+
+  const handleSubmit = async (
+    values: PrintJobFormValues,
+    billAfterSave: string | null,
+    cancelConfirmed = false
+  ) => {
+    // Cancelling never moves money, so a job holding an advance asks what happens to it first.
+    if (!cancelConfirmed && job !== null && job.status !== PRINT_JOB_STATUS.CANCELLED) {
+      if (values.status === PRINT_JOB_STATUS.CANCELLED && heldCents > 0) {
+        setCancelAsk(values);
+        setNestedOpen(true);
+        return;
+      }
+    }
     if (!(await save(values))) return;
     onSaved();
     if (billAfterSave !== null) navigate(`${ROUTES.BILLING}?billPrint=${billAfterSave}`);
@@ -310,6 +328,20 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     nestedOpen,
     setNestedOpen,
     pickerOpen,
+    cancelAsk,
+    dismissCancel: () => {
+      setCancelAsk(null);
+      setNestedOpen(false);
+    },
+    confirmCancel: () => {
+      if (cancelAsk === null) return;
+      const values = cancelAsk;
+      setCancelAsk(null);
+      setNestedOpen(false);
+      handleSubmit(values, null, true).catch((error: unknown) =>
+        notify.error({ title: t('Could not save the print job'), message: getErrorMessage(error) })
+      );
+    },
     setPickerOpen,
     dirty,
     focusFirstError,

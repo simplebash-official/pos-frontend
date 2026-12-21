@@ -7,9 +7,6 @@ import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 
-/** Above the claim windows (400), which open over drawers; a list under its window cannot be picked from. */
-const DROPDOWN_Z_INDEX = 401;
-
 /** The replacement unit: an in-stock serial of the same product, or a price to take stock from. */
 export const ReplacementPicker = ({
   productKey,
@@ -54,7 +51,6 @@ export const ReplacementPicker = ({
         nothingFoundMessage={t('No unit of this item is in stock')}
         size={isMobile ? 'md' : 'sm'}
         data-barcode-scanner="true"
-        comboboxProps={{ withinPortal: true, zIndex: DROPDOWN_Z_INDEX }}
       />
     );
   }
@@ -78,7 +74,6 @@ export const ReplacementPicker = ({
       onChange={onPrice}
       nothingFoundMessage={t('No unit of this item is in stock')}
       size={isMobile ? 'md' : 'sm'}
-      comboboxProps={{ withinPortal: true, zIndex: DROPDOWN_Z_INDEX }}
     />
   );
 };

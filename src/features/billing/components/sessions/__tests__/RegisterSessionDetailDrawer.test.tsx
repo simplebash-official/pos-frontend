@@ -124,6 +124,7 @@ vi.mock('@/features/billing/hooks/useRegisterSession', () => ({
   }),
   useZReport: () => ({
     data: {
+      advances: [],
       movementSummary: [
         {
           movementType: 'add_cash',

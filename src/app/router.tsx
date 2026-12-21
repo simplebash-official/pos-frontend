@@ -60,6 +60,11 @@ const MoneyAccountsPage = lazy(() =>
     default: m.MoneyAccountsPage,
   }))
 );
+const HeldAdvancesPage = lazy(() =>
+  import('@/features/advances/components/HeldAdvancesPage').then((m) => ({
+    default: m.HeldAdvancesPage,
+  }))
+);
 const BalancesPage = lazy(() =>
   import('@/features/balances/components/BalancesPage').then((m) => ({ default: m.BalancesPage }))
 );
@@ -252,6 +257,16 @@ export const router = createBrowserRouter([
           <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]}>
             <Suspense fallback={<PageSkeleton />}>
               <MoneyReportsPage />
+            </Suspense>
+          </RequirePermission>
+        ),
+      },
+      {
+        path: ROUTE_PATHS.HELD_ADVANCES,
+        element: (
+          <RequirePermission permissions={[PERMISSIONS.ADVANCES_VIEW]}>
+            <Suspense fallback={<PageSkeleton />}>
+              <HeldAdvancesPage />
             </Suspense>
           </RequirePermission>
         ),

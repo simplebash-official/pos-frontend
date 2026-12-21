@@ -94,6 +94,7 @@ describe('useCheckout', () => {
       ],
       orderDiscount: undefined,
       payment: {
+        advanceCents: 0,
         method: 'cash',
         tenderedCents: 5000,
         splitLegsCents: [],

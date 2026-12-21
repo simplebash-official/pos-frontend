@@ -47,6 +47,7 @@ describe('pos-calc-wasm calculations and integration parity', () => {
           customerBalanceCents: 0,
           isCredit: false,
           creditDepositCents: 0,
+          advanceCents: 0,
         },
       });
 
@@ -81,6 +82,7 @@ describe('pos-calc-wasm calculations and integration parity', () => {
           customerBalanceCents: 0,
           isCredit: false,
           creditDepositCents: 0,
+          advanceCents: 0,
         },
       });
 
@@ -110,6 +112,7 @@ describe('pos-calc-wasm calculations and integration parity', () => {
             customerBalanceCents: 0,
             isCredit: false,
             creditDepositCents: 0,
+            advanceCents: 0,
           },
         })
       ).toThrow();

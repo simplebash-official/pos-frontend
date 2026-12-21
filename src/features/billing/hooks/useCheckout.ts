@@ -6,6 +6,7 @@ import {
   selectCartItems,
   selectCustomerInfo,
   selectIsCredit,
+  selectAdvanceCents,
   selectCreditDepositCents,
   selectPaymentMethod,
   selectSplitPayments,
@@ -63,6 +64,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
   const { balanceCents } = useAppSelector(selectCustomerInfo);
   const isCredit = useAppSelector(selectIsCredit);
   const creditDepositCents = useAppSelector(selectCreditDepositCents);
+  const advanceCents = useAppSelector(selectAdvanceCents);
 
   const calc = useMemo<LiveCalc<CalcCheckoutReply>>(() => {
     const request: CalcCheckoutRequest = {
@@ -78,6 +80,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
         customerBalanceCents: balanceCents,
         isCredit,
         creditDepositCents,
+        advanceCents,
       },
     };
     try {
@@ -104,6 +107,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
     balanceCents,
     isCredit,
     creditDepositCents,
+    advanceCents,
   ]);
 
   const setDiscount = useCallback(
@@ -133,6 +137,7 @@ export const useHeldCartTotals = (heldCarts: HeldCart[]): Map<string, CalcChecko
           customerBalanceCents: 0,
           isCredit: false,
           creditDepositCents: 0,
+          advanceCents: 0,
         },
       };
       try {

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { methodLabel } from '@/features/advances';
 import {
   ActionIcon,
   Badge,
@@ -840,6 +841,30 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                               </Text>
                             </Paper>
                           </SimpleGrid>
+                        )}
+
+                        {zReport !== undefined && zReport.advances.length > 0 && (
+                          <DrawerCard label={t('Advances taken')} icon={<IconCash size={16} />}>
+                            <Stack gap={6}>
+                              {zReport.advances.map((a) => (
+                                <Group key={a.method} justify="space-between" wrap="nowrap">
+                                  <Text size="sm">
+                                    {methodLabel(a.method)} {`× ${a.count}`}
+                                  </Text>
+                                  <Text
+                                    size="sm"
+                                    fw={600}
+                                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                                  >
+                                    {formatMoney(a.receivedCents)}
+                                    {a.refundedCents > 0
+                                      ? ` · ${t('paid back')} ${formatMoney(a.refundedCents)}`
+                                      : ''}
+                                  </Text>
+                                </Group>
+                              ))}
+                            </Stack>
+                          </DrawerCard>
                         )}
 
                         {zReport !== undefined && zReport.movementSummary.length > 0 && (

@@ -11,6 +11,7 @@ import {
   ModalContent,
   Notification,
   Paper,
+  Popover,
   rem,
   SegmentedControl,
   Select,
@@ -30,6 +31,9 @@ const CONTAINER_SIZES: Record<string, string> = {
   xl: rem('1400px'),
   xxl: rem('1600px'),
 };
+
+/** Where dropdowns, popovers and tooltips open: above every window (up to 450), below toasts. */
+const DROPDOWN_LAYER = 500;
 
 export const mantineTheme: MantineThemeOverride = createTheme({
   /** Put your mantine theme override here */
@@ -111,6 +115,12 @@ export const mantineTheme: MantineThemeOverride = createTheme({
         },
       },
     }),
+    // Select, Combobox, Menu, HoverCard and the date pickers are built on Popover and read this.
+    Popover: Popover.extend({
+      defaultProps: {
+        zIndex: DROPDOWN_LAYER,
+      },
+    }),
     Menu: Menu.extend({
       defaultProps: {
         transitionProps: {
@@ -155,6 +165,7 @@ export const mantineTheme: MantineThemeOverride = createTheme({
       defaultProps: {
         radius: 'var(--mantine-radius-default)',
         withArrow: true,
+        zIndex: DROPDOWN_LAYER,
       },
     }),
     HoverCard: HoverCard.extend({

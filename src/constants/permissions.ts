@@ -49,6 +49,10 @@ export const PERMISSIONS = {
   WARRANTY_CLAIMS_RECORD: 'warranty_claims:record',
   WARRANTIES_ADJUST_AT_SALE: 'warranties:adjust_at_sale',
   WARRANTY_REPORTS_VIEW: 'warranty_reports:view',
+  ADVANCES_VIEW: 'advances:view',
+  ADVANCES_RECEIVE: 'advances:receive',
+  ADVANCES_REFUND: 'advances:refund',
+  ADVANCES_FORFEIT: 'advances:forfeit',
   /** Your own notifications: the bell, the history, marking read. Every role. */
   NOTIFICATIONS_VIEW: 'notifications:view',
 } as const;

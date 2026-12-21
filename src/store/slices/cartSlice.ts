@@ -1,4 +1,5 @@
 import { createSlice, createSelector, type PayloadAction } from '@reduxjs/toolkit';
+import type { AppliedAdvance } from '@/features/advances/types';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/constants/payment';
 import { STORAGE_KEYS } from '@/constants/storage';
 import type {
@@ -129,6 +130,8 @@ interface CartState {
   creditDepositCents: number;
   /** How that up-front payment was taken. */
   creditDepositMethod: 'cash' | 'card';
+  /** Held customer advances chosen to pay part or all of this bill. */
+  appliedAdvances: AppliedAdvance[];
   documentSelection: 'receipt' | 'invoice' | 'both' | 'none';
   dueDate: string | null;
   cardRef: string;
@@ -206,6 +209,7 @@ const initialState: CartState = {
   tenderedAmountCents: 0,
   creditDepositCents: 0,
   creditDepositMethod: 'cash',
+  appliedAdvances: [],
   documentSelection: loadInitialPrintSelection(),
   dueDate: null,
   cardRef: '',
@@ -236,6 +240,7 @@ const resetCartState = (state: CartState) => {
   state.tenderedAmountCents = 0;
   state.creditDepositCents = 0;
   state.creditDepositMethod = 'cash';
+  state.appliedAdvances = [];
   state.dueDate = null;
   state.cardRef = '';
   state.onlineRef = '';
@@ -412,6 +417,10 @@ const cartSlice = createSlice({
         outstandingBalanceCents?: number;
       }>
     ) => {
+      if (state.customerId !== action.payload.id) {
+        // An advance belongs to one payer: a different customer cannot use it.
+        state.appliedAdvances = [];
+      }
       state.customerId = action.payload.id;
       state.customerName = action.payload.name;
       state.customerPhone = action.payload.phone ?? null;
@@ -422,6 +431,18 @@ const cartSlice = createSlice({
         state.creditDepositCents = 0;
         state.creditDepositMethod = 'cash';
       }
+    },
+
+    /** Sets how much of one held advance this bill takes; 0 takes it off the bill. */
+    setAppliedAdvance: (state, action: PayloadAction<AppliedAdvance>) => {
+      const others = state.appliedAdvances.filter(
+        (a) => a.advanceKey !== action.payload.advanceKey
+      );
+      state.appliedAdvances = action.payload.amountCents > 0 ? [...others, action.payload] : others;
+    },
+
+    clearAppliedAdvances: (state) => {
+      state.appliedAdvances = [];
     },
 
     /** Records that the customer now on the bill pays for these job owners' jobs. */
@@ -690,6 +711,8 @@ export const {
   setLineHandover,
   setLineChargeCost,
   setCustomer,
+  setAppliedAdvance,
+  clearAppliedAdvances,
   confirmBillTo,
   setTenderedAmountCents,
   setCreditDepositCents,
@@ -735,6 +758,10 @@ export const selectDocumentSelection = (state: { cart: CartState }) => state.car
 export const selectDueDate = (state: { cart: CartState }) => state.cart.dueDate;
 export const selectCompletedSale = (state: { cart: CartState }) => state.cart.completedSale;
 export const selectPaymentMethod = (state: { cart: CartState }) => state.cart.paymentMethod;
+export const selectAppliedAdvances = (state: { cart: CartState }) => state.cart.appliedAdvances;
+export const selectAdvanceCents = createSelector([selectAppliedAdvances], (applied) =>
+  applied.reduce((sum, a) => sum + a.amountCents, 0)
+);
 export const selectIsCredit = (state: { cart: CartState }) => state.cart.isCredit;
 export const selectCardRef = (state: { cart: CartState }) => state.cart.cardRef;
 export const selectOnlineRef = (state: { cart: CartState }) => state.cart.onlineRef;

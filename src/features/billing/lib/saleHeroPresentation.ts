@@ -1,6 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
-import { PAYMENT_METHODS } from '@/constants/payment';
+import { ADVANCE_PAYMENT_METHOD, PAYMENT_METHODS } from '@/constants/payment';
 import type { CalcInvoiceBalanceReply, Invoice } from '../types';
 import { SALE_HERO_COLOR } from '@/styles/colors';
 
@@ -57,6 +57,8 @@ export const getSaleHeroPresentation = (
     methodLabel = t('Free');
   } else if (invoice.paymentMethod === PAYMENT_METHODS.CARD) {
     methodLabel = `Card${cardSuffix}`;
+  } else if (invoice.paymentMethod === ADVANCE_PAYMENT_METHOD) {
+    methodLabel = t('Advance paid earlier');
   } else if (invoice.paymentMethod === PAYMENT_METHODS.SPLIT) {
     methodLabel = 'Split';
   } else if (invoice.paymentMethod === PAYMENT_METHODS.ONLINE) {
@@ -82,11 +84,13 @@ export const getSaleHeroPresentation = (
     const paidVia =
       invoice.paymentMethod === PAYMENT_METHODS.CARD
         ? `CARD${cardSuffix.toUpperCase()}`
-        : invoice.paymentMethod === PAYMENT_METHODS.SPLIT
-          ? 'SPLIT PAYMENT'
-          : invoice.paymentMethod === PAYMENT_METHODS.ONLINE
-            ? 'ONLINE PAYMENT'
-            : 'EXACT CASH';
+        : invoice.paymentMethod === ADVANCE_PAYMENT_METHOD
+          ? 'FROM ADVANCE'
+          : invoice.paymentMethod === PAYMENT_METHODS.SPLIT
+            ? 'SPLIT PAYMENT'
+            : invoice.paymentMethod === PAYMENT_METHODS.ONLINE
+              ? 'ONLINE PAYMENT'
+              : 'EXACT CASH';
     heroCaption = `TOTAL PAID · ${paidVia}`;
   }
 

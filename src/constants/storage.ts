@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   WARRANTY_COLUMNS: 'pos-warranty-columns',
   /** Whether this computer prints job receipts on an A5 sheet or the receipt roll. */
   JOB_RECEIPT_SHEET: 'pos-job-receipt-sheet',
+  ADVANCE_RECEIPT_SHEET: 'pos-advance-receipt-sheet',
   CUSTOMERS: 'pos_customers_data',
   HELD_CARTS: 'pos_held_carts_data',
   SETTINGS: 'pos_settings_data',

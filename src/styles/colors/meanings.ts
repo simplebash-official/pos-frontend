@@ -78,11 +78,11 @@ export const tintVariables = (scheme: 'light' | 'dark'): Record<string, string> 
             }
           : {
               text: ramp[4],
-              light: alpha(ramp[5], 0.13),
-              hover: alpha(ramp[5], 0.24),
-              lightColor: ramp[3],
+              light: alpha(ramp[6], 0.16),
+              hover: alpha(ramp[6], 0.24),
+              lightColor: ramp[4],
               outline: ramp[4],
-              border: alpha(ramp[5], 0.4),
+              border: alpha(ramp[6], 0.4),
             };
       return [
         [`${variable}-text`, look.text],

@@ -10,6 +10,8 @@ export interface PaymentRecord {
   amountCents: number;
   paymentMethod: string;
   notes?: string;
+  /** Set when this payment is an advance the customer paid earlier. */
+  advanceKey?: string;
   recordedBy: string;
   recordedAt: string;
 }
@@ -21,6 +23,7 @@ export interface BackendPaymentRecord {
   amountCents: number;
   paymentMethod: string;
   notes?: string;
+  advanceKey?: string;
   recordedByUserId: string;
   recordedByNameSnapshot: string;
   recordedAt: string;
@@ -32,6 +35,7 @@ export const toPaymentRecord = (payment: BackendPaymentRecord): PaymentRecord =>
   amountCents: payment.amountCents,
   paymentMethod: payment.paymentMethod,
   notes: payment.notes,
+  advanceKey: payment.advanceKey,
   recordedBy: payment.recordedByNameSnapshot,
   recordedAt: payment.recordedAt,
 });

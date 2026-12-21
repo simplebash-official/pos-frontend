@@ -263,7 +263,6 @@ export const SearchHistoryInput = React.forwardRef<HTMLInputElement, SearchHisto
         position="bottom-start"
         shadow="md"
         withinPortal
-        zIndex={300}
         offset={4}
       >
         <Popover.Target>

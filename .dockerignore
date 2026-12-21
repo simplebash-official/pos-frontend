@@ -24,3 +24,6 @@ coverage
 .env.*
 !.env.example
 !.env.*.example
+
+# README images, not needed in the image
+docs/readme

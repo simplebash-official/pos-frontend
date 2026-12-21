@@ -16,6 +16,7 @@ import {
 import { JOB_STATUS, JOB_STATUS_LABELS, ROUTES } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
 import { ItemCountBadge } from '@/shared/components/ticket-items/ItemCountBadge';
+import { JobAdvances } from '@/features/advances';
 import { JobWarrantiesPanel } from '@/shared/components/ticket-items/JobWarrantiesPanel';
 import { coverageLabel } from '@/features/warranties';
 import {
@@ -457,6 +458,21 @@ export const RepairDetailView = ({
             </Stack>
           </DrawerCard>
         </DrawerAfter>
+
+        {!rework && (
+          <DrawerAfter>
+            <JobAdvances
+              customer={{ key: job.customerKey, name: job.customerName }}
+              job={{ kind: 'repair', key: job.id, ticketNumber: job.ticketNumber }}
+              open={
+                job.billedInvoiceKey === undefined &&
+                job.status !== JOB_STATUS.DELIVERED &&
+                job.status !== JOB_STATUS.CANCELLED
+              }
+              onNestedWindowChange={onNestedWindowChange}
+            />
+          </DrawerAfter>
+        )}
 
         <DrawerAfter>
           <Stack gap="md">

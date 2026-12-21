@@ -14,6 +14,7 @@ import {
   IconMapPin,
   IconNotes,
   IconReceipt,
+  IconWallet,
   IconScale,
   IconShoppingBag,
   IconTools,
@@ -48,6 +49,7 @@ import { fetchInvoices } from '@/features/billing/api/invoicesApi';
 import { useCustomerJobs } from '@/features/customer-jobs/hooks/useCustomerJobs';
 import { JobReceiptModal } from '@/features/job-receipts/components/JobReceiptModal';
 import type { JobSlipTarget } from '@/features/job-receipts/types';
+import { CustomerAdvances } from '@/features/advances';
 import { CustomerJobsTab } from './CustomerJobsTab';
 import { queryKeys } from '@/api/queryKeys';
 import {
@@ -60,7 +62,7 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { colorVar } from '@/styles/colors';
 
-type HistoryTab = 'invoices' | 'jobs' | 'warranties' | 'notes';
+type HistoryTab = 'invoices' | 'jobs' | 'advances' | 'warranties' | 'notes';
 
 export interface CustomerDetailDrawerProps {
   customer: Customer | null;
@@ -112,6 +114,8 @@ export const CustomerDetailDrawer = ({
     print: useHasPermission(PERMISSIONS.PRINT_JOBS_WRITE),
   };
   const [slip, setSlip] = useState<JobSlipTarget | null>(null);
+  const [advanceWindowOpen, setAdvanceWindowOpen] = useState(false);
+  const canViewAdvances = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
 
   return (
     <>
@@ -121,7 +125,7 @@ export const CustomerDetailDrawer = ({
         onClose={onClose}
         width="wide"
         // Escape closes only the window on top.
-        closeOnEscape={slip === null && openWarrantyKey === null}
+        closeOnEscape={slip === null && openWarrantyKey === null && !advanceWindowOpen}
         title={{
           icon: <IconUser size={20} />,
           text: t('Customer Specifications'),
@@ -309,6 +313,15 @@ export const CustomerDetailDrawer = ({
                       icon: <IconTools size={16} />,
                       count: jobs?.length,
                     },
+                    ...(canViewAdvances
+                      ? [
+                          {
+                            value: 'advances' as const,
+                            label: t('Advances'),
+                            icon: <IconWallet size={16} />,
+                          },
+                        ]
+                      : []),
                     ...(canViewWarranties
                       ? [
                           {
@@ -392,6 +405,14 @@ export const CustomerDetailDrawer = ({
                               jobs: chosen.map(({ id, ticketNumber }) => ({ id, ticketNumber })),
                             })
                           }
+                        />
+                      );
+                    }
+                    if (value === 'advances') {
+                      return (
+                        <CustomerAdvances
+                          customer={{ key: c.key, name: c.name }}
+                          onNestedWindowChange={setAdvanceWindowOpen}
                         />
                       );
                     }

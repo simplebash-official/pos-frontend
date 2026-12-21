@@ -45,7 +45,11 @@ import { playPaymentCompleteSound } from '../lib/audio';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { selectShopProfile } from '@/store/slices/settingsSlice';
-import { loadQuotationIntoCart, selectActiveQuotationKey } from '@/store/slices/cartSlice';
+import {
+  loadQuotationIntoCart,
+  selectActiveQuotationKey,
+  selectAppliedAdvances,
+} from '@/store/slices/cartSlice';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { getQuotationRaw } from '@/features/quotations/api/quotationsApi';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -105,6 +109,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   // Every figure on this screen is the server's answer for the cart as it stands.
   const { data: checkout, isCurrent, discountType, discountValue, setDiscount } = useCheckout();
   const isFreeSale = useIsFreeSale();
+  const appliedAdvances = useAppSelector(selectAppliedAdvances);
   const {
     paymentMethod,
     splitPayments,
@@ -244,8 +249,13 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       return;
     }
 
+    // Advances that pay the whole bill take no card or other money.
+    const advanceCoversAll =
+      checkout.payment.advanceCents > 0 && checkout.payment.payableCents === 0;
+
     if (
       !isFreeSale &&
+      !advanceCoversAll &&
       paymentMethod === PAYMENT_METHODS.CARD &&
       !isCredit &&
       (!cardRef || cardRef.trim().length !== 4)
@@ -254,6 +264,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     }
     if (
       !isFreeSale &&
+      !advanceCoversAll &&
       paymentMethod === PAYMENT_METHODS.SPLIT &&
       !isCredit &&
       splitPayments.some(
@@ -328,29 +339,32 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           discountType && discountValue > 0 ? { discountType, discountValue } : undefined,
         // A free sale sends no money at all, whatever was typed before it became free.
         payment: isFreeSale
-          ? { paymentMethod: PAYMENT_METHODS.CASH, isCredit: false }
-          : {
-              paymentMethod,
-              isCredit,
-              amountReceivedCents: checkout.payment.amountReceivedCents,
-              depositMethod: isCredit && creditDepositCents > 0 ? creditDepositMethod : undefined,
-              splitPayments:
-                paymentMethod === PAYMENT_METHODS.SPLIT
-                  ? splitPayments.map((sp) => ({
-                      method: sp.method,
-                      amountCents: sp.amountCents,
-                      cardLast4: sp.cardLast4,
-                      reference: sp.reference,
-                    }))
+          ? { paymentMethod: PAYMENT_METHODS.CASH, isCredit: false, advances: [] }
+          : advanceCoversAll
+            ? { paymentMethod: 'advance', isCredit: false, advances: appliedAdvances }
+            : {
+                paymentMethod,
+                advances: appliedAdvances,
+                isCredit,
+                amountReceivedCents: checkout.payment.amountReceivedCents,
+                depositMethod: isCredit && creditDepositCents > 0 ? creditDepositMethod : undefined,
+                splitPayments:
+                  paymentMethod === PAYMENT_METHODS.SPLIT
+                    ? splitPayments.map((sp) => ({
+                        method: sp.method,
+                        amountCents: sp.amountCents,
+                        cardLast4: sp.cardLast4,
+                        reference: sp.reference,
+                      }))
+                    : undefined,
+                cardLast4: cardRef || undefined,
+                cardRef: cardRef || undefined,
+                onlineRef: onlineRef || undefined,
+                onlineNote: onlineNote || undefined,
+                dueDate: isCredit
+                  ? dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
                   : undefined,
-              cardLast4: cardRef || undefined,
-              cardRef: cardRef || undefined,
-              onlineRef: onlineRef || undefined,
-              onlineNote: onlineNote || undefined,
-              dueDate: isCredit
-                ? dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
-                : undefined,
-            },
+              },
         notes,
         quotationKey: activeQuotationKey || undefined,
         costApproval: approvalRequired
@@ -456,6 +470,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     splitPayments,
     isCredit,
     isFreeSale,
+    appliedAdvances,
     creditDepositCents,
     creditDepositMethod,
     dueDate,

@@ -42,6 +42,7 @@ import {
 } from '@/shared/components/drawer';
 import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
 import { ItemCountBadge } from '@/shared/components/ticket-items/ItemCountBadge';
+import { JobAdvances } from '@/features/advances';
 import { JobWarrantiesPanel } from '@/shared/components/ticket-items/JobWarrantiesPanel';
 import { useJobEarnings } from '@/shared/hooks/useJobEarnings';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
@@ -450,6 +451,21 @@ export const PrintJobDetailView = ({
             </Stack>
           </DrawerCard>
         </DrawerAfter>
+
+        {!rework && (
+          <DrawerAfter>
+            <JobAdvances
+              customer={{ key: job.customerKey, name: job.customerName }}
+              job={{ kind: 'print_job', key: job.id, ticketNumber: job.ticketNumber }}
+              open={
+                job.billedInvoiceKey === undefined &&
+                job.status !== PRINT_JOB_STATUS.DELIVERED &&
+                job.status !== PRINT_JOB_STATUS.CANCELLED
+              }
+              onNestedWindowChange={onNestedWindowChange}
+            />
+          </DrawerAfter>
+        )}
 
         <DrawerAfter>
           <Stack gap="md">
