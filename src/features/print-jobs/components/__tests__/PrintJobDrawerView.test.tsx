@@ -189,7 +189,26 @@ describe('PrintJobDrawer in view mode', () => {
   const oneLineSwitch = () =>
     document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Print as one line"]');
 
-  it('does not save a one-line job without its name and warranty', async () => {
+  it('starts a one-line job at No warranty, so only the name is needed', async () => {
+    await open(makeJob());
+    await act(async () => oneLineSwitch()?.click());
+    const name = document.querySelector<HTMLInputElement>(
+      '[placeholder="What the customer will see"]'
+    )!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        name,
+        'Team mugs'
+      );
+      name.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button('Save items')?.click());
+    expect(update.mock.calls[0]?.[0].input).toEqual({
+      oneLine: { name: 'Team mugs', warranty: { coverage: { kind: 'none' } } },
+    });
+  });
+
+  it('does not save a one-line job without its name', async () => {
     await open(makeJob());
     await act(async () => oneLineSwitch()?.click());
     await act(async () => button('Save items')?.click());

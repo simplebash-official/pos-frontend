@@ -8,6 +8,7 @@ import { t } from '@/shared/i18n/t';
 import { useMotionPresets } from '@/shared/motion';
 import { ItemWarrantyButton } from './ItemWarrantyButton';
 import { ONE_LINE_NAME_MAX_LENGTH, oneLineProblem, type OneLineDraft } from './jobOneLine';
+import { NO_COVER } from './warranty';
 
 export interface JobOneLineFieldProps {
   value: OneLineDraft;
@@ -28,7 +29,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
   const on = value !== null;
 
   const toggle = () => {
-    onChange(on ? null : { name: '', warranty: null });
+    onChange(on ? null : { name: '', warranty: NO_COVER });
     if (on) return;
     // After the reveal, so the whole control is scrolled into view.
     setTimeout(() => {

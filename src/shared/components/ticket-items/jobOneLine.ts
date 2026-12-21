@@ -9,8 +9,8 @@ export interface JobOneLine {
   warranty: ProductWarranty;
 }
 
-/** While it is being set up: `null` is switched off, a `null` warranty is not chosen yet. */
-export type OneLineDraft = { name: string; warranty: ProductWarranty | null } | null;
+/** While it is being set up: `null` is switched off. */
+export type OneLineDraft = JobOneLine | null;
 
 export const oneLineDraft = (saved: JobOneLine | undefined): OneLineDraft =>
   saved === undefined ? null : { name: saved.name, warranty: saved.warranty };
@@ -19,13 +19,9 @@ export const oneLineDraft = (saved: JobOneLine | undefined): OneLineDraft =>
 export const oneLineProblem = (draft: OneLineDraft): string | null => {
   if (draft === null) return null;
   if (draft.name.trim() === '') return t('Type the name to print, or switch this off');
-  if (draft.warranty === null) return t('Choose the warranty for the whole job, or No warranty');
   return null;
 };
 
 /** The value to save; `null` switches it off. */
-export const toOneLine = (draft: OneLineDraft): JobOneLine | null => {
-  if (draft === null) return null;
-  if (draft.warranty === null) throw new Error('A one-line job cannot be sent without a warranty.');
-  return { name: draft.name.trim(), warranty: draft.warranty };
-};
+export const toOneLine = (draft: OneLineDraft): JobOneLine | null =>
+  draft === null ? null : { name: draft.name.trim(), warranty: draft.warranty };

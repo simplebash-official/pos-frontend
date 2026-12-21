@@ -4,13 +4,12 @@ import { IconShieldCheck, IconShieldOff } from '@tabler/icons-react';
 import { coverageLabel, profileProblem, type ProductWarranty } from '@/features/warranties';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { NO_COVER, cleanWarranty } from './warranty';
+import { cleanWarranty } from './warranty';
 import { ItemActionButton } from './ItemActionButton';
 import { WorkWarrantyFields } from './WorkWarrantyFields';
 
 export interface ItemWarrantyButtonProps {
-  /** `null` while nothing has been chosen yet. */
-  value: ProductWarranty | null;
+  value: ProductWarranty;
   onChange: (warranty: ProductWarranty) => void;
   /** A finished job shows the warranty only. */
   readOnly: boolean;
@@ -23,14 +22,14 @@ export interface ItemWarrantyButtonProps {
 export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyButtonProps) => {
   const isMobile = useIsMobile();
   const [opened, setOpened] = useState(false);
-  const [draft, setDraft] = useState<ProductWarranty>(value ?? NO_COVER);
-  const covered = value !== null && value.coverage.kind !== 'none';
+  const [draft, setDraft] = useState<ProductWarranty>(value);
+  const covered = value.coverage.kind !== 'none';
   const problem = profileProblem(draft);
 
   const face = (onClick?: () => void) => (
     <ItemActionButton
       label={t('Warranty')}
-      value={value === null ? t('Choose') : coverageLabel(value.coverage)}
+      value={coverageLabel(value.coverage)}
       icon={covered ? <IconShieldCheck size={14} /> : <IconShieldOff size={14} />}
       tone={covered ? 'ok' : 'none'}
       readOnly={readOnly}
@@ -52,7 +51,7 @@ export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyBu
       <Popover.Target>
         <div>
           {face(() => {
-            setDraft(value ?? NO_COVER);
+            setDraft(value);
             setOpened((open) => !open);
           })}
         </div>
