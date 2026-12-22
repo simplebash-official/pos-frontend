@@ -4,7 +4,9 @@ import { IconArrowRight, IconEdit, IconPlus, IconTool } from '@tabler/icons-reac
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DrawerFooter, RichDrawer } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
+import { formatMoney } from '@/shared/lib/money';
 import { closePanel, editPanel, viewPanel, type JobPanelState } from '@/shared/lib/jobPanelState';
+import type { AdvancePaymentInput } from '@/features/advances';
 import type { Invoice } from '@/features/billing/types';
 import { useRepairEditor } from '../hooks/useRepairEditor';
 import type { RepairJob, RepairJobInput } from '../types';
@@ -17,7 +19,7 @@ export interface RepairDrawerProps {
   /** The job the panel is about; `null` while a new ticket is being made. */
   job: RepairJob | null;
   /** Saves the form: a new ticket when `job` is `null`, otherwise a change to `job`. */
-  onSubmit: (values: RepairJobInput) => Promise<void>;
+  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   loading: boolean;
   /** Tickets saved since the new-job form was opened. */
   savedTickets: readonly string[];
@@ -140,7 +142,11 @@ export const RepairDrawer = ({
                 </Button>
               )}
               <Button type="submit" form={REPAIR_FORM_ID} color="brand" size="sm" loading={loading}>
-                {isEditing ? t('Update Ticket') : t('Create Repair Ticket')}
+                {isEditing
+                  ? t('Update Ticket')
+                  : editor.advance.amountCents > 0
+                    ? `${t('Create & take')} ${formatMoney(editor.advance.amountCents)}`
+                    : t('Create Repair Ticket')}
               </Button>
               {editor.billJobId !== null && (
                 <Button

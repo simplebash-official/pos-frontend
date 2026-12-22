@@ -6,10 +6,7 @@ import {
   IconDeviceMobile,
   IconUser,
 } from '@tabler/icons-react';
-import {
-  ChoiceCard,
-  ChoiceGroup,
-} from '@/features/billing/components/sessions/movement/ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import type { PaymentSource } from '../types';
 import { CHOICE_GRID } from './choiceGrid';
 

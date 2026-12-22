@@ -1,3 +1,4 @@
+import type { AdvancePaymentInput } from '@/features/advances/types';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -35,7 +36,7 @@ export const PrintPanelHost = ({ panel, onPanelChange, listed }: PrintPanelHostP
   const createMutation = useCreatePrintJob();
   const updateMutation = useUpdatePrintJob();
 
-  const handleFormSubmit = async (values: PrintJobInput) => {
+  const handleFormSubmit = async (values: PrintJobInput, advance: AdvancePaymentInput | null) => {
     if (panel.mode === 'edit' && openJob !== null) {
       const updatedJob = await updateMutation.mutateAsync({
         printJobKey: openJob.id,
@@ -46,10 +47,13 @@ export const PrintPanelHost = ({ panel, onPanelChange, listed }: PrintPanelHostP
         message: `Updated order ${updatedJob.ticketNumber || openJob.ticketNumber}`,
       });
     } else {
-      const newJob = await createMutation.mutateAsync(values);
+      const created = await createMutation.mutateAsync({ ...values, advance });
+      const newJob = created.job;
+      const advanceNote =
+        created.advance === null ? '' : `. Advance ${created.advance.advanceNumber} saved`;
       notify.success({
         title: 'Print Order Created',
-        message: `Saved order ${newJob.ticketNumber} successfully`,
+        message: `Saved order ${newJob.ticketNumber} successfully${advanceNote}`,
       });
       // The customer gets a slip for what they handed in, once the form is left.
       slips.saved(newJob);

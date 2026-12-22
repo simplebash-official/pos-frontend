@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
-import {
-  ChoiceCard,
-  ChoiceGroup,
-} from '@/features/billing/components/sessions/movement/ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { NewCategoryDraft } from '@/features/billing/components/sessions/movement/NewCategoryDraft';
 import {
   getTypeHint,

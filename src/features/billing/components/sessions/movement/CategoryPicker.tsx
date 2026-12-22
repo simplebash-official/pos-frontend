@@ -8,7 +8,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { useCreateCashCategory, useSimilarCashCategories } from '../../../hooks/useCashLookups';
 import type { CashCategory, CashMovementType } from '../../../types';
-import { ChoiceCard, ChoiceGroup } from './ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { CATEGORY_NAME_MAX, NewCategoryDraft } from './NewCategoryDraft';
 
 /** How many of the shop's most used categories get a one-tap chip. */

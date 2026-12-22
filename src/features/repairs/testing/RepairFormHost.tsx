@@ -1,12 +1,13 @@
 // Renders the repair side panel on its own in edit or create mode, for tests (not a test file).
 import { RepairDrawer } from '../components/RepairDrawer';
+import type { AdvancePaymentInput } from '@/features/advances';
 import type { RepairJob, RepairJobInput } from '../types';
 
 export interface RepairFormHostProps {
   opened: boolean;
   /** Called when the panel leaves the form: closed, or back to the job after a save. */
   onClose: () => void;
-  onSubmit: (values: RepairJobInput) => Promise<void>;
+  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   jobToEdit?: RepairJob | null;
   loading?: boolean;
 }

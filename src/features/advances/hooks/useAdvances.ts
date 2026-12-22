@@ -24,7 +24,7 @@ import type {
 } from '../types';
 
 /** Everything an advance can change: the advance lists, the drawer and the money screens. */
-const refreshAfterChange = (queryClient: QueryClient) => {
+export const refreshAfterChange = (queryClient: QueryClient) => {
   const roots = [
     queryKeys.advances.all,
     queryKeys.customers.all,

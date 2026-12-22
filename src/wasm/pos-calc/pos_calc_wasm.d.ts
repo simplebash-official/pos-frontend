@@ -1,5 +1,15 @@
 /* tslint:disable */
 /* eslint-disable */
+export interface AdvanceJobAmounts {
+    totalCents: number;
+    paidCents: number;
+}
+
+export interface AdvanceJobBalance {
+    leftCents: number;
+    extraCents: number;
+}
+
 export interface BatchCost {
     quantity: number;
     unit_cost_cents: number;
@@ -9,6 +19,17 @@ export interface Blocker {
     code: BlockerCode;
     line: number | undefined;
     charge: number | undefined;
+}
+
+export interface CalcAdvanceReply {
+    heldAfterCents: number;
+    job: AdvanceJobBalance | undefined;
+}
+
+export interface CalcAdvanceRequest {
+    customerHeldCents: number;
+    payingCents: number;
+    job: AdvanceJobAmounts | undefined;
 }
 
 export interface CalcCartLine {
@@ -460,6 +481,11 @@ export type WarrantyUnit = "days" | "weeks" | "months" | "years";
 
 
 /**
+ * Works out what an advance leaves held and left to pay.
+ */
+export function calc_advance(request: CalcAdvanceRequest): CalcAdvanceReply;
+
+/**
  * Totals a cash count by denomination.
  */
 export function calc_cash_count(request: CalcCashCountRequest): CalcCashCountReply;
@@ -510,6 +536,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly calc_advance: (a: any) => [number, number, number];
     readonly calc_cash_count: (a: any) => [number, number, number];
     readonly calc_checkout: (a: any) => [number, number, number];
     readonly calc_earnings: (a: any) => [number, number, number];

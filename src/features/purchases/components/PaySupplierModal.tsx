@@ -12,10 +12,7 @@ import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import {
-  ChoiceCard,
-  ChoiceGroup,
-} from '@/features/billing/components/sessions/movement/ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { useCashCategories } from '@/features/billing/hooks/useCashLookups';
 import {
   useCreateCashMovement,

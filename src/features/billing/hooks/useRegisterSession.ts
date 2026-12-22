@@ -34,11 +34,12 @@ import type {
   VerifyPinInput,
 } from '../types';
 
-export const useCurrentSession = (terminalId?: string) => {
+export const useCurrentSession = (terminalId?: string, options?: { enabled: boolean }) => {
   const query = useQuery({
     queryKey: queryKeys.billing.sessions.current(terminalId),
     queryFn: () => getCurrentSession(terminalId),
     refetchInterval: 15_000,
+    enabled: options === undefined || options.enabled,
   });
   return { ...query, session: query.data ?? null };
 };

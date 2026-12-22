@@ -19,6 +19,7 @@ export const JobAdvances = ({ customer, job, open, onNestedWindowChange }: JobAd
   return (
     <AdvancePanel
       title={t('Advance paid')}
+      heldLabel={t('Held for this job')}
       advances={advances.data === undefined ? undefined : advances.data.advances}
       loading={advances.isLoading}
       customer={customer}

@@ -65,6 +65,8 @@ export interface ChoiceCardProps {
   tall: boolean;
   /** Leave out the corner tick; the blue border and tint still show the chosen card. */
   hideTick?: boolean;
+  /** A centred tile, the icon in a circle above the name, for a few options side by side. */
+  stacked?: boolean;
 }
 
 /** One option of a `ChoiceGroup`. The tick pops in when it is chosen. */
@@ -79,6 +81,7 @@ export const ChoiceCard = ({
   footer,
   tall,
   hideTick,
+  stacked,
 }: ChoiceCardProps) => {
   const { pop, transition } = useMotionPresets();
   const footerId = useId();
@@ -90,20 +93,20 @@ export const ChoiceCard = ({
       aria-label={label}
       aria-describedby={footer ? footerId : undefined}
       disabled={!allowed}
-      className="choice-card"
+      className={stacked ? 'choice-card choice-tile' : 'choice-card'}
       // A footer lifts the name to the top of the card, beside the tick, so room is kept for it.
       style={{
-        minHeight: tall ? rem(56) : rem(44),
+        minHeight: stacked ? rem(112) : tall ? rem(56) : rem(44),
         paddingRight: footer && !hideTick ? rem(28) : undefined,
       }}
       onClick={onSelect}
     >
       {icon && (
-        <span aria-hidden style={{ display: 'flex', color: 'var(--text-secondary)' }}>
+        <span aria-hidden className="choice-icon">
           {icon}
         </span>
       )}
-      <span style={{ flex: 1, minWidth: 0 }}>
+      <span style={{ flex: stacked ? undefined : 1, minWidth: 0 }}>
         <Text size="sm" fw={600} component="span" style={{ display: 'block' }}>
           {label}
           {trailing}
@@ -124,7 +127,9 @@ export const ChoiceCard = ({
           </span>
         )}
       </span>
-      {!allowed && <IconLock size={16} aria-hidden color="var(--text-muted)" />}
+      {!allowed && (
+        <IconLock className="choice-lock" size={16} aria-hidden color="var(--text-muted)" />
+      )}
       {/* The tick sits in the corner, outside the text's room, so choosing a card never changes how
           its text wraps and the card does not need a column of its own for it. */}
       <span

@@ -5,7 +5,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { staggerDelay, useMotionPresets } from '@/shared/motion';
 import type { BillingLayout } from '../lib/billingLayout';
-import { ChoiceGroup } from './sessions/movement/ChoiceCard';
+import { ChoiceGroup } from '@/shared/components/ChoiceCard';
 
 const BLOCK = (style: React.CSSProperties): React.CSSProperties => ({
   borderRadius: 4,

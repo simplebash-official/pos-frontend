@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
-import { heldTotal, useJobAdvances } from '@/features/advances';
+import {
+  heldTotal,
+  useJobAdvance,
+  useJobAdvances,
+  type AdvancePaymentInput,
+} from '@/features/advances';
 import { useOwnerSelfAssignment } from '@/features/employees/hooks/useOwnerSelfAssignment';
 import {
   PRINT_JOB_STATUS,
@@ -48,7 +53,8 @@ export interface PrintJobEditorOptions {
   job: PrintJob | null;
   /** The form is on screen. It loads the job when this turns on and clears itself when it turns off. */
   active: boolean;
-  onSubmit: (values: PrintJobInput) => Promise<void>;
+  /** `advance` is taken with a new job only; it is `null` when changing one. */
+  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   /** Called once a save went through (before the browser moves on to billing, if it does). */
   onSaved: () => void;
 }
@@ -114,6 +120,13 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     },
   });
 
+  const advance = useJobAdvance({
+    creating: active && job === null,
+    jobClosed:
+      form.values.status === PRINT_JOB_STATUS.CANCELLED ||
+      form.values.status === PRINT_JOB_STATUS.DELIVERED,
+  });
+
   // Reload when the form is shown or another job is chosen. Keyed on the job's key, not the
   // object: a background refresh of the list must not wipe what is being typed.
   const jobKey = job === null ? null : job.id;
@@ -144,6 +157,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       setLoadedOneLine(snapshot(null));
       setLoaded({ values: fromPrintJob(null), rows: '', frames: '', note: '' });
     }
+    advance.reset();
     setTried(false);
     setNestedOpen(false);
     setPickerOpen(false);
@@ -162,7 +176,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     (snapshot(form.values) !== snapshot(loaded.values) ||
       rowsChanged ||
       framesChanged ||
-      oneLineChanged);
+      oneLineChanged ||
+      advance.form !== null);
 
   const kind = job === null ? ({ kind: 'standard' } as const) : job.kind;
   const rework = isRework(kind);
@@ -233,7 +248,12 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       note: job === null || values.note !== loaded.note,
       oneLine: !workLocked && oneLineChanged ? toOneLine(oneLine) : undefined,
     });
-    await onSubmit(payload);
+    const advanceProblem = advance.problem();
+    if (advanceProblem !== null) {
+      notify.error({ title: t('Cannot save the print job'), message: advanceProblem });
+      return false;
+    }
+    await onSubmit(payload, advance.payment());
     return true;
   };
 
@@ -272,6 +292,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       notify.error({ title: t('Could not save the print job'), message: getErrorMessage(error) });
       return;
     }
+    advance.reset();
     const next = nextForSameCustomer(values);
     form.setValues(next);
     form.clearErrors();
@@ -358,6 +379,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     billJobId,
     statusOptions,
     statusHint,
+    advance,
     handleSubmit,
     addAnother,
     billAfterSave,

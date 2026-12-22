@@ -1,8 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { formatMoney } from '@/shared/calculations/currency';
-import { Text } from '@mantine/core';
 import { useCustomerAdvances } from '../hooks/useAdvances';
-import { heldTotal } from '../lib/advanceView';
 import { AdvancePanel } from './AdvancePanel';
 import type { AdvanceCustomer } from './TakeAdvanceModal';
 
@@ -19,17 +16,11 @@ export const CustomerAdvances = ({ customer, onNestedWindowChange }: CustomerAdv
   return (
     <AdvancePanel
       title={t('Advance paid')}
+      heldLabel={t('Held for this customer')}
       advances={list}
       loading={advances.isLoading}
       customer={customer}
       canTake
-      summary={
-        list === undefined ? undefined : (
-          <Text size="sm">
-            {t('Held for this customer:')} <b>{formatMoney(heldTotal(list))}</b>
-          </Text>
-        )
-      }
       onNestedWindowChange={onNestedWindowChange}
     />
   );

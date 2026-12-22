@@ -1,0 +1,276 @@
+<Rive version="1" kind="fragment">
+    <!-- The dashboard's bulb. Units match the old SVG; the ground is y=0 inside "Walk". -->
+    <Artboard defaultStateMachineId="0:7" styleId="0:5" viewModelId="0:400" viewModelInstanceId="0:401" width="320" height="250" name="Bulb" id="0:2">
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+
+        <Node x="160" y="223" name="Stage" id="0:10">
+            <!-- Walk: where it stands. Jump: lifts everything but the shadow. -->
+            <Node name="Walk" id="0:20">
+                <Node name="Jump" id="0:21">
+                    <!-- Foot targets sit at the ankles. -->
+                    <Node x="-13" y="-9" name="FootL" id="0:30">
+                        <Shape x="-2" y="2.5" name="ShoeL"><Ellipse width="24" height="13" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7D8DB0" name="Foot"/></Fill></Shape>
+                    </Node>
+                    <Node x="13" y="-9" name="FootR" id="0:31">
+                        <Shape x="2" y="2.5" name="ShoeR"><Ellipse width="24" height="13" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7D8DB0" name="Foot"/></Fill></Shape>
+                    </Node>
+                    <!-- Hips: weight and sway. The feet stay planted while the hips move. -->
+                    <Node x="0" y="-40" name="Hips" id="0:22">
+                        <Node name="Body" id="0:23">
+                            <Node name="Breath" id="0:24">
+                                <Node x="-90" y="-162" name="Art" id="0:25">
+                                    <RootBone x="38" y="104" length="24" rotation="2.06" name="UpperArmL" id="0:40">
+                                        <Bone length="23" rotation="-0.45" name="ForearmL" id="0:41">
+                                            <IKConstraint targetId="0:62" parentBoneCount="1" strength="0" name="GripL" id="0:46"/>
+                                            <Node x="23" y="0" name="HandL" id="0:42">
+                                                <Shape name="PalmL">
+                                                    <Ellipse width="15" height="14" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FFF0A91C" name="Limb"/></Fill>
+                                                </Shape>
+                                                <Shape x="4" y="0" scaleX="0" name="FingerL" id="0:43">
+                                                    <PointsPath name="Path"><StraightVertex x="0" y="0"/><StraightVertex x="11" y="0"/></PointsPath>
+                                                    <Stroke thickness="5.5" cap="round" name="Stroke"><SolidColor colorValue="FFF0A91C" name="Limb"/></Stroke>
+                                                </Shape>
+                                                <Shape x="0" y="-6" name="ThumbL">
+                                                    <Ellipse width="8" height="5.5" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FFF0A91C" name="Limb"/></Fill>
+                                                </Shape>
+                                            </Node>
+                                        </Bone>
+                                    </RootBone>
+                                    <RootBone x="142" y="104" length="24" rotation="1.0815927" name="UpperArmR" id="0:44">
+                                        <Bone length="23" rotation="0.45" name="ForearmR" id="0:45">
+                                            <IKConstraint targetId="0:63" parentBoneCount="1" invertDirection="true" strength="0" name="GripR" id="0:47"/>
+                                            <Node x="23" y="0" name="HandR" id="0:48">
+                                                <Shape name="PalmR">
+                                                    <Ellipse width="15" height="14" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FFF0A91C" name="Limb"/></Fill>
+                                                </Shape>
+                                                <Shape x="0" y="6" name="ThumbR">
+                                                    <Ellipse width="8" height="5.5" name="Path"/>
+                                                    <Fill name="Fill"><SolidColor colorValue="FFF0A91C" name="Limb"/></Fill>
+                                                </Shape>
+                                            </Node>
+                                        </Bone>
+                                    </RootBone>
+                                    <!-- Prop slot: whatever is held goes in here with a grip point for each hand. -->
+                                    <Node x="90" y="146" opacity="0" name="Box" id="0:60">
+                                        <Node x="-29" y="-2" name="GripPointL" id="0:62"/>
+                                        <Node x="29" y="-2" name="GripPointR" id="0:63"/>
+                                        <Shape x="0" y="-11" name="Tape">
+                                            <Rectangle width="12" height="14" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="FFE8D3A8" name="Tape"/></Fill>
+                                        </Shape>
+                                        <Shape name="Carton">
+                                            <Rectangle width="56" height="36" cornerRadiusTL="4" name="Path"/>
+                                            <Fill name="Fill"><SolidColor colorValue="FFC58B4E" name="Card"/></Fill>
+                                            <Stroke thickness="3" join="round" name="Stroke"><SolidColor colorValue="FF8F5F2E" name="Edge"/></Stroke>
+                                        </Shape>
+                                    </Node>
+
+                                    <Node name="FaceAim" id="0:50">
+                                        <Node name="FaceLook" id="0:51">
+                                            <DataBindContext sourcePathIds="0:400-0:414" propertyKey="13"/>
+                                            <DataBindContext sourcePathIds="0:400-0:415" propertyKey="14"/>
+                                            <Node name="EyesLook" id="0:52">
+                                                <DataBindContext sourcePathIds="0:400-0:414" propertyKey="13" converterId="0:430"/>
+                                                <DataBindContext sourcePathIds="0:400-0:415" propertyKey="14" converterId="0:430"/>
+                                                <Node x="0" y="100" name="EyesOpen" id="0:53">
+                                                    <Node name="Blink" id="0:54">
+                                                        <Shape x="71.5" y="-5" name="GlintL"><Ellipse width="8" height="8" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Glint"/></Fill></Shape>
+                                                        <Shape x="115.5" y="-5" name="GlintR"><Ellipse width="8" height="8" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Glint"/></Fill></Shape>
+                                                        <Shape x="65" y="5" name="SparkL"><Ellipse width="4" height="4" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Glint"/></Fill></Shape>
+                                                        <Shape x="109" y="5" name="SparkR"><Ellipse width="4" height="4" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Glint"/></Fill></Shape>
+                                                        <Shape x="68" y="0" name="EyeL"><Ellipse width="19" height="23" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3B2713" name="Ink"/></Fill></Shape>
+                                                        <Shape x="112" y="0" name="EyeR"><Ellipse width="19" height="23" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3B2713" name="Ink"/></Fill></Shape>
+                                                    </Node>
+                                                </Node>
+                                                <Node opacity="0" name="EyesHappy" id="0:55">
+                                                    <Shape x="68" y="99.5" name="HappyL">
+                                                        <PointsPath name="Path">
+                                                            <CubicDetachedVertex x="-9" y="3.5" outRotation="-0.999459" outDistance="11.0955"/>
+                                                            <CubicDetachedVertex x="9" y="3.5" inRotation="-2.14213" inDistance="11.0955"/>
+                                                        </PointsPath>
+                                                        <Stroke thickness="4.5" cap="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                                    </Shape>
+                                                    <Shape x="112" y="99.5" name="HappyR">
+                                                        <PointsPath name="Path">
+                                                            <CubicDetachedVertex x="-9" y="3.5" outRotation="-0.999459" outDistance="11.0955"/>
+                                                            <CubicDetachedVertex x="9" y="3.5" inRotation="-2.14213" inDistance="11.0955"/>
+                                                        </PointsPath>
+                                                        <Stroke thickness="4.5" cap="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                                    </Shape>
+                                                </Node>
+                                                <Node opacity="0" name="EyesSleep" id="0:56">
+                                                    <Shape x="68" y="103" name="SleepL">
+                                                        <PointsPath name="Path">
+                                                            <CubicDetachedVertex x="-9" y="-2" outRotation="0.726643" outDistance="8.02773"/>
+                                                            <CubicDetachedVertex x="9" y="-2" inRotation="2.41495" inDistance="8.02773"/>
+                                                        </PointsPath>
+                                                        <Stroke thickness="4.5" cap="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                                    </Shape>
+                                                    <Shape x="112" y="103" name="SleepR">
+                                                        <PointsPath name="Path">
+                                                            <CubicDetachedVertex x="-9" y="-2" outRotation="0.726643" outDistance="8.02773"/>
+                                                            <CubicDetachedVertex x="9" y="-2" inRotation="2.41495" inDistance="8.02773"/>
+                                                        </PointsPath>
+                                                        <Stroke thickness="4.5" cap="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                                    </Shape>
+                                                </Node>
+                                            </Node>
+                                            <Shape x="90" y="115.25" opacity="0" name="MouthOpen" id="0:57">
+                                                <PointsPath isClosed="true" isClockwise="false" name="Path">
+                                                    <CubicDetachedVertex x="-9" y="-4.25" outRotation="1.0839" outDistance="12.8236"/>
+                                                    <CubicDetachedVertex x="9" y="-4.25" inRotation="2.0577" inDistance="12.8236"/>
+                                                </PointsPath>
+                                                <Stroke thickness="3" join="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                                <Fill name="Fill"><SolidColor colorValue="FFA8432F" name="Mouth"/></Fill>
+                                            </Shape>
+                                            <Shape x="90" y="113.25" name="MouthSmile" id="0:58">
+                                                <PointsPath name="Path">
+                                                    <CubicDetachedVertex x="-7" y="-1.25" outRotation="0.96007" outDistance="4.06886"/>
+                                                    <CubicDetachedVertex x="0" y="-1.25" inRotation="2.18152" inDistance="4.06886" outRotation="0.96007" outDistance="4.06886"/>
+                                                    <CubicDetachedVertex x="7" y="-1.25" inRotation="2.18152" inDistance="4.06886"/>
+                                                </PointsPath>
+                                                <Stroke thickness="3" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF3B2713" name="Ink"/></Stroke>
+                                            </Shape>
+                                            <Node opacity="0.65" name="Cheeks" id="0:59">
+                                                <Shape x="61" y="116" name="CheekL"><Ellipse width="16" height="11" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFF8A80" name="Cheek"/></Fill></Shape>
+                                                <Shape x="119" y="116" name="CheekR"><Ellipse width="16" height="11" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFF8A80" name="Cheek"/></Fill></Shape>
+                                            </Node>
+                                        </Node>
+                                    </Node>
+
+                                    <Shape x="90" y="149" name="Cap"><Rectangle width="52" height="12" cornerRadiusTL="6" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF9FADCB" name="Cap"/></Fill></Shape>
+                                    <Shape x="90" y="161" name="Thread"><Rectangle width="44" height="12" cornerRadiusTL="6" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8B9ABB" name="Thread"/></Fill></Shape>
+                                    <Shape x="90" y="64.8097" name="Filament">
+                                        <PointsPath isClosed="true" name="Path">
+                                            <CubicDetachedVertex x="0" y="-4.80975" inRotation="-1.21203" inDistance="8.544" outRotation="-1.92957" outDistance="8.544"/>
+                                            <CubicAsymmetricVertex x="-15" y="-4.80975" rotation="1.5708" inDistance="9" outDistance="7"/>
+                                            <CubicDetachedVertex x="0" y="11.1903" inRotation="-2.44685" inDistance="7.81025" outRotation="-0.694738" outDistance="7.81025"/>
+                                            <CubicAsymmetricVertex x="15" y="-4.80975" rotation="-1.5708" inDistance="7" outDistance="9"/>
+                                        </PointsPath>
+                                        <Stroke thickness="3.5" join="round" name="Stroke"><SolidColor colorValue="FFF08A2C" name="Filament"/></Stroke>
+                                    </Shape>
+                                    <Shape x="45" y="86" name="ShineDot"><Ellipse width="9" height="9" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFF8DC" name="Shine"/></Fill></Shape>
+                                    <Shape x="60.5" y="54.5" name="Shine">
+                                        <PointsPath name="Path">
+                                            <CubicDetachedVertex x="-13.5" y="15.5" outRotation="-1.34732" outDistance="15.0407"/>
+                                            <CubicDetachedVertex x="13.5" y="-15.5" inRotation="2.75327" inDistance="15.8465"/>
+                                        </PointsPath>
+                                        <Stroke thickness="9" cap="round" name="Stroke"><SolidColor colorValue="FFFFF8DC" name="Shine"/></Stroke>
+                                    </Shape>
+                                    <Shape x="90" y="84" name="Glass" id="0:26">
+                                        <PointsPath isClosed="true" isClockwise="false" name="Path">
+                                            <CubicMirroredVertex x="0" y="-60" rotation="3.14159" distance="36"/>
+                                            <CubicAsymmetricVertex x="-60" y="0" rotation="1.5708" inDistance="34" outDistance="24"/>
+                                            <CubicDetachedVertex x="-33" y="46" inRotation="-2.40378" inDistance="14.8661" outRotation="0.785398" outDistance="8.48528"/>
+                                            <CubicDetachedVertex x="-24" y="60" inRotation="-1.76819" inDistance="5.09902"/>
+                                            <CubicDetachedVertex x="24" y="60" outRotation="-1.3734" outDistance="5.09902"/>
+                                            <CubicDetachedVertex x="33" y="46" inRotation="2.35619" inDistance="8.48528" outRotation="-0.737815" outDistance="14.8661"/>
+                                            <CubicAsymmetricVertex x="60" y="0" rotation="-1.5708" inDistance="24" outDistance="34"/>
+                                        </PointsPath>
+                                        <Stroke thickness="3.5" join="round" name="Stroke"><SolidColor colorValue="FFC98A0C" name="Rim"/></Stroke>
+                                        <Fill name="Fill"><SolidColor colorValue="FFFFD54A" name="Glass"/></Fill>
+                                    </Shape>
+                                    <!-- Limbs are one curve skinned to two bones; bound with the bones lying along +x. -->
+                                    <Shape name="ArmL" id="0:70">
+                                        <PointsPath name="Path">
+                                            <CubicDetachedVertex x="38" y="104" outRotation="0" outDistance="21"><CubicWeight values="255" indices="1" inValues="255" inIndices="1" outValues="255" outIndices="1"/></CubicDetachedVertex>
+                                            <CubicDetachedVertex x="85" y="104" inRotation="3.1415927" inDistance="20"><CubicWeight values="255" indices="2" inValues="255" inIndices="2" outValues="255" outIndices="2"/></CubicDetachedVertex>
+                                            <Skin name="Skin"><Tendon boneId="0:40" tx="38" ty="104" name="Upper"/><Tendon boneId="0:41" tx="62" ty="104" name="Fore"/></Skin>
+                                        </PointsPath>
+                                        <Stroke thickness="12" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFF0A91C" name="Limb"/></Stroke>
+                                    </Shape>
+                                    <Shape name="ArmR" id="0:71">
+                                        <PointsPath name="Path">
+                                            <CubicDetachedVertex x="142" y="104" outRotation="0" outDistance="21"><CubicWeight values="255" indices="1" inValues="255" inIndices="1" outValues="255" outIndices="1"/></CubicDetachedVertex>
+                                            <CubicDetachedVertex x="189" y="104" inRotation="3.1415927" inDistance="20"><CubicWeight values="255" indices="2" inValues="255" inIndices="2" outValues="255" outIndices="2"/></CubicDetachedVertex>
+                                            <Skin name="Skin"><Tendon boneId="0:44" tx="142" ty="104" name="Upper"/><Tendon boneId="0:45" tx="166" ty="104" name="Fore"/></Skin>
+                                        </PointsPath>
+                                        <Stroke thickness="12" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFF0A91C" name="Limb"/></Stroke>
+                                    </Shape>
+                                    <Shape x="90" y="84" opacity="0.35" name="Halo" id="0:27"><Ellipse width="144" height="144" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFF3C2" name="Halo"/></Fill></Shape>
+                                </Node>
+                            </Node>
+                        </Node>
+
+                        <RootBone x="-13" y="0" length="16.2" rotation="1.9" name="ThighL" id="0:32">
+                            <Bone length="16.2" rotation="-0.66" name="ShinL" id="0:33">
+                                <IKConstraint targetId="0:30" parentBoneCount="1" name="PlantL" id="0:36"/>
+                            </Bone>
+                        </RootBone>
+                        <RootBone x="13" y="0" length="16.2" rotation="1.2415927" name="ThighR" id="0:34">
+                            <Bone length="16.2" rotation="0.66" name="ShinR" id="0:35">
+                                <IKConstraint targetId="0:31" parentBoneCount="1" invertDirection="true" name="PlantR" id="0:37"/>
+                            </Bone>
+                        </RootBone>
+                        <Shape name="LegL" id="0:72">
+                            <PointsPath name="Path">
+                                <CubicDetachedVertex x="-13" y="0" outRotation="0" outDistance="14"><CubicWeight values="255" indices="1" inValues="255" inIndices="1" outValues="255" outIndices="1"/></CubicDetachedVertex>
+                                <CubicDetachedVertex x="19.4" y="0" inRotation="3.1415927" inDistance="14"><CubicWeight values="255" indices="2" inValues="255" inIndices="2" outValues="255" outIndices="2"/></CubicDetachedVertex>
+                                <Skin name="Skin"><Tendon boneId="0:32" tx="-13" ty="0" name="Thigh"/><Tendon boneId="0:33" tx="3.2" ty="0" name="Shin"/></Skin>
+                            </PointsPath>
+                            <Stroke thickness="10" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFF0A91C" name="Limb"/></Stroke>
+                        </Shape>
+                        <Shape name="LegR" id="0:73">
+                            <PointsPath name="Path">
+                                <CubicDetachedVertex x="13" y="0" outRotation="0" outDistance="14"><CubicWeight values="255" indices="1" inValues="255" inIndices="1" outValues="255" outIndices="1"/></CubicDetachedVertex>
+                                <CubicDetachedVertex x="45.4" y="0" inRotation="3.1415927" inDistance="14"><CubicWeight values="255" indices="2" inValues="255" inIndices="2" outValues="255" outIndices="2"/></CubicDetachedVertex>
+                                <Skin name="Skin"><Tendon boneId="0:34" tx="13" ty="0" name="Thigh"/><Tendon boneId="0:35" tx="29.2" ty="0" name="Shin"/></Skin>
+                            </PointsPath>
+                            <Stroke thickness="10" cap="round" join="round" name="Stroke"><SolidColor colorValue="FFF0A91C" name="Limb"/></Stroke>
+                        </Shape>
+                    </Node>
+                </Node>
+                <Shape opacity="0.14" name="Shadow" id="0:28"><Ellipse width="76" height="10" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF000000" name="Shade"/></Fill></Shape>
+            </Node>
+        </Node>
+
+        <StateMachine name="Bulb" id="0:7">
+            <StateMachineLayer name="Body" id="0:100"><AnyState x="200" y="-120"/><ExitState x="400" y="-120"/><EntryState/></StateMachineLayer>
+        </StateMachine>
+    </Artboard>
+
+    <DataConverterRangeMapper minInput="-6" maxInput="6" minOutput="-3" maxOutput="3" name="Half" id="0:430"/>
+
+    <DataEnumCustom name="Mood" id="0:440">
+        <DataEnumValue key="idle" value="idle" id="0:441"/>
+        <DataEnumValue key="morning" value="morning" id="0:442"/>
+        <DataEnumValue key="evening" value="evening" id="0:443"/>
+        <DataEnumValue key="done" value="done" id="0:444"/>
+        <DataEnumValue key="goal" value="goal" id="0:445"/>
+    </DataEnumCustom>
+    <DataEnumCustom name="Eyes" id="0:450">
+        <DataEnumValue key="open" value="open" id="0:451"/>
+        <DataEnumValue key="happy" value="happy" id="0:452"/>
+        <DataEnumValue key="sleep" value="sleep" id="0:453"/>
+    </DataEnumCustom>
+
+    <ViewModel defaultInstanceId="0:401" name="Bulb" id="0:400">
+        <ViewModelPropertyEnumCustom enumId="0:440" name="mood" id="0:410"/>
+        <ViewModelPropertyEnumCustom enumId="0:450" name="eyes" id="0:411"/>
+        <ViewModelPropertyBoolean name="joyful" id="0:412"/>
+        <ViewModelPropertyBoolean name="cheering" id="0:413"/>
+        <ViewModelPropertyNumber name="lookX" id="0:414"/>
+        <ViewModelPropertyNumber name="lookY" id="0:415"/>
+        <ViewModelPropertyBoolean name="carrying" id="0:416"/>
+        <ViewModelPropertyBoolean name="calm" id="0:417"/>
+        <ViewModelPropertyTrigger name="pet" id="0:418"/>
+        <ViewModelPropertyTrigger name="walkIn" id="0:419"/>
+        <ViewModelPropertyTrigger name="point" id="0:420"/>
+        <ViewModelInstance exports="true" name="Default" id="0:401">
+            <ViewModelInstanceEnum propertyValue="0:441" viewModelPropertyId="0:410"/>
+            <ViewModelInstanceEnum propertyValue="0:451" viewModelPropertyId="0:411"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:412"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:413"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:414"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:415"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:416"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:417"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:418"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:419"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="0:420"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
