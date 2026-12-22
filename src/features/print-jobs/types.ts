@@ -1,3 +1,4 @@
+import type { AdvancePaymentInput } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import type { PrintJobStatus } from '@/constants';
 import type { SplitType } from '@/features/employees/types';
@@ -129,6 +130,9 @@ export interface PrintJobInput {
   /** Omitted keeps it as it is; `null` switches it off. */
   oneLine?: JobOneLine | null;
 }
+
+/** A new job: what was typed, and the advance taken with it (`null` when none). */
+export type NewPrintJobInput = PrintJobInput & { advance: AdvancePaymentInput | null };
 
 /** A shop's ready-made print service. */
 export interface PrintService {

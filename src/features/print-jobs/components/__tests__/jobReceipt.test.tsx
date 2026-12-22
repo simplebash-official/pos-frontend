@@ -205,7 +205,7 @@ describe('the receipt on the print job list', () => {
   };
 
   it('opens the receipt of a ticket that was just created', async () => {
-    createJob.mockResolvedValue(NEW_JOB);
+    createJob.mockResolvedValue({ job: NEW_JOB, advance: null });
     await render();
     expect(receipt()).toBeUndefined();
 
@@ -258,7 +258,7 @@ describe('the receipt on the print job list', () => {
   });
 
   it('offers no receipt to someone who cannot take in print jobs', async () => {
-    createJob.mockResolvedValue(NEW_JOB);
+    createJob.mockResolvedValue({ job: NEW_JOB, advance: null });
     await render(['warranties:view']);
     await vi.waitFor(() => expect(document.body.textContent).toContain('PRN-000001'));
     expect(button('New print job')).toBeUndefined();
@@ -267,8 +267,11 @@ describe('the receipt on the print job list', () => {
 
   it('saves job after job for one customer, then prints them on one slip', async () => {
     createJob
-      .mockResolvedValueOnce(NEW_JOB)
-      .mockResolvedValueOnce({ ...NEW_JOB, id: 'prn_10', ticketNumber: 'PRN-000010' });
+      .mockResolvedValueOnce({ job: NEW_JOB, advance: null })
+      .mockResolvedValueOnce({
+        job: { ...NEW_JOB, id: 'prn_10', ticketNumber: 'PRN-000010' },
+        advance: null,
+      });
     await render();
     await act(async () => button('New print job')?.click());
     await vi.waitFor(() => expect(button('Save & add another')).toBeDefined());

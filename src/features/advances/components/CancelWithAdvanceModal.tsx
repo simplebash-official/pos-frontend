@@ -33,6 +33,7 @@ export const CancelWithAdvanceModal = ({
   const advances = useJobAdvances(jobKey);
   const [settling, setSettling] = useState<SettleAdvanceTarget | null>(null);
   const [receipt, setReceipt] = useState<Advance | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const held = advances.data === undefined ? [] : advances.data.advances.filter(isHeld);
 
   return (
@@ -40,6 +41,7 @@ export const CancelWithAdvanceModal = ({
       <Modal
         opened={jobKey !== null}
         onClose={onClose}
+        closeOnEscape={!menuOpen}
         title={
           <Text fw={700} size="lg">
             {t('This job has money held')}
@@ -55,7 +57,12 @@ export const CancelWithAdvanceModal = ({
             {t('The customer paid')} {formatMoney(heldTotal(held))}{' '}
             {t('in advance. Cancelling the job does not give it back. Choose what happens to it.')}
           </Alert>
-          <AdvanceList advances={held} onReceipt={setReceipt} onSettle={setSettling} />
+          <AdvanceList
+            advances={held}
+            onReceipt={setReceipt}
+            onSettle={setSettling}
+            onMenuChange={setMenuOpen}
+          />
           <Text size="xs" c="dimmed">
             {t('Money you leave held stays with the customer and can pay a later bill.')}
           </Text>

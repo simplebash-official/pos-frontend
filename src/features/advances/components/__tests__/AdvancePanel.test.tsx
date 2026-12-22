@@ -58,6 +58,7 @@ describe('AdvancePanel', () => {
             loading={false}
             customer={{ key: 'cust_1', name: 'Nimal Perera' }}
             canTake={canTake}
+            heldLabel="Held for this job"
           />
         </TestHarness>
       );
@@ -65,7 +66,16 @@ describe('AdvancePanel', () => {
   };
 
   const text = () => document.body.textContent ?? '';
-  const has = (label: string) => document.querySelector(`[aria-label="${label}"]`) !== null;
+  const button = (name: string) =>
+    Array.from(document.querySelectorAll<HTMLElement>('button, [role="menuitem"]')).find(
+      (el) => el.getAttribute('aria-label') === name || el.textContent === name
+    );
+  const has = (name: string) => button(name) !== undefined;
+  const openMenu = async () => {
+    await act(async () => button('More actions')?.click());
+    // The dropdown is mounted by a transition, a tick after the click.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 200)));
+  };
 
   it('shows nothing without permission to view advances', async () => {
     await show(['advances:receive'], [advance({})]);
@@ -88,27 +98,40 @@ describe('AdvancePanel', () => {
     expect(text()).toContain('Kamal');
     expect(text()).toContain('Partly used');
     expect(text()).toContain('Take advance');
-    expect(has('Print receipt')).toBe(true);
+    expect(has('Receipt')).toBe(true);
   });
 
-  it('keeps refund and keep buttons for those allowed, and hides Take advance when closed', async () => {
+  it('keeps refund and keep actions for those allowed, and hides Take advance when closed', async () => {
     await show(['advances:view', 'advances:receive'], [advance({})], false);
     expect(text()).not.toContain('Take advance');
-    expect(has('Pay the money back')).toBe(false);
-    expect(has('Keep the money')).toBe(false);
+    expect(has('Pay back')).toBe(false);
+    expect(has('More actions')).toBe(false);
 
     await show(['advances:view', 'advances:refund', 'advances:forfeit'], [advance({})]);
-    expect(has('Pay the money back')).toBe(true);
+    expect(has('Pay back')).toBe(true);
+    await openMenu();
     expect(has('Keep the money')).toBe(true);
     expect(has('Cancel this advance')).toBe(true);
   });
 
+  it('counts money paid back, so the figures add up to what is held', async () => {
+    await show(
+      ['advances:view'],
+      [advance({ refundedCents: 100000, remainingCents: 400000, status: 'partly_used' })]
+    );
+    expect(text()).toContain('Received Rs. 5,000.00 · Paid back Rs. 1,000.00');
+    expect(text()).toContain('Paid back Rs. 1,000.00 · Held Rs. 4,000.00');
+    expect(text()).not.toContain('Used Rs.');
+  });
+
   it('offers no cancel for an advance already used on a bill', async () => {
     await show(
-      ['advances:view', 'advances:refund'],
+      ['advances:view', 'advances:refund', 'advances:forfeit'],
       [advance({ appliedCents: 100000, remainingCents: 400000 })]
     );
-    expect(has('Pay the money back')).toBe(true);
+    expect(has('Pay back')).toBe(true);
+    await openMenu();
+    expect(has('Keep the money')).toBe(true);
     expect(has('Cancel this advance')).toBe(false);
   });
 });

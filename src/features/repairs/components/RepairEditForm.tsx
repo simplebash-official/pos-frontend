@@ -1,4 +1,4 @@
-import { CancelWithAdvanceModal } from '@/features/advances';
+import { CancelWithAdvanceModal, JobAdvanceSection } from '@/features/advances';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Anchor, Select, SimpleGrid, Stack, Text, Textarea, TextInput } from '@mantine/core';
 import {
@@ -259,6 +259,8 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
               error={form.errors.assignedEmployeeId as string | undefined}
             />
           </DrawerCard>
+
+          <JobAdvanceSection advance={editor.advance} />
         </Stack>
       </form>
 

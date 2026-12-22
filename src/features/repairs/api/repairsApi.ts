@@ -1,8 +1,9 @@
+import type { Advance, CreatedJob } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
-import { RepairItem, RepairJob, RepairJobInput, RepairKind } from '../types';
+import { NewRepairJobInput, RepairItem, RepairJob, RepairJobInput, RepairKind } from '../types';
 import type { BillJobRow } from '@/shared/types/billJobRow';
 
 // Shape returned by the backend's `Repair` domain type — no
@@ -130,9 +131,14 @@ const fetchEveryPage = async (filter: { customerKey?: string }): Promise<RepairJ
 export const fetchCustomerRepairs = (customerKey: string): Promise<RepairJob[]> =>
   fetchEveryPage({ customerKey });
 
-export const createRepairJobRaw = async (input: RepairJobInput): Promise<RepairJob> => {
-  const response = await apiClient.post<ApiResponse<BackendRepair>>('/repairs', input);
-  return toRepairJob(response.data);
+export const createRepairJobRaw = async (
+  input: NewRepairJobInput
+): Promise<CreatedJob<RepairJob>> => {
+  const response = await apiClient.post<ApiResponse<BackendRepair & { advance: Advance | null }>>(
+    '/repairs',
+    input
+  );
+  return { job: toRepairJob(response.data), advance: response.data.advance };
 };
 
 export const updateRepairJobRaw = async (

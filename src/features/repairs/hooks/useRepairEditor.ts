@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from '@mantine/form';
-import { heldTotal, useJobAdvances } from '@/features/advances';
+import {
+  heldTotal,
+  useJobAdvance,
+  useJobAdvances,
+  type AdvancePaymentInput,
+} from '@/features/advances';
 import { useOwnerSelfAssignment } from '@/features/employees/hooks/useOwnerSelfAssignment';
 import { JOB_STATUS, JOB_STATUS_LABELS, ROUTES, type JobStatus } from '@/constants';
 import { toSplit, useJobEarnings } from '@/shared/hooks/useJobEarnings';
@@ -33,7 +38,8 @@ export interface RepairEditorOptions {
   job: RepairJob | null;
   /** The form is on screen. It loads the job when this turns on and clears itself when it turns off. */
   active: boolean;
-  onSubmit: (values: RepairJobInput) => Promise<void>;
+  /** `advance` is taken with a new job only; it is `null` when changing one. */
+  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   /** Called once a save went through (before the browser moves on to billing, if it does). */
   onSaved: () => void;
 }
@@ -87,6 +93,12 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     [],
   ]);
 
+  const advance = useJobAdvance({
+    creating: active && job === null,
+    jobClosed:
+      form.values.status === JOB_STATUS.CANCELLED || form.values.status === JOB_STATUS.DELIVERED,
+  });
+
   // Reload when the form is shown or another job is chosen. Keyed on the job's key, not the
   // object: a background refresh of the list must not wipe what is being typed.
   const jobKey = job === null ? null : job.id;
@@ -109,6 +121,7 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       setOneLine(null);
       setLoadedOneLine(snapshot(null));
     }
+    advance.reset();
     setTried(false);
     setNestedOpen(false);
     setPickerOpen(false);
@@ -121,7 +134,10 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
 
   const oneLineChanged = snapshot(oneLine) !== loadedOneLine;
   const dirty =
-    active && (snapshot([form.values, drafts]) !== snapshot(baseline) || oneLineChanged);
+    active &&
+    (snapshot([form.values, drafts]) !== snapshot(baseline) ||
+      oneLineChanged ||
+      advance.form !== null);
 
   const kind = job === null ? ({ kind: 'standard' } as const) : job.kind;
   const rework = isRework(kind);
@@ -175,12 +191,18 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       notify.error({ title: t('Cannot save repair'), message: lineProblem });
       return false;
     }
+    const advanceProblem = advance.problem();
+    if (advanceProblem !== null) {
+      notify.error({ title: t('Cannot save repair'), message: advanceProblem });
+      return false;
+    }
     await onSubmit(
       toRepairInput(
         values,
         workLocked ? undefined : toItemInputs(drafts, rework),
         !workLocked && oneLineChanged ? toOneLine(oneLine) : undefined
-      )
+      ),
+      advance.payment()
     );
     return true;
   };
@@ -219,6 +241,7 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       notify.error({ title: t('Could not save the repair'), message: getErrorMessage(error) });
       return;
     }
+    advance.reset();
     const next = nextForSameCustomer(values);
     form.setValues(next);
     form.clearErrors();
@@ -295,6 +318,7 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     billJobId,
     statusOptions,
     statusHint,
+    advance,
     handleSubmit,
     addAnother,
     billAfterSave,

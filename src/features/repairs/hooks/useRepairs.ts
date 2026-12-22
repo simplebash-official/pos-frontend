@@ -1,7 +1,8 @@
+import { refreshAfterChange } from '@/features/advances/hooks/useAdvances';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
 import { createRepairJobRaw, deleteRepairsRaw, updateRepairJobRaw } from '../api/repairsApi';
-import type { RepairJobInput } from '../types';
+import type { RepairJobInput, NewRepairJobInput } from '../types';
 
 export interface UpdateRepairPayload {
   repairKey: string;
@@ -14,8 +15,10 @@ export interface DeleteRepairsPayload {
 export const useCreateRepairJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: RepairJobInput) => createRepairJobRaw(input),
-    onSuccess: () => {
+    mutationFn: (input: NewRepairJobInput) => createRepairJobRaw(input),
+    onSuccess: ({ advance }) => {
+      // An advance also moves the drawer and the money screens.
+      if (advance !== null) void refreshAfterChange(queryClient);
       void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
     },

@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { getErrorMessage } from '@/shared/lib/error';
 import type { ApiError } from '@/shared/types/common';
-import type { Advance, AdvanceMethod, AdvanceStatus } from '../types';
+import type { Advance, AdvanceMethod, AdvancePaymentInput, AdvanceStatus } from '../types';
 
 export const ADVANCE_METHODS: readonly AdvanceMethod[] = ['cash', 'card', 'online'];
 
@@ -89,6 +89,25 @@ export const emptyReceiveForm = (): ReceiveForm => ({
   note: '',
 });
 
+const optionalText = (text: string): string | undefined => {
+  const trimmed = text.trim();
+  return trimmed === '' ? undefined : trimmed;
+};
+
+/** The payment to send for a form that `receiveProblem` has passed. */
+export const toAdvancePayment = (form: ReceiveForm): AdvancePaymentInput => {
+  if (form.method === null) {
+    throw new Error('An advance cannot be sent without how it was paid.');
+  }
+  return {
+    amountCents: form.amountCents,
+    paymentMethod: form.method,
+    cardLast4: form.method === 'card' ? form.cardLast4 : undefined,
+    reference: form.method === 'cash' ? undefined : optionalText(form.reference),
+    note: optionalText(form.note),
+  };
+};
+
 /** What to fix before the advance can be taken, or null when it is ready. */
 export const receiveProblem = (form: ReceiveForm): string | null => {
   if (form.amountCents <= 0) return t('Enter how much the customer is paying.');
@@ -136,6 +155,21 @@ export const forfeitProblem = (
   if (form.reason.trim() === '') return t('Say why the shop keeps the money.');
   if (form.reason.length > 200) return t('The reason can be at most 200 letters.');
   return null;
+};
+
+/**
+ * Where the money of these advances went, apart from what is still held. Only the parts that are
+ * not zero, so that received less these is what is held.
+ */
+export const spentParts = (advances: readonly Advance[]): { label: string; cents: number }[] => {
+  const sum = (pick: (advance: Advance) => number): number =>
+    advances.reduce((total, advance) => total + pick(advance), 0);
+  return [
+    { label: t('Used'), cents: sum((a) => a.appliedCents) },
+    { label: t('Paid back'), cents: sum((a) => a.refundedCents) },
+    { label: t('Kept by the shop'), cents: sum((a) => a.forfeitedCents) },
+    { label: t('Cancelled'), cents: sum((a) => a.reversedCents) },
+  ].filter((part) => part.cents !== 0);
 };
 
 /** The most one advance can pay on a bill: what it holds, and what the bill still asks for. */

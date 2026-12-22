@@ -1,4 +1,4 @@
-import { CancelWithAdvanceModal } from '@/features/advances';
+import { CancelWithAdvanceModal, JobAdvanceSection } from '@/features/advances';
 import { useNavigate } from 'react-router-dom';
 import {
   Alert,
@@ -315,6 +315,8 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
               error={form.errors.assignedEmployeeId as string | undefined}
             />
           </DrawerCard>
+
+          <JobAdvanceSection advance={editor.advance} />
         </Stack>
       </form>
 

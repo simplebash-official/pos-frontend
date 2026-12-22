@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Button, Group, Skeleton, Stack, Text } from '@mantine/core';
+import { useEffect, useState } from 'react';
+import { Box, Button, Skeleton, Text, rem } from '@mantine/core';
 import { IconPlus, IconWallet } from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
 import { DrawerCard } from '@/shared/components/drawer/DrawerCard';
@@ -7,7 +7,7 @@ import { formatMoney } from '@/shared/calculations/currency';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { heldTotal } from '../lib/advanceView';
+import { heldTotal, spentParts } from '../lib/advanceView';
 import type { Advance, AdvanceJob } from '../types';
 import { AdvanceList } from './AdvanceList';
 import { AdvanceReceiptModal } from './AdvanceReceiptModal';
@@ -23,22 +23,11 @@ export interface AdvancePanelProps {
   job?: AdvanceJob;
   /** False once nothing more can be taken, e.g. a billed or cancelled job. */
   canTake: boolean;
-  /** Shown above the list, e.g. what is held for the customer in all. */
-  summary?: ReactNode;
+  /** Names the large figure: what the shop holds for this job or this customer. */
+  heldLabel: string;
   /** Told when one of this card's windows opens or closes (a drawer around it ignores Escape). */
   onNestedWindowChange?: (open: boolean) => void;
 }
-
-const Figure = ({ label, cents }: { label: string; cents: number }) => (
-  <Stack gap={0}>
-    <Text size="xs" c="dimmed">
-      {label}
-    </Text>
-    <Text size="sm" fw={700}>
-      {formatMoney(cents)}
-    </Text>
-  </Stack>
-);
 
 /**
  * Advances paid by a customer: received, used and held, each one timed, with the buttons the
@@ -51,7 +40,7 @@ export const AdvancePanel = ({
   customer,
   job,
   canTake,
-  summary,
+  heldLabel,
   onNestedWindowChange,
 }: AdvancePanelProps) => {
   const isMobile = useIsMobile();
@@ -61,7 +50,9 @@ export const AdvancePanel = ({
   const [receipt, setReceipt] = useState<Advance | null>(null);
   const [settling, setSettling] = useState<SettleAdvanceTarget | null>(null);
 
-  const windowOpen = taking || receipt !== null || settling !== null;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const windowOpen = taking || receipt !== null || settling !== null || menuOpen;
   useEffect(() => {
     if (onNestedWindowChange !== undefined) onNestedWindowChange(windowOpen);
   }, [windowOpen, onNestedWindowChange]);
@@ -70,7 +61,6 @@ export const AdvancePanel = ({
 
   const list = advances === undefined ? [] : advances;
   const received = list.reduce((sum, a) => sum + a.amountCents, 0);
-  const used = list.reduce((sum, a) => sum + a.appliedCents, 0);
 
   return (
     <>
@@ -100,13 +90,37 @@ export const AdvancePanel = ({
           </Text>
         ) : (
           <>
-            <Group gap="xl" wrap="wrap">
-              <Figure label={t('Received')} cents={received} />
-              <Figure label={t('Used on bills')} cents={used} />
-              <Figure label={t('Held now')} cents={heldTotal(list)} />
-            </Group>
-            {summary}
-            <AdvanceList advances={list} onReceipt={setReceipt} onSettle={setSettling} />
+            <Box>
+              <Text
+                size="xs"
+                fw={700}
+                c="dimmed"
+                tt="uppercase"
+                style={{ letterSpacing: '0.05em' }}
+              >
+                {heldLabel}
+              </Text>
+              <Text
+                fz={rem(28)}
+                fw={800}
+                lh={1.2}
+                c="brand"
+                style={{ fontVariantNumeric: 'tabular-nums' }}
+              >
+                {formatMoney(heldTotal(list))}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {[{ label: t('Received'), cents: received }, ...spentParts(list)]
+                  .map((part) => `${part.label} ${formatMoney(part.cents)}`)
+                  .join(' · ')}
+              </Text>
+            </Box>
+            <AdvanceList
+              advances={list}
+              onReceipt={setReceipt}
+              onSettle={setSettling}
+              onMenuChange={setMenuOpen}
+            />
           </>
         )}
       </DrawerCard>

@@ -90,14 +90,24 @@ export interface AdvanceListResponse {
   totalPages: number;
 }
 
-export interface ReceiveAdvanceInput {
-  customerKey: string;
-  job?: { kind: AdvanceJobKind; key: string };
+/** What the customer hands over and how. */
+export interface AdvancePaymentInput {
   amountCents: number;
   paymentMethod: AdvanceMethod;
   cardLast4?: string;
   reference?: string;
   note?: string;
+}
+
+export interface ReceiveAdvanceInput extends AdvancePaymentInput {
+  customerKey: string;
+  job?: { kind: AdvanceJobKind; key: string };
+}
+
+/** A new job, with the advance saved along with it. */
+export interface CreatedJob<Job> {
+  job: Job;
+  advance: Advance | null;
 }
 
 export interface RefundAdvanceInput {

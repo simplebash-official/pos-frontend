@@ -1,43 +1,21 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  Alert,
-  Button,
-  Divider,
-  Flex,
-  Group,
-  Modal,
-  Stack,
-  Text,
-  TextInput,
-  rem,
-} from '@mantine/core';
-import {
-  IconAlertCircle,
-  IconCash,
-  IconCreditCard,
-  IconLock,
-  IconWorld,
-} from '@tabler/icons-react';
-import { getDeviceId } from '@/api/deviceId';
-import { ROUTES } from '@/constants/routes';
-import { useCurrentSession } from '@/features/billing/hooks/useRegisterSession';
-import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
-import { MoneyInput } from '@/shared/components/MoneyInput';
+import { Alert, Button, Divider, Flex, Group, Modal, Stack, Text } from '@mantine/core';
+import { IconAlertCircle } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { FadeIn } from '@/shared/motion';
 import { useReceiveAdvance } from '../hooks/useAdvances';
+import { useAdvanceShift } from '../hooks/useAdvanceShift';
 import {
-  ADVANCE_METHODS,
   advanceErrorMessage,
   emptyReceiveForm,
-  methodLabel,
   receiveProblem,
+  toAdvancePayment,
   type ReceiveForm,
 } from '../lib/advanceView';
-import type { Advance, AdvanceJob, AdvanceMethod } from '../types';
+import type { Advance, AdvanceJob } from '../types';
+import { AdvancePaymentFields } from './AdvancePaymentFields';
 import { AdvanceSaved } from './AdvanceSaved';
+import { AdvanceShiftAlert } from './AdvanceShiftAlert';
 import { AdvanceSummaryPanel } from './AdvanceSummaryPanel';
 
 export interface AdvanceCustomer {
@@ -56,25 +34,13 @@ export interface TakeAdvanceModalProps {
   onPrintReceipt: (advance: Advance) => void;
 }
 
-const optionalText = (text: string): string | undefined => {
-  const trimmed = text.trim();
-  return trimmed === '' ? undefined : trimmed;
-};
-
 interface BodyProps extends Omit<TakeAdvanceModalProps, 'opened'> {
   isMobile: boolean;
 }
 
-const METHOD_ICONS: Record<AdvanceMethod, typeof IconCash> = {
-  cash: IconCash,
-  card: IconCreditCard,
-  online: IconWorld,
-};
-
 const TakeAdvanceBody = ({ onClose, customer, job, onPrintReceipt, isMobile }: BodyProps) => {
-  const navigate = useNavigate();
   const receive = useReceiveAdvance();
-  const { session } = useCurrentSession(getDeviceId());
+  const shift = useAdvanceShift(true);
   const [form, setForm] = useState<ReceiveForm>(emptyReceiveForm);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<Advance | null>(null);
@@ -84,9 +50,7 @@ const TakeAdvanceBody = ({ onClose, customer, job, onPrintReceipt, isMobile }: B
     setError(null);
   };
 
-  const shiftOpen = session !== null && session.status !== 'closing';
-  const needsShift = form.method === 'cash' || form.method === 'card';
-  const blockedByShift = needsShift && !shiftOpen;
+  const blockedByShift = shift.blocks(form.method);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -95,16 +59,11 @@ const TakeAdvanceBody = ({ onClose, customer, job, onPrintReceipt, isMobile }: B
       setError(problem);
       return;
     }
-    if (form.method === null) return;
     try {
       const advance = await receive.mutateAsync({
         customerKey: customer.key,
         job: job === undefined ? undefined : { kind: job.kind, key: job.key },
-        amountCents: form.amountCents,
-        paymentMethod: form.method,
-        cardLast4: form.method === 'card' ? form.cardLast4 : undefined,
-        reference: form.method === 'cash' ? undefined : optionalText(form.reference),
-        note: optionalText(form.note),
+        ...toAdvancePayment(form),
       });
       setSaved(advance);
     } catch (err) {
@@ -123,7 +82,6 @@ const TakeAdvanceBody = ({ onClose, customer, job, onPrintReceipt, isMobile }: B
     );
   }
 
-  const fieldStyles = { input: { fontSize: isMobile ? rem(16) : rem(14) } };
   const buttonHeight = isMobile ? 44 : 36;
 
   return (
@@ -131,126 +89,14 @@ const TakeAdvanceBody = ({ onClose, customer, job, onPrintReceipt, isMobile }: B
       <Stack gap="lg">
         <Flex direction={isMobile ? 'column-reverse' : 'row'} gap="xl" align="stretch">
           <Stack gap="lg" style={{ flex: 3, minWidth: 0 }}>
-            <MoneyInput
-              label={t('How much is the customer paying now?')}
-              valueCents={form.amountCents}
-              onChangeCents={(amountCents) => patch({ amountCents })}
-              data-autofocus={isMobile ? undefined : true}
-              hideControls
-              styles={{
-                label: { marginBottom: rem(8) },
-                input: {
-                  height: rem(72),
-                  fontSize: rem(32),
-                  fontWeight: 700,
-                  textAlign: 'center',
-                  fontVariantNumeric: 'tabular-nums',
-                },
-              }}
+            <AdvancePaymentFields
+              form={form}
+              onChange={patch}
+              isMobile={isMobile}
+              autoFocusAmount={!isMobile}
             />
 
-            <Stack gap="xs">
-              <Text size="sm" fw={500}>
-                {t('How did the customer pay?')}
-              </Text>
-              <ChoiceGroup
-                label={t('How did the customer pay?')}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  gap: 'var(--mantine-spacing-xs)',
-                }}
-              >
-                {ADVANCE_METHODS.map((method) => {
-                  const Icon = METHOD_ICONS[method];
-                  return (
-                    <ChoiceCard
-                      key={method}
-                      label={methodLabel(method)}
-                      icon={<Icon size={20} />}
-                      selected={form.method === method}
-                      allowed
-                      tall
-                      hideTick
-                      onSelect={() => patch({ method })}
-                    />
-                  );
-                })}
-              </ChoiceGroup>
-            </Stack>
-
-            {form.method === 'card' && (
-              <FadeIn key="card">
-                <Group grow align="flex-start">
-                  <TextInput
-                    label={t('Last 4 numbers of the card')}
-                    value={form.cardLast4}
-                    onChange={(e) =>
-                      patch({ cardLast4: e.currentTarget.value.replace(/\D/g, '').slice(0, 4) })
-                    }
-                    inputMode="numeric"
-                    maxLength={4}
-                    styles={fieldStyles}
-                  />
-                  <TextInput
-                    label={t('Slip number (optional)')}
-                    value={form.reference}
-                    onChange={(e) => patch({ reference: e.currentTarget.value })}
-                    maxLength={60}
-                    styles={fieldStyles}
-                  />
-                </Group>
-              </FadeIn>
-            )}
-            {form.method === 'online' && (
-              <FadeIn key="online">
-                <TextInput
-                  label={t('Reference number of the online payment')}
-                  value={form.reference}
-                  onChange={(e) => patch({ reference: e.currentTarget.value })}
-                  maxLength={60}
-                  styles={fieldStyles}
-                />
-              </FadeIn>
-            )}
-
-            <TextInput
-              label={t('Note (optional)')}
-              value={form.note}
-              onChange={(e) => patch({ note: e.currentTarget.value })}
-              maxLength={200}
-              styles={fieldStyles}
-            />
-
-            {blockedByShift && (
-              <Alert
-                color="warn"
-                variant="light"
-                icon={<IconLock size={16} />}
-                title={
-                  session !== null ? t('A cash count is in progress') : t('Open a shift first')
-                }
-              >
-                <Stack gap="xs" align="flex-start">
-                  <Text size="sm">
-                    {session !== null
-                      ? t('Cash and card advances can be taken once the count finishes.')
-                      : t('Cash and card money goes into the drawer, so a shift must be open.')}
-                  </Text>
-                  {session === null && (
-                    <Button
-                      type="button"
-                      size="compact-sm"
-                      variant="light"
-                      h={buttonHeight}
-                      onClick={() => navigate(ROUTES.SHIFTS)}
-                    >
-                      {t('Open a shift')}
-                    </Button>
-                  )}
-                </Stack>
-              </Alert>
-            )}
+            {blockedByShift && <AdvanceShiftAlert shiftCounting={shift.counting} />}
 
             {error !== null && (
               <Alert

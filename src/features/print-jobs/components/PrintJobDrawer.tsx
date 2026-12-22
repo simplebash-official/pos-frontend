@@ -4,8 +4,10 @@ import { IconArrowRight, IconEdit, IconPlus, IconPrinter } from '@tabler/icons-r
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DrawerFooter, RichDrawer } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
+import { formatMoney } from '@/shared/lib/money';
 import { closePanel, editPanel, viewPanel, type JobPanelState } from '@/shared/lib/jobPanelState';
 import { usePrintJobEditor } from '../hooks/usePrintJobEditor';
+import type { AdvancePaymentInput } from '@/features/advances';
 import type { Invoice } from '@/features/billing/types';
 import type { PrintJob, PrintJobInput } from '../types';
 import { PRINT_JOB_FORM_ID, PrintJobEditForm } from './PrintJobEditForm';
@@ -17,7 +19,7 @@ export interface PrintJobDrawerProps {
   /** The job the panel is about; `null` while a new order is being made. */
   job: PrintJob | null;
   /** Saves the form: a new order when `job` is `null`, otherwise a change to `job`. */
-  onSubmit: (values: PrintJobInput) => Promise<void>;
+  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   loading: boolean;
   /** Tickets saved since the new-job form was opened. */
   savedTickets: readonly string[];
@@ -145,7 +147,11 @@ export const PrintJobDrawer = ({
                 size="sm"
                 loading={loading}
               >
-                {shown.mode === 'edit' ? t('Update Print Job') : t('Create Print Job')}
+                {shown.mode === 'edit'
+                  ? t('Update Print Job')
+                  : editor.advance.amountCents > 0
+                    ? `${t('Create & take')} ${formatMoney(editor.advance.amountCents)}`
+                    : t('Create Print Job')}
               </Button>
               {editor.billJobId !== null && (
                 <Button

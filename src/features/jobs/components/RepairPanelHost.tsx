@@ -1,3 +1,4 @@
+import type { AdvancePaymentInput } from '@/features/advances/types';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
@@ -35,7 +36,7 @@ export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHos
   const createMutation = useCreateRepairJob();
   const updateMutation = useUpdateRepairJob();
 
-  const handleFormSubmit = async (values: RepairJobInput) => {
+  const handleFormSubmit = async (values: RepairJobInput, advance: AdvancePaymentInput | null) => {
     if (panel.mode === 'edit' && openJob !== null) {
       const updatedJob = await updateMutation.mutateAsync({
         repairKey: openJob.id,
@@ -46,10 +47,13 @@ export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHos
         message: `Updated ticket ${updatedJob.ticketNumber || openJob.ticketNumber}`,
       });
     } else {
-      const newJob = await createMutation.mutateAsync(values);
+      const created = await createMutation.mutateAsync({ ...values, advance });
+      const newJob = created.job;
+      const advanceNote =
+        created.advance === null ? '' : `. Advance ${created.advance.advanceNumber} saved`;
       notify.success({
         title: 'Repair Ticket Created',
-        message: `Registered ticket ${newJob.ticketNumber} successfully`,
+        message: `Registered ticket ${newJob.ticketNumber} successfully${advanceNote}`,
       });
       // The customer gets a slip for what they handed in, once the form is left.
       slips.saved(newJob);

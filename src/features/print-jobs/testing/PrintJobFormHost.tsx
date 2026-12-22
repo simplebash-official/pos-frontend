@@ -1,12 +1,13 @@
 // Renders the print job side panel on its own in edit or create mode, for tests (not a test file).
 import { PrintJobDrawer } from '../components/PrintJobDrawer';
+import type { AdvancePaymentInput } from '@/features/advances';
 import type { PrintJob, PrintJobInput } from '../types';
 
 export interface PrintJobFormHostProps {
   opened: boolean;
   /** Called when the panel leaves the form: closed, or back to the job after a save. */
   onClose: () => void;
-  onSubmit: (values: PrintJobInput) => Promise<void>;
+  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
   jobToEdit?: PrintJob | null;
   loading?: boolean;
 }
