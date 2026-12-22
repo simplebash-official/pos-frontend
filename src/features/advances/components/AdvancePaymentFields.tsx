@@ -7,10 +7,14 @@ import { FadeIn } from '@/shared/motion';
 import { ADVANCE_METHODS, methodLabel, type ReceiveForm } from '../lib/advanceView';
 import type { AdvanceMethod } from '../types';
 
-const METHOD_ICONS: Record<AdvanceMethod, typeof IconCash> = {
-  cash: IconCash,
-  card: IconCreditCard,
-  online: IconWorld,
+const METHOD_TILES: Record<
+  AdvanceMethod,
+  { Icon: typeof IconCash; hint: () => string; allowed: boolean }
+> = {
+  cash: { Icon: IconCash, hint: () => t('Into the drawer'), allowed: true },
+  card: { Icon: IconCreditCard, hint: () => t('Card machine'), allowed: true },
+  // Online advances are switched off for now.
+  online: { Icon: IconWorld, hint: () => t('Coming soon'), allowed: false },
 };
 
 export interface AdvancePaymentFieldsProps {
@@ -35,7 +39,9 @@ export const AdvancePaymentFields = ({
         label={t('How much is the customer paying now?')}
         valueCents={form.amountCents}
         onChangeCents={(amountCents) => onChange({ amountCents })}
+        // `data-autofocus` serves a window that traps focus, `autoFocus` a form that does not.
         data-autofocus={autoFocusAmount ? true : undefined}
+        autoFocus={autoFocusAmount}
         hideControls
         styles={{
           label: { marginBottom: rem(8) },
@@ -62,17 +68,17 @@ export const AdvancePaymentFields = ({
           }}
         >
           {ADVANCE_METHODS.map((method) => {
-            const Icon = METHOD_ICONS[method];
+            const { Icon, hint, allowed } = METHOD_TILES[method];
             return (
               <ChoiceCard
                 key={method}
                 label={methodLabel(method)}
-                // Three buttons share the width; on a phone the name alone fits.
-                icon={isMobile ? undefined : <Icon size={20} />}
+                hint={hint()}
+                icon={<Icon size={22} />}
                 selected={form.method === method}
-                allowed
+                allowed={allowed}
                 tall
-                hideTick
+                stacked
                 onSelect={() => onChange({ method })}
               />
             );

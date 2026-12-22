@@ -98,7 +98,7 @@ const SAVED_JOB: PrintJob = {
   createdAt: '2026-08-20T10:00:00.000Z',
 };
 
-const SWITCH = 'Customer is paying an advance';
+const OPENER = 'Take an advance';
 
 describe('the advance on a new job', () => {
   let container: HTMLDivElement;
@@ -136,8 +136,12 @@ describe('the advance on a new job', () => {
     expect(button(label), label).toBeDefined();
     await act(async () => button(label)?.click());
   };
-  const advanceSwitch = () => document.querySelector<HTMLInputElement>('input[role="switch"]');
-  const turnOn = async () => act(async () => advanceSwitch()?.click());
+  const opener = () =>
+    [...document.querySelectorAll('button')].find((b) => b.textContent?.includes(OPENER));
+  const turnOn = async () => {
+    expect(opener()).toBeDefined();
+    await act(async () => opener()?.click());
+  };
   const choose = async (method: string) => {
     const card = [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((el) =>
       el.textContent?.includes(method)
@@ -245,7 +249,7 @@ describe('the advance on a new job', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('will not take cash with no open shift, but takes an online payment', async () => {
+  it('will not take cash with no open shift, and Online is switched off', async () => {
     session = null;
     await render();
     await fill();
@@ -256,8 +260,11 @@ describe('the advance on a new job', () => {
     await submit();
     expect(onSubmit).not.toHaveBeenCalled();
 
-    await choose('Online');
-    expect(text()).not.toContain('Open a shift first');
+    const online = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((el) =>
+      el.textContent?.includes('Online')
+    );
+    expect(online?.disabled).toBe(true);
+    expect(online?.textContent).toContain('Coming soon');
   });
 
   it('starts the next job without the advance', async () => {
@@ -268,17 +275,31 @@ describe('the advance on a new job', () => {
     await choose('Cash');
     await click('Save & add another');
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    await vi.waitFor(() => expect(advanceSwitch()?.checked).toBe(false));
+    await vi.waitFor(() => expect(opener()).toBeDefined());
+  });
+
+  it('says it is optional, and Remove leaves the job without an advance', async () => {
+    await render();
+    await fill();
+    expect(opener()?.textContent).toContain('Optional');
+    await turnOn();
+    expect(text()).toContain('Optional');
+    await typeAmount('2000');
+    await click('Remove');
+    expect(opener()).toBeDefined();
+    await submit();
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][1]).toBeNull();
   });
 
   it('is not offered without the permission', async () => {
     mayReceive = false;
     await render();
-    expect(text()).not.toContain(SWITCH);
+    expect(text()).not.toContain(OPENER);
   });
 
   it('is not offered when changing a saved job', async () => {
     await render(SAVED_JOB);
-    expect(text()).not.toContain(SWITCH);
+    expect(text()).not.toContain(OPENER);
   });
 });

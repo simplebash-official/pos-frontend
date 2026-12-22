@@ -1877,6 +1877,53 @@ th.mantine-Table-th {
   opacity: 0.55;
 }
 
+.choice-icon {
+  display: flex;
+  color: var(--text-secondary);
+}
+
+/* A tile: a few options side by side, each with its icon in a circle above the name. */
+.choice-tile {
+  flex-direction: column;
+  justify-content: center;
+  gap: rem(8px);
+  padding: rem(14px) rem(6px);
+  text-align: center;
+  border-radius: var(--mantine-radius-lg);
+}
+
+.choice-tile .choice-icon {
+  align-items: center;
+  justify-content: center;
+  width: rem(44px);
+  height: rem(44px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.choice-tile[aria-checked='true'] .choice-icon {
+  color: var(--on-accent);
+  background: var(--mantine-primary-color-filled);
+}
+
+.choice-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.choice-tile:disabled {
+  border-style: dashed;
+}
+
+/* In a tile the lock sits in the corner, where the tick would be. */
+.choice-tile .choice-lock {
+  position: absolute;
+  top: rem(8px);
+  right: rem(8px);
+}
+
 /* The "see the longer list" button: dashed, so it reads as an action and not as a choice. */
 .choice-more {
   border-style: dashed;

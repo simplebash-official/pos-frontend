@@ -60,8 +60,10 @@ if (!('fonts' in document)) {
 
 const text = () => document.body.textContent ?? '';
 const button = (label: string) =>
-  [...document.querySelectorAll('button')].find((b) => b.textContent === label) as
-    HTMLButtonElement | undefined;
+  [...document.querySelectorAll('button')].find(
+    // A payment tile is named by its label; its text also carries a hint line.
+    (b) => (b.getAttribute('aria-label') ?? b.textContent) === label
+  ) as HTMLButtonElement | undefined;
 const click = async (label: string) => {
   const target = await vi.waitFor(() => {
     const found = button(label);
@@ -161,14 +163,16 @@ describe('TakeAdvanceModal', () => {
     expect(onPrint).toHaveBeenCalledWith(saved);
   });
 
-  it('blocks cash when no shift is open but not an online payment', async () => {
+  it('blocks cash when no shift is open, and Online is switched off', async () => {
     session = null;
     await renderModal();
     await click('Cash');
     await vi.waitFor(() => expect(text()).toContain('Open a shift first'));
     expect(button('Take Advance')?.disabled).toBe(true);
-    await click('Online');
-    await vi.waitFor(() => expect(text()).not.toContain('Open a shift first'));
+    const online = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')].find((el) =>
+      el.textContent?.includes('Online')
+    );
+    expect(online?.disabled).toBe(true);
   });
 
   it('shows the server reason in plain words when saving fails', async () => {
