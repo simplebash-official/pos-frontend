@@ -1,6 +1,19 @@
 /* @ts-self-types="./pos_calc_wasm.d.ts" */
 
 /**
+ * Works out what an advance leaves held and left to pay.
+ * @param {CalcAdvanceRequest} request
+ * @returns {CalcAdvanceReply}
+ */
+export function calc_advance(request) {
+    const ret = wasm.calc_advance(request);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return takeFromExternrefTable0(ret[0]);
+}
+
+/**
  * Totals a cash count by denomination.
  * @param {CalcCashCountRequest} request
  * @returns {CalcCashCountReply}

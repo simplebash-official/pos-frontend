@@ -11,10 +11,7 @@ import {
 } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
-import {
-  ChoiceCard,
-  ChoiceGroup,
-} from '@/features/billing/components/sessions/movement/ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import type { ChargeState } from '../lib/receiptForm';
 import type { BilledBy, ChargeAllocation, ChargeKind } from '../types';
 import { CHOICE_GRID } from './choiceGrid';

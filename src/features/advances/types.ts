@@ -14,6 +14,8 @@ export interface AdvanceJob {
   kind: AdvanceJobKind;
   key: string;
   ticketNumber: string;
+  /** What the job costs the customer; 0 while it has no price yet. */
+  priceCents: number;
 }
 
 /** One receipt of money from a customer before a bill, with its amounts worked out. */

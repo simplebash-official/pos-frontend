@@ -463,7 +463,12 @@ export const RepairDetailView = ({
           <DrawerAfter>
             <JobAdvances
               customer={{ key: job.customerKey, name: job.customerName }}
-              job={{ kind: 'repair', key: job.id, ticketNumber: job.ticketNumber }}
+              job={{
+                kind: 'repair',
+                key: job.id,
+                ticketNumber: job.ticketNumber,
+                priceCents: job.priceCents,
+              }}
               open={
                 job.billedInvoiceKey === undefined &&
                 job.status !== JOB_STATUS.DELIVERED &&

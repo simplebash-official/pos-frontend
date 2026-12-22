@@ -4503,7 +4503,6 @@
   "Last 4 numbers of the card": "Card එකේ අන්තිම ඉලක්කම් 4",
   "Slip number (optional)": "Slip number එක (අවශ්‍ය නම්)",
   "Reference number of the online payment": "Online ගෙවීමේ Reference number එක",
-  "Held for this customer after this:": "මේකෙන් පස්සේ මේ කස්ටමර්ගේ අතේ තියෙන ගාන:",
   "A cash count is in progress": "මුදල් ගණන් කිරීමක් වෙමින් පවතිනවා",
   "Cash and card advances can be taken once the count finishes.": "ගණන් කිරීම ඉවර වුණාම Cash සහ Card අත්තිකාරම් ගන්න පුළුවන්.",
   "Cash and card money goes into the drawer, so a shift must be open.": "Cash සහ Card සල්ලි Drawer එකට යන නිසා ෂිෆ්ට් එකක් open කරලා තියෙන්න ඕනේ.",
@@ -4548,5 +4547,11 @@
   "ADVANCE PAID EARLIER": "කලින් ගෙවපු අත්තිකාරම්",
   "Paid from advance": "අත්තිකාරමෙන් ගෙවන්න",
   "Advances taken": "ගත්තු අත්තිකාරම්",
-  "paid back": "ආපහු දුන්න"
+  "paid back": "ආපහු දුන්න",
+  "Job total": "Job එකේ මුළු ගාන",
+  "Paid in advance": "කලින් ගෙවපු ගාන",
+  "Left to pay": "තව ගෙවන්න තියෙන ගාන",
+  "Shop will hold": "කඩේ අතේ තියෙන ගාන",
+  "more than the job costs": "Job එකේ ගානට වඩා වැඩියි",
+  "Could not load": "ලෝඩ් කරන්න බැරි වුණා"
 }

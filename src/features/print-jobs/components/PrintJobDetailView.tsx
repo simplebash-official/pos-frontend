@@ -456,7 +456,12 @@ export const PrintJobDetailView = ({
           <DrawerAfter>
             <JobAdvances
               customer={{ key: job.customerKey, name: job.customerName }}
-              job={{ kind: 'print_job', key: job.id, ticketNumber: job.ticketNumber }}
+              job={{
+                kind: 'print_job',
+                key: job.id,
+                ticketNumber: job.ticketNumber,
+                priceCents: job.priceCents,
+              }}
               open={
                 job.billedInvoiceKey === undefined &&
                 job.status !== PRINT_JOB_STATUS.DELIVERED &&

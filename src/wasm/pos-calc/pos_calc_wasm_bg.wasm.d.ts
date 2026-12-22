@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
+export const calc_advance: (a: any) => [number, number, number];
 export const calc_cash_count: (a: any) => [number, number, number];
 export const calc_checkout: (a: any) => [number, number, number];
 export const calc_earnings: (a: any) => [number, number, number];

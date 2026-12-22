@@ -2,10 +2,7 @@ import { t } from '@/shared/i18n/t';
 import { Select, Stack, Text, TextInput } from '@mantine/core';
 import { SessionClosingAlert } from '@/features/billing/components/sessions/SessionClosingAlert';
 import { MoneyInput } from '@/shared/components/MoneyInput';
-import {
-  ChoiceCard,
-  ChoiceGroup,
-} from '@/features/billing/components/sessions/movement/ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import type { CashCategory } from '@/features/billing/types';
 import { sourceNeedsRegister, type PaymentMode, type PaymentState } from '../lib/receiptForm';
 import { CHOICE_GRID } from './choiceGrid';

@@ -4,7 +4,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { SPRING, useMotionPresets } from '@/shared/motion';
 import type { CashMovementType } from '../../../types';
-import { ChoiceCard, ChoiceGroup } from './ChoiceCard';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import {
   MOVEMENT_GROUPS,
   MOVEMENT_TYPES_IN_ORDER,

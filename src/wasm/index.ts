@@ -1,5 +1,6 @@
 import init, {
   initSync,
+  calc_advance,
   calc_cash_count,
   calc_checkout,
   calc_earnings,
@@ -31,6 +32,7 @@ export function isWasmInitialized(): boolean {
 }
 
 export {
+  calc_advance,
   calc_cash_count,
   calc_checkout,
   calc_earnings,
