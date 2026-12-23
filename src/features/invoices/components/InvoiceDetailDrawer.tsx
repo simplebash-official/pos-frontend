@@ -1,7 +1,7 @@
 import { isTicketLine } from '@/features/billing/lib/handover';
 import { useInvoiceBalance } from '@/features/billing/hooks/useInvoiceBalance';
 import { t } from '@/shared/i18n/t';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Group, Stack, Text } from '@mantine/core';
 import {
@@ -53,6 +53,7 @@ import {
   KpiTile,
   RichDrawer,
 } from '@/shared/components/drawer';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/constants/routes';
 import { InvoiceClaimsCard, useClaims, type ClaimRefund } from '@/features/warranties';
@@ -86,6 +87,8 @@ export interface InvoiceDetailDrawerProps {
   openPaymentModalOnMount?: boolean;
   /** Refund this warranty claim (open the credit-note window for it) once it loads (deep link). */
   refundClaimOnMount?: string;
+  /** The customer's own drawer is already open underneath, so their name is plain text. */
+  hideCustomerLink?: boolean;
   /** Custom z-index when stacking drawers (e.g. nested invoice inspection over session drawer). */
   zIndex?: number;
 }
@@ -132,6 +135,7 @@ export const InvoiceDetailDrawer = ({
   onRefresh,
   openPaymentModalOnMount = false,
   refundClaimOnMount,
+  hideCustomerLink = false,
   zIndex,
 }: InvoiceDetailDrawerProps) => {
   const isMobile = useIsMobile();
@@ -213,17 +217,22 @@ export const InvoiceDetailDrawer = ({
     setPaymentModalOpen(true);
   };
 
-  // Deep link (dashboard "Record Payment"): open the payment modal once the
-  // drawer is showing a payable invoice.
+  // Deep link ("Take payment"): open the payment modal once the drawer is showing a payable
+  // invoice and what is left to pay on it is known, once each time the drawer is opened.
+  const paymentLinkUsed = useRef(false);
+  const payable = invoice?.status === 'pending' || invoice?.status === 'partially_paid';
   useEffect(() => {
-    const payable = invoice?.status === 'pending' || invoice?.status === 'partially_paid';
-    if (opened && openPaymentModalOnMount && payable) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPayAmountRupees(Math.round(remainingCents / 100));
-      setPaymentModalOpen(true);
+    if (!opened) {
+      paymentLinkUsed.current = false;
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, openPaymentModalOnMount, invoice?.id]);
+    if (!openPaymentModalOnMount || !payable || !balance.isCurrent || paymentLinkUsed.current) {
+      return;
+    }
+    paymentLinkUsed.current = true;
+    setPayAmountRupees(Math.round(remainingCents / 100));
+    setPaymentModalOpen(true);
+  }, [opened, openPaymentModalOnMount, payable, balance.isCurrent, remainingCents]);
 
   const handleRecordPayment = async () => {
     if (!invoice) return;
@@ -316,6 +325,16 @@ export const InvoiceDetailDrawer = ({
     }
   };
 
+  // Escape closes only the window on top.
+  const windowOpen =
+    claimWindowOpen ||
+    creditNoteModalOpen ||
+    paymentModalOpen ||
+    voidModalOpen ||
+    previewDocumentKind !== null ||
+    previewCreditNote !== null ||
+    resolvingCreditNote !== null;
+
   return (
     <>
       <RichDrawer
@@ -324,7 +343,7 @@ export const InvoiceDetailDrawer = ({
         onClose={handleClose}
         width="xwide"
         zIndex={zIndex ?? 300}
-        closeOnEscape={!claimWindowOpen}
+        closeOnEscape={!windowOpen}
         title={{
           icon: <IconFileInvoice size={20} />,
           text: `${t('Invoice #')}${invoice?.invoiceNumber ?? ''}`,
@@ -387,6 +406,7 @@ export const InvoiceDetailDrawer = ({
                   color="brand"
                   size="sm"
                   leftSection={<IconCash size={16} />}
+                  disabled={!balance.isCurrent}
                   onClick={handleOpenPaymentModal}
                 >
                   {t('Record Payment')}
@@ -466,7 +486,9 @@ export const InvoiceDetailDrawer = ({
                   <Figure
                     value={
                       d.isCreditPending
-                        ? formatMoney(remainingCents)
+                        ? balance.data === undefined
+                          ? '—'
+                          : formatMoney(remainingCents)
                         : inv.changeDueCents
                           ? formatMoney(inv.changeDueCents)
                           : inv.totalCents === 0
@@ -500,7 +522,16 @@ export const InvoiceDetailDrawer = ({
                   icon={<IconFileInvoice size={32} />}
                   eyebrow={`#${inv.invoiceNumber}`}
                   status={heroStatus}
-                  title={inv.customerName || 'Walk-in Guest'}
+                  title={
+                    inv.customerName ? (
+                      <CustomerLink
+                        customerKey={hideCustomerLink ? undefined : inv.customerId}
+                        name={inv.customerName}
+                      />
+                    ) : (
+                      t('Walk-in Guest')
+                    )
+                  }
                   subtitle={
                     <>
                       {inv.customerPhone ? <div>{inv.customerPhone}</div> : null}

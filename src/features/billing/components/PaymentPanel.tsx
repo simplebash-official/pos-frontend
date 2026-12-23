@@ -60,6 +60,10 @@ import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { AmountInput } from '@/shared/components/AmountInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { PAYMENT_METHODS, PaymentMethod } from '@/constants/payment';
+import {
+  PaymentMethodPicker,
+  type PaymentMethodOption,
+} from '@/shared/components/PaymentMethodPicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { handoverBlockers } from '../lib/handover';
 import { useBillTo } from '../hooks/useBillTo';
@@ -476,22 +480,17 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     // shortcuts (e.g. BillingCounter's F2) can't bypass the credit-limit confirmation.
     useImperativeHandle(ref, () => ({ triggerPrimaryAction: handlePrimaryAction }));
 
-    const paymentTiles = [
-      { id: PAYMENT_METHODS.CASH, label: 'Cash', icon: IconCash, disabled: false },
+    const paymentOptions: PaymentMethodOption<PaymentMethod>[] = [
+      { value: PAYMENT_METHODS.CASH, label: 'Cash', icon: IconCash },
+      { value: PAYMENT_METHODS.CARD, label: 'Card', icon: IconCreditCard },
       {
-        id: PAYMENT_METHODS.CARD,
-        label: 'Card',
-        icon: IconCreditCard,
-        disabled: false,
-      },
-      {
-        id: PAYMENT_METHODS.ONLINE,
+        value: PAYMENT_METHODS.ONLINE,
         label: 'Online',
         icon: IconWorld,
         disabled: true,
         tooltip: 'Online payment integration coming soon',
       },
-      { id: PAYMENT_METHODS.SPLIT, label: 'Split', icon: IconArrowsSplit, disabled: false },
+      { value: PAYMENT_METHODS.SPLIT, label: 'Split', icon: IconArrowsSplit },
     ];
 
     // Render Confirmation Card if sale was completed
@@ -1233,73 +1232,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   >
                     {t('PAYMENT METHOD')}
                   </Text>
-                  <SimpleGrid cols={2} spacing={isMobile ? 10 : 8}>
-                    {paymentTiles.map((tile) => {
-                      const Icon = tile.icon;
-                      const isSelected = paymentMethod === tile.id;
-
-                      const tileNode = (
-                        <UnstyledButton
-                          key={tile.id}
-                          disabled={tile.disabled}
-                          onClick={() =>
-                            !tile.disabled && changePaymentMethod(tile.id as PaymentMethod)
-                          }
-                          style={{
-                            height: isMobile ? rem(54) : rem(48),
-                            borderRadius: 'var(--mantine-radius-default)',
-                            position: 'relative',
-                            border: '1px solid var(--border)',
-                            backgroundColor: 'var(--bg-card)',
-                            opacity: tile.disabled ? 0.45 : 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: tile.disabled ? 'not-allowed' : 'pointer',
-                          }}
-                        >
-                          {isSelected && (
-                            <motion.span
-                              layoutId="pay-method-pill"
-                              aria-hidden
-                              transition={SPRING}
-                              style={{
-                                position: 'absolute',
-                                inset: -1,
-                                borderRadius: 'var(--mantine-radius-default)',
-                                border: '1.5px solid var(--mantine-color-brand-mark)',
-                                backgroundColor: 'var(--mantine-color-brand-light)',
-                              }}
-                            />
-                          )}
-                          <Group gap={8} align="center" style={{ position: 'relative' }}>
-                            <Icon
-                              size={18}
-                              color={
-                                isSelected ? 'var(--mantine-color-brand-mark)' : 'var(--text-muted)'
-                              }
-                            />
-                            <Text
-                              size="sm"
-                              fw={isSelected ? 700 : 600}
-                              c={isSelected ? 'brand' : undefined}
-                              style={{ fontSize: rem(14) }}
-                            >
-                              {tile.label}
-                            </Text>
-                          </Group>
-                        </UnstyledButton>
-                      );
-
-                      return tile.disabled && tile.tooltip ? (
-                        <Tooltip key={tile.id} label={tile.tooltip} position="top">
-                          {tileNode}
-                        </Tooltip>
-                      ) : (
-                        tileNode
-                      );
-                    })}
-                  </SimpleGrid>
+                  <PaymentMethodPicker
+                    label={t('PAYMENT METHOD')}
+                    layout="compact"
+                    isMobile={isMobile}
+                    value={paymentMethod}
+                    options={paymentOptions}
+                    onChange={changePaymentMethod}
+                  />
                 </Box>
 
                 {/* Contextual Payment Controls (Cash / Card / Online / Split) */}

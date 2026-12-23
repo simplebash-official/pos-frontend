@@ -1,5 +1,6 @@
 import { t } from '@/shared/i18n/t';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Button,
   Badge,
@@ -52,6 +53,7 @@ import {
 } from '../hooks/useCustomers';
 import { useCustomerStats } from '../hooks/useCustomerStats';
 import { fetchCustomers } from '../api/customersApi';
+import { CUSTOMER_KEY_PARAM } from '../lib/customerLink';
 import { CustomerFormModal } from './CustomerFormModal';
 import { CustomerDetailDrawer } from './CustomerDetailDrawer';
 import { formatMoney } from '@/shared/lib/money';
@@ -80,8 +82,21 @@ export const CustomerList = () => {
   // Modals & Drawers state
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState<Customer | null>(null);
-  const [selectedCustomerForDrawer, setSelectedCustomerForDrawer] = useState<Customer | null>(null);
+  const [openCustomerKey, setOpenCustomerKey] = useState<string | null>(null);
   const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
+
+  // Deep link: /customers?customerKey=<key> from a search result, a bill, a job or a quotation.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const key = searchParams.get(CUSTOMER_KEY_PARAM);
+    if (key === null) return;
+    // Syncing a URL param into local UI state is a legitimate effect use here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenCustomerKey(key);
+    const next = new URLSearchParams(searchParams);
+    next.delete(CUSTOMER_KEY_PARAM);
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const { data: customers = [], isLoading, isFetching } = useAllCustomers();
   const availableTags = useCustomerTags();
@@ -160,9 +175,6 @@ export const CustomerList = () => {
         title: 'Customer Deleted',
         message: `${customerToDelete.name} was removed successfully`,
       });
-      if (selectedCustomerForDrawer?.id === customerToDelete.id) {
-        setSelectedCustomerForDrawer(null);
-      }
     } catch {
       notify.error({
         title: 'Error',
@@ -397,7 +409,7 @@ export const CustomerList = () => {
             columns={columns}
             keyExtractor={(c) => c.id}
             loading={isLoading}
-            onRowClick={(c) => setSelectedCustomerForDrawer(c)}
+            onRowClick={(c) => setOpenCustomerKey(c.key)}
             onDeleteSelected={handleBatchDelete}
             virtualized
             clientPagination={false}
@@ -447,13 +459,13 @@ export const CustomerList = () => {
                 <Card
                   className="entity-grid-card"
                   p="md"
-                  onClick={() => setSelectedCustomerForDrawer(cust)}
+                  onClick={() => setOpenCustomerKey(cust.key)}
                   tabIndex={0}
                   role="button"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setSelectedCustomerForDrawer(cust);
+                      setOpenCustomerKey(cust.key);
                     }
                   }}
                 >
@@ -510,7 +522,7 @@ export const CustomerList = () => {
                         c="var(--mantine-primary-color-filled)"
                         fw={600}
                         style={{ cursor: 'pointer' }}
-                        onClick={() => setSelectedCustomerForDrawer(cust)}
+                        onClick={() => setOpenCustomerKey(cust.key)}
                       >
                         {t('View Customer →')}
                       </Text>
@@ -556,16 +568,17 @@ export const CustomerList = () => {
 
       {/* Detail Drawer */}
       <CustomerDetailDrawer
-        customer={selectedCustomerForDrawer}
-        opened={Boolean(selectedCustomerForDrawer)}
-        onClose={() => setSelectedCustomerForDrawer(null)}
-        onEdit={(c) => {
-          setSelectedCustomerForDrawer(null);
-          handleOpenEditModal(c);
-        }}
-        onDelete={(c) => {
-          setSelectedCustomerForDrawer(null);
-          setCustomerToDelete(c);
+        customerKey={openCustomerKey}
+        onClose={() => setOpenCustomerKey(null)}
+        manage={{
+          onEdit: (c) => {
+            setOpenCustomerKey(null);
+            handleOpenEditModal(c);
+          },
+          onDelete: (c) => {
+            setOpenCustomerKey(null);
+            setCustomerToDelete(c);
+          },
         }}
       />
 

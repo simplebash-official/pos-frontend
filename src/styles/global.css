@@ -1203,7 +1203,22 @@ th.mantine-Table-th {
   min-width: 0;
 }
 
+/* A figure is as large as its tile has room for: a bold character is about 0.58 of the font size. */
+.kpi-tile-figure {
+  --figure-room: calc(100cqi - rem(34px) - var(--mantine-spacing-sm));
+
+  font-size: min(
+    var(--mantine-font-size-lg),
+    calc(var(--figure-room) / (var(--figure-characters) * 0.58))
+  );
+  white-space: nowrap;
+}
+
 @container kpi (max-width: rem(170px)) {
+  .kpi-tile-figure {
+    --figure-room: 100cqi;
+  }
+
   .kpi-tile-body {
     grid-template-areas:
       'icon label'
@@ -1301,6 +1316,30 @@ th.mantine-Table-th {
   opacity: 1;
 }
 
+/* More tabs than fit: the row fades out on the side where some are waiting. */
+.rich-tabs [role='tablist'] {
+  --fade-before: 0px;
+  --fade-after: 0px;
+}
+
+.rich-tabs [role='tablist'][data-more-before] {
+  --fade-before: 28px;
+}
+
+.rich-tabs [role='tablist'][data-more-after] {
+  --fade-after: 28px;
+}
+
+.rich-tabs [role='tablist']:is([data-more-before], [data-more-after]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-before),
+    black calc(100% - var(--fade-after)),
+    transparent
+  );
+}
+
 .rich-tab-pill {
   position: absolute;
   inset: 0;
@@ -1310,6 +1349,76 @@ th.mantine-Table-th {
   box-shadow:
     0 1px 2px var(--shadow-color),
     0 2px 8px color-mix(in srgb, var(--mantine-color-brand-filled) 35%, transparent);
+}
+
+/* A customer's name that opens everything on record about them: on a touch screen the area that
+   answers reaches past the words, to the 44px a finger needs, without moving anything. */
+.customer-link {
+  position: relative;
+  border-radius: var(--mantine-radius-default);
+}
+
+@media (pointer: coarse) {
+  .customer-link::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: rem(44px);
+    transform: translateY(-50%);
+  }
+}
+
+/* A drawer list row that opens what it shows (`ListRow` with `onOpen`). The tint reaches a little
+   past the text, so the row's own words stay in line with the rows that do not open. */
+.list-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+
+.list-row-trailing {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.list-row-open {
+  container: list-row / inline-size;
+  flex: 1 1 rem(280px);
+  min-width: 0;
+  min-height: rem(44px);
+  margin-inline: calc(var(--mantine-spacing-xs) * -1);
+  padding-inline: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-default);
+  transition: background-color 150ms ease;
+}
+
+.list-row-open:hover {
+  background-color: var(--bg-hover);
+}
+
+/* On a phone the amount and its note take a line of their own, so neither they nor the title are cut. */
+@container list-row (max-width: rem(360px)) {
+  .list-row-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: rem(2px);
+  }
+
+  .list-row-trailing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--mantine-spacing-xs);
+    text-align: left;
+  }
+}
+
+.list-row-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
 }
 
 /* Shift invoices list card in RegisterSessionDetailDrawer */
@@ -1831,7 +1940,7 @@ th.mantine-Table-th {
 }
 
 /* Cash movement window: a "choose one" card (movement/ChoiceCard.tsx). Unselected is a plain
-   outline; the chosen one gets a blue border, a light tint and a tick. */
+   outline; the chosen one gets a blue border and a light tint. No tick mark. */
 .choice-card {
   position: relative;
   display: flex;
@@ -1892,11 +2001,15 @@ th.mantine-Table-th {
   border-radius: var(--mantine-radius-lg);
 }
 
-.choice-tile .choice-icon {
+.choice-compact {
+  gap: rem(8px);
+  padding: rem(6px) rem(10px);
+}
+
+:is(.choice-tile, .choice-compact) .choice-icon {
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: rem(44px);
-  height: rem(44px);
   border-radius: 50%;
   background: color-mix(in srgb, var(--text-primary) 8%, transparent);
   transition:
@@ -1904,7 +2017,18 @@ th.mantine-Table-th {
     background-color 0.15s ease;
 }
 
-.choice-tile[aria-checked='true'] .choice-icon {
+.choice-tile .choice-icon {
+  width: rem(44px);
+  height: rem(44px);
+}
+
+/* The compact one has less room beside the name. */
+.choice-compact .choice-icon {
+  width: rem(30px);
+  height: rem(30px);
+}
+
+:is(.choice-tile, .choice-compact)[aria-checked='true'] .choice-icon {
   color: var(--on-accent);
   background: var(--mantine-primary-color-filled);
 }
@@ -1917,7 +2041,7 @@ th.mantine-Table-th {
   border-style: dashed;
 }
 
-/* In a tile the lock sits in the corner, where the tick would be. */
+/* In a tile the lock sits in the corner. */
 .choice-tile .choice-lock {
   position: absolute;
   top: rem(8px);

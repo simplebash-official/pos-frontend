@@ -51,6 +51,18 @@ export const fetchWarrantyPage = async (
   return response.data;
 };
 
+/** One page of a customer's warranties, newest first. */
+export const fetchCustomerWarranties = async (
+  customerKey: string,
+  page: number,
+  limit: number
+): Promise<WarrantyListResult> => {
+  const response = await apiClient.get<ApiResponse<WarrantyListResult>>('/warranties', {
+    params: { customerKey, page, limit },
+  });
+  return response.data;
+};
+
 /** The warranty desk's headline numbers. */
 export const fetchWarrantyStats = async (): Promise<WarrantyStats> => {
   const response = await apiClient.get<ApiResponse<WarrantyStats>>('/warranties/stats');

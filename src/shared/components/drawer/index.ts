@@ -13,3 +13,4 @@ export { Figure, KpiStrip, KpiTile, RangeFigure, type AmountRange } from './KpiS
 export { ListRow } from './ListRow';
 export { RichDrawer, type RichDrawerWidth } from './RichDrawer';
 export { SectionLabel } from './SectionLabel';
+export { StatusDot } from './StatusDot';

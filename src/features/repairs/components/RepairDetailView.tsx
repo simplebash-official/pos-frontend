@@ -40,6 +40,7 @@ import {
 import { useTicketInvoice } from '@/features/billing/hooks/useTicketInvoice';
 import type { Invoice } from '@/features/billing/types';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
 import { useJobEarnings } from '@/shared/hooks/useJobEarnings';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
@@ -452,7 +453,7 @@ export const RepairDetailView = ({
           <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
             <Stack gap="xs">
               <Text size="sm" fw={700}>
-                {job.customerName}
+                <CustomerLink customerKey={job.customerKey} name={job.customerName} />
               </Text>
               <PhoneDisplay primaryPhone={job.customerPhone} layout="stack" />
             </Stack>

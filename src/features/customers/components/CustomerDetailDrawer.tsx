@@ -1,487 +1,229 @@
-import { t } from '@/shared/i18n/t';
-import { BRAND_NAME } from '@/config/branding';
-import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/constants/routes';
-import { useQuery } from '@tanstack/react-query';
-import { Box, Button, Center, Divider, Group, ScrollArea, Stack, Text } from '@mantine/core';
-import {
-  IconAddressBook,
-  IconAlertCircle,
-  IconCalendarPlus,
-  IconClock,
-  IconMail,
-  IconMapPin,
-  IconNotes,
-  IconReceipt,
-  IconWallet,
-  IconScale,
-  IconShoppingBag,
-  IconTools,
-  IconEdit,
-  IconUser,
-  IconShieldCheck,
-} from '@tabler/icons-react';
-import { Customer } from '../types';
-import { formatDate, formatDateTime } from '@/shared/lib/date';
-import { formatBillAmount } from '@/shared/lib/billAmount';
-import { formatMoney } from '@/shared/lib/money';
-import {
-  AnimatedTabs,
-  CopyIconButton,
-  DrawerAfter,
-  DrawerCard,
-  DrawerFooter,
-  FooterDelete,
-  DrawerGrid,
-  DrawerHero,
-  DrawerMain,
-  DrawerRail,
-  Figure,
-  InfoRow,
-  KpiStrip,
-  KpiTile,
-  ListRow,
-  RichDrawer,
-} from '@/shared/components/drawer';
-import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
-import { fetchInvoices } from '@/features/billing/api/invoicesApi';
+import { useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Alert, Button, Center, Loader } from '@mantine/core';
+import { IconAlertTriangle, IconEdit, IconUser } from '@tabler/icons-react';
+import { queryKeys } from '@/api/queryKeys';
+import { fetchInvoiceById } from '@/features/billing/api/invoicesApi';
 import { useCustomerJobs } from '@/features/customer-jobs/hooks/useCustomerJobs';
+import { InvoiceDetailDrawer } from '@/features/invoices/components/InvoiceDetailDrawer';
 import { JobReceiptModal } from '@/features/job-receipts/components/JobReceiptModal';
 import type { JobSlipTarget } from '@/features/job-receipts/types';
-import { CustomerAdvances } from '@/features/advances';
-import { CustomerJobsTab } from './CustomerJobsTab';
-import { queryKeys } from '@/api/queryKeys';
+import type { Quotation } from '@/features/quotations';
+import { QuotationPreviewModal } from '@/features/quotations/components/QuotationPreviewModal';
+import { WarrantyDetailDrawer } from '@/features/warranties';
+import { ClaimDetailDrawer } from '@/features/warranties/components/ClaimDetailDrawer';
 import {
-  useWarranties,
-  validUntil,
-  WarrantyDetailDrawer,
-  WarrantyStateDot,
-} from '@/features/warranties';
-import { PERMISSIONS } from '@/constants/permissions';
-import { useHasPermission } from '@/shared/hooks/usePermissions';
-import { colorVar } from '@/styles/colors';
+  DrawerFooter,
+  DrawerGrid,
+  DrawerMain,
+  FooterDelete,
+  RichDrawer,
+} from '@/shared/components/drawer';
+import { t } from '@/shared/i18n/t';
+import { getErrorMessage } from '@/shared/lib/error';
+import { notify } from '@/shared/notify';
+import { useCustomer, useLedgerSummary } from '../hooks/useCustomerLedger';
+import type { Customer } from '../types';
+import { CustomerHistory } from './detail/CustomerHistory';
+import { CustomerKpis } from './detail/CustomerKpis';
+import { CustomerProfile } from './detail/CustomerProfile';
 
-type HistoryTab = 'invoices' | 'jobs' | 'advances' | 'warranties' | 'notes';
+/** The one window open over the drawer. */
+type TopWindow =
+  | { kind: 'bill'; invoiceKey: string; pay: boolean }
+  | { kind: 'warranty'; key: string }
+  | { kind: 'claim'; key: string }
+  | { kind: 'quotation'; quotation: Quotation }
+  | { kind: 'slip'; target: JobSlipTarget };
+
+type Loaded =
+  { kind: 'loading' } | { kind: 'failed'; message: string } | { kind: 'ready'; customer: Customer };
+
+const invoiceQuery = (invoiceKey: string) => ({
+  queryKey: queryKeys.billing.invoiceDetail(invoiceKey),
+  queryFn: () => fetchInvoiceById(invoiceKey),
+  staleTime: 0,
+});
 
 export interface CustomerDetailDrawerProps {
-  customer: Customer | null;
-  opened: boolean;
+  /** The customer to show; `null` while closed. */
+  customerKey: string | null;
   onClose: () => void;
-  onEdit: (customer: Customer) => void;
-  onDelete: (customer: Customer) => void;
+  /** Editing and deleting, on the Customers page only. */
+  manage?: { onEdit: (customer: Customer) => void; onDelete: (customer: Customer) => void };
 }
 
+/**
+ * One customer in full: what they bought, owe and paid, their jobs, warranties and quotations.
+ * Whatever a row shows opens over this drawer, and closing it comes back here.
+ */
 export const CustomerDetailDrawer = ({
-  customer,
-  opened,
+  customerKey,
   onClose,
-  onEdit,
-  onDelete,
+  manage,
 }: CustomerDetailDrawerProps) => {
-  const navigate = useNavigate();
-  const [historyTab, setHistoryTab] = useState<HistoryTab>('invoices');
+  const queryClient = useQueryClient();
+  const query = useCustomer(customerKey);
+  const summary = useLedgerSummary(customerKey);
+  const jobs = useCustomerJobs(customerKey);
 
-  const { data: scopedInvoices = [] } = useQuery({
-    queryKey: queryKeys.billing.invoices({ customerKey: customer?.key }),
-    queryFn: () => fetchInvoices({ customerKey: customer?.key }),
-    enabled: opened && !!customer,
+  const [top, setTop] = useState<TopWindow | null>(null);
+  const [advanceWindowOpen, setAdvanceWindowOpen] = useState(false);
+  const closeTop = () => setTop(null);
+
+  const invoiceKey = top?.kind === 'bill' ? top.invoiceKey : null;
+  const invoice = useQuery({
+    ...invoiceQuery(invoiceKey === null ? '' : invoiceKey),
+    enabled: invoiceKey !== null,
   });
 
-  // The server filters by customer key; the newest comes first.
-  const customerInvoices = useMemo(
-    () =>
-      [...scopedInvoices].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      ),
-    [scopedInvoices]
-  );
-
-  const canViewWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
-  const { data: warrantyPage } = useWarranties(
-    opened && customer !== null && canViewWarranties ? { customerKey: customer.key } : null
-  );
-  const customerWarranties = warrantyPage?.items ?? [];
-  const [openWarrantyKey, setOpenWarrantyKey] = useState<string | null>(null);
-
-  const {
-    jobs,
-    isError: jobsFailed,
-    retry: retryJobs,
-  } = useCustomerJobs(opened && customer !== null ? customer.key : null);
-  const mayPrintSlip = {
-    repair: useHasPermission(PERMISSIONS.REPAIRS_WRITE),
-    print: useHasPermission(PERMISSIONS.PRINT_JOBS_WRITE),
+  // The bill is fetched before its window opens, so the window never shows up empty. Only the
+  // newest choice may open one: choosing another row, or closing the drawer, drops the earlier.
+  const [openingRow, setOpeningRow] = useState<string | null>(null);
+  const newestChoice = useRef(0);
+  const openBill = async (rowKey: string, key: string, then: 'view' | 'pay') => {
+    newestChoice.current += 1;
+    const choice = newestChoice.current;
+    setOpeningRow(rowKey);
+    try {
+      await queryClient.fetchQuery(invoiceQuery(key));
+      if (choice === newestChoice.current) {
+        setTop({ kind: 'bill', invoiceKey: key, pay: then === 'pay' });
+      }
+    } catch (error) {
+      if (choice === newestChoice.current) {
+        notify.error({ title: t('Could not open the bill'), message: getErrorMessage(error) });
+      }
+    } finally {
+      if (choice === newestChoice.current) setOpeningRow(null);
+    }
   };
-  const [slip, setSlip] = useState<JobSlipTarget | null>(null);
-  const [advanceWindowOpen, setAdvanceWindowOpen] = useState(false);
-  const canViewAdvances = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
+
+  const close = () => {
+    newestChoice.current += 1;
+    setOpeningRow(null);
+    onClose();
+  };
+
+  let data: Loaded | null = null;
+  if (customerKey !== null) {
+    if (query.data !== undefined) data = { kind: 'ready', customer: query.data };
+    else if (query.isError) data = { kind: 'failed', message: getErrorMessage(query.error) };
+    else data = { kind: 'loading' };
+  }
 
   return (
     <>
-      <RichDrawer
-        data={customer}
-        opened={opened}
-        onClose={onClose}
-        width="wide"
+      <RichDrawer<Loaded>
+        data={data}
+        opened={customerKey !== null}
+        onClose={close}
+        width="xwide"
         // Escape closes only the window on top.
-        closeOnEscape={slip === null && openWarrantyKey === null && !advanceWindowOpen}
+        closeOnEscape={top === null && !advanceWindowOpen}
         title={{
           icon: <IconUser size={20} />,
-          text: t('Customer Specifications'),
-          subtitle: t(`${BRAND_NAME} Client & Account Detail`),
+          text: t('Customer'),
+          subtitle: t('Bills, payments, jobs and more in one place'),
         }}
-        footer={(c) => (
+        footer={(loaded) => (
           <DrawerFooter
             start={
-              <FooterDelete
-                label={t('Delete')}
-                hint={t('Delete Customer Profile')}
-                onClick={() => onDelete(c)}
-              />
+              loaded.kind === 'ready' && manage !== undefined ? (
+                <FooterDelete
+                  label={t('Delete')}
+                  hint={t('Delete Customer Profile')}
+                  onClick={() => manage.onDelete(loaded.customer)}
+                />
+              ) : undefined
             }
           >
-            <Button variant="default" size="sm" onClick={onClose}>
+            <Button variant="default" size="sm" onClick={close}>
               {t('Close')}
             </Button>
-            <Button
-              variant="filled"
-              color="brand"
-              size="sm"
-              leftSection={<IconEdit size={16} />}
-              onClick={() => onEdit(c)}
-            >
-              {t('Edit Details')}
-            </Button>
+            {loaded.kind === 'ready' && manage !== undefined && (
+              <Button
+                variant="filled"
+                color="brand"
+                size="sm"
+                leftSection={<IconEdit size={16} />}
+                onClick={() => manage.onEdit(loaded.customer)}
+              >
+                {t('Edit Details')}
+              </Button>
+            )}
           </DrawerFooter>
         )}
       >
-        {(c) => {
-          const owes = c.outstandingBalanceCents > 0;
-          // A customer with no notes has no Notes tab, so fall back if it was the one selected.
-          const tab: HistoryTab = historyTab === 'notes' && !c.notes ? 'invoices' : historyTab;
-          const lastInvoice = customerInvoices[0];
-          const openJobs = jobs?.filter((job) => job.isOpen).length;
-
+        {(loaded) => {
+          if (loaded.kind === 'loading') {
+            return (
+              <Center py="xl">
+                <Loader size="sm" />
+              </Center>
+            );
+          }
+          if (loaded.kind === 'failed') {
+            return (
+              <Alert
+                color="error"
+                icon={<IconAlertTriangle size={18} />}
+                title={t('Could not load this customer')}
+              >
+                {loaded.message}
+                <Button mt="sm" size="xs" display="block" onClick={() => void query.refetch()}>
+                  {t('Try again')}
+                </Button>
+              </Alert>
+            );
+          }
+          const { customer } = loaded;
           return (
             <DrawerGrid>
-              <KpiStrip>
-                <KpiTile
-                  icon={<IconShoppingBag size={16} />}
-                  color="brand"
-                  label={t('Total Purchases')}
-                >
-                  <Figure
-                    value={formatMoney(c.totalPurchasesCents)}
-                    hint={`${customerInvoices.length} ${t('Invoices')}`}
-                    color="brand"
-                  />
-                </KpiTile>
-                <KpiTile
-                  icon={<IconScale size={16} />}
-                  color={owes ? 'error' : 'ok'}
-                  label={t('Balance Due')}
-                >
-                  <Figure
-                    value={formatMoney(c.outstandingBalanceCents)}
-                    hint={owes ? t('Outstanding Due') : t('In Good Standing')}
-                    color={owes ? 'error' : 'ok'}
-                  />
-                </KpiTile>
-                <KpiTile icon={<IconReceipt size={16} />} color="idle" label={t('Invoices')}>
-                  <Figure
-                    value={String(customerInvoices.length)}
-                    hint={lastInvoice ? `${t('Last')} ${formatDate(lastInvoice.createdAt)}` : '—'}
-                    color="idle"
-                  />
-                </KpiTile>
-                <KpiTile icon={<IconTools size={16} />} color="idle" label={t('Jobs')}>
-                  <Figure
-                    value={jobs === undefined ? '—' : String(jobs.length)}
-                    hint={openJobs === undefined ? '—' : `${openJobs} ${t('open')}`}
-                    color="idle"
-                  />
-                </KpiTile>
-              </KpiStrip>
-
-              <DrawerRail>
-                <DrawerHero
-                  accent={owes ? 'error' : 'brand'}
-                  icon={<IconUser size={32} />}
-                  status={{
-                    color: owes ? 'error' : 'ok',
-                    label: owes ? t('Outstanding Due') : t('In Good Standing'),
-                  }}
-                  title={c.name || t('Unnamed Customer')}
-                  subtitle={
-                    <>
-                      {c.contactPerson ? (
-                        <div>
-                          {t('Primary Contact:')}{' '}
-                          <Text component="span" fw={600} c="var(--text-primary)" inherit>
-                            {c.contactPerson}
-                          </Text>
-                        </div>
-                      ) : null}
-                      {c.tags && c.tags.length > 0 ? <div>{c.tags.join(' · ')}</div> : null}
-                    </>
-                  }
-                >
-                  {owes ? (
-                    <Group gap="xs" wrap="nowrap" align="flex-start">
-                      <IconAlertCircle
-                        size={16}
-                        style={{
-                          color: 'var(--mantine-color-error-text)',
-                          flexShrink: 0,
-                          marginTop: 2,
-                        }}
-                      />
-                      <Text size="xs" c="var(--mantine-color-error-text)">
-                        {t('This client has an outstanding balance of')}{' '}
-                        <strong>{formatMoney(c.outstandingBalanceCents)}</strong>.{' '}
-                        {t('Outstanding debt must be settled before this profile can be deleted.')}
-                      </Text>
-                    </Group>
-                  ) : null}
-                </DrawerHero>
-
-                <DrawerAfter>
-                  <DrawerCard label={t('Contact & Address')} icon={<IconAddressBook size={14} />}>
-                    <Stack gap="sm">
-                      <Box>
-                        <Text size="xs" c="dimmed" fw={500} mb={4}>
-                          {t('Contact Numbers')}
-                        </Text>
-                        <PhoneDisplay
-                          primaryPhone={c.primaryPhone}
-                          secondaryPhone={c.secondaryPhone}
-                          layout="stack"
-                        />
-                      </Box>
-                      {c.address ? (
-                        <>
-                          <Divider />
-                          <InfoRow icon={<IconMapPin size={16} />} label={t('Address')} stacked>
-                            {c.address}
-                          </InfoRow>
-                        </>
-                      ) : null}
-                      {c.email ? (
-                        <>
-                          <Divider />
-                          <InfoRow icon={<IconMail size={16} />} label={t('Email Address')} stacked>
-                            <Group gap={2} wrap="nowrap" justify="flex-start">
-                              <span style={{ minWidth: 0, wordBreak: 'break-all' }}>{c.email}</span>
-                              <CopyIconButton value={c.email} label={t('Copy email')} />
-                            </Group>
-                          </InfoRow>
-                        </>
-                      ) : null}
-                    </Stack>
-                  </DrawerCard>
-                </DrawerAfter>
-
-                <DrawerAfter>
-                  <DrawerCard label={t('Details')} icon={<IconClock size={14} />}>
-                    <Stack gap="xs">
-                      <InfoRow icon={<IconCalendarPlus size={16} />} label={t('Registered On')}>
-                        {formatDateTime(c.createdAt)}
-                      </InfoRow>
-                      <InfoRow icon={<IconClock size={16} />} label={t('Last Updated')}>
-                        {formatDateTime(c.updatedAt)}
-                      </InfoRow>
-                    </Stack>
-                  </DrawerCard>
-                </DrawerAfter>
-              </DrawerRail>
-
+              <CustomerKpis customer={customer} summary={summary} jobs={jobs} />
+              <CustomerProfile customer={customer} summary={summary.data} />
               <DrawerMain>
-                <AnimatedTabs<HistoryTab>
-                  value={tab}
-                  onChange={setHistoryTab}
-                  tabs={[
-                    {
-                      value: 'invoices',
-                      label: t('Invoices'),
-                      icon: <IconReceipt size={16} />,
-                      count: customerInvoices.length,
-                    },
-                    {
-                      value: 'jobs',
-                      label: t('Jobs'),
-                      icon: <IconTools size={16} />,
-                      count: jobs?.length,
-                    },
-                    ...(canViewAdvances
-                      ? [
-                          {
-                            value: 'advances' as const,
-                            label: t('Advances'),
-                            icon: <IconWallet size={16} />,
-                          },
-                        ]
-                      : []),
-                    ...(canViewWarranties
-                      ? [
-                          {
-                            value: 'warranties' as const,
-                            label: t('Warranties'),
-                            icon: <IconShieldCheck size={16} />,
-                            count: customerWarranties.length,
-                          },
-                        ]
-                      : []),
-                    ...(c.notes
-                      ? [
-                          {
-                            value: 'notes' as const,
-                            label: t('Notes'),
-                            icon: <IconNotes size={16} />,
-                          },
-                        ]
-                      : []),
-                  ]}
-                >
-                  {(value) => {
-                    if (value === 'invoices') {
-                      return customerInvoices.length === 0 ? (
-                        <Center py="md">
-                          <Stack gap={6} align="center">
-                            <IconReceipt size={22} style={{ opacity: 0.4 }} />
-                            <Text size="sm" c="dimmed" ta="center">
-                              {t('No sales or invoices recorded for this customer.')}
-                            </Text>
-                          </Stack>
-                        </Center>
-                      ) : (
-                        <ScrollArea.Autosize
-                          mah="45dvh"
-                          type="hover"
-                          scrollbarSize={6}
-                          classNames={{ viewport: 'scrollarea-fluid-content' }}
-                        >
-                          {customerInvoices.map((inv, index) => (
-                            <ListRow
-                              key={inv.id}
-                              index={index}
-                              first={index === 0}
-                              icon={
-                                <IconReceipt
-                                  size={20}
-                                  style={{
-                                    color: colorVar(inv.isCredit ? 'warn' : 'ok', 'filled'),
-                                  }}
-                                />
-                              }
-                              title={`#${inv.invoiceNumber}`}
-                              meta={`${formatDateTime(inv.createdAt)} · ${inv.items.length} ${t('item(s)')}`}
-                              trailing={
-                                <>
-                                  <Text size="sm" fw={700}>
-                                    {formatBillAmount(inv.totalCents)}
-                                  </Text>
-                                  <Text size="xs" fw={700} c={inv.isCredit ? 'warn' : 'ok'}>
-                                    {inv.isCredit ? t('Credit') : t('Paid')}
-                                  </Text>
-                                </>
-                              }
-                            />
-                          ))}
-                        </ScrollArea.Autosize>
-                      );
-                    }
-                    if (value === 'jobs') {
-                      return (
-                        <CustomerJobsTab
-                          jobs={jobs}
-                          isError={jobsFailed}
-                          onRetry={retryJobs}
-                          mayPrint={mayPrintSlip}
-                          onPrintSlip={(chosen) =>
-                            setSlip({
-                              customerKey: c.key,
-                              customerName: c.name,
-                              jobs: chosen.map(({ id, ticketNumber }) => ({ id, ticketNumber })),
-                            })
-                          }
-                        />
-                      );
-                    }
-                    if (value === 'advances') {
-                      return (
-                        <CustomerAdvances
-                          customer={{ key: c.key, name: c.name }}
-                          onNestedWindowChange={setAdvanceWindowOpen}
-                        />
-                      );
-                    }
-                    if (value === 'warranties') {
-                      return customerWarranties.length === 0 ? (
-                        <Center py="md">
-                          <Stack gap={6} align="center">
-                            <IconShieldCheck size={22} style={{ opacity: 0.4 }} />
-                            <Text size="sm" c="dimmed" ta="center">
-                              {t('This customer has no warranties yet.')}
-                            </Text>
-                          </Stack>
-                        </Center>
-                      ) : (
-                        <ScrollArea.Autosize
-                          mah="45dvh"
-                          type="hover"
-                          scrollbarSize={6}
-                          classNames={{ viewport: 'scrollarea-fluid-content' }}
-                        >
-                          {customerWarranties.map((w, index) => (
-                            <ListRow
-                              key={w.key}
-                              index={index}
-                              first={index === 0}
-                              icon={
-                                <IconShieldCheck
-                                  size={20}
-                                  style={{ color: 'var(--mantine-color-ok-mark)' }}
-                                />
-                              }
-                              title={w.itemName}
-                              meta={`${w.serialNumber === undefined ? w.invoiceNumber : w.serialNumber} · ${validUntil(w)}`}
-                              trailing={
-                                <Group gap={6} wrap="nowrap">
-                                  <WarrantyStateDot state={w.state} size="xs" />
-                                  <Button
-                                    variant="subtle"
-                                    size="xs"
-                                    onClick={() => setOpenWarrantyKey(w.key)}
-                                  >
-                                    {t('Open')}
-                                  </Button>
-                                </Group>
-                              }
-                            />
-                          ))}
-                        </ScrollArea.Autosize>
-                      );
-                    }
-                    return (
-                      <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-                        {c.notes}
-                      </Text>
-                    );
-                  }}
-                </AnimatedTabs>
+                <CustomerHistory
+                  key={customer.key}
+                  customer={customer}
+                  jobs={jobs}
+                  bills={{ openingRow, openBill }}
+                  onPrintSlip={(target) => setTop({ kind: 'slip', target })}
+                  onOpenWarranty={(key) => setTop({ kind: 'warranty', key })}
+                  onOpenClaim={(key) => setTop({ kind: 'claim', key })}
+                  onOpenQuotation={(quotation) => setTop({ kind: 'quotation', quotation })}
+                  onAdvanceWindowChange={setAdvanceWindowOpen}
+                />
               </DrawerMain>
             </DrawerGrid>
           );
         }}
       </RichDrawer>
-      <JobReceiptModal target={slip} onClose={() => setSlip(null)} />
-      <WarrantyDetailDrawer
-        warrantyKey={openWarrantyKey}
-        onClose={() => setOpenWarrantyKey(null)}
-        onOpenWarranty={setOpenWarrantyKey}
-        onOpenClaim={(claimKey) => navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${claimKey}`)}
+
+      <InvoiceDetailDrawer
+        opened={invoiceKey !== null}
+        onClose={closeTop}
+        invoice={invoiceKey === null || invoice.data === undefined ? null : invoice.data}
+        openPaymentModalOnMount={top?.kind === 'bill' && top.pay}
+        hideCustomerLink
       />
+      <WarrantyDetailDrawer
+        warrantyKey={top?.kind === 'warranty' ? top.key : null}
+        onClose={closeTop}
+        onOpenWarranty={(key) => setTop({ kind: 'warranty', key })}
+        onOpenClaim={(key) => setTop({ kind: 'claim', key })}
+      />
+      <ClaimDetailDrawer
+        claimKey={top?.kind === 'claim' ? top.key : null}
+        onClose={closeTop}
+        onOpenWarranty={(key) => setTop({ kind: 'warranty', key })}
+      />
+      <QuotationPreviewModal
+        opened={top?.kind === 'quotation'}
+        onClose={closeTop}
+        quotation={top?.kind === 'quotation' ? top.quotation : null}
+      />
+      <JobReceiptModal target={top?.kind === 'slip' ? top.target : null} onClose={closeTop} />
     </>
   );
 };

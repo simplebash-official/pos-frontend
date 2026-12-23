@@ -31,7 +31,7 @@ export interface DrawerHeroProps {
   eyebrow?: string;
   /** Status as a coloured dot and word, not a badge. */
   status?: { color: string; label: string };
-  title: string;
+  title: ReactNode;
   /** Lines under the title: a category path, a contact, a date. */
   subtitle?: ReactNode;
   /** Extra rows inside the card, separated by a rule (a barcode, a notice). */

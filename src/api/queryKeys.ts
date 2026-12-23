@@ -17,6 +17,8 @@ export const queryKeys = {
       list: (filters?: Record<string, unknown>) =>
         ['billing', 'creditNotes', 'list', filters] as const,
       detail: (id: string) => ['billing', 'creditNotes', 'detail', id] as const,
+      forCustomer: (customerKey: string) =>
+        ['billing', 'creditNotes', 'customer', customerKey] as const,
       byInvoice: (invoiceId: string) => ['billing', 'creditNotes', 'byInvoice', invoiceId] as const,
       stats: () => ['billing', 'creditNotes', 'stats'] as const,
     },
@@ -102,6 +104,7 @@ export const queryKeys = {
       state?: string;
       browse?: boolean;
     }) => ['warranties', 'list', filters] as const,
+    forCustomer: (customerKey: string) => ['warranties', 'customer', customerKey] as const,
     stats: () => ['warranties', 'stats'] as const,
     detail: (key: string) => ['warranties', 'detail', key] as const,
     card: (key: string, paper: string, template: string | undefined, version: number) =>
@@ -124,6 +127,7 @@ export const queryKeys = {
   warrantyClaims: {
     all: ['warrantyClaims'] as const,
     list: (filter: Record<string, unknown>) => ['warrantyClaims', 'list', filter] as const,
+    forCustomer: (customerKey: string) => ['warrantyClaims', 'customer', customerKey] as const,
     detail: (key: string) => ['warrantyClaims', 'detail', key] as const,
     conditions: () => ['warrantyClaims', 'conditions'] as const,
   },
@@ -167,6 +171,7 @@ export const queryKeys = {
   quotations: {
     all: ['quotations'] as const,
     list: (filters?: Record<string, unknown>) => ['quotations', 'list', filters] as const,
+    forCustomer: (customerKey: string) => ['quotations', 'customer', customerKey] as const,
     detail: (id: string) => ['quotations', 'detail', id] as const,
     document: (id: string, template?: string) => ['quotations', 'document', id, template] as const,
   },
@@ -199,6 +204,10 @@ export const queryKeys = {
     all: ['customers'] as const,
     list: (filters?: Record<string, unknown>) => ['customers', 'list', filters] as const,
     detail: (id: string) => ['customers', 'detail', id] as const,
+    ledgerSummary: (key: string) => ['customers', 'ledger', key, 'summary'] as const,
+    /** One paged list of a customer's ledger. */
+    ledgerList: (key: string, list: 'activity' | 'unpaid' | 'all' | 'payments' | 'items') =>
+      ['customers', 'ledger', key, list] as const,
     stats: () => ['customers', 'stats'] as const,
   },
   suppliers: {

@@ -25,6 +25,7 @@ import {
   IconSearch,
   IconShoppingCartCheck,
 } from '@tabler/icons-react';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type Column } from '@/shared/components/DataTable';
@@ -33,6 +34,7 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
 import { formatBillAmount } from '@/shared/lib/billAmount';
 import { useCancelQuotation, useQuotations } from '../hooks/useQuotations';
+import { quotationStatusMeta } from '../lib/quotationStatus';
 import { emptyDraft } from '../lib/quotationForm';
 import type { Quotation, QuotationListStatus } from '../types';
 import { QuotationFormModal } from './QuotationFormModal';
@@ -52,13 +54,6 @@ const isStatusFilter = (value: string | null): value is StatusFilter =>
   value === 'fulfilled' ||
   value === 'expired' ||
   value === 'cancelled';
-
-const statusBadge = (quotation: Quotation) => {
-  if (quotation.status === 'cancelled') return { label: t('Cancelled'), color: 'error' };
-  if (quotation.status === 'fulfilled') return { label: t('Fulfilled'), color: 'ok' };
-  if (quotation.isExpired) return { label: t('Expired'), color: 'warn' };
-  return { label: t('Valid'), color: 'ok' };
-};
 
 // Every quotation made so far, newest first. Search, status filter and paging all happen on the
 // server. Only people with the quotations permission reach this page (see the route guard), and
@@ -134,7 +129,7 @@ export const QuotationsPage = () => {
         render: (q) => (
           <Stack gap={0}>
             <Text size="sm" fw={600} lineClamp={1}>
-              {q.customerName}
+              <CustomerLink customerKey={q.customerKey} name={q.customerName} />
             </Text>
             {q.customerPhone && (
               <Text size="xs" c="dimmed">
@@ -171,7 +166,7 @@ export const QuotationsPage = () => {
         header: t('Status'),
         align: 'center',
         render: (q) => {
-          const badge = statusBadge(q);
+          const badge = quotationStatusMeta(q);
           return (
             <Badge size="sm" variant="light" color={badge.color}>
               {badge.label}

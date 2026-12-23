@@ -62,6 +62,8 @@ export interface QuotationListResult {
 export interface QuotationListParams {
   search?: string;
   status?: QuotationListStatus;
+  /** Only this customer's quotations. */
+  customerKey?: string;
   page: number;
   limit: number;
 }

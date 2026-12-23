@@ -19,6 +19,7 @@ export const fetchQuotations = async (
       limit: params.limit,
       search: params.search,
       status: params.status,
+      customerKey: params.customerKey,
     },
   });
   return response.data;

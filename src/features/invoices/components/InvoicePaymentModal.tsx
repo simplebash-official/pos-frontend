@@ -1,6 +1,7 @@
 import { t } from '@/shared/i18n/t';
-import { Button, Group, Modal, NumberInput, Select, Stack, Text, TextInput } from '@mantine/core';
-import { IconCheck, IconLock } from '@tabler/icons-react';
+import { Button, Group, Modal, NumberInput, Stack, Text, TextInput } from '@mantine/core';
+import { IconCash, IconCheck, IconCreditCard, IconLock, IconWorld } from '@tabler/icons-react';
+import { PaymentMethodPicker } from '@/shared/components/PaymentMethodPicker';
 import { SessionClosingAlert } from '@/features/billing/components/sessions/SessionClosingAlert';
 
 export interface InvoicePaymentModalProps {
@@ -66,16 +67,23 @@ export const InvoicePaymentModal = ({
           onChange={(val) => onAmountChange(typeof val === 'number' ? val : '')}
         />
 
-        <Select
-          label={t('Payment Method')}
-          value={method}
-          onChange={(v) => onMethodChange(v || 'cash')}
-          data={[
-            { label: t('Cash'), value: 'cash' },
-            { label: t('Online / Bank Transfer'), value: 'online' },
-            { label: t('Card'), value: 'card' },
-          ]}
-        />
+        <Stack gap={6}>
+          <Text size="sm" fw={500}>
+            {t('Payment Method')}
+          </Text>
+          <PaymentMethodPicker
+            label={t('Payment Method')}
+            layout="tiles"
+            isMobile={Boolean(fullScreen)}
+            value={method}
+            options={[
+              { value: 'cash', label: t('Cash'), icon: IconCash, hint: t('Into the drawer') },
+              { value: 'card', label: t('Card'), icon: IconCreditCard, hint: t('Card machine') },
+              { value: 'online', label: t('Online'), icon: IconWorld, hint: t('Bank transfer') },
+            ]}
+            onChange={onMethodChange}
+          />
+        </Stack>
 
         {showClosingBanner && (
           <SessionClosingAlert
