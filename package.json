@@ -69,7 +69,7 @@
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-process": "^2.3.1",
     "@tauri-apps/plugin-updater": "^2.11.0",
-    "axios": "^1.18.1",
+    "axios": "^1.22.0",
     "dayjs": "^1.11.21",
     "dexie": "^4.4.4",
     "framer-motion": "^14.2.0",
