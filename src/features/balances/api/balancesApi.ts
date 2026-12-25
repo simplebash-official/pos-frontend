@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import type { ApiResponse } from '@/shared/types/common';
 import type {
   BalanceSubject,
@@ -42,7 +43,8 @@ export const recoverAdvance = async (
   employeeKey: string,
   input: CreateAdvanceRecoveryInput
 ): Promise<StaffAdvanceDetail> => {
-  const response = await apiClient.post<ApiResponse<StaffAdvanceDetail>>(
+  const response = await postOnce<ApiResponse<StaffAdvanceDetail>>(
+    'staff_recovery',
     `/balances/staff/${encodeURIComponent(employeeKey)}/recoveries`,
     input
   );

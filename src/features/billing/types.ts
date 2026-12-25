@@ -401,6 +401,7 @@ export interface RegisterSession {
   totalCardSalesCents: number;
   totalOnlineSalesCents: number;
   totalCreditSalesCents: number;
+  creditRepaymentsCents: number;
   totalCashRefundsCents: number;
   totalPayInCents: number;
   totalPayOutCents: number;

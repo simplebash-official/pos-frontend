@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import type {
   CalcReceiptReply,
@@ -100,7 +101,11 @@ export const fetchOpenReceipts = async (supplierKey: string): Promise<PurchaseRe
 
 /** Records a receipt: every line comes into stock, and the payment (if any) is made, in one save. */
 export const createReceipt = async (input: CreateReceiptInput): Promise<PurchaseReceipt> => {
-  const response = await apiClient.post<ApiResponse<PurchaseReceipt>>('/purchase-receipts', input);
+  const response = await postOnce<ApiResponse<PurchaseReceipt>>(
+    'stock_receipt',
+    '/purchase-receipts',
+    input
+  );
   return response.data;
 };
 
@@ -115,7 +120,11 @@ export const fetchCreditsBySupplier = async (supplierKey: string): Promise<Suppl
 export const createSupplierCredit = async (
   input: CreateSupplierCreditInput
 ): Promise<SupplierCredit> => {
-  const response = await apiClient.post<ApiResponse<SupplierCredit>>('/supplier-credits', input);
+  const response = await postOnce<ApiResponse<SupplierCredit>>(
+    'supplier_credit',
+    '/supplier-credits',
+    input
+  );
   return response.data;
 };
 

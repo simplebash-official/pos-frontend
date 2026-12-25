@@ -1,6 +1,7 @@
 import type { Advance, CreatedJob } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
 import { NewRepairJobInput, RepairItem, RepairJob, RepairJobInput, RepairKind } from '../types';
@@ -134,10 +135,17 @@ export const fetchCustomerRepairs = (customerKey: string): Promise<RepairJob[]> 
 export const createRepairJobRaw = async (
   input: NewRepairJobInput
 ): Promise<CreatedJob<RepairJob>> => {
-  const response = await apiClient.post<ApiResponse<BackendRepair & { advance: Advance | null }>>(
-    '/repairs',
-    input
-  );
+  const response =
+    input.advance === null
+      ? await apiClient.post<ApiResponse<BackendRepair & { advance: Advance | null }>>(
+          '/repairs',
+          input
+        )
+      : await postOnce<ApiResponse<BackendRepair & { advance: Advance | null }>>(
+          'job_advance',
+          '/repairs',
+          input
+        );
   return { job: toRepairJob(response.data), advance: response.data.advance };
 };
 

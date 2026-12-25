@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import type { ApiResponse } from '@/shared/types/common';
 import type {
   CreateIncomeInput,
@@ -21,6 +22,6 @@ export const fetchIncomeStats = async (): Promise<IncomeStats> => {
 };
 
 export const createIncome = async (input: CreateIncomeInput): Promise<IncomeRow> => {
-  const response = await apiClient.post<ApiResponse<IncomeRow>>('/incomes', input);
+  const response = await postOnce<ApiResponse<IncomeRow>>('income', '/incomes', input);
   return response.data;
 };

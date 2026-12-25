@@ -6,12 +6,14 @@ import {
   closeWriteDesk,
   getUnconfirmedWrite,
   openWriteDesk,
+  patchOnce,
   postOnce,
   stopChecking,
 } from '../confirmedWrite';
 
 const post = vi.hoisted(() => vi.fn());
-vi.mock('../client', () => ({ apiClient: { post } }));
+const patch = vi.hoisted(() => vi.fn());
+vi.mock('../client', () => ({ apiClient: { post, patch } }));
 
 const LOST = { statusCode: 0, message: 'Network error or unreachable server.' };
 const storageKey = `${STORAGE_KEYS.UNCONFIRMED_WRITES_PREFIX}:u1`;
@@ -109,6 +111,23 @@ describe('a write that must not happen twice', () => {
     });
     expect(getUnconfirmedWrite()).toBeNull();
     expect(stored()).toEqual([]);
+  });
+
+  it('repeats a PATCH as a PATCH under the same key, also after a reload', async () => {
+    vi.useFakeTimers();
+    patch.mockReset();
+    patch.mockRejectedValueOnce(LOST).mockResolvedValueOnce({ data: 'ok' });
+    void patchOnce('stock_adjustment', '/inventory/products/p1/stock', { delta: 2 }).catch(
+      () => undefined
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    closeWriteDesk();
+    openWriteDesk('u1');
+    await vi.advanceTimersByTimeAsync(11_000);
+    await checkAgain();
+    expect(patch).toHaveBeenCalledTimes(2);
+    expect(patch.mock.calls[1]).toEqual(patch.mock.calls[0]);
+    expect(post).not.toHaveBeenCalled();
   });
 
   it('gives the error straight back when there is no window to ask in', async () => {

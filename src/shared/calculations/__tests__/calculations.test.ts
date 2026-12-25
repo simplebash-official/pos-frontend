@@ -340,6 +340,14 @@ describe('Centralized Calculations Module (@/shared/calculations)', () => {
 
     it('sums register sales with missing, null, undefined, or partial tender channels', () => {
       expect(sumRegisterSales({ totalCashSalesCents: 50_000 })).toBe(50_000);
+      // A credit bill repaid in cash shows in cash and in credit, and is one sale.
+      expect(
+        sumRegisterSales({
+          totalCashSalesCents: 10_999,
+          totalCreditSalesCents: 6_199,
+          creditRepaymentsCents: 6_199,
+        })
+      ).toBe(10_999);
       expect(sumRegisterSales({})).toBe(0);
       expect(sumRegisterSales(null)).toBe(0);
       expect(sumRegisterSales(undefined)).toBe(0);

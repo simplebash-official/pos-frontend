@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import type { ApiResponse } from '@/shared/types/common';
 import type {
   Advance,
@@ -34,7 +35,7 @@ export const getHeldSummary = async (): Promise<HeldAdvanceSummary> => {
 };
 
 export const receiveAdvance = async (input: ReceiveAdvanceInput): Promise<Advance> => {
-  const response = await apiClient.post<ApiResponse<Advance>>('/advances', input);
+  const response = await postOnce<ApiResponse<Advance>>('advance_received', '/advances', input);
   return response.data;
 };
 
@@ -42,7 +43,8 @@ export const refundAdvance = async (
   key: string,
   input: RefundAdvanceInput
 ): Promise<AdvanceSettlement> => {
-  const response = await apiClient.post<ApiResponse<AdvanceSettlement>>(
+  const response = await postOnce<ApiResponse<AdvanceSettlement>>(
+    'advance_change',
     `${path(key)}/refund`,
     input
   );
@@ -53,7 +55,8 @@ export const forfeitAdvance = async (
   key: string,
   input: ForfeitAdvanceInput
 ): Promise<AdvanceSettlement> => {
-  const response = await apiClient.post<ApiResponse<AdvanceSettlement>>(
+  const response = await postOnce<ApiResponse<AdvanceSettlement>>(
+    'advance_change',
     `${path(key)}/forfeit`,
     input
   );
@@ -64,7 +67,8 @@ export const reverseAdvance = async (
   key: string,
   input: ReverseAdvanceInput
 ): Promise<AdvanceSettlement> => {
-  const response = await apiClient.post<ApiResponse<AdvanceSettlement>>(
+  const response = await postOnce<ApiResponse<AdvanceSettlement>>(
+    'advance_change',
     `${path(key)}/reverse`,
     input
   );

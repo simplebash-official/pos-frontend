@@ -5,19 +5,39 @@ import type { ApiError } from '@/shared/types/common';
 import { apiClient } from './client';
 
 /**
- * Writes that must never happen twice: a sale, a repayment, a drawer entry, a return.
+ * Writes that must never happen twice: any entry that moves money or stock.
  *
  * Each attempt gets one `Idempotency-Key`, kept with the exact request until the server gives a
  * definite answer. When the reply is lost the caller's promise stays pending (so the screen stays
  * locked) and `UnconfirmedWriteWindow` asks the person to check again, which repeats the same
  * request under the same key: the server answers with what it already did, or does it now.
  */
-export type WriteKind = 'sale' | 'payment' | 'cash_movement' | 'cash_reversal' | 'credit_note';
+export type WriteKind =
+  | 'sale'
+  | 'payment'
+  | 'cash_movement'
+  | 'cash_reversal'
+  | 'credit_note'
+  | 'expense'
+  | 'expense_payment'
+  | 'supplier_payment'
+  | 'income'
+  | 'advance_received'
+  | 'advance_change'
+  | 'job_advance'
+  | 'stock_receipt'
+  | 'supplier_credit'
+  | 'staff_recovery'
+  | 'stock_adjustment'
+  | 'new_item'
+  | 'stock_import';
 
 interface Attempt {
   key: string;
   kind: WriteKind;
   url: string;
+  /** Absent for a POST. */
+  method?: 'patch';
   /** `null` once reloaded, when the request held a manager PIN: a PIN is never stored. */
   body: unknown;
   startedAt: number;
@@ -113,8 +133,12 @@ const forget = (userId: string, key: string) =>
     readStored(userId).filter((attempt) => attempt.key !== key)
   );
 
-const send = <T>({ url, body, key }: Attempt) =>
-  apiClient.post<T>(url, body, { headers: { [HEADER_IDEMPOTENCY_KEY]: key } });
+const send = <T>({ url, method, body, key }: Attempt) => {
+  const options = { headers: { [HEADER_IDEMPOTENCY_KEY]: key } };
+  return method === 'patch'
+    ? apiClient.patch<T>(url, body, options)
+    : apiClient.post<T>(url, body, options);
+};
 
 /** No answer, or one that says nothing about whether the write happened. */
 const saysNothing = (error: ApiError) =>
@@ -129,14 +153,8 @@ const turnedAway = (error: ApiError) =>
   error.statusCode === 401 || error.code === 'ACCOUNT_SUSPENDED';
 
 /** Sends a write that must not happen twice. Settles only on a definite answer. */
-export const postOnce = async <T>(kind: WriteKind, url: string, body: unknown): Promise<T> => {
-  const attempt: Attempt = {
-    key: createIdempotencyKey(),
-    kind,
-    url,
-    body,
-    startedAt: Date.now(),
-  };
+const sendOnce = async <T>(request: Omit<Attempt, 'key' | 'startedAt'>): Promise<T> => {
+  const attempt: Attempt = { ...request, key: createIdempotencyKey(), startedAt: Date.now() };
   const sentBy = owner;
   // Nobody is signed in to a window that could ask, so the caller gets every error itself.
   if (sentBy === null) return send<T>(attempt);
@@ -164,6 +182,12 @@ export const postOnce = async <T>(kind: WriteKind, url: string, body: unknown): 
     });
   }
 };
+
+export const postOnce = <T>(kind: WriteKind, url: string, body: unknown): Promise<T> =>
+  sendOnce<T>({ kind, url, body });
+
+export const patchOnce = <T>(kind: WriteKind, url: string, body: unknown): Promise<T> =>
+  sendOnce<T>({ kind, url, method: 'patch', body });
 
 const close = (attempt: OpenAttempt) => {
   if (owner !== null) forget(owner, attempt.key);

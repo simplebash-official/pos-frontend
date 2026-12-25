@@ -1358,6 +1358,17 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                             </Paper>
                           </SimpleGrid>
 
+                          {s.creditRepaymentsCents > 0 && (
+                            <Group justify="space-between" align="center" px="sm">
+                              <Text size="xs" c="dimmed">
+                                {t('Less: credit bill repayments')}
+                              </Text>
+                              <Text size="sm" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                −{formatMoney(s.creditRepaymentsCents)}
+                              </Text>
+                            </Group>
+                          )}
+
                           <Paper p="sm" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
                             <Group justify="space-between" align="center">
                               <Text size="xs" fw={600} c="dimmed">

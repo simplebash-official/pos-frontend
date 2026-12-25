@@ -42,10 +42,13 @@ export interface RegisterSessionSalesInput {
   totalCardSalesCents?: number | null;
   totalOnlineSalesCents?: number | null;
   totalCreditSalesCents?: number | null;
+  /** Money taken against bills already made; inside the tender totals above, but not a new sale. */
+  creditRepaymentsCents?: number | null;
 }
 
 /**
- * Calculates total sales across all tender channels for a register session.
+ * Calculates total sales across all tender channels for a register session, counting a credit
+ * bill when it is made and not again when it is repaid.
  * Handles missing / optional fields safely without implicit default fallbacks.
  */
 export const sumRegisterSales = (session?: RegisterSessionSalesInput | null): number => {
@@ -74,6 +77,12 @@ export const sumRegisterSales = (session?: RegisterSessionSalesInput | null): nu
     Number.isFinite(session.totalCreditSalesCents)
   ) {
     total += session.totalCreditSalesCents;
+  }
+  if (
+    typeof session.creditRepaymentsCents === 'number' &&
+    Number.isFinite(session.creditRepaymentsCents)
+  ) {
+    total -= session.creditRepaymentsCents;
   }
   return total;
 };

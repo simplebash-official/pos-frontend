@@ -41,4 +41,6 @@ export const STORAGE_KEYS = {
   DASHBOARD_GOAL_CELEBRATED: 'pos-dashboard-goal-celebrated',
   /** `'true'` when the dashboard's shop helper was hidden on this computer. */
   DASHBOARD_HELPER_HIDDEN: 'pos-dashboard-helper-hidden',
+  /** Set once the shop helper has walked in (sessionStorage, so it walks in once a session). */
+  DASHBOARD_HELPER_ARRIVED: 'pos-dashboard-helper-arrived',
 } as const;

@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { patchOnce, postOnce } from '@/api/confirmedWrite';
 import { ApiResponse, PaginatedResponse } from '@/shared/types/common';
 import {
   Product,
@@ -88,7 +89,11 @@ export const fetchProductByBarcode = async (barcode: string): Promise<Product> =
 };
 
 export const createProduct = async (input: CreateProductInput): Promise<Product> => {
-  const response = await apiClient.post<ApiResponse<Product>>('/inventory/products', input);
+  const url = '/inventory/products';
+  const response =
+    input.openingStock === undefined && input.suppliers === undefined
+      ? await apiClient.post<ApiResponse<Product>>(url, input)
+      : await postOnce<ApiResponse<Product>>('new_item', url, input);
   return response.data;
 };
 
@@ -122,7 +127,8 @@ export const adjustStock = async (
           unitCostCents: input.unitCostCents,
           sellingPriceCents: input.sellingPriceCents,
         };
-  const response = await apiClient.patch<ApiResponse<StockAdjustmentResult>>(
+  const response = await patchOnce<ApiResponse<StockAdjustmentResult>>(
+    'stock_adjustment',
     `/inventory/products/${id}/stock`,
     body
   );

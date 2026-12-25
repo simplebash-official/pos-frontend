@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import { MantineProvider } from '@mantine/core';
+import { MantineProvider, Modal } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeWriteDesk, postOnce } from '@/api/confirmedWrite';
@@ -107,6 +107,55 @@ describe('UnconfirmedWriteWindow', () => {
     });
     await click('Yes, I will look myself');
     expect(failed).toHaveBeenCalledWith(expect.objectContaining({ code: 'WRITE_UNCONFIRMED' }));
+  });
+
+  it.each([
+    ['expense', 'this expense'],
+    ['expense_payment', 'this bill payment'],
+    ['supplier_payment', 'this supplier payment'],
+    ['income', 'this income'],
+    ['advance_received', 'this advance'],
+    ['advance_change', 'this change to the advance'],
+    ['job_advance', 'this new job'],
+    ['stock_receipt', 'this stock bill'],
+    ['supplier_credit', 'this supplier credit'],
+    ['staff_recovery', 'this recovery'],
+    ['stock_adjustment', 'this stock change'],
+    ['new_item', 'this new item'],
+    ['stock_import', 'this import'],
+  ] as const)('words a lost %s reply', async (kind, words) => {
+    post.mockRejectedValueOnce(LOST);
+    await act(async () => void postOnce(kind, '/x', {}).catch(() => undefined));
+    expect(document.body.textContent).toContain(`We could not confirm ${words}`);
+  });
+
+  it('keeps Escape from closing the form behind it', async () => {
+    const closed = vi.fn();
+    const form = createRoot(document.body.appendChild(document.createElement('div')));
+    await act(async () =>
+      form.render(
+        <MantineProvider>
+          <Modal opened onClose={closed} title="Form">
+            fields
+          </Modal>
+        </MantineProvider>
+      )
+    );
+    const escape = () =>
+      act(async () => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+
+    post.mockRejectedValueOnce(LOST);
+    await act(async () => void postOnce('expense', '/expenses', {}).catch(() => undefined));
+    await escape();
+    expect(closed).not.toHaveBeenCalled();
+
+    post.mockResolvedValueOnce({ data: 1 });
+    await click('Check again');
+    await escape();
+    expect(closed).toHaveBeenCalledTimes(1);
+    await act(async () => form.unmount());
   });
 
   const checkAfterReload = async (invoiceProductKey: string) => {

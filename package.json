@@ -21,7 +21,8 @@
     "test:jest": "NODE_OPTIONS='--experimental-vm-modules' jest",
     "test:all": "vitest run && NODE_OPTIONS='--experimental-vm-modules' jest",
     "test:watch": "vitest",
-    "generate:icons": "node scripts/generate-icon-shards.mjs"
+    "generate:icons": "node scripts/generate-icon-shards.mjs",
+    "rive:bulb": "rive rive/bulb --publish && cp rive/bulb/build/bulb.riv rive/bulb/bulb.riv"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -63,6 +64,7 @@
     "@mantine/modals": "^9.5.0",
     "@mantine/notifications": "^9.5.0",
     "@reduxjs/toolkit": "^2.12.0",
+    "@rive-app/react-canvas": "^4.45.0",
     "@tabler/icons-react": "^3.45.0",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-virtual": "^3.14.9",

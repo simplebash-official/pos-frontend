@@ -58,12 +58,113 @@ const words = (
         refused: t('The return was not saved'),
         look: t('Look at the returns on the invoice before you enter it again.'),
       };
+    case 'expense':
+      return {
+        title: t('We could not confirm this expense'),
+        saved: t('The expense was saved'),
+        refused: t('The expense was not saved'),
+        look: t('Look on the Expenses page before you enter it again.'),
+      };
+    case 'expense_payment':
+      return {
+        title: t('We could not confirm this bill payment'),
+        saved: t('The bill payment was saved'),
+        refused: t('The bill payment was not saved'),
+        look: t('Look at the payments on the bill before you enter it again.'),
+      };
+    case 'supplier_payment':
+      return {
+        title: t('We could not confirm this supplier payment'),
+        saved: t('The supplier payment was saved'),
+        refused: t('The supplier payment was not saved'),
+        look: t('Look on the Expenses page and at the supplier’s bills before you pay again.'),
+      };
+    case 'income':
+      return {
+        title: t('We could not confirm this income'),
+        saved: t('The income was saved'),
+        refused: t('The income was not saved'),
+        look: t('Look on the Income page before you enter it again.'),
+      };
+    case 'advance_received':
+      return {
+        title: t('We could not confirm this advance'),
+        saved: t('The advance was saved'),
+        refused: t('The advance was not saved'),
+        look: t('Look at this customer’s advances before you take it again.'),
+      };
+    case 'advance_change':
+      return {
+        title: t('We could not confirm this change to the advance'),
+        saved: t('The change to the advance was saved'),
+        refused: t('The change to the advance was not saved'),
+        look: t('Look at the history of the advance before you do it again.'),
+      };
+    case 'job_advance':
+      return {
+        title: t('We could not confirm this new job'),
+        saved: t('The job was saved'),
+        refused: t('The job was not saved'),
+        look: t('Look for this job on the Jobs page before you save it again.'),
+      };
+    case 'stock_receipt':
+      return {
+        title: t('We could not confirm this stock bill'),
+        saved: t('The stock bill was saved'),
+        refused: t('The stock bill was not saved'),
+        look: t('Look at the supplier’s bills before you enter it again.'),
+      };
+    case 'supplier_credit':
+      return {
+        title: t('We could not confirm this supplier credit'),
+        saved: t('The supplier credit was saved'),
+        refused: t('The supplier credit was not saved'),
+        look: t('Look at the supplier’s bills before you enter it again.'),
+      };
+    case 'staff_recovery':
+      return {
+        title: t('We could not confirm this recovery'),
+        saved: t('The recovery was saved'),
+        refused: t('The recovery was not saved'),
+        look: t('Look at the advance history of this staff member before you enter it again.'),
+      };
+    case 'stock_adjustment':
+      return {
+        title: t('We could not confirm this stock change'),
+        saved: t('The stock change was saved'),
+        refused: t('The stock change was not saved'),
+        look: t('Look at the stock of this item before you change it again.'),
+      };
+    case 'new_item':
+      return {
+        title: t('We could not confirm this new item'),
+        saved: t('The item was saved'),
+        refused: t('The item was not saved'),
+        look: t('Look for this item in Inventory before you add it again.'),
+      };
+    case 'stock_import':
+      return {
+        title: t('We could not confirm this import'),
+        saved: t('The import was saved'),
+        refused: t('The import was not saved'),
+        look: t('Look at your items and their stock before you import again.'),
+      };
   }
 };
 
+// Every open window closes on Escape, so the form behind this one would close and unlock while its
+// save is unanswered. Added when this file loads, ahead of the listener of any window opened later.
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.key === 'Escape' && getUnconfirmedWrite() !== null) event.stopImmediatePropagation();
+  },
+  true
+);
+
 /**
- * Asks the person what to do when a sale, payment, drawer entry or return got no answer: check
- * again (safe, it can never be saved twice) or stop and look for it themselves. Mounted once.
+ * Asks the person what to do when a money or stock entry got no answer: check again (safe, it can
+ * never be saved twice) or stop and look for it themselves. Mounted once.
  */
 export const UnconfirmedWriteWindow = () => {
   const userId = useAppSelector(selectAuthUser)?.id;
