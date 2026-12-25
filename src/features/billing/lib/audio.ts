@@ -43,6 +43,32 @@ export const playScanSuccessSound = (enabled = true) => {
   }
 };
 
+/** Added, but look at the screen: lower than the normal scan beep and longer. */
+export const playScanWarningSound = (enabled = true) => {
+  if (!enabled) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(440, ctx.currentTime); // A4
+
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.2);
+  } catch {
+    // Ignore audio errors
+  }
+};
+
 export const playErrorSound = (enabled = true) => {
   if (!enabled) return;
   try {

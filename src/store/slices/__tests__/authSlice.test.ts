@@ -2,14 +2,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer, {
   loginSuccess,
-  login,
   setUser,
   logout,
   setInitialized,
   setLoading,
   lockPOS,
   unlockPOS,
-  switchRole,
+  selectIsServerUnreachable,
   selectAuthUser,
   selectUserRole,
   selectUserPermissions,
@@ -58,14 +57,6 @@ describe('authSlice reducer & actions', () => {
     expect(state.isInitialized).toBe(true);
   });
 
-  it('handles login action', () => {
-    const state = authReducer(getInitialState(), login({ user: mockUser, token: 'token-456' }));
-
-    expect(state.user).toEqual(mockUser);
-    expect(state.token).toBe('token-456');
-    expect(state.isAuthenticated).toBe(true);
-  });
-
   it('handles setUser', () => {
     const state = authReducer(getInitialState(), setUser(mockUser));
     expect(state.user).toEqual(mockUser);
@@ -92,16 +83,6 @@ describe('authSlice reducer & actions', () => {
     expect(state.isLocked).toBe(false);
   });
 
-  it('handles switchRole when user exists', () => {
-    const loggedInState = authReducer(
-      getInitialState(),
-      loginSuccess({ user: mockUser, token: 'token-123' })
-    );
-
-    const state = authReducer(loggedInState, switchRole(USER_ROLES.ADMIN));
-    expect(state.user?.role).toBe(USER_ROLES.ADMIN);
-  });
-
   it('handles setInitialized and setLoading', () => {
     let state = authReducer(getInitialState(), setLoading(true));
     expect(state.isLoading).toBe(true);
@@ -120,6 +101,7 @@ describe('authSlice reducer & actions', () => {
           isInitialized: true,
           isLoading: false,
           isLocked: true,
+          isServerUnreachable: false,
         },
       };
 
@@ -152,7 +134,7 @@ describe('authSlice reducer & actions', () => {
     });
   });
 
-  describe('initializeAuth (strict online-only)', () => {
+  describe('initializeAuth', () => {
     const buildStore = () => configureStore({ reducer: { auth: authReducer } });
 
     it('sets the user on a successful /auth/me', async () => {
@@ -182,17 +164,47 @@ describe('authSlice reducer & actions', () => {
       expect(state.isInitialized).toBe(true);
     });
 
-    it('logs out when the backend is unreachable, with no cached-session fallback', async () => {
+    it('logs out when /auth/me rejects with 403', async () => {
       localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'token-123');
-      vi.spyOn(authApi, 'getMeApi').mockRejectedValue({ statusCode: 0, message: 'Network error' });
+      vi.spyOn(authApi, 'getMeApi').mockRejectedValue({ statusCode: 403, message: 'Forbidden' });
 
       const store = buildStore();
       await store.dispatch(initializeAuth());
 
-      const state = store.getState().auth;
-      expect(state.user).toBeNull();
-      expect(state.isAuthenticated).toBe(false);
-      expect(state.isInitialized).toBe(true);
+      expect(store.getState().auth.isAuthenticated).toBe(false);
+      expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBeNull();
+    });
+
+    it.each([
+      ['the server cannot be reached', { statusCode: 0, message: 'Network error' }],
+      ['the server has a fault', { statusCode: 500, message: 'Internal error' }],
+    ])('keeps the sign-in and says so when %s', async (_name, error) => {
+      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'token-123');
+      vi.spyOn(authApi, 'getMeApi').mockRejectedValue(error);
+
+      const store = buildStore();
+      await store.dispatch(initializeAuth());
+
+      const state = store.getState();
+      expect(selectIsServerUnreachable(state)).toBe(true);
+      expect(state.auth.user).toBeNull();
+      expect(state.auth.isLoading).toBe(false);
+      expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBe('token-123');
+    });
+
+    it('signs in on a second try once the server answers', async () => {
+      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'token-123');
+      vi.spyOn(authApi, 'getMeApi')
+        .mockRejectedValueOnce({ statusCode: 0, message: 'Network error' })
+        .mockResolvedValueOnce(mockUser);
+
+      const store = buildStore();
+      await store.dispatch(initializeAuth());
+      await store.dispatch(initializeAuth());
+
+      const state = store.getState();
+      expect(state.auth.user).toEqual(mockUser);
+      expect(selectIsServerUnreachable(state)).toBe(false);
     });
 
     it('does nothing when there is no stored token, other than marking initialized', async () => {

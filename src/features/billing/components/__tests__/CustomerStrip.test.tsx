@@ -11,6 +11,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import cartReducer, { addItem, setCustomer } from '@/store/slices/cartSlice';
 import settingsReducer from '@/store/slices/settingsSlice';
+import * as customersApi from '@/features/customers/api/customersApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { CustomerStrip } from '../CustomerStrip';
@@ -20,6 +21,12 @@ import { CustomerStrip } from '../CustomerStrip';
 vi.mock('@/features/repairs/api/repairsApi', () => ({ fetchRepairJob: vi.fn() }));
 vi.mock('@/features/print-jobs/api/printJobsApi', () => ({ fetchPrintJob: vi.fn() }));
 vi.mock('@/features/customers/api/customersApi', () => ({ fetchCustomerById: vi.fn() }));
+// The drawer has its own tests; this one says whose it is.
+vi.mock('@/features/customers/components/CustomerDetailDrawer', () => ({
+  CustomerDetailDrawer: ({ customerKey }: { customerKey: string | null }) => (
+    <output data-testid="drawer">{customerKey}</output>
+  ),
+}));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
 const openPicker = vi.fn();
@@ -151,5 +158,37 @@ describe('the customer strip with the bill actions inside it', () => {
   it('draws no actions area when the screen keeps them elsewhere', async () => {
     await render(null);
     expect(container.querySelector('[data-testid="bill-actions"]')).toBeNull();
+  });
+
+  it('opens the customer over the bill, and the balance on the bill follows', async () => {
+    vi.mocked(customersApi.fetchCustomerById).mockResolvedValue({
+      key: 'cus_nimal',
+      name: 'Nimal Perera',
+      outstandingBalanceCents: 600_000,
+    } as never);
+    await render(null);
+    await act(async () => {
+      store.dispatch(
+        setCustomer({
+          id: 'cus_nimal',
+          name: 'Nimal Perera',
+          phone: '0771234567',
+          outstandingBalanceCents: 1_000_000,
+        })
+      );
+    });
+    await click(container.querySelector('[aria-label="View customer: Nimal Perera"]')!);
+    await settle();
+    await act(async () => {
+      await vi.waitFor(() =>
+        expect(document.body.querySelector('[data-testid="drawer"]')?.textContent).toBe('cus_nimal')
+      );
+    });
+    expect(store.getState().cart).toMatchObject({
+      customerId: 'cus_nimal',
+      customerPhone: '0771234567',
+      customerBalanceCents: 600_000,
+    });
+    expect(openPicker).not.toHaveBeenCalled();
   });
 });

@@ -106,14 +106,18 @@ describe('CreditNoteModal', () => {
     container.remove();
   });
 
-  const open = async (warrantyClaim: ClaimRefund | null = null) => {
+  const open = async (
+    warrantyClaim: ClaimRefund | null = null,
+    invoice: Invoice = INVOICE,
+    role: 'admin' | 'manager' = 'admin'
+  ) => {
     await act(async () => {
       root.render(
-        <TestHarness role="admin">
+        <TestHarness role={role}>
           <CreditNoteModal
             opened
             onClose={() => undefined}
-            invoice={INVOICE}
+            invoice={invoice}
             warrantyClaim={warrantyClaim}
           />
         </TestHarness>
@@ -139,6 +143,30 @@ describe('CreditNoteModal', () => {
     // 333 cents is the server's figure (the line's net total over the units sold, to the cent below).
     expect(text()).toContain('Rs. 3.33');
     expect(text()).toContain('Refund Due to Customer');
+  });
+
+  it('starts with nothing picked when the bill has several lines', async () => {
+    const twoLines = {
+      ...INVOICE,
+      items: [INVOICE.items[0], { ...INVOICE.items[0], id: 'line-2', name: 'Charger' }],
+    } as Invoice;
+    await open(null, twoLines);
+    expect(lastRequest().returned).toEqual([]);
+    expect(submitButton().disabled).toBe(true);
+
+    const boxes = document.body.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+    const line = [...boxes].find((box) => box.closest('tr')?.textContent?.includes('Charger'));
+    await act(async () => line!.click());
+    await vi.waitFor(() =>
+      expect(lastRequest().returned.map((picked) => picked.lineIndex)).toEqual([1])
+    );
+  });
+
+  it('says that only the owner can approve a late return', async () => {
+    calc.mockResolvedValue(reply({ pastReturnWindow: true, daysSinceSale: 40 }));
+    await open(null, INVOICE, 'manager');
+    expect(text()).toContain('Only the owner (admin) can approve this.');
+    expect(text()).not.toContain('A manager needs to approve');
   });
 
   it('only refunds a service: no condition to choose, sent as resalable', async () => {
@@ -237,6 +265,58 @@ describe('CreditNoteModal', () => {
       { method: 'cash', amountCents: 200 },
       { method: 'card', amountCents: 133 },
     ]);
+  });
+
+  describe('a typed refund split', () => {
+    const split = (cash: number, card: number, unit = cash + card) =>
+      reply({
+        netRefundCents: unit,
+        refundCashCents: unit,
+        refundLegs: [
+          { method: 'cash', amountCents: cash },
+          { method: 'card', amountCents: card },
+        ],
+      });
+    const legInput = (label: string) =>
+      Array.from(document.body.querySelectorAll('label'))
+        .find((l) => l.textContent?.includes(label))!
+        .parentElement!.querySelector('input')!;
+    const type = (input: HTMLInputElement, value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+          input,
+          value
+        );
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
+    it('says what is still to place and holds the button until it adds up', async () => {
+      calc.mockResolvedValue(split(200, 133));
+      await open();
+      await type(legInput('Cash (Rs.)'), '1');
+      expect(text()).toContain('Still to give back: Rs. 1.00');
+      expect(submitButton().disabled).toBe(true);
+      await type(legInput('Card (Rs.)'), '3.33');
+      expect(text()).toContain('Too much by: Rs. 1.00');
+      expect(submitButton().disabled).toBe(true);
+      await type(legInput('Card (Rs.)'), '2.33');
+      expect(submitButton().disabled).toBe(false);
+    });
+
+    it('starts again from the new amounts when the refund total changes', async () => {
+      calc.mockResolvedValue(split(200, 133));
+      await open();
+      await type(legInput('Cash (Rs.)'), '1');
+      await type(legInput('Card (Rs.)'), '2.33');
+      calc.mockResolvedValue(split(400, 266));
+      const max = Array.from(document.body.querySelectorAll('button')).find(
+        (b) => b.textContent === 'Max'
+      )!;
+      await act(async () => max.click());
+      await act(async () => vi.waitFor(() => expect(legInput('Cash (Rs.)').value).toBe('4')));
+      expect(legInput('Card (Rs.)').value).toBe('2.66');
+      expect(submitButton().disabled).toBe(false);
+    });
   });
 
   it('sends no split for an invoice paid one way, and the server decides where the cash goes', async () => {

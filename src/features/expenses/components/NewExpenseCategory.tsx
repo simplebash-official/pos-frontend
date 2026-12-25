@@ -112,7 +112,6 @@ export const NewExpenseCategory = ({
                     selected={kind === option.movementType}
                     allowed
                     tall={isMobile}
-                    hideTick
                     onSelect={() => {
                       setKind(option.movementType);
                       setKindError(null);

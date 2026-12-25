@@ -24,6 +24,8 @@ import { shopCostText } from '../lib/priceTiers';
 import { isAtOrBelowAlert } from '../lib/stockStatus';
 import { useCategoryIcons, useCategoryLookup } from '../hooks/useCategories';
 import { resolveCategoryIcon } from '../constants';
+import { getErrorMessage } from '@/shared/lib/error';
+import { notify } from '@/shared/notify';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
@@ -95,9 +97,16 @@ export const ProductPickerModal = ({
   // it straight away, rather than making the user click a single fuzzy result.
   const handleSearchSubmit = async (value: string) => {
     if (!looksLikeBarcode(value)) return;
-    const exact = await resolveProductByBarcode(value, available, fetchProductByBarcode);
-    if (exact && !exact.isService) {
-      handleSelect(exact.key);
+    try {
+      const exact = await resolveProductByBarcode(value, available, fetchProductByBarcode);
+      if (exact && !exact.isService) {
+        handleSelect(exact.key);
+      }
+    } catch (error) {
+      notify.error({
+        title: t('Could not look up this code'),
+        message: `${value.trim()}: ${getErrorMessage(error)}`,
+      });
     }
   };
 

@@ -12,7 +12,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import settingsReducer from '@/store/slices/settingsSlice';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import type { CustomerJob } from '@/features/customer-jobs/types';
-import { CustomerJobsTab, type CustomerJobsTabProps } from '../CustomerJobsTab';
+import { JobsTab, type JobsTabProps } from '../detail/JobsTab';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -70,7 +70,7 @@ describe('the customer’s jobs tab', () => {
     container.remove();
   });
 
-  const render = async (props: Partial<CustomerJobsTabProps> = {}) => {
+  const render = async (props: Partial<JobsTabProps> = {}) => {
     const store = configureStore({ reducer: { settings: settingsReducer } });
     await act(async () => {
       root.render(
@@ -78,7 +78,7 @@ describe('the customer’s jobs tab', () => {
           <MantineProvider>
             <LayoutTierProvider>
               <MemoryRouter>
-                <CustomerJobsTab
+                <JobsTab
                   jobs={JOBS}
                   isError={false}
                   onRetry={retry}
@@ -97,7 +97,10 @@ describe('the customer’s jobs tab', () => {
   const text = () => container.textContent ?? '';
   const button = (label: string) =>
     [...container.querySelectorAll('button')].find(
-      (b) => b.getAttribute('aria-label') === label || b.textContent?.trim() === label
+      (b) =>
+        b.getAttribute('aria-label') === label ||
+        b.textContent?.trim() === label ||
+        b.textContent?.startsWith(label)
     ) as HTMLButtonElement | undefined;
 
   it('lists the open jobs of both kinds, then all of them', async () => {
@@ -127,7 +130,7 @@ describe('the customer’s jobs tab', () => {
 
   it('opens a job on its own page', async () => {
     await render();
-    await act(async () => button('Open PRN_1')?.click());
+    await act(async () => button('#PRN_1')?.click());
     expect(container.querySelector('[data-testid="where"]')?.textContent).toBe(
       '/jobs?jobKey=prn_1'
     );
@@ -135,7 +138,7 @@ describe('the customer’s jobs tab', () => {
 
   it('says when the jobs could not be loaded, and tries again', async () => {
     await render({ jobs: undefined, isError: true });
-    await act(async () => button('Retry')?.click());
+    await act(async () => button('Try again')?.click());
     expect(retry).toHaveBeenCalled();
   });
 });

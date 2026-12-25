@@ -41,7 +41,9 @@ describe('importsApi', () => {
 
     const res = await processImportBatch(payload);
 
-    expect(spy).toHaveBeenCalledWith('/imports', payload);
+    expect(spy).toHaveBeenCalledWith('/imports', payload, {
+      headers: { 'Idempotency-Key': expect.any(String) },
+    });
     expect(res).toEqual(mockBatch);
   });
 

@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import type {
   CreditNote,
@@ -199,7 +200,8 @@ export interface FetchCreditNotesParams {
 }
 
 export const createCreditNote = async (input: CreateCreditNoteInput): Promise<CreditNote> => {
-  const response = await apiClient.post<ApiResponse<BackendCreditNote>>(
+  const response = await postOnce<ApiResponse<BackendCreditNote>>(
+    'credit_note',
     '/billing/credit-notes',
     input
   );
@@ -215,6 +217,19 @@ export const fetchCreditNotes = async (params?: FetchCreditNotesParams): Promise
   const data = response.data;
   const list = Array.isArray(data) ? data : data?.creditNotes || [];
   return list.map(toCreditNote);
+};
+
+/** One page of a customer's returns, newest first. */
+export const fetchCustomerCreditNotes = async (
+  customerKey: string,
+  page: number,
+  limit: number
+): Promise<{ items: CreditNote[]; total: number }> => {
+  const response = await apiClient.get<ApiResponse<CreditNoteListResponseData>>(
+    '/billing/credit-notes',
+    { params: { customerKey, page, limit } }
+  );
+  return { items: response.data.creditNotes.map(toCreditNote), total: response.data.total };
 };
 
 export const fetchCreditNoteById = async (idOrKey: string): Promise<CreditNote> => {

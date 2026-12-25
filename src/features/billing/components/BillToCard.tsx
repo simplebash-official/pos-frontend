@@ -1,5 +1,5 @@
 import { Badge, Box, Button, Group, Loader, Radio, Stack, Text, rem } from '@mantine/core';
-import { IconAlertTriangle, IconRefresh, IconUserPlus } from '@tabler/icons-react';
+import { IconAlertTriangle, IconRefresh, IconUser, IconUserPlus } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
@@ -13,6 +13,7 @@ const CURRENT = 'current';
 export interface BillToCardProps {
   billTo: BillTo;
   onOpenCustomerPicker: () => void;
+  onViewCustomer: (customerKey: string) => void;
 }
 
 const tickets = (owner: JobOwner) => owner.ticketNumbers.join(', ');
@@ -28,7 +29,7 @@ const shortTickets = ({ ticketNumbers }: JobOwner) =>
  * default; billing someone else is a visible, deliberate choice, and the warranty stays with the
  * job's customer.
  */
-export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) => {
+export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: BillToCardProps) => {
   const isMobile = useIsMobile();
   const { customerId, customerName, customerPhone, customerBalanceCents } = useCartCustomer();
   const { status, owners, unanswered, stateOf } = billTo;
@@ -178,7 +179,20 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker }: BillToCardProps) =>
               </Text>
             ))}
 
-          <Box>{differentButton}</Box>
+          <Group gap="xs">
+            {differentButton}
+            {customerId !== null && (
+              <Button
+                variant="subtle"
+                size={isMobile ? 'md' : 'xs'}
+                leftSection={<IconUser size={14} />}
+                onClick={() => onViewCustomer(customerId)}
+                data-log-id="billing.view-customer"
+              >
+                {t('View customer')}
+              </Button>
+            )}
+          </Group>
         </Stack>
       )}
     </Box>

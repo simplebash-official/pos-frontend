@@ -1,3 +1,4 @@
+import { useLoadQuotation } from '@/features/billing/hooks/useCart';
 import { t } from '@/shared/i18n/t';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ import {
   IconSearch,
   IconShoppingCartCheck,
 } from '@tabler/icons-react';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DataTable, type Column } from '@/shared/components/DataTable';
@@ -33,12 +35,11 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
 import { formatBillAmount } from '@/shared/lib/billAmount';
 import { useCancelQuotation, useQuotations } from '../hooks/useQuotations';
+import { quotationStatusMeta } from '../lib/quotationStatus';
 import { emptyDraft } from '../lib/quotationForm';
 import type { Quotation, QuotationListStatus } from '../types';
 import { QuotationFormModal } from './QuotationFormModal';
 import { QuotationPreviewModal } from './QuotationPreviewModal';
-import { useAppDispatch } from '@/store/hooks';
-import { loadQuotationIntoCart } from '@/store/slices/cartSlice';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -53,21 +54,14 @@ const isStatusFilter = (value: string | null): value is StatusFilter =>
   value === 'expired' ||
   value === 'cancelled';
 
-const statusBadge = (quotation: Quotation) => {
-  if (quotation.status === 'cancelled') return { label: t('Cancelled'), color: 'error' };
-  if (quotation.status === 'fulfilled') return { label: t('Fulfilled'), color: 'ok' };
-  if (quotation.isExpired) return { label: t('Expired'), color: 'warn' };
-  return { label: t('Valid'), color: 'ok' };
-};
-
 // Every quotation made so far, newest first. Search, status filter and paging all happen on the
 // server. Only people with the quotations permission reach this page (see the route guard), and
 // the backend refuses everyone else regardless.
 export const QuotationsPage = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const { data: products = [] } = useAllProducts();
+  const { data: products } = useAllProducts();
+  const loadQuotation = useLoadQuotation();
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -88,14 +82,21 @@ export const QuotationsPage = () => {
 
   const handleFillQuotation = useCallback(
     (quotation: Quotation) => {
-      dispatch(loadQuotationIntoCart({ quotation, catalogProducts: products }));
+      if (products === undefined) {
+        notify.warning({
+          title: t('Items are still loading'),
+          message: t('Wait a moment, then try again.'),
+        });
+        return;
+      }
+      if (!loadQuotation({ quotation, catalogProducts: products })) return;
       notify.info({
         title: t('Quotation Loaded'),
         message: `${quotation.quotationNumber} loaded into billing cart.`,
       });
       navigate('/billing');
     },
-    [dispatch, navigate, products]
+    [loadQuotation, navigate, products]
   );
 
   const handleConfirmCancel = async () => {
@@ -134,7 +135,7 @@ export const QuotationsPage = () => {
         render: (q) => (
           <Stack gap={0}>
             <Text size="sm" fw={600} lineClamp={1}>
-              {q.customerName}
+              <CustomerLink customerKey={q.customerKey} name={q.customerName} />
             </Text>
             {q.customerPhone && (
               <Text size="xs" c="dimmed">
@@ -171,7 +172,7 @@ export const QuotationsPage = () => {
         header: t('Status'),
         align: 'center',
         render: (q) => {
-          const badge = statusBadge(q);
+          const badge = quotationStatusMeta(q);
           return (
             <Badge size="sm" variant="light" color={badge.color}>
               {badge.label}

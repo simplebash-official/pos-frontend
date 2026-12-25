@@ -20,7 +20,6 @@ import type { Product } from '@/features/inventory';
 import type { Customer } from '@/features/customers';
 import type { Supplier } from '@/features/suppliers';
 import type { Employee } from '@/features/employees';
-import type { Invoice } from '@/features/billing';
 import type { RepairJob } from '@/features/repairs';
 import type { PrintJob } from '@/features/print-jobs';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
@@ -70,22 +69,6 @@ export const EMPLOYEE_SEARCH_FIELDS: readonly SearchField<Employee>[] = [
   { get: (e) => e.name, weight: 3, kind: 'text' },
   { get: (e) => e.phone, weight: 3, kind: 'digits' },
   { get: (e) => e.nicOrId, weight: 2, kind: 'text' },
-];
-
-export const INVOICE_SEARCH_FIELDS: readonly SearchField<Invoice>[] = [
-  { get: (i) => i.invoiceNumber, weight: 3, kind: 'sequence' },
-  { get: (i) => i.customerName, weight: 3, kind: 'text' },
-  { get: (i) => i.customerPhone, weight: 2, kind: 'digits' },
-  // A bill is often looked up by the repair/print ticket that ended up on it.
-  {
-    get: (i) =>
-      i.items
-        .map((item) => item.sourceTicketNumber)
-        .filter((ticket): ticket is string => Boolean(ticket))
-        .join(' '),
-    weight: 2,
-    kind: 'sequence',
-  },
 ];
 
 export const REPAIR_JOB_SEARCH_FIELDS: readonly SearchField<RepairJob>[] = [

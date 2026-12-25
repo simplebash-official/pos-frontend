@@ -37,6 +37,7 @@ const closedSession: RegisterSession = {
   totalCardSalesCents: 10000,
   totalOnlineSalesCents: 5000,
   totalCreditSalesCents: 0,
+  creditRepaymentsCents: 0,
   totalCashRefundsCents: 0,
   totalPayInCents: 0,
   totalPayOutCents: 0,

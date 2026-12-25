@@ -1,6 +1,7 @@
 import type { Advance, CreatedJob } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
 import {
@@ -136,10 +137,17 @@ export const fetchCustomerPrintJobs = (customerKey: string): Promise<PrintJob[]>
   fetchEveryPage({ customerKey });
 
 export const createPrintJobRaw = async (input: NewPrintJobInput): Promise<CreatedJob<PrintJob>> => {
-  const response = await apiClient.post<ApiResponse<BackendPrintJob & { advance: Advance | null }>>(
-    '/print-jobs',
-    input
-  );
+  const response =
+    input.advance === null
+      ? await apiClient.post<ApiResponse<BackendPrintJob & { advance: Advance | null }>>(
+          '/print-jobs',
+          input
+        )
+      : await postOnce<ApiResponse<BackendPrintJob & { advance: Advance | null }>>(
+          'job_advance',
+          '/print-jobs',
+          input
+        );
   return { job: toPrintJob(response.data), advance: response.data.advance };
 };
 

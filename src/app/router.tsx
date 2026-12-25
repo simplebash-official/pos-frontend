@@ -10,7 +10,7 @@ import { GuestOnly } from './components/GuestOnly';
 import { SignedOutUpdate } from './update/SignedOutUpdate';
 import { PageSkeleton } from '@/shared/components/PageSkeleton';
 import { BillingPageSkeleton } from '@/shared/components/BillingPageSkeleton';
-import { ErrorBoundary } from '@/shared/components/ErrorBoundary';
+import { ErrorBoundary, PageErrorBoundary } from '@/shared/components/ErrorBoundary';
 import { NotFoundPage } from '@/shared/components/NotFoundPage';
 import { ROUTES, ROUTE_PATHS } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -146,222 +146,227 @@ export const router = createBrowserRouter([
     errorElement: <ErrorBoundary />,
     children: [
       {
-        index: true,
-        element: <Navigate to={ROUTES.DASHBOARD} replace />,
-      },
-      {
-        path: ROUTE_PATHS.DASHBOARD,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <DashboardPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.BILLING,
-        element: (
-          <Suspense fallback={<BillingPageSkeleton />}>
-            <BillingCounter />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.SHIFTS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.REGISTER_SESSIONS_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <RegisterShiftsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.INVOICES,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <InvoicesList />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.JOBS,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <JobsPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.WARRANTIES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.WARRANTIES_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <WarrantiesPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.QUOTATIONS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.QUOTATIONS_MANAGE]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <QuotationsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.INVENTORY_BUNDLES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.BUNDLES_MANAGE]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <BundlesPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.EXPENSES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.EXPENSES_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <ExpensesPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.INCOME,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.INCOME_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <IncomePage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.MONEY_ACCOUNTS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.ACCOUNTS_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <MoneyAccountsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.MONEY_REPORTS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <MoneyReportsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.HELD_ADVANCES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.ADVANCES_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <HeldAdvancesPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.BALANCES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.BALANCES_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <BalancesPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.INVENTORY,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <ProductTable />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.LABELS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.INVENTORY_WRITE]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <LabelsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.CUSTOMERS,
-        element: (
-          <Suspense fallback={<PageSkeleton />}>
-            <CustomerList />
-          </Suspense>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.SUPPLIERS,
-        element: (
-          <RequireAdmin>
-            <Suspense fallback={<PageSkeleton />}>
-              <SupplierList />
-            </Suspense>
-          </RequireAdmin>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.EMPLOYEES,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.EMPLOYEES_READ]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <EmployeeList />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.ACCOUNTS,
-        element: (
-          <RequirePermission
-            permissions={[PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_MANAGE_STAFF]}
-          >
-            <Suspense fallback={<PageSkeleton />}>
-              <UsersList />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.REPORTS,
-        element: (
-          <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]}>
-            <Suspense fallback={<PageSkeleton />}>
-              <AnalyticsReportsPage />
-            </Suspense>
-          </RequirePermission>
-        ),
-      },
-      {
-        path: ROUTE_PATHS.SETTINGS,
-        element: (
-          <RequireSettingsAccess>
-            <Suspense fallback={<PageSkeleton />}>
-              <SettingsPage />
-            </Suspense>
-          </RequireSettingsAccess>
-        ),
-      },
-      {
-        path: '*',
-        element: <NotFoundPage />,
+        errorElement: <PageErrorBoundary />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to={ROUTES.DASHBOARD} replace />,
+          },
+          {
+            path: ROUTE_PATHS.DASHBOARD,
+            element: (
+              <Suspense fallback={<PageSkeleton />}>
+                <DashboardPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.BILLING,
+            element: (
+              <Suspense fallback={<BillingPageSkeleton />}>
+                <BillingCounter />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.SHIFTS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.REGISTER_SESSIONS_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <RegisterShiftsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.INVOICES,
+            element: (
+              <Suspense fallback={<PageSkeleton />}>
+                <InvoicesList />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.JOBS,
+            element: (
+              <Suspense fallback={<PageSkeleton />}>
+                <JobsPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.WARRANTIES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.WARRANTIES_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <WarrantiesPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.QUOTATIONS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.QUOTATIONS_MANAGE]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <QuotationsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.INVENTORY_BUNDLES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.BUNDLES_MANAGE]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <BundlesPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.EXPENSES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.EXPENSES_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <ExpensesPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.INCOME,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.INCOME_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <IncomePage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.MONEY_ACCOUNTS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.ACCOUNTS_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <MoneyAccountsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.MONEY_REPORTS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <MoneyReportsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.HELD_ADVANCES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.ADVANCES_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <HeldAdvancesPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.BALANCES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.BALANCES_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <BalancesPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.INVENTORY,
+            element: (
+              <Suspense fallback={<PageSkeleton />}>
+                <ProductTable />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.LABELS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.INVENTORY_WRITE]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <LabelsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.CUSTOMERS,
+            element: (
+              <Suspense fallback={<PageSkeleton />}>
+                <CustomerList />
+              </Suspense>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.SUPPLIERS,
+            element: (
+              <RequireAdmin>
+                <Suspense fallback={<PageSkeleton />}>
+                  <SupplierList />
+                </Suspense>
+              </RequireAdmin>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.EMPLOYEES,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.EMPLOYEES_READ]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <EmployeeList />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.ACCOUNTS,
+            element: (
+              <RequirePermission
+                permissions={[PERMISSIONS.USERS_MANAGE, PERMISSIONS.USERS_MANAGE_STAFF]}
+              >
+                <Suspense fallback={<PageSkeleton />}>
+                  <UsersList />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.REPORTS,
+            element: (
+              <RequirePermission permissions={[PERMISSIONS.REPORTS_VIEW]}>
+                <Suspense fallback={<PageSkeleton />}>
+                  <AnalyticsReportsPage />
+                </Suspense>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: ROUTE_PATHS.SETTINGS,
+            element: (
+              <RequireSettingsAccess>
+                <Suspense fallback={<PageSkeleton />}>
+                  <SettingsPage />
+                </Suspense>
+              </RequireSettingsAccess>
+            ),
+          },
+          {
+            path: '*',
+            element: <NotFoundPage />,
+          },
+        ],
       },
     ],
   },

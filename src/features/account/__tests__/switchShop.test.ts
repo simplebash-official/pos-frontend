@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import { STORAGE_KEYS } from '@/constants/storage';
 import { clearShopScopedStorage } from '../lib/switchShop';
@@ -11,6 +12,7 @@ describe('clearShopScopedStorage', () => {
       STORAGE_KEYS.AUTH_TOKEN,
       STORAGE_KEYS.CUSTOMERS,
       STORAGE_KEYS.HELD_CARTS,
+      STORAGE_KEYS.ACTIVE_CART,
       STORAGE_KEYS.SEARCH_HISTORY,
       STORAGE_KEYS.PRINT_SELECTION_PAY_NOW,
       STORAGE_KEYS.PRINT_SELECTION_CREDIT,
@@ -19,8 +21,10 @@ describe('clearShopScopedStorage', () => {
     ]) {
       localStorage.setItem(key, 'x');
     }
+    sessionStorage.setItem(STORAGE_KEYS.ACTIVE_CART, 'x');
     clearShopScopedStorage();
     expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
   });
 
   it('keeps device-level choices', () => {

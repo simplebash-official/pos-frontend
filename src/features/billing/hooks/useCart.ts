@@ -12,6 +12,7 @@ import {
   setCreditDepositCents,
   setCreditDepositMethod,
   setDocumentSelection,
+  suggestDocument,
   setDueDate,
   setPaymentMethod,
   setSplitPayments,
@@ -44,6 +45,8 @@ import {
   selectDocumentSelection,
   selectDueDate,
   selectCompletedSale,
+  selectIsSending,
+  loadQuotationIntoCart,
   selectPaymentMethod,
   selectSplitPayments,
   selectIsCredit,
@@ -59,6 +62,9 @@ import {
 import { useIsFreeSale } from './useCheckout';
 import type { PaymentMethod } from '@/constants/payment';
 import type { SplitPaymentDetail } from '@/features/billing/types';
+import type { AppDispatch, RootState } from '@/store';
+import { notify } from '@/shared/notify';
+import { t } from '@/shared/i18n/t';
 
 /**
  * These hooks split what used to be one monolithic `useCart()` into purpose-scoped slices of cart
@@ -83,8 +89,20 @@ export const useCartItems = () => {
   const isFreeSale = useIsFreeSale();
   const isCredit = creditChosen && !isFreeSale;
   const completedSale = useAppSelector(selectCompletedSale);
+  const isSending = useAppSelector(selectIsSending);
 
-  const add = useCallback((item: CartItem) => dispatch(addItem(item)), [dispatch]);
+  const add = useCallback(
+    (item: CartItem) => {
+      dispatch(addItem(item));
+      if (isSending) {
+        notify.info({
+          title: t('Kept for the next sale'),
+          message: `${item.name}: ${t('the sale before it is still being saved.')}`,
+        });
+      }
+    },
+    [dispatch, isSending]
+  );
   const remove = useCallback((id: string) => dispatch(removeItem(id)), [dispatch]);
   const undoRemove = useCallback(() => dispatch(undoRemoveItem()), [dispatch]);
   const clearUndo = useCallback(() => dispatch(clearLastRemovedItem()), [dispatch]);
@@ -109,6 +127,7 @@ export const useCartItems = () => {
     lastRemovedItem,
     isCredit,
     completedSale,
+    isSending,
     add,
     remove,
     undoRemove,
@@ -190,6 +209,10 @@ export const useCartCheckout = () => {
     (val: 'receipt' | 'invoice' | 'both' | 'none') => dispatch(setDocumentSelection(val)),
     [dispatch]
   );
+  const suggestDocumentSelection = useCallback(
+    (val: 'receipt' | 'invoice' | 'both' | 'none') => dispatch(suggestDocument(val)),
+    [dispatch]
+  );
   const changeDueDate = useCallback(
     (date: string | null) => dispatch(setDueDate(date)),
     [dispatch]
@@ -232,6 +255,7 @@ export const useCartCheckout = () => {
     changeCreditDepositCents,
     changeCreditDepositMethod,
     changeDocumentSelection,
+    suggestDocumentSelection,
     changeDueDate,
     changeCardRef,
     changeOnlineRef,
@@ -243,12 +267,50 @@ export const useCartCheckout = () => {
   };
 };
 
+/**
+ * Puts another bill on screen. An unfinished one there is held, and the person is told; `false`
+ * when nothing was changed because a sale is still being saved.
+ */
+const replaceBill =
+  (action: ReturnType<typeof restoreCart> | ReturnType<typeof loadQuotationIntoCart>) =>
+  (dispatch: AppDispatch, getState: () => RootState): boolean => {
+    const state = getState();
+    if (selectIsSending(state)) {
+      notify.warning({
+        title: t('A sale is still being saved'),
+        message: t('Wait for it to finish, then try again.'),
+      });
+      return false;
+    }
+    const wasHeld = selectActiveCartItems(state).length > 0;
+    dispatch(action);
+    if (wasHeld) {
+      notify.info({
+        title: t('Sale put on hold'),
+        message: t('The sale you were on is in the held sales list.'),
+      });
+    }
+    return true;
+  };
+
+export const useLoadQuotation = () => {
+  const dispatch = useAppDispatch();
+  return useCallback(
+    (payload: Parameters<typeof loadQuotationIntoCart>[0]) =>
+      dispatch(replaceBill(loadQuotationIntoCart(payload))),
+    [dispatch]
+  );
+};
+
 export const useHeldCarts = () => {
   const dispatch = useAppDispatch();
   const heldCarts = useAppSelector(selectHeldCarts);
 
   const holdCurrentCart = useCallback((label?: string) => dispatch(parkCart(label)), [dispatch]);
-  const loadHeldCart = useCallback((id: string) => dispatch(restoreCart(id)), [dispatch]);
+  const loadHeldCart = useCallback(
+    (id: string) => dispatch(replaceBill(restoreCart(id))),
+    [dispatch]
+  );
   const removeHeldCart = useCallback((id: string) => dispatch(deleteHeldCart(id)), [dispatch]);
 
   return { heldCarts, holdCurrentCart, loadHeldCart, removeHeldCart };

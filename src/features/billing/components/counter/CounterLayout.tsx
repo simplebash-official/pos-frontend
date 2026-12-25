@@ -63,7 +63,7 @@ export const CounterLayout = memo(function CounterLayout({
       </Box>
       {lastRemovedItem && (
         <UndoRemoveBanner
-          itemName={lastRemovedItem.item.name}
+          item={lastRemovedItem.item}
           onUndo={() => {
             undoRemove();
             focusBarcodeScanner(true);

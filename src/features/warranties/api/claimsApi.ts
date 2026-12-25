@@ -26,6 +26,18 @@ export const fetchClaims = async (filter: ClaimListFilter): Promise<ClaimListRes
   return response.data;
 };
 
+/** One page of a customer's claims, open or not. */
+export const fetchCustomerClaims = async (
+  customerKey: string,
+  page: number,
+  limit: number
+): Promise<ClaimListResult> => {
+  const response = await apiClient.get<ApiResponse<ClaimListResult>>(base, {
+    params: { status: 'all', customerKey, page, limit },
+  });
+  return response.data;
+};
+
 export const fetchClaim = async (key: string): Promise<WarrantyClaim> => {
   const response = await apiClient.get<ApiResponse<WarrantyClaim>>(`${base}/${key}`);
   return response.data;

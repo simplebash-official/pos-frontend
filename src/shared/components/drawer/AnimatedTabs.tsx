@@ -141,6 +141,26 @@ export const AnimatedTabs = <V extends string>({
     }
   }, [value, reduceMotion, scrollToTab]);
 
+  // Fades the row out on a side where more tabs are waiting, so a hidden one is never a surprise.
+  const [hidden, setHidden] = useState({ before: false, after: false });
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const measure = () => {
+      const before = list.scrollLeft > 1;
+      const after = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
+      setHidden((was) => (was.before === before && was.after === after ? was : { before, after }));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    for (const tab of list.children) observer.observe(tab);
+    list.addEventListener('scroll', measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('scroll', measure);
+    };
+  }, [tabs.length]);
+
   // Slide the panel the way the tab bar moved; adjusted while rendering so it is right on the first frame.
   const [previousIndex, setPreviousIndex] = useState(index);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -168,6 +188,8 @@ export const AnimatedTabs = <V extends string>({
         <Tabs.List
           ref={listRef}
           grow={grow}
+          data-more-before={hidden.before || undefined}
+          data-more-after={hidden.after || undefined}
           style={{
             flexWrap: 'nowrap',
             overflowX: 'auto',

@@ -25,7 +25,7 @@ const STATUS_META: Record<Invoice['status'], InvoiceStatusMeta> = {
  * now returns the authoritative `status` (including `partially_paid`), so
  * this is a direct lookup — no client-side re-derivation from payment totals.
  */
-export function getInvoiceStatusMeta(invoice: Invoice): InvoiceStatusMeta {
+export function getInvoiceStatusMeta(invoice: Pick<Invoice, 'status'>): InvoiceStatusMeta {
   return STATUS_META[invoice.status];
 }
 
@@ -35,7 +35,7 @@ export function getInvoiceStatusMeta(invoice: Invoice): InvoiceStatusMeta {
  * never itself a stored `status` value, so it's surfaced independently
  * rather than folded into `getInvoiceStatusMeta`.
  */
-export function getOverdueMeta(invoice: Invoice): InvoiceStatusMeta | null {
+export function getOverdueMeta(invoice: Pick<Invoice, 'isOverdue'>): InvoiceStatusMeta | null {
   return invoice.isOverdue ? { color: 'error', label: 'Overdue' } : null;
 }
 

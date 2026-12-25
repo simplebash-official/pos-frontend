@@ -17,6 +17,7 @@ import { useCurrentSession, useSessionList } from '../../hooks/useRegisterSessio
 import { useShiftTotals } from '../../hooks/useShiftTotals';
 import { useShopProfile } from '@/features/settings';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { sumRegisterSales } from '@/shared/calculations';
 import { formatMoney } from '@/shared/lib/money';
 import { formatDateTime } from '@/shared/lib/date';
 import { useAppSelector } from '@/store/hooks';
@@ -365,11 +366,7 @@ export const RegisterShiftsPage = () => {
       align: 'right',
       width: 120,
       render: (s) => {
-        const sales =
-          (s.totalCashSalesCents || 0) +
-          (s.totalCardSalesCents || 0) +
-          (s.totalOnlineSalesCents || 0) +
-          (s.totalCreditSalesCents || 0);
+        const sales = sumRegisterSales(s);
         return (
           <Text size="xs" fw={700} color="brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatMoney(sales)}

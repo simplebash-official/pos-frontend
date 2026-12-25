@@ -89,9 +89,9 @@ describe('shortcuts module', () => {
     it('returns macOS safe holdSale keys avoiding Cmd+H collision', () => {
       const sc = getActionShortcut('holdSale', 'macos');
       expect(sc.primary).toBe('Alt+H');
-      expect(sc.alias).toBe('Mod+Shift+H');
+      expect(sc.alias).toBe('Ctrl+H');
       expect(sc.formattedPrimary).toBe('⌥H');
-      expect(sc.formattedAlias).toBe('⌘⇧H');
+      expect(getActionShortcut('heldSalesDrawer', 'macos').primary).toBe('Mod+Shift+H');
     });
 
     it('has valid entries for all defined actions in registry', () => {

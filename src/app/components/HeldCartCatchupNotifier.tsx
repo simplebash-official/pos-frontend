@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { markHeldCartReminded, selectHeldCarts } from '@/store/slices/cartSlice';
-import { ROUTES, HELD_CART_REMINDER_MS } from '@/constants';
+import { markHeldCartReminded, reloadHeldCarts, selectHeldCarts } from '@/store/slices/cartSlice';
+import { ROUTES, HELD_CART_REMINDER_MS, STORAGE_KEYS } from '@/constants';
 import { raiseAlert, useNotificationsEnabled } from '@/features/notifications';
 import { describeError, logger } from '@/shared/logging';
 import { t } from '@/shared/i18n/t';
@@ -17,6 +17,15 @@ export const HeldCartCatchupNotifier = () => {
   const dispatch = useAppDispatch();
   const enabled = useNotificationsEnabled();
   const heldCarts = useAppSelector(selectHeldCarts);
+
+  // Two tabs share the held sales: the browser tells this one when the other changed them.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEYS.HELD_CARTS) dispatch(reloadHeldCarts());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [dispatch]);
 
   useEffect(() => {
     if (!enabled) return undefined;

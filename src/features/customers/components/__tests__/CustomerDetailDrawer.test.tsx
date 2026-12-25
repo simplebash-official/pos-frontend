@@ -1,64 +1,80 @@
 /**
  * @vitest-environment jsdom
- * @jest-environment jsdom
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import * as creditNotesApi from '@/features/billing/api/creditNotesApi';
+import * as invoicesApi from '@/features/billing/api/invoicesApi';
+import * as quotationsApi from '@/features/quotations/api/quotationsApi';
+import * as claimsApi from '@/features/warranties/api/claimsApi';
+import * as warrantiesApi from '@/features/warranties/api/warrantiesApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
-import { CustomerDetailDrawer } from '../CustomerDetailDrawer';
-import type { Customer } from '../../types';
+import * as ledgerApi from '../../api/customerLedgerApi';
+import * as customersApi from '../../api/customersApi';
+import type { Customer, LedgerActivity, LedgerBill } from '../../types';
+import { CustomerDetailDrawer, type CustomerDetailDrawerProps } from '../CustomerDetailDrawer';
 
 installDrawerTestEnv();
 
-const INVOICES = [
-  {
-    id: 'i1',
-    invoiceNumber: 'INV-1',
-    customerId: 'c1',
-    createdAt: '2026-10-14T10:00:00Z',
-    items: [{}, {}],
-    totalCents: 50_000,
-    isCredit: false,
-  },
-];
-const REPAIRS = [
-  {
-    id: 'r1',
-    ticketNumber: 'REP-1',
-    deviceModel: 'Phone X',
-    issueDescription: 'Cracked screen',
-    customerPhone: '0771234567',
-    status: 'received',
-    createdAt: '2026-10-13T10:00:00Z',
-    kind: { kind: 'standard' },
-    items: [],
-    priceCents: 0,
-    costCents: 0,
-  },
-];
-
-vi.mock('@/features/billing/api/invoicesApi', () => ({ fetchInvoices: async () => INVOICES }));
+vi.mock('../../api/customersApi');
+vi.mock('../../api/customerLedgerApi');
+vi.mock('@/features/billing/api/invoicesApi');
+vi.mock('@/features/billing/api/creditNotesApi');
+vi.mock('@/features/quotations/api/quotationsApi');
+vi.mock('@/features/warranties/api/claimsApi');
+vi.mock('@/features/warranties/api/warrantiesApi');
 vi.mock('@/features/repairs/api/repairsApi', () => ({
-  fetchCustomerRepairs: async () => REPAIRS,
+  fetchCustomerRepairs: async () => [
+    {
+      id: 'r1',
+      ticketNumber: 'REP-1',
+      deviceModel: 'Phone X',
+      status: 'received',
+      createdAt: '2026-10-13T10:00:00Z',
+      kind: { kind: 'standard' },
+      items: [],
+      priceCents: 0,
+    },
+  ],
 }));
 vi.mock('@/features/print-jobs/api/printJobsApi', () => ({
   fetchCustomerPrintJobs: async () => [],
 }));
-// The slip window has its own tests; this one says what it was asked to print.
+vi.mock('@/features/advances', () => ({
+  useCustomerAdvances: () => ({ data: { advances: [] }, isError: false }),
+  heldTotal: () => 150_000,
+  CustomerAdvances: () => <div>advances list</div>,
+}));
+// The windows over the drawer have their own tests; these say what they were asked to show.
 vi.mock('@/features/job-receipts/components/JobReceiptModal', () => ({
-  JobReceiptModal: ({
-    target,
-  }: {
-    target: { customerKey: string; jobs: { id: string }[] } | null;
+  JobReceiptModal: ({ target }: { target: { jobs: { id: string }[] } | null }) =>
+    target === null ? null : <output data-testid="slip">{target.jobs.map((j) => j.id)}</output>,
+}));
+vi.mock('@/features/invoices/components/InvoiceDetailDrawer', () => ({
+  InvoiceDetailDrawer: (p: {
+    opened: boolean;
+    invoice: { id: string } | null;
+    openPaymentModalOnMount: boolean;
+    onClose: () => void;
   }) =>
-    target === null ? null : (
-      <output data-testid="slip">{`${target.customerKey}:${target.jobs.map((j) => j.id)}`}</output>
-    ),
+    p.opened ? (
+      <button data-testid="bill" onClick={p.onClose}>
+        {`${p.invoice?.id}:${p.openPaymentModalOnMount ? 'pay' : 'view'}`}
+      </button>
+    ) : null,
+}));
+vi.mock('@/features/quotations/components/QuotationPreviewModal', () => ({
+  QuotationPreviewModal: ({ quotation }: { quotation: { key: string } | null }) =>
+    quotation === null ? null : <output data-testid="quotation">{quotation.key}</output>,
+}));
+vi.mock('@/features/warranties/components/ClaimDetailDrawer', () => ({
+  ClaimDetailDrawer: ({ claimKey }: { claimKey: string | null }) =>
+    claimKey === null ? null : <output data-testid="claim">{claimKey}</output>,
 }));
 
-const makeCustomer = (overrides: Partial<Customer> = {}): Customer => ({
+const CUSTOMER: Customer = {
   id: 'c1',
   key: 'cus_1',
   name: 'Nimal Perera',
@@ -68,138 +84,342 @@ const makeCustomer = (overrides: Partial<Customer> = {}): Customer => ({
   address: '12 Galle Road',
   tags: ['VIP', 'Wholesale'],
   notes: 'Pays on the first of the month.',
-  outstandingBalanceCents: 30_000,
-  totalPurchasesCents: 125_000,
+  outstandingBalanceCents: 600_000,
+  totalPurchasesCents: 1_000_000,
   createdAt: '2026-10-01T00:00:00Z',
   updatedAt: '2026-10-12T00:00:00Z',
-  ...overrides,
+};
+
+const row = (over: Partial<LedgerActivity>): LedgerActivity => ({
+  kind: 'bill',
+  key: 'inv_1',
+  invoiceKey: 'inv_1',
+  invoiceNumber: 'INV-1',
+  at: '2026-12-15T05:00:00Z',
+  isVoided: false,
+  isCredit: true,
+  amountCents: 1_200_000,
+  effectCents: 1_200_000,
+  balanceAfterCents: 1_200_000,
+  ...over,
 });
+
+const ACTIVITY = [
+  row({
+    kind: 'payment',
+    key: 'pay_1',
+    paymentMethod: 'cash',
+    amountCents: 400_000,
+    effectCents: -400_000,
+    balanceAfterCents: 600_000,
+  }),
+  row({
+    kind: 'return',
+    key: 'cn_1',
+    creditNoteNumber: 'CN-1',
+    amountCents: 200_000,
+    cashBackCents: 0,
+    effectCents: -200_000,
+    balanceAfterCents: 1_000_000,
+  }),
+  row({}),
+];
+
+const bill = (over: Partial<LedgerBill>): LedgerBill => ({
+  invoiceKey: 'inv_1',
+  invoiceNumber: 'INV-1',
+  createdAt: '2026-12-15T05:00:00Z',
+  dueDate: '2026-12-28',
+  status: 'partially_paid',
+  isCredit: true,
+  isOverdue: false,
+  totalCents: 1_200_000,
+  paidCents: 400_000,
+  returnedCents: 200_000,
+  balanceDueCents: 600_000,
+  ...over,
+});
+
+const page = <T,>(items: T[], total = items.length) => ({ items, total, page: 1, limit: 20 });
+
+const EVERYTHING = [
+  'repairs:write',
+  'billing:write',
+  'advances:view',
+  'warranties:view',
+  'quotations:manage',
+];
 
 describe('CustomerDetailDrawer', () => {
   let container: HTMLDivElement;
   let root: Root;
   const onClose = vi.fn();
-  const onEdit = vi.fn();
-  const onDelete = vi.fn();
+  const manage = { onEdit: vi.fn(), onDelete: vi.fn() };
+  const ledger = vi.mocked(ledgerApi);
 
   beforeEach(() => {
-    [onClose, onEdit, onDelete].forEach((fn) => fn.mockReset());
+    vi.resetAllMocks();
+    vi.mocked(customersApi.fetchCustomerById).mockResolvedValue(CUSTOMER);
+    ledger.fetchLedgerSummary.mockResolvedValue({
+      balanceDueCents: 600_000,
+      overdueCents: 0,
+      unpaidBillCount: 1,
+      nextDueDate: '2026-12-28',
+    });
+    ledger.fetchLedgerActivity.mockResolvedValue(page(ACTIVITY));
+    ledger.fetchLedgerBills.mockResolvedValue(page([bill({})]));
+    ledger.fetchLedgerPayments.mockResolvedValue(page([]));
+    ledger.fetchLedgerItems.mockResolvedValue(page([]));
+    vi.mocked(invoicesApi.fetchInvoiceById).mockImplementation(async (id) => ({ id }) as never);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
   });
-
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
   });
 
-  const open = async (customer: Customer | null) => {
-    await act(async () => {
-      root.render(
-        <TestHarness role="admin" permissions={['repairs:write']}>
-          <CustomerDetailDrawer
-            customer={customer}
-            opened={customer !== null}
-            onClose={onClose}
-            onEdit={onEdit}
-            onDelete={onDelete}
-          />
-        </TestHarness>
-      );
-    });
-    // let the two list queries settle
-    await act(async () => {
-      await vi
-        .waitFor(() => expect(document.body.textContent).toContain('INV-1'), {
-          timeout: 2000,
-        })
-        .catch(() => undefined);
-    });
-  };
-  const text = () => document.body.textContent ?? '';
-  const button = (label: string) =>
-    Array.from(document.body.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes(label)
-    ) as HTMLButtonElement | undefined;
-  const tab = (label: string) =>
-    Array.from(document.body.querySelectorAll('[role="tab"]')).find((el) =>
-      el.textContent?.includes(label)
-    ) as HTMLElement | undefined;
   const until = (check: () => void) =>
     act(async () => {
       await vi.waitFor(check, { timeout: 2000 });
     });
+  const text = () => document.body.textContent ?? '';
+  const open = async (
+    props: Partial<CustomerDetailDrawerProps> = {},
+    permissions: string[] = EVERYTHING
+  ) => {
+    await act(async () => {
+      root.render(
+        <TestHarness role="staff" permissions={permissions}>
+          <CustomerDetailDrawer customerKey="cus_1" onClose={onClose} manage={manage} {...props} />
+        </TestHarness>
+      );
+    });
+  };
+  const button = (label: string) =>
+    [...document.body.querySelectorAll('button')].find(
+      (b) => b.getAttribute('aria-label') === label || b.textContent?.includes(label)
+    ) as HTMLButtonElement;
+  const press = (element: HTMLElement) => act(async () => element.click());
+  const tab = (label: string) =>
+    [...document.body.querySelectorAll('[role="tab"]')].find((el) =>
+      el.textContent?.includes(label)
+    ) as HTMLElement | undefined;
+  const choose = (label: string) =>
+    press([...document.body.querySelectorAll('label')].find((l) => l.textContent === label)!);
+  const shown = (id: string) =>
+    document.body.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
 
-  it('shows nothing until a customer is chosen', async () => {
-    await open(null);
-    expect(text()).not.toContain('Nimal');
+  it('asks for nothing while closed', async () => {
+    await open({ customerKey: null });
+    expect(customersApi.fetchCustomerById).not.toHaveBeenCalled();
+    expect(ledger.fetchLedgerSummary).not.toHaveBeenCalled();
   });
 
-  it('shows the headline numbers, the hero and the balance notice', async () => {
-    await open(makeCustomer());
+  it('shows who the customer is, what they owe and their notes', async () => {
+    await open();
+    await until(() => expect(text()).toContain('1 unpaid bill'));
     expect(text()).toContain('Nimal Perera');
-    expect(text()).toContain('Rs. 1,250.00'); // total purchases
-    expect(text()).toContain('Rs. 300.00'); // balance due, in the tile and the notice
-    expect(text()).toContain('Outstanding Due');
-    expect(text()).toContain('Kamal');
     expect(text()).toContain('VIP · Wholesale');
-    expect(text()).toContain('outstanding balance of');
+    expect(text()).toContain('Pays on the first of the month.');
+    expect(text()).toContain('Rs. 6,000.00 to pay');
+    expect(text()).toContain('Next due 28 Dec 2026');
+    expect(text()).toContain('Rs. 10,000.00'); // purchases
+    expect(text()).toContain('Rs. 1,500.00'); // held in advance
+    expect(text()).not.toContain('cus_1');
   });
 
-  it('says a customer with no debt is in good standing, with no notice', async () => {
-    await open(makeCustomer({ outstandingBalanceCents: 0 }));
-    expect(text()).toContain('In Good Standing');
-    expect(text()).not.toContain('outstanding balance of');
+  it('lists what happened with the balance after each', async () => {
+    await open();
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    expect(text()).toContain('−Rs. 4,000.00');
+    expect(text()).toContain('Balance Rs. 6,000.00');
+    expect(text()).toContain('Return #CN-1');
+    expect(text()).toContain('+Rs. 12,000.00');
   });
 
-  it('shows the contact details and when the customer was registered', async () => {
-    await open(makeCustomer());
-    expect(text()).toContain('0771234567');
-    expect(text()).toContain('12 Galle Road');
-    expect(text()).toContain('nimal@example.com');
-    expect(text()).toContain('Registered On');
-    expect(text()).not.toContain('cus_1'); // the key is not shown
+  it('opens a bill from a row, and comes back', async () => {
+    await open();
+    await until(() => expect(button('Return #CN-1')).toBeDefined());
+    await press(button('Return #CN-1'));
+    await until(() => expect(shown('bill')?.textContent).toBe('inv_1:view'));
+    await press(shown('bill')!);
+    expect(shown('bill')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('lists the customer’s invoices, then their jobs after switching tab', async () => {
-    await open(makeCustomer());
-    expect(text()).toContain('#INV-1');
-    expect(text()).toContain('Rs. 500.00');
-
-    await act(async () => tab('Jobs')!.click());
-    await until(() => expect(text()).toContain('#REP-1 · Phone X'));
-    expect(text()).toContain('Not priced yet');
+  it('takes a payment on an unpaid bill', async () => {
+    await open();
+    await until(() => expect(tab('Bills')).toBeDefined());
+    await press(tab('Bills')!);
+    await until(() => expect(text()).toContain('of Rs. 12,000.00'));
+    expect(ledger.fetchLedgerBills).toHaveBeenCalledWith('cus_1', 'unpaid', 1, 20);
+    await press(button('Take payment #INV-1'));
+    await until(() => expect(shown('bill')?.textContent).toBe('inv_1:pay'));
   });
 
-  it('prints one slip for the customer’s open jobs', async () => {
-    await open(makeCustomer());
-    await act(async () => tab('Jobs')!.click());
+  it('keeps Take payment from someone who may not take one', async () => {
+    await open({}, []);
+    await until(() => expect(tab('Bills')).toBeDefined());
+    await press(tab('Bills')!);
+    await until(() => expect(text()).toContain('of Rs. 12,000.00'));
+    expect(button('Take payment')).toBeUndefined();
+  });
+
+  it('loads a long list a page at a time', async () => {
+    ledger.fetchLedgerActivity.mockImplementation(async (_key, number) =>
+      page([row({ key: `inv_${number}`, invoiceNumber: `INV-P${number}` })], 25)
+    );
+    await open();
+    await until(() => expect(text()).toContain('#INV-P1'));
+    await press(button('Show more'));
+    await until(() => expect(text()).toContain('#INV-P2'));
+    expect(text()).toContain('#INV-P1');
+    expect(button('Show more')).toBeUndefined();
+  });
+
+  it('says when a list could not be loaded, and tries again', async () => {
+    ledger.fetchLedgerActivity.mockRejectedValueOnce({ message: 'down' });
+    await open();
+    await until(() => expect(text()).toContain('Could not load this list.'));
+    await press(button('Try again'));
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+  });
+
+  it('says the customer could not be loaded', async () => {
+    vi.mocked(customersApi.fetchCustomerById).mockRejectedValue({ message: 'Customer not found' });
+    await open();
+    await until(() => expect(text()).toContain('Could not load this customer'));
+    expect(text()).toContain('Customer not found');
+    expect(button('Edit Details')).toBeUndefined();
+  });
+
+  it('says a bill could not be opened', async () => {
+    vi.mocked(invoicesApi.fetchInvoiceById).mockRejectedValue({ message: 'down' });
+    await open();
+    await until(() => expect(button('Bill #INV-1')).toBeDefined());
+    await press(button('Bill #INV-1'));
+    await until(() => expect(button('Bill #INV-1').getAttribute('aria-busy')).toBe('false'));
+    expect(shown('bill')).toBeNull();
+  });
+
+  it('shows payments, advances and returns', async () => {
+    ledger.fetchLedgerPayments.mockResolvedValue(
+      page([
+        {
+          key: 'pay_1',
+          invoiceKey: 'inv_1',
+          invoiceNumber: 'INV-1',
+          at: '2026-12-21T05:00:00Z',
+          paymentMethod: 'cash',
+          amountCents: -50_000,
+          recordedBy: 'Saman',
+        },
+      ])
+    );
+    vi.mocked(creditNotesApi.fetchCustomerCreditNotes).mockResolvedValue({
+      items: [
+        {
+          id: 'cn_1',
+          creditNoteNumber: 'CN-1',
+          returnSubtotalCents: 200_000,
+          status: 'resolved',
+          createdAt: '2026-12-18T05:00:00Z',
+        } as never,
+      ],
+      total: 1,
+    });
+    await open();
+    await until(() => expect(tab('Payments')).toBeDefined());
+    await press(tab('Payments')!);
+    await until(() => expect(text()).toContain('Paid back'));
+    expect(text()).toContain('Saman');
+    await choose('Advances');
+    expect(text()).toContain('advances list');
+    await choose('Returns');
+    await until(() => expect(text()).toContain('#CN-1'));
+    expect(text()).toContain('No bill'); // it was made without one, so there is nothing to open
+    expect(button('#CN-1')).toBeUndefined();
+  });
+
+  it('opens a warranty claim and a quotation', async () => {
+    vi.mocked(warrantiesApi.fetchCustomerWarranties).mockResolvedValue(page([]) as never);
+    vi.mocked(claimsApi.fetchCustomerClaims).mockResolvedValue(
+      page([
+        {
+          key: 'wcl_1',
+          claimNumber: 'WC-1',
+          itemName: 'Galaxy A15',
+          status: 'received',
+          createdAt: '2026-12-18T05:00:00Z',
+        },
+      ]) as never
+    );
+    vi.mocked(quotationsApi.fetchQuotations).mockResolvedValue({
+      ...page([]),
+      quotations: [
+        {
+          key: 'quo_1',
+          quotationNumber: 'QUO-1',
+          status: 'active',
+          isExpired: true,
+          totalCents: 90_000,
+          validUntil: '2026-12-01',
+          createdAt: '2026-11-18T05:00:00Z',
+        },
+      ],
+      total: 1,
+      totalPages: 1,
+    } as never);
+    await open();
+    await until(() => expect(tab('Warranty')).toBeDefined());
+    await press(tab('Warranty')!);
+    await until(() => expect(text()).toContain('This customer has no warranties yet.'));
+    await choose('Claims');
+    await until(() => expect(button('Galaxy A15')).toBeDefined());
+    await press(button('Galaxy A15'));
+    expect(shown('claim')?.textContent).toBe('wcl_1');
+
+    await press(tab('Quotes')!);
+    await until(() => expect(text()).toContain('Expired'));
+    await press(button('#QUO-1'));
+    expect(shown('quotation')?.textContent).toBe('quo_1');
+  });
+
+  it('prints one slip for the open jobs', async () => {
+    await open();
+    await until(() => expect(tab('Jobs')).toBeDefined());
+    await press(tab('Jobs')!);
     await until(() => expect(button('Print job slip')).toBeDefined());
-    await act(async () => button('Print job slip')!.click());
-    expect(document.body.querySelector('[data-testid="slip"]')?.textContent).toBe('cus_1:r1');
+    await press(button('Print job slip'));
+    expect(shown('slip')?.textContent).toBe('r1');
   });
 
-  it('has a Notes tab only when the customer has notes', async () => {
-    await open(makeCustomer());
-    expect(tab('Notes')).toBeDefined();
-    await act(async () => tab('Notes')!.click());
-    await until(() => expect(text()).toContain('Pays on the first of the month.'));
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    await open(makeCustomer({ notes: undefined }));
-    expect(tab('Notes')).toBeUndefined();
+  it('leaves out what the person may not see, and never asks for it', async () => {
+    await open({}, []);
+    await until(() => expect(tab('Payments')).toBeDefined());
+    expect(tab('Warranty')).toBeUndefined();
+    expect(tab('Quotes')).toBeUndefined();
+    expect(text()).not.toContain('Advance held');
+    await press(tab('Payments')!);
+    await until(() => expect(text()).toContain('Returns'));
+    expect(text()).not.toContain('Advances');
+    expect(warrantiesApi.fetchCustomerWarranties).not.toHaveBeenCalled();
+    expect(quotationsApi.fetchQuotations).not.toHaveBeenCalled();
   });
 
-  it('calls back for Edit, Delete and Close', async () => {
-    const customer = makeCustomer();
-    await open(customer);
-    await act(async () => button('Edit Details')!.click());
-    expect(onEdit).toHaveBeenCalledWith(customer);
-    await act(async () => button('Delete')!.click());
-    expect(onDelete).toHaveBeenCalledWith(customer);
-    await act(async () => button('Close')!.click());
+  it('calls back for Edit, Delete and Close; the bill screen has only Close', async () => {
+    await open();
+    await until(() => expect(button('Edit Details')).toBeDefined());
+    await press(button('Edit Details'));
+    expect(manage.onEdit).toHaveBeenCalledWith(CUSTOMER);
+    await press(button('Delete'));
+    expect(manage.onDelete).toHaveBeenCalledWith(CUSTOMER);
+    await press(button('Close'));
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    await open({ manage: undefined });
+    expect(button('Edit Details')).toBeUndefined();
   });
 });

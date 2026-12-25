@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { HEADER_IF_MATCH } from '@/offline/constants';
 import type { ApiResponse } from '@/shared/types/common';
 import type {
@@ -34,7 +35,9 @@ export const getExpense = async (key: string): Promise<ExpenseDetail> => {
 };
 
 export const createExpense = async (input: CreateExpenseInput): Promise<ExpenseDetail> => {
-  const response = await apiClient.post<ApiResponse<ExpenseDetail>>('/expenses', input);
+  // Only the Pay Supplier window says which bills the money pays.
+  const kind = input.settlements === undefined ? 'expense' : 'supplier_payment';
+  const response = await postOnce<ApiResponse<ExpenseDetail>>(kind, '/expenses', input);
   return response.data;
 };
 
@@ -42,7 +45,8 @@ export const addExpensePayment = async (
   key: string,
   input: CreateExpensePaymentInput
 ): Promise<ExpenseDetail> => {
-  const response = await apiClient.post<ApiResponse<ExpenseDetail>>(
+  const response = await postOnce<ApiResponse<ExpenseDetail>>(
+    'expense_payment',
     `/expenses/${encodeURIComponent(key)}/payments`,
     input
   );

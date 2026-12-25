@@ -10,9 +10,48 @@ import { lookToward } from '../../lib/lookToward';
 import { useGoalCheer } from '../../hooks/useGoalCheer';
 import { ShopHelper, type ShopHelperProps } from '../ShopHelper';
 
+// jsdom has no canvas. This stands in for Rive's player and records what the bulb is told.
+const player = vi.hoisted(() => ({
+  values: {} as Record<string, unknown>,
+  fired: [] as string[],
+  src: '',
+}));
+vi.mock('@/shared/rive/riveRuntime', async () => {
+  const { useEffect, useState } = await import('react');
+  const input = (name: string) => ({
+    set value(value: unknown) {
+      player.values[name] = value;
+    },
+  });
+  const viewModelInstance = {
+    enum: input,
+    boolean: input,
+    number: input,
+    trigger: (name: string) => ({ trigger: () => player.fired.push(name) }),
+  };
+  const useRive = (options: { src: string; onRiveReady: (rive: unknown) => void }) => {
+    const [rive, setRive] = useState<unknown>(null);
+    useEffect(() => {
+      player.src = options.src;
+      options.onRiveReady({ viewModelInstance });
+      setRive({ viewModelInstance });
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- the player loads once
+    }, []);
+    return { rive, RiveComponent: () => null };
+  };
+  return { useRive };
+});
+
+const motionSetting = vi.hoisted(() => ({ reduced: false }));
+vi.mock('framer-motion', async (original) => ({
+  ...(await original<typeof import('framer-motion')>()),
+  useReducedMotion: () => motionSetting.reduced,
+}));
+
 const base: ShopHelperProps = {
   phase: 'afternoon',
   doneToday: 0,
+  readyToHandBack: 0,
   goalReached: false,
   shiftOpen: false,
   cheer: false,
@@ -24,6 +63,10 @@ describe('ShopHelper', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
+    player.values = {};
+    player.fired = [];
+    motionSetting.reduced = false;
     window.matchMedia = (query: string) =>
       ({
         matches: false,
@@ -40,6 +83,7 @@ describe('ShopHelper', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    vi.useRealTimers();
   });
 
   const render = async (node: React.ReactNode) => {
@@ -48,19 +92,83 @@ describe('ShopHelper', () => {
   const show = (props: Partial<ShopHelperProps>) => render(<ShopHelper {...base} {...props} />);
   const mood = () => container.querySelector('[data-mood]')?.getAttribute('data-mood');
 
-  it('follows the day, nods at a finished task and puts the goal first', async () => {
-    await show({});
-    expect(mood()).toBe('idle');
+  const reopen = async (props: Partial<ShopHelperProps>) => {
+    act(() => root.unmount());
+    root = createRoot(container);
+    await show(props);
+  };
+
+  it('dozes in the evening unless a shift is open, and is itself the rest of the day', async () => {
     await show({ phase: 'morning' });
-    expect(mood()).toBe('morning');
+    expect(mood()).toBe('idle');
+    await show({ phase: 'afternoon' });
+    expect(mood()).toBe('idle');
     await show({ phase: 'evening' });
     expect(mood()).toBe('evening');
+    expect(player.values).toMatchObject({ mood: 'evening', eyes: 'sleep' });
     await show({ phase: 'evening', shiftOpen: true });
     expect(mood()).toBe('idle');
-    await show({ phase: 'evening', doneToday: 1 });
-    expect(mood()).toBe('done');
-    await show({ phase: 'evening', doneToday: 1, goalReached: true });
-    expect(mood()).toBe('goal');
+  });
+
+  it('nods for a moment at a finished task', async () => {
+    vi.useFakeTimers();
+    await show({});
+    await show({ doneToday: 1 });
+    expect(player.values).toMatchObject({ mood: 'done', eyes: 'happy' });
+    await act(async () => vi.advanceTimersByTime(1200));
+    expect(player.values).toMatchObject({ mood: 'idle', eyes: 'open' });
+  });
+
+  it('holds up a box for a while when a repair becomes ready, not for those already waiting', async () => {
+    vi.useFakeTimers();
+    await show({ readyToHandBack: 2 });
+    expect(player.values.carrying).toBe(false);
+    await show({ readyToHandBack: 3 });
+    expect(player.values.carrying).toBe(true);
+    await act(async () => vi.advanceTimersByTime(7900));
+    expect(player.values.carrying).toBe(true);
+    await act(async () => vi.advanceTimersByTime(100));
+    expect(player.values.carrying).toBe(false);
+    await show({ readyToHandBack: 1 });
+    expect(player.values.carrying).toBe(false);
+  });
+
+  it('walks in once a session', async () => {
+    await show({});
+    expect(player.src).toContain('bulb.riv');
+    expect(player.values).toMatchObject({ walkIn: true, stretch: false });
+    await reopen({});
+    expect(player.values.walkIn).toBe(false);
+  });
+
+  it('stretches only after walking in on a morning', async () => {
+    await show({ phase: 'morning' });
+    expect(player.values).toMatchObject({ walkIn: true, stretch: true });
+    await reopen({ phase: 'morning' });
+    expect(player.values).toMatchObject({ walkIn: false, stretch: false });
+  });
+
+  it('cheers the goal once instead of walking in, then keeps smiling', async () => {
+    await show({ goalReached: true, cheer: true });
+    expect(player.fired).toEqual(['cheer']);
+    expect(player.values).toMatchObject({ mood: 'idle', joyful: true, walkIn: false });
+    await show({ goalReached: true, cheer: true, doneToday: 1 });
+    expect(player.fired).toEqual(['cheer']);
+  });
+
+  it('cheers a goal reached while the dashboard is open', async () => {
+    await show({});
+    expect(player.fired).toEqual([]);
+    await show({ goalReached: true, cheer: true });
+    expect(player.fired).toEqual(['cheer']);
+  });
+
+  it('stands still when the computer asks for less motion', async () => {
+    await show({});
+    expect(player.values.calm).toBe(false);
+    motionSetting.reduced = true;
+    await reopen({});
+    expect(player.values.calm).toBe(true);
   });
 
   it('can be hidden, and stays hidden on this computer', async () => {
@@ -92,10 +200,11 @@ describe('ShopHelper', () => {
     await act(async () => bulb().click());
     expect(bulb().dataset.petted).toBe('true');
     expect(bulb().dataset.eyes).toBe('happy');
+    expect(player.fired).toEqual(['pet']);
+    expect(player.values).toMatchObject({ eyes: 'happy', joyful: true });
 
     await act(async () => vi.advanceTimersByTime(1500));
     expect(bulb().dataset.petted).toBe('false');
-    vi.useRealTimers();
   });
 
   it('turns its face towards the mouse, never past its reach', () => {

@@ -1,4 +1,5 @@
 import type { ApiError } from '@/shared/types/common';
+import { isRefusedByServer } from './lookupError';
 import type { SerialLookup } from '../types';
 
 export type SerialScanResult =
@@ -10,8 +11,8 @@ export type SerialScanResult =
 /**
  * Resolves a scanned/typed serial number (from a serial label) to its in-stock
  * unit, product and price. A 409 means the unit exists but is not in stock; any
- * other failure (an unknown number, or a transient error) is "not a serial
- * number" so the caller falls through to its normal "scan failed" feedback.
+ * other refusal is "not a serial number". A failure to reach the server is thrown:
+ * it says nothing about the number.
  */
 export const resolveSerialScan = async (
   term: string,
@@ -22,6 +23,8 @@ export const resolveSerialScan = async (
   try {
     return { kind: 'found', lookup: await fetchSerial(serialNumber) };
   } catch (error) {
-    return (error as Partial<ApiError>).statusCode === 409 ? { kind: 'sold' } : { kind: 'unknown' };
+    if ((error as Partial<ApiError>).statusCode === 409) return { kind: 'sold' };
+    if (isRefusedByServer(error)) return { kind: 'unknown' };
+    throw error;
   }
 };
