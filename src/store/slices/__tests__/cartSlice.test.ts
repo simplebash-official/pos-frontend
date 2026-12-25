@@ -334,6 +334,17 @@ describe('cartSlice reducer & selectors', () => {
       expect(state.heldCarts).toHaveLength(0);
     });
 
+    it('does not hold a sale that is already paid', () => {
+      let state = cartReducer(getInitialState(), addItem(sampleItem));
+      state = cartReducer(
+        state,
+        completeSaleSuccess({ invoice: completedInvoice, changeDueCents: 0 })
+      );
+      state = cartReducer(state, parkCart());
+      expect(state.heldCarts).toHaveLength(0);
+      expect(state.completedSale).not.toBeNull();
+    });
+
     it('deletes held cart', () => {
       let state = cartReducer(getInitialState(), addItem(sampleItem));
       state = cartReducer(state, parkCart('Table 1'));

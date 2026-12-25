@@ -104,13 +104,7 @@ export const CreditNoteModal = ({
   warrantyClaim,
 }: CreditNoteModalProps) => {
   const isMobile = useIsMobile();
-  // TODO: this override is Admin-only, but the copy at line ~434 tells the
-  // cashier "a manager needs to approve this" — the backend has no
-  // permission distinguishing "may override the return window" from Admin
-  // specifically (`POST /credit-notes` only requires `billing:write`), so
-  // this mismatch predates the permission-system migration and is left
-  // for a follow-up decision (extend to Manager, or fix the copy) rather
-  // than silently resolved here.
+  // Only an Admin may approve a late return or one with no receipt; the server enforces it.
   const isAdmin = useIsAdmin();
   const queryClient = useQueryClient();
   const { session } = useCurrentSession(getDeviceId());
@@ -126,6 +120,8 @@ export const CreditNoteModal = ({
   const [exchangePickerProduct, setExchangePickerProduct] = useState<Product | null>(null);
   const [overrideReason, setOverrideReason] = useState('');
   const [refundBreakdown, setRefundBreakdown] = useState<Record<string, number>>({});
+  /** The refund the typed amounts above split; amounts typed for another refund mean nothing. */
+  const [splitRefundCents, setSplitRefundCents] = useState<number | null>(null);
   const [exchangeLines, setExchangeLines] = useState<ExchangeLine[]>([]);
   const [exchangeProductKey, setExchangeProductKey] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
@@ -177,7 +173,8 @@ export const CreditNoteModal = ({
     (item: InvoiceItem): LineState => {
       if (lineStates[item.id]) return lineStates[item.id];
       const remaining = calcItemRemainingUnits(item);
-      // A claim refund picks exactly the claimed line (or unit); nothing else starts ticked.
+      // A claim refund starts with the claimed line (or unit) ticked, a bill with one line with that
+      // line. Otherwise the cashier picks what came back: a line left ticked is money given away.
       const claimed = warrantyClaim !== null && items.indexOf(item) === warrantyClaim.lineIndex;
       const serialUnits: Record<string, SerialUnitState> | undefined = item.serialNumbers?.length
         ? Object.fromEntries(
@@ -193,7 +190,7 @@ export const CreditNoteModal = ({
           )
         : undefined;
       return {
-        selected: remaining > 0 && (warrantyClaim === null || claimed),
+        selected: remaining > 0 && (claimed || (warrantyClaim === null && items.length === 1)),
         quantity: claimed
           ? Math.min(warrantyClaim.quantity, remaining)
           : Math.min(1, remaining) || 1,
@@ -371,6 +368,18 @@ export const CreditNoteModal = ({
     noReceipt || (warrantyClaim === null && answer !== undefined && answer.pastReturnWindow);
   const refundLegTargets = answer === undefined ? [] : answer.refundLegs;
   const isSplitPaid = refundLegTargets.length > 1;
+  if (answer !== undefined && answer.refundCashCents !== splitRefundCents) {
+    setSplitRefundCents(answer.refundCashCents);
+    setRefundBreakdown({});
+  }
+  /** What the typed amounts leave out of the refund; negative when they give back too much. */
+  const unplacedRefundCents =
+    answer === undefined || !isSplitPaid || answer.netRefundCents <= 0
+      ? 0
+      : refundLegTargets.reduce(
+          (left, leg) => left - (refundBreakdown[leg.method] ?? leg.amountCents),
+          answer.refundCashCents
+        );
 
   const hasMissingDisposition =
     selectedLines.some((l) => l.state.condition === 'damaged' && !l.state.disposition) ||
@@ -382,6 +391,7 @@ export const CreditNoteModal = ({
       : selectedLines.length > 0 || serializedLines.length > 0) &&
     calc.isCurrent &&
     !hasMissingDisposition &&
+    unplacedRefundCents === 0 &&
     (!needsOverride || (isAdmin && overrideReason.trim().length > 0));
 
   const usesCashDrawer =
@@ -482,13 +492,13 @@ export const CreditNoteModal = ({
       });
 
       notify.success({
-        title: 'Credit Note Created',
+        title: t('Credit Note Created'),
         message:
           answer.netRefundCents > 0
-            ? `Refund of ${formatMoney(answer.netRefundCents)} processed.`
+            ? `${t('Refund given:')} ${formatMoney(answer.netRefundCents)}`
             : answer.netRefundCents < 0
-              ? `Customer owes ${formatMoney(-answer.netRefundCents)} for the exchange.`
-              : 'Exchange settled — no money changed hands.',
+              ? `${t('The customer pays extra:')} ${formatMoney(-answer.netRefundCents)}`
+              : t('Exchange settled — no money changed hands.'),
       });
       resetForm();
       onCreditNoteSuccess?.();
@@ -614,7 +624,9 @@ export const CreditNoteModal = ({
               {t('This sale was made')} {answer.daysSinceSale} {t('days ago — outside our')}{' '}
               {answer.returnWindowDays}
               {t('-day return window.')}{' '}
-              {isAdmin ? 'You can approve it anyway below.' : 'A manager needs to approve this.'}
+              {isAdmin
+                ? t('You can approve it anyway below.')
+                : t('Only the owner (admin) can approve this.')}
             </Alert>
           )}
 
@@ -626,7 +638,7 @@ export const CreditNoteModal = ({
           />
         ) : (
           <Text size="xs" c="dimmed">
-            {t('A manager needs to approve a return with no receipt.')}
+            {t('Only the owner (admin) can approve a return with no receipt.')}
           </Text>
         )}
 
@@ -733,7 +745,7 @@ export const CreditNoteModal = ({
                                               selected: e.currentTarget.checked,
                                             })
                                           }
-                                          aria-label={`Select unit ${serial} for credit note`}
+                                          aria-label={`${t('Return this item:')} ${serial}`}
                                         />
                                         <Text size="sm" fw={600}>
                                           {serial}
@@ -771,7 +783,7 @@ export const CreditNoteModal = ({
                                             required
                                             error={
                                               !unit.disposition
-                                                ? 'Required for a damaged item'
+                                                ? t('Required for a damaged item')
                                                 : undefined
                                             }
                                             data={ITEM_DISPOSITION_OPTIONS}
@@ -810,7 +822,7 @@ export const CreditNoteModal = ({
                           onChange={(e) =>
                             updateLine(item.id, { selected: e.currentTarget.checked })
                           }
-                          aria-label={`Select ${item.name} for credit note`}
+                          aria-label={`${t('Return this item:')} ${item.name}`}
                         />
                       </Table.Td>
                       <Table.Td>
@@ -852,7 +864,9 @@ export const CreditNoteModal = ({
                                   placeholder={t('Choose one')}
                                   required
                                   error={
-                                    !state.disposition ? 'Required for a damaged item' : undefined
+                                    !state.disposition
+                                      ? t('Required for a damaged item')
+                                      : undefined
                                   }
                                   data={ITEM_DISPOSITION_OPTIONS}
                                   value={state.disposition}
@@ -958,7 +972,7 @@ export const CreditNoteModal = ({
 
         {needsOverride && (
           <Textarea
-            label={t('Manager override reason')}
+            label={t('Why is this return approved?')}
             placeholder={t('Why is this being approved?')}
             required
             minRows={2}
@@ -1035,7 +1049,7 @@ export const CreditNoteModal = ({
               {refundLegTargets.map((leg) => (
                 <NumberInput
                   key={leg.method}
-                  label={`${leg.method.toUpperCase()} refund amount (Rs.)`}
+                  label={`${t(leg.method === 'cash' ? 'Cash' : leg.method === 'card' ? 'Card' : 'Online')} (Rs.)`}
                   min={0}
                   allowNegative={false}
                   value={
@@ -1051,6 +1065,12 @@ export const CreditNoteModal = ({
                   }
                 />
               ))}
+              {unplacedRefundCents !== 0 && (
+                <Text size="sm" fw={600} c="warn" role="status">
+                  {unplacedRefundCents > 0 ? t('Still to give back:') : t('Too much by:')}{' '}
+                  {formatMoney(Math.abs(unplacedRefundCents))}
+                </Text>
+              )}
             </Stack>
           </Paper>
         )}
@@ -1072,8 +1092,8 @@ export const CreditNoteModal = ({
             <Group justify="space-between">
               <Text size="sm" fw={700}>
                 {netRefundCents === null || netRefundCents >= 0
-                  ? 'Refund Due to Customer'
-                  : 'Customer Pays Extra'}
+                  ? t('Refund Due to Customer')
+                  : t('Customer Pays Extra')}
               </Text>
               <Text size="lg" fw={800} c="warn">
                 {netRefundCents === null ? '' : formatMoney(Math.abs(netRefundCents))}

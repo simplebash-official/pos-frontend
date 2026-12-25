@@ -2,7 +2,7 @@ import { t } from '@/shared/i18n/t';
 import { useState, type ReactNode } from 'react';
 import { notify } from '@/shared/notify';
 import { fetchProductByBarcode, fetchSerialByNumber } from '@/features/inventory/api/productsApi';
-import { resolveSerialScan } from '@/features/inventory/lib/serialScan';
+import { resolveSerialScan, type SerialScanResult } from '@/features/inventory/lib/serialScan';
 import { looksLikeBarcode, resolveProductByBarcode } from '@/features/inventory/lib/barcode';
 import { fetchRepairs } from '@/features/repairs/api/repairsApi';
 import { billBlocker, billBlockerNotice } from '@/features/repairs';
@@ -22,7 +22,7 @@ import { useCartItems, useCartSound } from './useCart';
 import { cartItemFromProduct } from '../lib/cartItemFromProduct';
 import { printCartLine } from '../lib/printCartLine';
 import { repairCartLine } from '../lib/repairCartLine';
-import { playScanSuccessSound, playErrorSound } from '../lib/audio';
+import { playErrorSound, playScanSuccessSound, playScanWarningSound } from '../lib/audio';
 import { focusBarcodeScanner } from '../lib/focusScanner';
 import type { ChargeLine } from '../lib/quickAddCharge';
 import { BundlePickerModal } from '@/features/bundles';
@@ -64,7 +64,7 @@ export interface ScanBox {
   quickAddKeyActive: boolean;
   /** Empties the box, so the next scan is not appended to this one. */
   clear: () => void;
-  /** A ticket number named no job: puts the text back unless more was typed meanwhile. */
+  /** Nothing was added: puts the text back unless more was typed meanwhile. */
   restore: (text: string) => void;
   /** Something went into the cart, or quick add opened: the "nothing found" notice goes. */
   dismissMiss: () => void;
@@ -155,17 +155,17 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
           stockQuantity: p.stockQuantity,
           warranty: p.warranty,
         });
-        playScanSuccessSound(soundEnabled);
+        playScanWarningSound(soundEnabled);
         notify.info({
           title: t('Added (Out of Stock)'),
-          message: `"${p.name}" added to cart for quotation.`,
+          message: `"${p.name}" ${t('was added. It can go on a quotation, but it cannot be sold until there is stock.')}`,
         });
         return;
       }
       playErrorSound(soundEnabled);
       notify.warning({
         title: t('Price Required'),
-        message: `"${p.name}" has never been received and has no historical price. Create a quotation in the Quotations screen to set a custom price.`,
+        message: `"${p.name}" ${t('has never been received, so it has no price. To offer it at your own price, make a quotation on the Quotations page.')}`,
       });
       return;
     }
@@ -253,14 +253,14 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
     products: readonly Product[],
     matches: readonly Product[]
   ): Promise<boolean> => {
-    const term = text.trim().toLowerCase();
+    const scanned = text.trim();
+    const term = scanned.toLowerCase();
+    // Empty the box before anything is looked up, so the next scan isn't appended to this one.
+    scan.clear();
+    scan.dismissMiss();
 
     // 1. A ticket number (e.g. REP-000004). A SKU spelled the same way stays a product.
     if (TICKET_NUMBER.test(term) && !products.some((p) => p.sku.toLowerCase() === term)) {
-      const scannedTicket = text.trim();
-      // Empty the box before asking, so the next scan isn't appended to this one.
-      scan.clear();
-      scan.dismissMiss();
       let found: ScannedTicket | null;
       try {
         found = await findTicket(term);
@@ -270,7 +270,7 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
           title: term.startsWith('rep')
             ? t('Could not add the repair')
             : t('Could not add the print job'),
-          message: `${scannedTicket}: ${getErrorMessage(error)}`,
+          message: `${scanned}: ${getErrorMessage(error)}`,
         });
         return true;
       }
@@ -284,48 +284,54 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
         }
         return true;
       }
-      // No such job: put the text back and treat it as any other scan.
-      scan.restore(scannedTicket);
+      // No such job: treat it as any other scan.
     }
 
     // 2a. Exact SKU match (a SKU isn't purely digits, so compare it as typed).
     const skuMatch = products.find((p) => p.sku.toLowerCase() === term);
     if (skuMatch) {
       addProduct(skuMatch);
-      scan.clear();
       return true;
     }
 
-    // 2b. Exact barcode match — digit-normalized (so "890 123" finds "890123"), with a server
-    // lookup for a product that isn't in the loaded catalog.
-    if (looksLikeBarcode(term)) {
-      const byBarcode = await resolveProductByBarcode(term, products, fetchProductByBarcode);
-      if (byBarcode) {
-        addProduct(byBarcode);
-        scan.clear();
+    let unit: SerialScanResult;
+    try {
+      // 2b. Exact barcode match — digit-normalized (so "890 123" finds "890123"), with a server
+      // lookup for a product that isn't in the loaded catalog.
+      if (looksLikeBarcode(term)) {
+        const byBarcode = await resolveProductByBarcode(term, products, fetchProductByBarcode);
+        if (byBarcode) {
+          addProduct(byBarcode);
+          return true;
+        }
+      }
+
+      // 3. The search found exactly one product: Enter adds it.
+      if (matches.length === 1) {
+        addProduct(matches[0]);
         return true;
       }
-    }
 
-    // 3. The search found exactly one product: Enter adds it.
-    if (matches.length === 1) {
-      addProduct(matches[0]);
+      // 3b. A serial number from a serial label: adds that exact unit at its own price. The text
+      // as typed: serial numbers match exactly, and `term` is lowercased.
+      unit = await resolveSerialScan(scanned, fetchSerialByNumber);
+    } catch (error) {
+      playErrorSound(soundEnabled);
+      notify.error({
+        title: t('Could not look up this code'),
+        message: `${scanned}: ${getErrorMessage(error)}`,
+      });
+      scan.restore(scanned);
       return true;
     }
-
-    // 3b. A serial number from a serial label: adds that exact unit at its own price. The text as
-    // typed: serial numbers match exactly, and `term` is lowercased.
-    const scanned = text.trim();
-    const unit = await resolveSerialScan(scanned, fetchSerialByNumber);
     if (unit.kind === 'found') {
       const { product, serial, sellingPriceCents } = unit.lookup;
       if (alreadyPickedSerialsForProduct(product.key).includes(serial.serialNumber)) {
         playErrorSound(soundEnabled);
         notify.warning({
-          title: 'Already in this sale',
-          message: `${serial.serialNumber} is already on the bill.`,
+          title: t('Already in this sale'),
+          message: `${serial.serialNumber} ${t('is already on the bill.')}`,
         });
-        scan.clear();
         return true;
       }
       const tier = product.priceTiers.find(
@@ -333,22 +339,21 @@ export function useProductAdder(scan: ScanBox): ProductAdder {
       );
       if (tier) {
         addProductToCart(product, tier, 1, serial.serialNumber);
-        scan.clear();
         return true;
       }
     }
     if (unit.kind === 'sold') {
       playErrorSound(soundEnabled);
       notify.error({
-        title: 'Already sold',
-        message: `${scanned} is not in stock any more.`,
+        title: t('Already sold'),
+        message: `${scanned} ${t('is not in stock any more.')}`,
       });
-      scan.clear();
       return true;
     }
 
     // 4. Nothing matched.
     playErrorSound(soundEnabled);
+    scan.restore(scanned);
     return false;
   };
 

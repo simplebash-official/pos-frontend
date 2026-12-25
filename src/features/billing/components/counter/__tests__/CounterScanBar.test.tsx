@@ -21,8 +21,10 @@ vi.mock('@/features/print-jobs/api/printJobsApi', () => ({
   fetchPrintJobs: vi.fn(async () => []),
 }));
 vi.mock('@/features/inventory/api/productsApi', () => ({
-  fetchProductByBarcode: vi.fn(() => Promise.reject(new Error('no such barcode'))),
-  fetchSerialByNumber: vi.fn(() => Promise.reject(new Error('no such serial'))),
+  fetchProductByBarcode: vi.fn(() =>
+    Promise.reject({ statusCode: 404, message: 'no such barcode' })
+  ),
+  fetchSerialByNumber: vi.fn(() => Promise.reject({ statusCode: 404, message: 'no such serial' })),
 }));
 vi.mock('@/features/inventory/hooks/useProducts', () => {
   const product = (id: string, name: string, sku: string) => ({

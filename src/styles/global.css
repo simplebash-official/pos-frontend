@@ -3162,3 +3162,23 @@ body.app-restarting {
     row-gap: 2px;
   }
 }
+
+/* The app could not start (`app/startupError.ts`): no component styles exist yet. */
+.startup-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: rem(12px);
+  min-height: 100dvh;
+  padding: rem(24px);
+  text-align: center;
+  font-family: system-ui, sans-serif;
+}
+
+.startup-error button {
+  min-height: rem(44px);
+  padding: 0 rem(20px);
+  font: inherit;
+  cursor: pointer;
+}

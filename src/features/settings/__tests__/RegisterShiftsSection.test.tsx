@@ -146,6 +146,7 @@ describe('RegisterShiftsSection', () => {
           isInitialized: true,
           isLoading: false,
           isLocked: false,
+          isServerUnreachable: false,
         },
       },
     });

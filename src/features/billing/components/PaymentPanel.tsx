@@ -51,9 +51,11 @@ import { useCartItems, useCartCustomer, useCartCheckout } from '../hooks/useCart
 import { WarrantySummarySection } from '@/features/warranties/components/WarrantySummarySection';
 import { useCheckout, useIsFreeSale } from '../hooks/useCheckout';
 import { useAppSelector } from '@/store/hooks';
+import { selectSaleNumber } from '@/store/slices/cartSlice';
 import { selectPrintSettings } from '@/store/slices/settingsSlice';
 import { formatBillAmount } from '@/shared/lib/billAmount';
-import { formatMoney, fromCents } from '@/shared/lib/money';
+import { toIsoDate } from '@/shared/lib/date';
+import { formatMoney, fromCents, toCents } from '@/shared/lib/money';
 import { AnimatedNumber, SPRING } from '@/shared/motion';
 import { motion } from 'framer-motion';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
@@ -65,6 +67,7 @@ import {
   type PaymentMethodOption,
 } from '@/shared/components/PaymentMethodPicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { checkoutBlocker } from '../lib/checkoutBlocker';
 import { handoverBlockers } from '../lib/handover';
 import { useBillTo } from '../hooks/useBillTo';
 import { getSaleHeroPresentation, isOnAccountSale } from '../lib/saleHeroPresentation';
@@ -98,6 +101,8 @@ interface PaymentPanelBodyProps extends PaymentPanelProps {
 export const PaymentPanel = memo(
   forwardRef<PaymentPanelHandle, PaymentPanelProps>(function PaymentPanel(props, ref) {
     const { data: checkout, isCurrent, error } = useCheckout();
+    // Each sale starts its panel afresh, so nothing typed for the last customer stays on screen.
+    const saleNumber = useAppSelector(selectSaleNumber);
     if (checkout === undefined) {
       return (
         <Stack p="md" gap="xs" align="center" justify="center" h="100%">
@@ -113,7 +118,15 @@ export const PaymentPanel = memo(
         </Stack>
       );
     }
-    return <PaymentPanelBody {...props} ref={ref} checkout={checkout} isCurrent={isCurrent} />;
+    return (
+      <PaymentPanelBody
+        key={saleNumber}
+        {...props}
+        ref={ref}
+        checkout={checkout}
+        isCurrent={isCurrent}
+      />
+    );
   })
 );
 
@@ -156,8 +169,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
       changeOnlineNote,
       documentSelection,
       changeDocumentSelection,
+      suggestDocumentSelection,
       dueDate,
       changeDueDate,
+      tenderedAmountCents,
       changeTenderedAmountCents,
       notes,
       changeNotes,
@@ -180,18 +195,31 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     );
     const [openSessionModalOpen, setOpenSessionModalOpen] = useState(false);
 
-    // Collapsible Order Discount State
-    const [showDiscountInput, setShowDiscountInput] = useState(false);
-    const [discountMode, setDiscountMode] = useState<'percentage' | 'amount'>('percentage');
-    const [discountInput, setDiscountInput] = useState<number | ''>('');
-    const [hasEditedDiscount, setHasEditedDiscount] = useState(false);
-
-    // Auto-expand discount input if discountCents > 0
-    useEffect(() => {
-      if (discountCents > 0) {
-        setShowDiscountInput(true);
-      }
-    }, [discountCents]);
+    // The discount lives in the store alone, as typed; the server works out what it comes to.
+    const [isDiscountOpen, setIsDiscountOpen] = useState(false);
+    const [emptyDiscountMode, setEmptyDiscountMode] = useState<'percentage' | 'amount'>(
+      'percentage'
+    );
+    const discountMode =
+      discountType === null
+        ? emptyDiscountMode
+        : discountType === 'percentage'
+          ? 'percentage'
+          : 'amount';
+    const discountInput =
+      discountType === null
+        ? ''
+        : discountType === 'percentage'
+          ? discountValue
+          : fromCents(discountValue);
+    const changeDiscount = (mode: 'percentage' | 'amount', input: number | '') => {
+      // Emptying the box must not close it while it is being typed in.
+      setIsDiscountOpen(true);
+      setEmptyDiscountMode(mode);
+      if (input === '' || input <= 0) setDiscount(null, 0);
+      else if (mode === 'percentage') setDiscount('percentage', Math.min(100, input));
+      else setDiscount('fixed', toCents(input));
+    };
 
     // Collapsible Order Note State
     const [showNotes, setShowNotes] = useState(() => Boolean(notes));
@@ -202,52 +230,23 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
       }
     }, [notes, showNotes]);
 
-    // Reset secondary input panels when the cart empties (cleared or a new sale started) —
-    // collapses note/discount inputs and clears tendered cash.
+    // Taking the last line off empties what was typed for the bill too.
     useEffect(() => {
       if (items.length === 0) {
         setShowNotes(false);
-        setShowDiscountInput(false);
-        setDiscountInput('');
-        setHasEditedDiscount(false);
-        setLastSyncedDiscountValue(null);
-        setTenderedRupees('');
+        setIsDiscountOpen(false);
+        setDiscount(null, 0);
+        changeTenderedAmountCents(0);
       }
-    }, [items.length]);
+    }, [items.length, setDiscount, changeTenderedAmountCents]);
 
     // Guardrail 2-step inline confirmation state
     const [confirmCreditRequired, setConfirmCreditRequired] = useState(false);
     const resetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // The discount as typed goes to the store; the server works out what it comes to.
-    useEffect(() => {
-      if (!showDiscountInput || typeof discountInput !== 'number' || discountInput <= 0) {
-        setDiscount(null, 0);
-        return;
-      }
-      if (discountMode === 'percentage') {
-        setDiscount('percentage', Math.min(100, discountInput));
-      } else {
-        setDiscount('fixed', Math.round(discountInput * 100));
-      }
-    }, [showDiscountInput, discountMode, discountInput, setDiscount]);
-
-    // A discount set elsewhere (a restored parked cart) fills the input with what was typed then.
-    const [lastSyncedDiscountValue, setLastSyncedDiscountValue] = useState<number | null>(null);
-    if (
-      !hasEditedDiscount &&
-      discountType !== null &&
-      discountValue > 0 &&
-      discountInput === '' &&
-      discountValue !== lastSyncedDiscountValue
-    ) {
-      setLastSyncedDiscountValue(discountValue);
-      setDiscountMode(discountType === 'percentage' ? 'percentage' : 'amount');
-      setDiscountInput(discountType === 'percentage' ? discountValue : fromCents(discountValue));
-    }
-
-    // Tendered cash state in rupees
-    const [tenderedRupees, setTenderedRupees] = useState<number | ''>('');
+    const tenderedRupees = tenderedAmountCents === 0 ? '' : fromCents(tenderedAmountCents);
+    const setTenderedRupees = (rupees: number | '') =>
+      changeTenderedAmountCents(rupees === '' ? 0 : toCents(rupees));
     const cashInputRef = useRef<HTMLInputElement>(null);
 
     const printSettings = useAppSelector(selectPrintSettings);
@@ -262,14 +261,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     // Auto-set document selection when customer is attached/detached
     useEffect(() => {
       if (customerId && !prevCustomerIdRef.current) {
-        changeDocumentSelection(printSettings.defaultDocumentForAccountCustomer);
+        suggestDocumentSelection(printSettings.defaultDocumentForAccountCustomer);
       } else if (!customerId && prevCustomerIdRef.current) {
-        changeDocumentSelection(printSettings.defaultDocumentForWalkIn);
+        suggestDocumentSelection(printSettings.defaultDocumentForWalkIn);
       }
       prevCustomerIdRef.current = customerId;
     }, [
       customerId,
-      changeDocumentSelection,
+      suggestDocumentSelection,
       printSettings.defaultDocumentForAccountCustomer,
       printSettings.defaultDocumentForWalkIn,
     ]);
@@ -292,24 +291,15 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
         !isCredit &&
         payableCents > 0
       ) {
-        setTenderedRupees(fromCents(payableCents));
+        changeTenderedAmountCents(payableCents);
       }
       prevPaymentMethodRef.current = paymentMethod;
-    }, [paymentMethod, isCredit, completedSale, payableCents, isMobile]);
-
-    // Sync tendered amount to Redux store
-    useEffect(() => {
-      changeTenderedAmountCents(
-        typeof tenderedRupees === 'number' ? Math.round(tenderedRupees * 100) : 0
-      );
-    }, [tenderedRupees, changeTenderedAmountCents]);
+    }, [paymentMethod, isCredit, completedSale, payableCents, isMobile, changeTenderedAmountCents]);
 
     // Clear tendered amount when switching to credit mode
     useEffect(() => {
-      if (isCredit) {
-        setTenderedRupees('');
-      }
-    }, [isCredit]);
+      if (isCredit) changeTenderedAmountCents(0);
+    }, [isCredit, changeTenderedAmountCents]);
 
     const {
       changeDueCents,
@@ -322,22 +312,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
       newCustomerBalanceCents: newCreditBalanceCents,
     } = paymentState;
 
-    // A card deposit on a credit sale needs the last 4 digits, same as a
-    // pay-now card sale.
-    const isCreditCardDepositMissingDigits =
-      isCredit &&
-      creditDepositMethod === 'card' &&
-      creditPaidNowCents > 0 &&
-      cardRef.trim().length !== 4;
-
     // Default due date calculation (30 days from now)
     const [defaultDueDate] = useState(() => new Date(Date.now() + 30 * 86400000));
-
-    // Split payment validation
-    const isSplitIncomplete =
-      !advanceCoversAll &&
-      paymentMethod === PAYMENT_METHODS.SPLIT &&
-      (splitRemainingCents !== 0 || splitPayments.length === 0);
 
     // Handle Split Rows
     const handleAddSplitRow = () => {
@@ -363,60 +339,23 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
       changeSplitPayments(splitPayments.filter((sp) => sp.id !== id));
     };
 
-    // Card validation (last 4 digits required)
-    const isCardDigitsMissing =
-      !advanceCoversAll &&
-      paymentMethod === PAYMENT_METHODS.CARD &&
-      !isCredit &&
-      cardRef.trim().length !== 4;
-
-    const isSplitCardDigitsMissing =
-      !advanceCoversAll &&
-      paymentMethod === PAYMENT_METHODS.SPLIT &&
-      !isCredit &&
-      splitPayments.some(
-        (sp) =>
-          sp.method === PAYMENT_METHODS.CARD && (!sp.cardLast4 || sp.cardLast4.trim().length !== 4)
-      );
-
-    // Complete button disabled logic
     const isCartEmpty = items.length === 0;
     const isFreeSale = useIsFreeSale();
-    const hasOutOfStockItems = items.some(
-      (item) =>
-        item.sourceType === 'retail' &&
-        typeof item.stockQuantity === 'number' &&
-        item.quantity > item.stockQuantity
-    );
-
-    // A repair or print job on a credit sale must say whether it is handed over now or later.
+    // The ticket lines the notice above the button names.
     const unchosenHandovers = handoverBlockers(items, isCredit);
-    const handoverPending = unchosenHandovers.length > 0;
 
-    // A charge from a quotation or an older held cart has no cost yet.
-    const chargeCostMissing = items.some(
-      (item) => item.sourceType === 'charge' && item.chargeCost === undefined
-    );
-
-    const isButtonDisabled =
-      hasOutOfStockItems ||
-      chargeCostMissing ||
-      handoverPending ||
-      billTo.blocked ||
-      !isCurrent ||
-      !hasActiveSession ||
-      isCartEmpty ||
-      isProcessing ||
-      isCreditCardDepositMissingDigits ||
-      (totalCents > 0 && paymentMethod === PAYMENT_METHODS.CASH && isCashShort && !isCredit) ||
-      (totalCents > 0 &&
-        paymentMethod === PAYMENT_METHODS.CARD &&
-        (isCardShort || isCardDigitsMissing) &&
-        !isCredit) ||
-      (totalCents > 0 &&
-        paymentMethod === PAYMENT_METHODS.SPLIT &&
-        (isSplitIncomplete || isSplitCardDigitsMissing) &&
-        !isCredit);
+    const blocker = checkoutBlocker({
+      items,
+      checkout,
+      billToBlocked: billTo.blocked,
+      paymentMethod,
+      isCredit,
+      cardRef,
+      splitPayments,
+      creditDepositMethod,
+      dueDate,
+    });
+    const isButtonDisabled = blocker !== null || !isCurrent || !hasActiveSession || isProcessing;
 
     // What the button and the line under it say while the bill-to question holds payment.
     const billToLabel =
@@ -430,23 +369,23 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     const printOptions = useMemo(() => {
       if (!isCredit) {
         return [
-          { label: 'No print', value: 'none' as const },
-          { label: 'Receipt', value: 'receipt' as const },
-          { label: 'Paid invoice', value: 'invoice' as const },
+          { label: t('No print'), value: 'none' as const },
+          { label: t('Receipt'), value: 'receipt' as const },
+          { label: t('Paid invoice'), value: 'invoice' as const },
         ];
       }
       return [
-        { label: 'No print', value: 'none' as const },
-        { label: 'Unpaid invoice', value: 'invoice' as const },
+        { label: t('No print'), value: 'none' as const },
+        { label: t('Unpaid invoice'), value: 'invoice' as const },
       ];
     }, [isCredit]);
 
     // Consequence helper label
     const printConsequenceText = useMemo(() => {
-      if (documentSelection === 'receipt') return 'will print 80mm receipt';
+      if (documentSelection === 'receipt') return t('will print 80mm receipt');
       if (documentSelection === 'invoice')
-        return isCredit ? 'will print A4 unpaid invoice' : 'will print A4 paid invoice';
-      return 'no document will print';
+        return isCredit ? t('will print A4 unpaid invoice') : t('will print A4 paid invoice');
+      return t('no document will print');
     }, [documentSelection, isCredit]);
 
     // Handle Primary Action Click / F2
@@ -481,16 +420,16 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     useImperativeHandle(ref, () => ({ triggerPrimaryAction: handlePrimaryAction }));
 
     const paymentOptions: PaymentMethodOption<PaymentMethod>[] = [
-      { value: PAYMENT_METHODS.CASH, label: 'Cash', icon: IconCash },
-      { value: PAYMENT_METHODS.CARD, label: 'Card', icon: IconCreditCard },
+      { value: PAYMENT_METHODS.CASH, label: t('Cash'), icon: IconCash },
+      { value: PAYMENT_METHODS.CARD, label: t('Card'), icon: IconCreditCard },
       {
         value: PAYMENT_METHODS.ONLINE,
-        label: 'Online',
+        label: t('Online'),
         icon: IconWorld,
         disabled: true,
-        tooltip: 'Online payment integration coming soon',
+        tooltip: t('Online payment integration coming soon'),
       },
-      { value: PAYMENT_METHODS.SPLIT, label: 'Split', icon: IconArrowsSplit },
+      { value: PAYMENT_METHODS.SPLIT, label: t('Split'), icon: IconArrowsSplit },
     ];
 
     // Render Confirmation Card if sale was completed
@@ -554,7 +493,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     </ThemeIcon>
                   </motion.span>
                   <Text fw={800} size="sm" tt="uppercase" style={{ letterSpacing: '0.04em' }}>
-                    {isCreditCompleted ? 'Sale Recorded on Account' : 'Sale Completed'}
+                    {isCreditCompleted ? t('Sale Recorded on Account') : t('Sale Completed')}
                   </Text>
                 </Group>
                 <Badge size="sm" variant="light" color="idle">
@@ -744,12 +683,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
               </Group>
 
               <Text size="xs" c="dimmed" ta="center" style={{ fontSize: rem(11) }} visibleFrom="sm">
-                {t('Press')} <strong>{t('N')}</strong> {t('or')} <strong>↵</strong>{' '}
-                {t('for next sale')}
+                {t('Press')} <strong>↵</strong> {t('for next sale')}
                 {showInvoiceAction && (
                   <>
                     {' '}
-                    · <strong>{t('P')}</strong> {t('to print invoice')}
+                    · <strong>{getActionShortcut('lastInvoice').formattedPrimary}</strong>{' '}
+                    {t('to print invoice')}
                   </>
                 )}
               </Text>
@@ -772,8 +711,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           overflow: 'hidden',
         }}
       >
-        {/* Scrollable Upper Region */}
+        {/* Scrollable Upper Region: out of reach while the sale is being sent */}
         <Box
+          inert={isProcessing}
           className="no-scrollbar"
           style={{
             flex: 1,
@@ -795,7 +735,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             </Group>
 
             {/* 2. Collapsible Order Discount Control */}
-            {!showDiscountInput && discountCents === 0 ? (
+            {!isDiscountOpen && discountType === null ? (
               <Group justify="space-between" align="center" py={2}>
                 <Text size="xs" c="dimmed">
                   {t('Order Discount')}
@@ -806,7 +746,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                   color="error"
                   leftSection={<IconTag size={15} />}
                   disabled={isCartEmpty}
-                  onClick={() => setShowDiscountInput(true)}
+                  onClick={() => setIsDiscountOpen(true)}
                   style={{
                     height: rem(34),
                     fontSize: rem(12),
@@ -850,15 +790,10 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         color="error"
                         value={discountMode}
                         onChange={(val) => {
-                          const newMode = val as 'percentage' | 'amount';
-                          setDiscountMode(newMode);
-                          if (
-                            newMode === 'percentage' &&
-                            typeof discountInput === 'number' &&
-                            discountInput > 100
-                          ) {
-                            setDiscountInput(100);
-                          }
+                          const mode = val as 'percentage' | 'amount';
+                          const isTooBig =
+                            mode === 'percentage' && discountInput !== '' && discountInput > 100;
+                          changeDiscount(mode, isTooBig ? 100 : discountInput);
                         }}
                         data={[
                           { label: '%', value: 'percentage' },
@@ -871,11 +806,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         variant="subtle"
                         color="idle"
                         onClick={() => {
-                          setDiscountInput('');
-                          setShowDiscountInput(false);
+                          setIsDiscountOpen(false);
                           setDiscount(null, 0);
                         }}
-                        style={{ width: rem(32), height: rem(32) }}
+                        aria-label={t('Remove discount')}
+                        style={{
+                          width: isMobile ? rem(44) : rem(32),
+                          height: isMobile ? rem(44) : rem(32),
+                        }}
                       >
                         <IconX size={15} />
                       </ActionIcon>
@@ -886,12 +824,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     <AmountInput
                       size="sm"
                       mode={discountMode}
-                      onModeChange={setDiscountMode}
+                      onModeChange={(mode) => changeDiscount(mode, discountInput)}
                       value={discountInput}
-                      onChange={(v) => {
-                        setHasEditedDiscount(true);
-                        setDiscountInput(v);
-                      }}
+                      onChange={(input) => changeDiscount(discountMode, input)}
                       maxAmount={subtotalCents > 0 ? Math.round(subtotalCents / 100) : 0}
                       withCalculator
                       style={{ flex: 5, minWidth: rem(110) }}
@@ -988,9 +923,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       }
                     }}
                     data={[
-                      { label: 'Pay Now', value: 'pay_now' },
+                      { label: t('Pay Now'), value: 'pay_now' },
                       {
-                        label: 'Credit Sale',
+                        label: t('Credit Sale'),
                         value: 'credit',
                         disabled: !customerId,
                       },
@@ -1170,9 +1105,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       variant="outline"
                       color={dueDate ? 'idle' : 'brand'}
                       leftSection={dueDate ? <IconX size={12} /> : <IconCalendar size={12} />}
-                      onClick={() =>
-                        changeDueDate(dueDate ? null : defaultDueDate.toISOString().split('T')[0])
-                      }
+                      onClick={() => changeDueDate(dueDate ? null : toIsoDate(defaultDueDate))}
                       style={{
                         height: rem(30),
                         fontSize: rem(11),
@@ -1181,23 +1114,15 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         paddingRight: rem(8),
                       }}
                     >
-                      {dueDate ? 'Clear (Open-ended)' : 'Set 30-day default'}
+                      {dueDate ? t('Clear (Open-ended)') : t('Set 30-day default')}
                     </Button>
                   </Group>
 
                   <DateInput
                     placeholder={t('Open-ended (No due date)')}
                     size="sm"
-                    value={dueDate ? new Date(dueDate) : null}
-                    onChange={(d: Date | string | null) => {
-                      if (!d) {
-                        changeDueDate(null);
-                      } else if (typeof d === 'string') {
-                        changeDueDate(d);
-                      } else {
-                        changeDueDate(d.toISOString().split('T')[0]);
-                      }
-                    }}
+                    value={dueDate}
+                    onChange={changeDueDate}
                     popoverProps={{ width: 'target', position: 'bottom-start' }}
                     styles={{
                       input: {
@@ -1314,7 +1239,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       {/* Change Due / Short By Display Row */}
                       <Group justify="space-between" align="center" py={4}>
                         <Text size="sm" fw={600} c="dimmed">
-                          {isCashShort ? 'Short by' : 'Change due'}
+                          {isCashShort ? t('Short by') : t('Change due')}
                         </Text>
                         <Text
                           size="lg"
@@ -1378,7 +1303,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                         value={cardRef}
                         error={
                           cardRef && cardRef.trim().length > 0 && cardRef.trim().length < 4
-                            ? 'Please enter all 4 digits'
+                            ? t('Please enter all 4 digits')
                             : undefined
                         }
                         onChange={(e) => {
@@ -1455,10 +1380,14 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                   handleUpdateSplitRow(sp.id, 'method', v as PaymentMethod)
                                 }
                                 data={[
-                                  { label: 'Cash', value: PAYMENT_METHODS.CASH },
-                                  { label: 'Card', value: PAYMENT_METHODS.CARD, disabled: false },
+                                  { label: t('Cash'), value: PAYMENT_METHODS.CASH },
                                   {
-                                    label: 'Online',
+                                    label: t('Card'),
+                                    value: PAYMENT_METHODS.CARD,
+                                    disabled: false,
+                                  },
+                                  {
+                                    label: t('Online'),
                                     value: PAYMENT_METHODS.ONLINE,
                                     disabled: true,
                                   },
@@ -1469,12 +1398,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                                 size="xs"
                                 placeholder={t('Amount')}
                                 mode="amount"
-                                value={Math.round(sp.amountCents / 100)}
+                                value={fromCents(sp.amountCents)}
                                 onChange={(v) =>
                                   handleUpdateSplitRow(
                                     sp.id,
                                     'amountCents',
-                                    typeof v === 'number' ? v * 100 : 0
+                                    typeof v === 'number' ? toCents(v) : 0
                                   )
                                 }
                                 style={{ flex: 1, minWidth: rem(110) }}
@@ -1482,7 +1411,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                               <ActionIcon
                                 color="error"
                                 variant="subtle"
-                                size="xs"
+                                size={isMobile ? 44 : 'xs'}
                                 onClick={() => handleRemoveSplitRow(sp.id)}
                                 style={{ flexShrink: 0 }}
                                 aria-label={t('Remove split row')}
@@ -1632,12 +1561,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
               </Text>
               <Text size="xs" c="dimmed" style={{ fontSize: rem(11) }}>
                 {documentSelection === 'none'
-                  ? 'No physical printout'
+                  ? t('No physical printout')
                   : documentSelection === 'receipt'
-                    ? '80mm thermal receipt'
+                    ? t('80mm thermal receipt')
                     : isCredit
-                      ? 'A4 unpaid invoice'
-                      : 'A4 paid invoice'}
+                      ? t('A4 unpaid invoice')
+                      : t('A4 paid invoice')}
               </Text>
             </Group>
 
@@ -1649,7 +1578,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                     key={doc.value}
                     onClick={() => changeDocumentSelection(doc.value)}
                     style={{
-                      height: isMobile ? rem(48) : rem(36),
+                      minHeight: isMobile ? rem(48) : rem(36),
                       borderRadius: 'var(--mantine-radius-default)',
                       border: isSelected
                         ? '1.5px solid var(--mantine-color-brand-mark)'
@@ -1664,7 +1593,6 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       textAlign: 'center',
-                      whiteSpace: 'nowrap',
                     }}
                   >
                     <Text
@@ -1681,7 +1609,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             </SimpleGrid>
           </Box>
 
-          {hasOutOfStockItems && (
+          {blocker === 'stock' && (
             <Alert
               icon={<IconAlertTriangle size={16} />}
               color="error"
@@ -1709,7 +1637,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             </Alert>
           )}
 
-          {handoverPending && (
+          {unchosenHandovers.length > 0 && (
             <Alert
               icon={<IconAlertTriangle size={16} />}
               color="warn"
@@ -1738,7 +1666,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 ? 'warn'
                 : !hasActiveSession && !isCartEmpty
                   ? 'warn'
-                  : hasOutOfStockItems
+                  : blocker === 'stock'
                     ? 'error'
                     : isCredit
                       ? confirmCreditRequired
@@ -1766,18 +1694,18 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
             }}
           >
             {isCartEmpty
-              ? 'Add items to begin'
+              ? t('Add items to begin')
               : isClosingSession
                 ? t('Cash Count In Progress')
                 : !hasActiveSession
                   ? t('Open Shift to Complete Sale')
-                  : hasOutOfStockItems
+                  : blocker === 'stock'
                     ? t('Out of Stock Items in Cart')
-                    : chargeCostMissing
+                    : blocker === 'charge_cost'
                       ? t('Add cost price to continue')
-                      : billTo.blocked
+                      : blocker === 'bill_to'
                         ? billToLabel
-                        : handoverPending
+                        : blocker === 'handover'
                           ? t('Choose hand over to continue')
                           : isFreeSale
                             ? t('Complete Free Sale')
@@ -1785,15 +1713,15 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                               ? `${t('Paid from advance')} · ${formatMoney(totalCents)}`
                               : isCredit
                                 ? confirmCreditRequired
-                                  ? `Confirm Credit Sale · New Bal ${formatMoney(newCreditBalanceCents)}`
+                                  ? `${t('Confirm Credit Sale · New Bal')} ${formatMoney(newCreditBalanceCents)}`
                                   : creditPaidNowCents > 0
-                                    ? `Take ${formatMoney(creditPaidNowCents)} now · ${formatMoney(creditRemainderCents)} on account`
-                                    : `Issue on Credit · ${formatMoney(totalCents)}`
-                                : isCashShort || isCardShort
-                                  ? `Short by ${formatMoney(shortByCents)}`
-                                  : isCardDigitsMissing || isSplitCardDigitsMissing
-                                    ? 'Enter Card Last 4 Digits'
-                                    : `Complete · ${formatMoney(payableCents)}`}
+                                    ? `${t('Paid now')} ${formatMoney(creditPaidNowCents)} · ${t('On account')} ${formatMoney(creditRemainderCents)}`
+                                    : `${t('Issue on Credit')} · ${formatMoney(totalCents)}`
+                                : blocker === 'short'
+                                  ? `${t('Short by')} ${formatMoney(shortByCents)}`
+                                  : blocker === 'card_digits'
+                                    ? t('Enter Card Last 4 Digits')
+                                    : `${t('Complete')} · ${formatMoney(payableCents)}`}
           </Button>
           <Text
             className="billing-pay-hint"
@@ -1809,29 +1737,35 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                 )
               : !hasActiveSession && !isCartEmpty
                 ? t('Register shift is closed. Click to count float and open shift.')
-                : hasOutOfStockItems
+                : blocker === 'stock'
                   ? t(
                       'Cannot complete sale: Cart contains out-of-stock items. Adjust quantities or click Quotation.'
                     )
-                  : chargeCostMissing
+                  : blocker === 'charge_cost'
                     ? t('A one-time charge has no cost price. Press "Add cost price" on it.')
-                    : billTo.blocked
+                    : blocker === 'bill_to'
                       ? billToLabel
-                      : handoverPending
+                      : blocker === 'handover'
                         ? t('Choose Now or Later for each repair or print job above.')
                         : confirmCreditRequired
                           ? isMobile
-                            ? 'Customer has existing debt. Tap again to confirm credit sale.'
-                            : 'Customer has existing debt. Press F2 or click again to confirm credit sale.'
+                            ? t('Customer has existing debt. Tap again to confirm credit sale.')
+                            : t(
+                                'Customer has existing debt. Press F2 or click again to confirm credit sale.'
+                              )
                           : isButtonDisabled
-                            ? isCashShort
-                              ? 'Enter tendered cash amount to complete'
-                              : isCardDigitsMissing || isSplitCardDigitsMissing
-                                ? 'Card last 4 digits required to complete payment'
-                                : isSplitIncomplete
-                                  ? 'Allocate the full total across split payments'
-                                  : 'Complete disabled'
-                            : `${printConsequenceText} · Press F2`}
+                            ? blocker === 'short'
+                              ? t('Enter tendered cash amount to complete')
+                              : blocker === 'card_digits'
+                                ? t('Card last 4 digits required to complete payment')
+                                : blocker === 'split'
+                                  ? t('The split payments must add up to the total.')
+                                  : blocker === 'due_date'
+                                    ? t(
+                                        'Choose a due date for the rest, because the customer pays part now.'
+                                      )
+                                    : t('Complete disabled')
+                            : `${printConsequenceText} · ${t('Press F2')}`}
           </Text>
         </Box>
         <OpenSessionModal

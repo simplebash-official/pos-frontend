@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import type {
   CreditNote,
@@ -199,7 +200,8 @@ export interface FetchCreditNotesParams {
 }
 
 export const createCreditNote = async (input: CreateCreditNoteInput): Promise<CreditNote> => {
-  const response = await apiClient.post<ApiResponse<BackendCreditNote>>(
+  const response = await postOnce<ApiResponse<BackendCreditNote>>(
+    'credit_note',
     '/billing/credit-notes',
     input
   );

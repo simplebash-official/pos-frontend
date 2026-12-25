@@ -8,9 +8,11 @@ import type { Invoice } from '@/features/billing/types';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
 import { InvoiceDetailDrawer } from '../InvoiceDetailDrawer';
+import type { InvoicePaymentModalProps } from '../InvoicePaymentModal';
 
 installDrawerTestEnv();
 
+let PAY: InvoicePaymentModalProps;
 let BALANCE: {
   data: { paidCents: number; balanceDueCents: number } | undefined;
   isCurrent: boolean;
@@ -31,8 +33,10 @@ vi.mock('@/features/billing/hooks/useCreditNotes', () => ({
   useInvoiceCreditNotes: () => ({ data: [] }),
 }));
 vi.mock('../InvoicePaymentModal', () => ({
-  InvoicePaymentModal: ({ opened, amountRupees }: { opened: boolean; amountRupees: number }) =>
-    opened ? <output data-testid="pay">{amountRupees}</output> : null,
+  InvoicePaymentModal: (props: InvoicePaymentModalProps) => {
+    PAY = props;
+    return props.opened ? <output data-testid="pay">{props.amountRupees}</output> : null;
+  },
 }));
 
 const INVOICE = {
@@ -94,6 +98,21 @@ describe('taking a payment straight from a list', () => {
     await render();
     expect(pay()?.textContent).toBe('6000');
     expect(recordButton()?.disabled).toBe(false);
+  });
+
+  it('starts from the exact balance, cents included, and keeps nothing from the last payment', async () => {
+    BALANCE = { data: { paidCents: 0, balanceDueCents: 125_050 }, isCurrent: true };
+    await render();
+    expect(pay()?.textContent).toBe('1250.5');
+
+    await act(async () => {
+      PAY.onMethodChange('card');
+      PAY.onNotesChange('Cheque 118');
+      PAY.onClose();
+    });
+    expect(PAY).toMatchObject({ opened: false, method: 'card', notes: 'Cheque 118' });
+    await act(async () => recordButton()?.click());
+    expect(PAY).toMatchObject({ opened: true, amountRupees: 1250.5, method: 'cash', notes: '' });
   });
 
   it('leaves the bill open when Escape is meant for the payment window', async () => {

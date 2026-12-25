@@ -54,7 +54,10 @@ export const CartPanel = memo(function CartPanel({
     clearUndo,
     isCredit,
     completedSale,
+    isSending,
   } = useCartItems();
+  // Paid, or on its way: what is on the bill can no longer change.
+  const isLocked = completedSale !== null || isSending;
   const { data: checkout } = useCheckout();
   // A row's figures are looked up by its id, so an answer to an earlier cart (before a line was
   // added or moved) still lands on the right row; a line it does not know yet shows nothing.
@@ -154,8 +157,8 @@ export const CartPanel = memo(function CartPanel({
         display: 'flex',
         flexDirection: 'column',
         backgroundColor: 'var(--bg-card)',
-        opacity: completedSale ? 0.75 : 1,
-        pointerEvents: completedSale ? 'none' : 'auto',
+        opacity: isLocked ? 0.75 : 1,
+        pointerEvents: isLocked ? 'none' : 'auto',
         transition: 'opacity 0.2s ease',
       }}
     >
@@ -222,7 +225,7 @@ export const CartPanel = memo(function CartPanel({
       {lastRemovedItem && (
         <Box mb="xs">
           <UndoRemoveBanner
-            itemName={lastRemovedItem.item.name}
+            item={lastRemovedItem.item}
             onUndo={() => {
               undoRemove();
               focusBarcodeScanner(true);
@@ -269,7 +272,7 @@ export const CartPanel = memo(function CartPanel({
                 isNewest={index === 0}
                 isCredit={isCredit}
                 jobOwnerName={otherOwnerName(item.id)}
-                handoverLocked={Boolean(completedSale)}
+                handoverLocked={isLocked}
                 onUpdateQty={updateQty}
                 onUpdateLineDiscount={updateLineDisc}
                 onRemove={(id) => {

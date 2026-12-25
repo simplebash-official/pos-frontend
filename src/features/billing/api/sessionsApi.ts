@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import type {
   ActiveSessionsSummary,
@@ -115,7 +116,11 @@ export const getZReport = async (key: string): Promise<ZReportResponse> => {
 };
 
 export const createCashMovement = async (input: CreateCashMovementInput): Promise<CashMovement> => {
-  const response = await apiClient.post<ApiResponse<CashMovement>>('/sessions/movements', input);
+  const response = await postOnce<ApiResponse<CashMovement>>(
+    'cash_movement',
+    '/sessions/movements',
+    input
+  );
   return response.data;
 };
 
@@ -130,7 +135,8 @@ export const reverseCashMovement = async (
   key: string,
   input: ReverseCashMovementInput
 ): Promise<CashMovement> => {
-  const response = await apiClient.post<ApiResponse<CashMovement>>(
+  const response = await postOnce<ApiResponse<CashMovement>>(
+    'cash_reversal',
     `/sessions/movements/${encodeURIComponent(key)}/reverse`,
     input
   );

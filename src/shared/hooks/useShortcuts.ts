@@ -218,7 +218,6 @@ const handleKeyDown = (e: KeyboardEvent) => {
 
   for (let i = activeScopes.length - 1; i >= 0; i--) {
     const scope = activeScopes[i];
-    let handled = false;
 
     for (const shortcut of scope.shortcuts.current) {
       if (!matchShortcutKey(shortcut.key, e)) continue;
@@ -234,12 +233,10 @@ const handleKeyDown = (e: KeyboardEvent) => {
         `Shortcut ${shortcut.key}`
       );
       shortcut.handler(e);
-      handled = true;
+      // One key press runs one action: the first match in the topmost scope that has one. This is
+      // also how a modal's own shortcuts take priority over the page behind it.
+      return;
     }
-
-    // A scope that handles the key shadows every scope below it in the stack —
-    // this is how a modal's own shortcuts take priority over the page behind it.
-    if (handled) return;
   }
 };
 

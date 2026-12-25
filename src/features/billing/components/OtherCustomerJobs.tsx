@@ -25,11 +25,11 @@ export const OtherCustomerJobs = () => {
   const isMobile = useIsMobile();
   const motionPresets = useMotionPresets();
   const { customerId, customerName } = useCartCustomer();
-  const { items, completedSale, add } = useCartItems();
+  const { items, completedSale, isSending, add } = useCartItems();
   const { jobs, isError, retry } = useCustomerJobs(completedSale ? null : customerId);
   const [opened, setOpened] = useState(false);
 
-  if (completedSale || customerId === null) return null;
+  if (completedSale || isSending || customerId === null) return null;
   if (isError) {
     return (
       <Group justify="space-between" gap="xs" wrap="nowrap" role="alert">

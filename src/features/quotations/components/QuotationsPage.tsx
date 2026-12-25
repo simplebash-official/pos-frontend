@@ -1,3 +1,4 @@
+import { useLoadQuotation } from '@/features/billing/hooks/useCart';
 import { t } from '@/shared/i18n/t';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -39,8 +40,6 @@ import { emptyDraft } from '../lib/quotationForm';
 import type { Quotation, QuotationListStatus } from '../types';
 import { QuotationFormModal } from './QuotationFormModal';
 import { QuotationPreviewModal } from './QuotationPreviewModal';
-import { useAppDispatch } from '@/store/hooks';
-import { loadQuotationIntoCart } from '@/store/slices/cartSlice';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
@@ -61,8 +60,8 @@ const isStatusFilter = (value: string | null): value is StatusFilter =>
 export const QuotationsPage = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const { data: products = [] } = useAllProducts();
+  const { data: products } = useAllProducts();
+  const loadQuotation = useLoadQuotation();
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -83,14 +82,21 @@ export const QuotationsPage = () => {
 
   const handleFillQuotation = useCallback(
     (quotation: Quotation) => {
-      dispatch(loadQuotationIntoCart({ quotation, catalogProducts: products }));
+      if (products === undefined) {
+        notify.warning({
+          title: t('Items are still loading'),
+          message: t('Wait a moment, then try again.'),
+        });
+        return;
+      }
+      if (!loadQuotation({ quotation, catalogProducts: products })) return;
       notify.info({
         title: t('Quotation Loaded'),
         message: `${quotation.quotationNumber} loaded into billing cart.`,
       });
       navigate('/billing');
     },
-    [dispatch, navigate, products]
+    [loadQuotation, navigate, products]
   );
 
   const handleConfirmCancel = async () => {

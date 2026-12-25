@@ -9,6 +9,7 @@ import {
   useCartCustomer,
   useCartCheckout,
   useHeldCarts,
+  useLoadQuotation,
   useCartSound,
 } from '../hooks/useCart';
 import { useCheckout, useIsFreeSale } from '../hooks/useCheckout';
@@ -28,7 +29,7 @@ import type { PaymentPanelHandle } from './PaymentPanel';
 import { ApprovalFields } from '@/features/purchases/components/ApprovalFields';
 import type { ApprovalState } from '@/features/purchases/lib/receiptForm';
 import { costPaymentOf } from '../lib/quickAddCharge';
-import { focusBarcodeScanner, focusQuickAdjustQuantity } from '../lib/focusScanner';
+import { focusBarcodeScanner, focusQuickAdjustQuantity, isScanWaiting } from '../lib/focusScanner';
 
 const APPROVAL_CODES = new Set(['DRAWER_CASH_EXCEEDED', 'PIN_NOT_SET', 'INVALID_PIN']);
 const NO_APPROVAL: ApprovalState = { managerPin: '', overrideReason: '' };
@@ -46,10 +47,14 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { selectShopProfile } from '@/store/slices/settingsSlice';
 import {
-  loadQuotationIntoCart,
+  saleSendingEnded,
+  saleSendingStarted,
   selectActiveQuotationKey,
   selectAppliedAdvances,
+  selectIsSending,
+  refreshStock,
 } from '@/store/slices/cartSlice';
+import { staleStock } from '../lib/freshStock';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
 import { getQuotationRaw } from '@/features/quotations/api/quotationsApi';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -57,12 +62,14 @@ import { useAppShortcuts, type Shortcut } from '@/shared/hooks/useShortcuts';
 import { BILLING_HEADER_HEIGHT } from '@/app/layout/constants';
 import { getDeviceId } from '@/api/deviceId';
 import { useCurrentSession } from '../hooks/useRegisterSession';
+import { checkoutBlocker } from '../lib/checkoutBlocker';
 import { effectiveHandover, isTicketLine } from '../lib/handover';
 import { useAttachJobCustomer, useBillTo } from '../hooks/useBillTo';
 import { queryKeys } from '@/api/queryKeys';
 import { handleSessionClosingError } from '../lib/sessionClosing';
 import { OpenSessionModal } from './sessions/OpenSessionModal';
 import { t } from '@/shared/i18n/t';
+import { getErrorMessage } from '@/shared/lib/error';
 import type { ApiError } from '@/shared/types/common';
 import type { Invoice } from '../types';
 
@@ -156,7 +163,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   const openJobs = useCallback(() => setJobsOpen(true), []);
 
   // Processing & Last completed invoice state
-  const [isProcessing, setIsProcessing] = useState(false);
+  const isProcessing = useAppSelector(selectIsSending);
   // Set when the drawer refuses a charge's cost without a manager's approval.
   const [approvalRequired, setApprovalRequired] = useState(false);
   const [approval, setApproval] = useState<ApprovalState>(NO_APPROVAL);
@@ -171,46 +178,56 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
   const dispatch = useAppDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
   const fillQuotationKey = searchParams.get('fillQuotation');
-  const { data: allProducts = [] } = useAllProducts();
+  const { data: allProducts, error: productsError } = useAllProducts();
+  const loadQuotation = useLoadQuotation();
   const activeQuotationKey = useAppSelector(selectActiveQuotationKey);
+
+  // A finished sale has already taken its own units, so its lines keep the figure they had.
+  const hasOpenBill = !completedSale && !isProcessing;
+  useEffect(() => {
+    if (!hasOpenBill) return;
+    const stale = staleStock(items, allProducts);
+    if (Object.keys(stale).length > 0) dispatch(refreshStock(stale));
+  }, [hasOpenBill, items, allProducts, dispatch]);
 
   useEffect(() => {
     if (!fillQuotationKey) return;
+    const clearParam = () =>
+      setSearchParams(
+        (params) => {
+          params.delete('fillQuotation');
+          return params;
+        },
+        { replace: true }
+      );
+    const showFailure = (error: unknown) => {
+      notify.error({ title: t('Failed to load quotation'), message: getErrorMessage(error) });
+      clearParam();
+    };
+    if (allProducts === undefined) {
+      // Without the products every line would look out of stock, so wait for them.
+      if (productsError) showFailure(productsError);
+      return;
+    }
     let isCancelled = false;
     getQuotationRaw(fillQuotationKey)
       .then((quotation) => {
         if (isCancelled) return;
-        dispatch(loadQuotationIntoCart({ quotation, catalogProducts: allProducts }));
-        notify.info({
-          title: t('Quotation Loaded'),
-          message: `${quotation.quotationNumber} loaded for fulfillment. Complete sale to fulfill quotation.`,
-        });
-        setSearchParams(
-          (params) => {
-            params.delete('fillQuotation');
-            return params;
-          },
-          { replace: true }
-        );
+        if (loadQuotation({ quotation, catalogProducts: allProducts })) {
+          notify.info({
+            title: t('Quotation Loaded'),
+            message: `${quotation.quotationNumber} · ${t('It is marked as used when this sale is completed.')}`,
+          });
+        }
+        clearParam();
       })
-      .catch((err) => {
-        if (isCancelled) return;
-        notify.error({
-          title: t('Failed to load quotation'),
-          message: err?.message || 'Could not load quotation.',
-        });
-        setSearchParams(
-          (params) => {
-            params.delete('fillQuotation');
-            return params;
-          },
-          { replace: true }
-        );
+      .catch((error: unknown) => {
+        if (!isCancelled) showFailure(error);
       });
     return () => {
       isCancelled = true;
     };
-  }, [fillQuotationKey, allProducts, dispatch, setSearchParams]);
+  }, [fillQuotationKey, allProducts, productsError, loadQuotation, setSearchParams]);
 
   useBillJobLink();
 
@@ -223,7 +240,6 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     if (items.length === 0 || isProcessing) return;
     // The sale is sent with the server's figures for this exact cart, so wait for them.
     if (checkout === undefined || !isCurrent) return;
-    if (items.some((i) => i.sourceType === 'charge' && i.chargeCost === undefined)) return;
 
     if (activeSession?.status === 'closing') {
       notify.warning({
@@ -253,33 +269,25 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
     const advanceCoversAll =
       checkout.payment.advanceCents > 0 && checkout.payment.payableCents === 0;
 
-    if (
-      !isFreeSale &&
-      !advanceCoversAll &&
-      paymentMethod === PAYMENT_METHODS.CARD &&
-      !isCredit &&
-      (!cardRef || cardRef.trim().length !== 4)
-    ) {
-      return;
-    }
-    if (
-      !isFreeSale &&
-      !advanceCoversAll &&
-      paymentMethod === PAYMENT_METHODS.SPLIT &&
-      !isCredit &&
-      splitPayments.some(
-        (sp) =>
-          sp.method === PAYMENT_METHODS.CARD && (!sp.cardLast4 || sp.cardLast4.trim().length !== 4)
-      )
-    ) {
+    const blocker = checkoutBlocker({
+      items,
+      checkout,
+      billToBlocked: billTo.blocked,
+      paymentMethod,
+      isCredit,
+      cardRef,
+      splitPayments,
+      creditDepositMethod,
+      dueDate,
+    });
+    if (blocker !== null) {
+      // The payment panel says what is missing.
+      setActivePane('pay');
       return;
     }
 
-    setIsProcessing(true);
+    dispatch(saleSendingStarted());
     try {
-      const calculatedChangeCents =
-        !isFreeSale && paymentMethod === PAYMENT_METHODS.CASH ? checkout.payment.changeDueCents : 0;
-
       const cashierName = authUser?.name || 'Store Cashier';
 
       const hasCustomer = Boolean(customerId || customerName || customerPhone || customerAddress);
@@ -361,10 +369,9 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
                 cardRef: cardRef || undefined,
                 onlineRef: onlineRef || undefined,
                 onlineNote: onlineNote || undefined,
-                dueDate: isCredit
-                  ? dueDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
-                  : undefined,
+                dueDate: isCredit && dueDate !== null ? dueDate : undefined,
               },
+        expectedTotalCents: checkout.totalCents,
         notes,
         quotationKey: activeQuotationKey || undefined,
         costApproval: approvalRequired
@@ -378,12 +385,12 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         documentSelection,
       };
 
-      const { invoice, warnings } = await completeSaleMutation.mutateAsync(payload);
+      const { invoice, changeDueCents, warnings } = await completeSaleMutation.mutateAsync(payload);
       closeApproval();
 
       if (warnings.length > 0) {
         notify.warning({
-          title: 'Sale Completed With Warnings',
+          title: t('Sale saved, but please check'),
           message: warnings.join(' '),
         });
       }
@@ -413,7 +420,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       setLastCompletedInvoice(invoice);
 
       // Mark sale completed (transforms PaymentPanel in-place to Confirmation Card, keeps cart visible)
-      markSaleCompleted(invoice, calculatedChangeCents);
+      markSaleCompleted(invoice, changeDueCents);
 
       // On mobile tab layouts, remain on pay pane to view confirmation card
       if (isMobile) {
@@ -441,18 +448,35 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
         void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
       }
+      if (apiErr?.code === 'SALE_TOTAL_CHANGED') {
+        // A job was re-priced after it was added: read the jobs again so adding it takes the new price.
+        void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
+        notify.error({
+          title: t('The total has changed, nothing was charged'),
+          message: t(
+            'Something on this bill has a new price. Remove the job and add it again, then tell the customer the new total.'
+          ),
+          autoClose: false,
+        });
+        return;
+      }
       const isNotFound = apiErr?.statusCode === 404;
       notify.error({
-        title: isNotFound ? 'Item No Longer Available' : 'Checkout Error',
+        title: isNotFound ? t('Item No Longer Available') : t('The sale was not completed'),
         message: isNotFound
           ? apiErr.message ||
-            'A product, ticket, or customer in this sale no longer exists. Please refresh and try again.'
-          : apiErr?.message || 'Failed to process payment invoice',
+            t(
+              'A product, job or customer in this sale no longer exists. Check the bill and try again.'
+            )
+          : apiErr?.message || t('Please check the bill and try again.'),
       });
     } finally {
-      setIsProcessing(false);
+      dispatch(saleSendingEnded());
     }
   }, [
+    dispatch,
     items,
     isProcessing,
     customerId,
@@ -599,14 +623,18 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           {
             key: 'Enter',
             ignoreInput: true,
-            handler: () => {
+            preventDefault: false,
+            handler: (e) => {
+              // A scan ends with Enter: let it through, adding it starts the next sale by itself.
+              if (isScanWaiting()) return;
+              e.preventDefault();
               startNextSale();
               setActivePane('catalog');
             },
           },
+          // The scan box normally has the focus, so the letters below work only outside it.
           {
             key: 'N',
-            ignoreInput: true,
             handler: () => {
               startNextSale();
               setActivePane('catalog');
@@ -614,12 +642,10 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           },
           {
             key: 'R',
-            ignoreInput: true,
             handler: () => openDocumentPreview(completedSale.invoice, 'receipt'),
           },
           {
             key: 'I',
-            ignoreInput: true,
             handler: () => openDocumentPreview(completedSale.invoice, 'invoice'),
           },
         ];
@@ -627,7 +653,6 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         if (isInvoiceMode) {
           shortcuts.push({
             key: 'P',
-            ignoreInput: true,
             handler: () => openDocumentPreview(completedSale.invoice, 'invoice'),
           });
         }
@@ -645,12 +670,12 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       handler: () => {
         if (completedSale) return;
         // Route through PaymentPanel's own primary-action path so the credit-limit
-        // guardrail applies the same way it does for a click; fall back to a direct
-        // checkout when the panel isn't mounted (tablet/mobile off the pay pane).
+        // guardrail applies the same way it does for a click. When the panel isn't on screen
+        // (tablet/mobile off the pay pane) show it, so nothing is paid unseen.
         if (paymentPanelRef.current) {
           paymentPanelRef.current.triggerPrimaryAction();
         } else {
-          handleCompleteCheckout();
+          setActivePane('pay');
         }
       },
     },
@@ -683,10 +708,9 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       ignoreInput: true,
       handler: () => setOrderDiscountOpen(true),
     },
-    // On macOS, Alt+H and Mod+Shift+H prevent the dangerous OS-level 'Cmd+H' (Hide App).
-    // On Windows/Linux, Alt+H and Ctrl+H work seamlessly.
+    // On macOS, 'Cmd+H' belongs to the system (Hide App), so Alt+H is the one to teach.
     {
-      key: ['Alt+H', 'Mod+Shift+H', 'Ctrl+H'],
+      key: ['Alt+H', 'Ctrl+H'],
       ignoreInput: true,
       handler: () => holdCurrentCart(),
     },
@@ -704,8 +728,8 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           openDocumentPreview(targetInv, 'receipt');
         } else {
           notify.warning({
-            title: 'Preview Last Receipt',
-            message: 'No previous invoice found to preview',
+            title: t('Preview Last Receipt'),
+            message: t('No previous invoice found to preview'),
           });
         }
       },
@@ -719,8 +743,8 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           openDocumentPreview(targetInv, 'invoice');
         } else {
           notify.warning({
-            title: 'Preview Last Invoice',
-            message: 'No previous invoice found to preview',
+            title: t('Preview Last Invoice'),
+            message: t('No previous invoice found to preview'),
           });
         }
       },

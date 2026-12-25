@@ -17,7 +17,10 @@ export const STORAGE_KEYS = {
   ADVANCE_RECEIPT_SHEET: 'pos-advance-receipt-sheet',
   CUSTOMERS: 'pos_customers_data',
   HELD_CARTS: 'pos_held_carts_data',
+  ACTIVE_CART: 'pos_active_cart',
   SETTINGS: 'pos_settings_data',
+  /** Sales, payments and drawer entries whose reply was lost, per login: `${prefix}:${userId}`. See src/api/confirmedWrite.ts */
+  UNCONFIRMED_WRITES_PREFIX: 'pos_unconfirmed_writes',
   /** Per-install device identity, minted once and never rotated. See src/offline/ids/deviceId.ts */
   DEVICE_ID: 'pos_device_id',
   /** Dev-only offline simulator override. See src/offline/connectivity/ConnectivityMonitor.ts */

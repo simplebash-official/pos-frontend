@@ -1,7 +1,7 @@
 import { isTicketLine } from '@/features/billing/lib/handover';
 import { useInvoiceBalance } from '@/features/billing/hooks/useInvoiceBalance';
 import { t } from '@/shared/i18n/t';
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useCallback, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Group, Stack, Text } from '@mantine/core';
 import {
@@ -23,7 +23,7 @@ import {
 import { notify } from '@/shared/notify';
 import type { Invoice, CreditNote } from '@/features/billing/types';
 import { formatBillAmount } from '@/shared/lib/billAmount';
-import { formatMoney } from '@/shared/lib/money';
+import { formatMoney, fromCents, toCents } from '@/shared/lib/money';
 import { describeInvoiceUnits } from '@/shared/calculations';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { getPrintLogsForInvoice } from '../api/printLogStore';
@@ -112,8 +112,12 @@ const describeInvoice = (inv: Invoice) => {
   const voidBlockedReason =
     !isAlreadyFinal && hasExtraPayments
       ? inv.hasCreditNotes
-        ? 'This invoice has a return or refund recorded against it, so it can no longer be voided directly.'
-        : 'This invoice has payment installments recorded against it, so it can no longer be voided directly.'
+        ? t(
+            'This invoice has a return or refund recorded against it, so it can no longer be voided directly.'
+          )
+        : t(
+            'This invoice has payment installments recorded against it, so it can no longer be voided directly.'
+          )
       : null;
   return {
     totalReturnedUnits,
@@ -206,16 +210,19 @@ export const InvoiceDetailDrawer = ({
     if (!invoice) return;
     navigator.clipboard.writeText(invoice.invoiceNumber);
     notify.success({
-      title: 'Copied',
-      message: `Invoice #${invoice.invoiceNumber} copied to clipboard`,
+      title: t('Copied'),
+      message: `${t('Invoice')} #${invoice.invoiceNumber}`,
     });
   };
 
-  const handleOpenPaymentModal = () => {
+  /** Starts every payment afresh, so nothing typed for another bill is carried over. */
+  const openPayment = useCallback((dueCents: number) => {
     setPaymentClosingError(null);
-    setPayAmountRupees(Math.round(remainingCents / 100));
+    setPayAmountRupees(fromCents(dueCents));
+    setPayMethod('cash');
+    setPayNotes('');
     setPaymentModalOpen(true);
-  };
+  }, []);
 
   // Deep link ("Take payment"): open the payment modal once the drawer is showing a payable
   // invoice and what is left to pay on it is known, once each time the drawer is opened.
@@ -230,13 +237,12 @@ export const InvoiceDetailDrawer = ({
       return;
     }
     paymentLinkUsed.current = true;
-    setPayAmountRupees(Math.round(remainingCents / 100));
-    setPaymentModalOpen(true);
-  }, [opened, openPaymentModalOnMount, payable, balance.isCurrent, remainingCents]);
+    openPayment(remainingCents);
+  }, [opened, openPaymentModalOnMount, payable, balance.isCurrent, remainingCents, openPayment]);
 
   const handleRecordPayment = async () => {
     if (!invoice) return;
-    const cents = typeof payAmountRupees === 'number' ? Math.round(payAmountRupees * 100) : 0;
+    const cents = typeof payAmountRupees === 'number' ? toCents(payAmountRupees) : 0;
     if (cents <= 0) return;
 
     setIsSubmittingPay(true);
@@ -251,8 +257,8 @@ export const InvoiceDetailDrawer = ({
       });
 
       notify.success({
-        title: 'Payment Recorded',
-        message: `Payment of ${formatMoney(cents)} recorded successfully. Customer balance updated.`,
+        title: t('Payment Recorded'),
+        message: `${formatMoney(cents)} · ${t('Customer balance updated.')}`,
       });
       setPaymentClosingError(null);
       setPaymentModalOpen(false);
@@ -287,8 +293,8 @@ export const InvoiceDetailDrawer = ({
         reason: voidReason.trim(),
       });
       notify.info({
-        title: 'Invoice Voided',
-        message: `Invoice #${invoice.invoiceNumber} has been voided and its stock/payment effects reversed.`,
+        title: t('Invoice Voided'),
+        message: `#${invoice.invoiceNumber} · ${t('Its stock and payments were put back.')}`,
       });
       setVoidModalOpen(false);
       setVoidReason('');
@@ -296,7 +302,7 @@ export const InvoiceDetailDrawer = ({
       handleClose();
     } catch (err) {
       notify.error({
-        title: 'Could Not Void Invoice',
+        title: t('Could Not Void Invoice'),
         message: getErrorMessage(err),
       });
     } finally {
@@ -310,15 +316,15 @@ export const InvoiceDetailDrawer = ({
     try {
       await closeInvoiceMutation.mutateAsync({ invoiceKey: invoice.id });
       notify.info({
-        title: 'Invoice Closed',
-        message: `Invoice #${invoice.invoiceNumber} is now marked closed.`,
+        title: t('Invoice Closed'),
+        message: `${t('Invoice')} #${invoice.invoiceNumber}`,
       });
       onRefresh?.();
       handleClose();
     } catch {
       notify.error({
-        title: 'Could Not Close Invoice',
-        message: 'This invoice may still have an open credit note against it.',
+        title: t('Could Not Close Invoice'),
+        message: t('This invoice may still have an open credit note against it.'),
       });
     } finally {
       setIsClosing(false);
@@ -407,7 +413,7 @@ export const InvoiceDetailDrawer = ({
                   size="sm"
                   leftSection={<IconCash size={16} />}
                   disabled={!balance.isCurrent}
-                  onClick={handleOpenPaymentModal}
+                  onClick={() => openPayment(remainingCents)}
                 >
                   {t('Record Payment')}
                 </Button>

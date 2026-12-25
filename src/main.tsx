@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '@/app/App';
 import { router } from '@/app/router';
+import { showStartupError } from '@/app/startupError';
 import { fadeInAfterRestart } from '@/app/update/restartFade';
 import { initLogging, installNavigationCapture, reactRootErrorOptions } from '@/shared/logging';
 import { initWasm } from '@/wasm';
@@ -18,7 +19,13 @@ if (initLogging()) {
   installNavigationCapture(router);
 }
 
-await initWasm();
+try {
+  await initWasm();
+} catch (error) {
+  // Without the calculator nothing can be priced, so the app does not open.
+  showStartupError(container);
+  throw error;
+}
 fadeInAfterRestart(container);
 
 createRoot(container, reactRootErrorOptions).render(

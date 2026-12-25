@@ -120,7 +120,7 @@ export const SHORTCUT_REGISTRY: Record<ShortcutActionId, ShortcutDefinition> = {
     title: 'Park / Hold current sale',
     description: 'Stash active cart items to serve another walk-in customer',
     windows: { primary: 'Alt+H', alias: 'Ctrl+H' },
-    mac: { primary: 'Alt+H', alias: 'Mod+Shift+H' },
+    mac: { primary: 'Alt+H', alias: 'Ctrl+H' },
   },
   heldSalesDrawer: {
     id: 'heldSalesDrawer',

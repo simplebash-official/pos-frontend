@@ -264,7 +264,9 @@ function EmptyBill() {
 
 /** The Counter layout's bill: one row per line, newest on top, figures straight from the server. */
 export function CounterCartTable() {
-  const { items, updateQty, updateLineDisc, remove, isCredit, completedSale } = useCartItems();
+  const { items, updateQty, updateLineDisc, remove, isCredit, completedSale, isSending } =
+    useCartItems();
+  const isLocked = completedSale !== null || isSending;
   const { data: checkout } = useCheckout();
   const billTo = useBillTo();
   const motionPresets = useMotionPresets();
@@ -302,8 +304,8 @@ export function CounterCartTable() {
         flexDirection: 'column',
         overflow: 'hidden',
         backgroundColor: 'var(--bg-card)',
-        opacity: completedSale ? 0.75 : 1,
-        pointerEvents: completedSale ? 'none' : 'auto',
+        opacity: isLocked ? 0.75 : 1,
+        pointerEvents: isLocked ? 'none' : 'auto',
         transition: 'opacity 0.2s ease',
       }}
     >
@@ -360,7 +362,7 @@ export function CounterCartTable() {
                   isNewest={index === 0}
                   isCredit={isCredit}
                   jobOwnerName={otherOwnerName(item.id)}
-                  locked={Boolean(completedSale)}
+                  locked={isLocked}
                   onUpdateQty={updateQty}
                   onUpdateLineDiscount={updateLineDisc}
                   onRemove={removeLine}

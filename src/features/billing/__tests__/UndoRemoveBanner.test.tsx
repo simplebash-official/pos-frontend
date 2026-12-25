@@ -1,3 +1,5 @@
+import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
+import type { CartItem } from '@/store/slices/cartSlice';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MantineProvider } from '@mantine/core';
@@ -5,7 +7,7 @@ import { UndoRemoveBanner } from '../components/UndoRemoveBanner';
 
 const renderBanner = (props: Partial<Parameters<typeof UndoRemoveBanner>[0]> = {}) => {
   const defaultProps = {
-    itemName: 'Unisex Fleece Hoodie (Navy Blue - M)',
+    item: { id: 'line-1', name: 'Unisex Fleece Hoodie (Navy Blue - M)' } as CartItem,
     onUndo: vi.fn(),
     onDismiss: vi.fn(),
     durationMs: 4000,
@@ -14,14 +16,16 @@ const renderBanner = (props: Partial<Parameters<typeof UndoRemoveBanner>[0]> = {
 
   return renderToString(
     <MantineProvider>
-      <UndoRemoveBanner {...defaultProps} />
+      <LayoutTierProvider>
+        <UndoRemoveBanner {...defaultProps} />
+      </LayoutTierProvider>
     </MantineProvider>
   ).replace(/<!-- -->/g, '');
 };
 
 describe('UndoRemoveBanner', () => {
   it('renders the removed product name and "Removed" label', () => {
-    const html = renderBanner({ itemName: 'Cordless Drill 18V' });
+    const html = renderBanner({ item: { id: 'line-1', name: 'Cordless Drill 18V' } as CartItem });
     expect(html).toContain('Removed');
     expect(html).toContain('Cordless Drill 18V');
   });

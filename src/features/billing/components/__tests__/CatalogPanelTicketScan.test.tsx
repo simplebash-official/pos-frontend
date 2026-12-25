@@ -11,6 +11,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import cartReducer from '@/store/slices/cartSlice';
+import * as productsApi from '@/features/inventory/api/productsApi';
 import * as printJobsApi from '@/features/print-jobs/api/printJobsApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
@@ -24,7 +25,7 @@ vi.mock('@/features/repairs/api/repairsApi', () => ({ fetchRepairs: vi.fn() }));
 vi.mock('@/features/print-jobs/api/printJobsApi', () => ({ fetchPrintJobs: vi.fn() }));
 vi.mock('@/features/inventory/api/productsApi', () => ({
   fetchProductByBarcode: vi.fn(),
-  fetchSerialByNumber: vi.fn(() => Promise.reject(new Error('no such serial'))),
+  fetchSerialByNumber: vi.fn(),
 }));
 vi.mock('@/features/inventory/hooks/useProducts', () => {
   // A product whose SKU looks like a ticket number.
@@ -92,7 +93,11 @@ vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 
 const fetchRepairs = vi.mocked(repairsApi.fetchRepairs);
 const fetchPrintJobs = vi.mocked(printJobsApi.fetchPrintJobs);
+const fetchProductByBarcode = vi.mocked(productsApi.fetchProductByBarcode);
+const fetchSerialByNumber = vi.mocked(productsApi.fetchSerialByNumber);
 const show = vi.mocked(notifications.show);
+
+const NOT_FOUND = { statusCode: 404, message: 'Not found' };
 
 const job = (ticketNumber: string, over: Record<string, unknown> = {}) => ({
   id: ticketNumber.toLowerCase(),
@@ -147,6 +152,8 @@ describe('scanning a job ticket at the till', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    fetchProductByBarcode.mockRejectedValue(NOT_FOUND);
+    fetchSerialByNumber.mockRejectedValue(NOT_FOUND);
     // The unfiltered list is one page; these jobs are older than it, so only a search finds them.
     fetchRepairs.mockImplementation(
       async (params) =>
@@ -280,6 +287,36 @@ describe('scanning a job ticket at the till', () => {
     await scan('OUT-1');
     await settle();
     expect(store.getState().cart.items).toMatchObject([{ sku: 'OUT-1', unitPriceCents: 4999 }]);
+  });
+
+  it('empties the box before asking the server, so a fast second scan is not joined on', async () => {
+    let refuse: () => void = () => undefined;
+    fetchProductByBarcode.mockImplementation(
+      () => new Promise((_, reject) => (refuse = () => reject(NOT_FOUND)))
+    );
+    await scan('4006381333931');
+    expect(input().value).toBe('');
+    await scan('SRV-1');
+    await act(async () => refuse());
+    await settle();
+    expect(billed()).toEqual(['SRV-1']);
+    // The first code named nothing: it says so, and the code comes back to the empty box.
+    expect(container.textContent).toContain('No product found for "4006381333931".');
+    expect(input().value).toBe('4006381333931');
+  });
+
+  it('says the server could not be reached instead of "not found"', async () => {
+    fetchProductByBarcode.mockRejectedValue({ message: 'Network Error', statusCode: 0 });
+    await scan('4006381333931');
+    await settle();
+    expect(show).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Could not look up this code',
+        message: '4006381333931: Network Error',
+      })
+    );
+    expect(container.textContent).not.toContain('No product found');
+    expect(input().value).toBe('4006381333931');
   });
 
   it('does not ask for jobs while a product name starting with "rep" is typed', async () => {

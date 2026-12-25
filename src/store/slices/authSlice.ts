@@ -13,6 +13,8 @@ interface AuthState {
   isInitialized: boolean;
   isLoading: boolean;
   isLocked: boolean;
+  /** The saved sign-in could not be checked, because the server did not answer. */
+  isServerUnreachable: boolean;
 }
 
 const savedToken =
@@ -25,12 +27,25 @@ const initialState: AuthState = {
   isInitialized: !savedToken,
   isLoading: false,
   isLocked: false,
+  isServerUnreachable: false,
+};
+
+/** Too many requests, or the server gave up waiting: worth asking again. */
+const TRY_AGAIN_STATUSES = [408, 429];
+
+/** Only an answer from the server that refuses the sign-in ends it. */
+const isSignInRefused = (error: unknown): boolean => {
+  const status = (error as { statusCode?: number }).statusCode;
+  return (
+    status !== undefined && status >= 400 && status < 500 && !TRY_AGAIN_STATUSES.includes(status)
+  );
 };
 
 /**
- * Strictly online: any failure to verify the token — expired credentials,
- * an unreachable backend, a 500 — signs the user out. There is no cached
- * session to fall back to.
+ * Checks the saved sign-in with the server. A refusal signs the person out; no
+ * answer (a dropped connection, a server fault) keeps the token and marks the
+ * server unreachable, so `RequireAuth` can offer to try again. There is no
+ * cached session: nothing opens until the server has answered.
  */
 export const initializeAuth = createAsyncThunk(
   'auth/initializeAuth',
@@ -47,13 +62,14 @@ export const initializeAuth = createAsyncThunk(
     }
 
     dispatch(setLoading(true));
+    dispatch(setServerUnreachable(false));
 
     try {
       const user = await getMeApi();
       dispatch(setUser(user));
     } catch (error) {
       console.warn('Failed to restore authentication session:', error);
-      dispatch(logout());
+      dispatch(isSignInRefused(error) ? logout() : setServerUnreachable(true));
     } finally {
       dispatch(setLoading(false));
       dispatch(setInitialized(true));
@@ -72,15 +88,7 @@ const authSlice = createSlice({
       state.isInitialized = true;
       state.isLoading = false;
       state.isLocked = false;
-      localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, action.payload.token);
-    },
-    login: (state, action: PayloadAction<{ user: AuthUser; token: string }>) => {
-      state.user = action.payload.user;
-      state.token = action.payload.token;
-      state.isAuthenticated = true;
-      state.isInitialized = true;
-      state.isLoading = false;
-      state.isLocked = false;
+      state.isServerUnreachable = false;
       localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, action.payload.token);
     },
     setUser: (state, action: PayloadAction<AuthUser>) => {
@@ -96,10 +104,14 @@ const authSlice = createSlice({
       state.isInitialized = true;
       state.isLoading = false;
       state.isLocked = false;
+      state.isServerUnreachable = false;
       localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
     },
     setInitialized: (state, action: PayloadAction<boolean>) => {
       state.isInitialized = action.payload;
+    },
+    setServerUnreachable: (state, action: PayloadAction<boolean>) => {
+      state.isServerUnreachable = action.payload;
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;
@@ -115,17 +127,11 @@ const authSlice = createSlice({
         state.user.preferences = { ...state.user.preferences, ...action.payload };
       }
     },
-    switchRole: (state, action: PayloadAction<UserRole>) => {
-      if (state.user) {
-        state.user.role = action.payload;
-      }
-    },
   },
 });
 
 export const {
   loginSuccess,
-  login,
   setUser,
   logout,
   setInitialized,
@@ -133,7 +139,7 @@ export const {
   lockPOS,
   unlockPOS,
   setUserPreferences,
-  switchRole,
+  setServerUnreachable,
 } = authSlice.actions;
 
 export const selectAuthUser = (state: { auth: AuthState }) => state.auth.user;
@@ -146,6 +152,8 @@ export const selectUserPermissions = (state: { auth: AuthState }): string[] =>
 export const selectIsAuthenticated = (state: { auth: AuthState }) => state.auth.isAuthenticated;
 export const selectIsAuthInitialized = (state: { auth: AuthState }) => state.auth.isInitialized;
 export const selectIsAuthLoading = (state: { auth: AuthState }) => state.auth.isLoading;
+export const selectIsServerUnreachable = (state: { auth: AuthState }) =>
+  state.auth.isServerUnreachable;
 export const selectIsPOSLocked = (state: { auth: AuthState }) => state.auth.isLocked;
 
 export default authSlice.reducer;

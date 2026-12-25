@@ -111,10 +111,9 @@ class ApiClient {
         config.headers.set('Authorization', `Bearer ${token}`);
       }
       config.headers.set(HEADER_DEVICE_ID, getDeviceId());
-      // A replay guard on every mutating request: if a response is lost (a
-      // power cut mid-request) and the caller retries with the same config,
-      // the backend returns the original response instead of double-applying
-      // the write. Only set when the caller hasn't already supplied one.
+      // The backend answers a repeated key with its first answer instead of doing the work again.
+      // A key made here is new for every request, so it does not cover a person pressing the button
+      // a second time: writes that must not happen twice bring their own (`api/confirmedWrite.ts`).
       const method = config.method?.toLowerCase();
       if (
         method &&

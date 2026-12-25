@@ -20,12 +20,14 @@ import { syncNow } from '@/features/sync-status/api/syncStatusApi';
  * terminal connected to a router with no upstream reports `true`. Three
  * signals are combined instead:
  *
- *  1. `navigator.onLine === false` — conclusive proof of offline, acted on
- *     immediately. There is no false positive in that direction.
+ *  1. `navigator.onLine === false` — conclusive proof of offline on the web,
+ *     acted on immediately. Ignored in the desktop app: its server runs on the
+ *     same computer and answers with the network unplugged.
  *  2. Real API traffic, via `networkSignal`. A completed request is the best
  *     possible evidence of reachability and costs nothing; a `statusCode: 0`
- *     failure is a strong vote for offline.
- *  3. A `GET /health` probe — the tiebreaker when there is no traffic.
+ *     failure may only be one slow request, so it asks for a probe at once.
+ *  3. A `GET /health` probe — the one that decides, and what notices the
+ *     server coming back.
  *
  * Hysteresis is deliberately asymmetric: bad news is published immediately so
  * the cashier learns they are offline before finishing a sale, while good news
@@ -135,6 +137,9 @@ export class ConnectivityMonitor {
   };
 
   private handleLinkDown = (): void => {
+    if (isTauri()) {
+      return;
+    }
     // Cancel any probe already in flight — it would land after this and could
     // report success, flipping the state straight back to online.
     this.abortController?.abort();
@@ -165,7 +170,11 @@ export class ConnectivityMonitor {
       this.recordSuccess(serverTime, null);
       return;
     }
-    this.recordFailure();
+    this.update({ consecutiveFailures: this.snapshot.consecutiveFailures + 1 });
+    // Already offline: the scheduled probes are watching for the server.
+    if (this.snapshot.state !== 'offline' && this.abortController === null) {
+      void this.runProbe();
+    }
   };
 
   // -------------------------------------------------------------------------
@@ -184,7 +193,7 @@ export class ConnectivityMonitor {
       return;
     }
 
-    if (!navigator.onLine) {
+    if (!navigator.onLine && !isTauri()) {
       this.update({ linkUp: false, lastProbeAt: Date.now() });
       this.transitionTo('offline');
       this.scheduleNextProbe();
@@ -192,16 +201,19 @@ export class ConnectivityMonitor {
     }
 
     this.abortController?.abort();
-    this.abortController = new AbortController();
+    const controller = new AbortController();
+    this.abortController = controller;
 
-    const result = await probeHealth(this.abortController.signal);
+    const result = await probeHealth(controller.signal);
 
     // The probe is awaited, so `stop()` may have run while it was in flight.
     // Writing state now would notify listeners after teardown and can arm a
     // settle timer that nothing will ever clear.
-    if (!this.started) {
+    // An aborted probe was replaced by a newer one and says nothing itself.
+    if (!this.started || controller.signal.aborted) {
       return;
     }
+    this.abortController = null;
 
     this.update({ lastProbeAt: Date.now() });
 
@@ -241,8 +253,8 @@ export class ConnectivityMonitor {
     const consecutiveFailures = this.snapshot.consecutiveFailures + 1;
     this.update({ consecutiveFailures });
 
-    // One failed request can be a server hiccup rather than an outage. Require
-    // corroboration before declaring the app offline.
+    // One failed probe can be a hiccup rather than an outage. Require a second
+    // failure (a request or another probe) before declaring the app offline.
     if (consecutiveFailures >= OFFLINE_FAILURE_THRESHOLD) {
       this.transitionTo('offline');
     }
