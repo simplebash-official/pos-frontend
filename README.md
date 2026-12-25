@@ -27,7 +27,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/frontend-showcase-dark.png">
-  <img alt="The billing screen in a browser window, with the dashboard on a phone beside it" src="docs/readme/frontend-showcase-light.png" width="100%">
+  <img alt="The billing screen on a laptop, with the dashboard on a phone beside it" src="docs/readme/frontend-showcase-light.png" width="100%">
 </picture>
 
 The cashier and back-office app for **SimpleBash POS**, a point-of-sale system
