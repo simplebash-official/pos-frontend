@@ -297,7 +297,7 @@ Auth needs the server (`authSlice.ts`'s `initializeAuth`): a refusal (any 4xx bu
 
 ## Sync screen (desktop, live)
 
-`src/features/sync-status/` is the live sync UI. The shell's `sync://status` payload carries `step`, `progress`, per-record-type `modules`, `lastCycle`, `nextRetryAt` and a 20-line `history`; `sync_list_pending` lists the individual waiting changes with readable names (backend `GET /api/sync/outbox/pending`).
+`src/features/sync-status/` is the live sync UI. It also holds `PresenceHeartbeat` (mounted beside `LiveRefresh`; website only, never the desktop app): while someone is signed in, each tab sends `PUT /api/presence` every 50 s and whenever it is shown or hidden, and `DELETE /api/presence/{tabId}` when it closes or signs out, for the operator console's "Online now". Its failures are silent on purpose. Tests: `__tests__/presenceHeartbeat.test.tsx`. The shell's `sync://status` payload carries `step`, `progress`, per-record-type `modules`, `lastCycle`, `nextRetryAt` and a 20-line `history`; `sync_list_pending` lists the individual waiting changes with readable names (backend `GET /api/sync/outbox/pending`).
 
 - All wording and state-to-view mapping is pure and tested in `lib/syncView.ts` (`heroView`, `moduleRows`, `activityView`) and `lib/statusView.ts` (`badgeView`). Sentences are arrays of static phrases plus numbers (`Phrase`) so each static phrase goes through `t()`; render them with `phraseText`. Add new phrases to `si.json`.
 - `MODULES` in `syncView.ts` maps backend record types to shop words (Sales & Invoices, Repair Jobs…). A new syncable resource in the backend's `SYNC_RESOURCES` needs a line there or it shows under "Other records".

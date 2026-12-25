@@ -21,7 +21,7 @@ import { UnconfirmedWriteWindow } from '@/app/components/UnconfirmedWriteWindow'
 import { HeldCartCatchupNotifier } from '@/app/components/HeldCartCatchupNotifier';
 import { BillReminderNotifier } from '@/features/expenses/components/BillReminderNotifier';
 import { NotificationStream } from '@/features/notifications';
-import { LiveRefresh } from '@/features/sync-status';
+import { LiveRefresh, PresenceHeartbeat } from '@/features/sync-status';
 import { reduxColorSchemeManager } from '@/store/colorSchemeManager';
 import { mantineTheme } from '@/styles/theme';
 import { mantineCssVariableResolver } from '@/styles/cssVariablesResolver';
@@ -106,6 +106,7 @@ export const AppProviders = ({ children }: AppProvidersProps) => {
                       <UnconfirmedWriteWindow />
                       <HeldCartCatchupNotifier />
                       <LiveRefresh />
+                      <PresenceHeartbeat />
                       <NotificationStream />
                       <BillReminderNotifier />
                       <ModalsProvider>
