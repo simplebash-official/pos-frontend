@@ -37,6 +37,10 @@ describe('redactValue', () => {
     expect(isSensitiveKey('X-Internal-Api-Key')).toBe(true);
   });
 
+  it.each(['managerPin', 'newPin', 'currentPin', 'pin', 'manager_pin'])('masks %s', (key) => {
+    expect(redactValue({ [key]: '4821' })).toEqual({ [key]: REDACTED });
+  });
+
   it('scrubs secret-shaped text', () => {
     const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1In0.sig_abc';
     const hex = 'a'.repeat(64);

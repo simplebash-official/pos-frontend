@@ -33,7 +33,8 @@ export const useCalc = <Request, Reply>(
   });
   return {
     data: query.data,
-    isCurrent: query.isSuccess && !query.isPlaceholderData,
+    // Stale only once something it was worked out from has changed (`staleTime` never runs out).
+    isCurrent: query.isSuccess && !query.isPlaceholderData && !query.isStale,
     error: query.error === null ? null : (query.error as unknown as ApiError),
   };
 };

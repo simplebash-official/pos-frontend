@@ -1,7 +1,7 @@
 import { CSSVariablesResolver } from '@mantine/core';
 
 import { SPRING_EASE, SPRING_EASE_BOUNCE } from '@/shared/motion';
-import { consoleInk, darkTokens, helperInk, lightTokens, tintVariables } from '@/styles/colors';
+import { consoleInk, darkTokens, lightTokens, tintVariables } from '@/styles/colors';
 
 /**
  * Publishes the colours of `styles/colors` as CSS variables, so switching color scheme only flips
@@ -32,7 +32,6 @@ const inputErrorVar = { '--mantine-color-error': 'var(--mantine-color-error-text
 export const mantineCssVariableResolver: CSSVariablesResolver = () => ({
   variables: {
     //  variables that do not depend on color scheme
-    ...helperInk,
     ...consoleInk,
     // Spring easings for CSS transitions that move something (see shared/motion/springEasing.ts).
     '--ease-spring': SPRING_EASE,

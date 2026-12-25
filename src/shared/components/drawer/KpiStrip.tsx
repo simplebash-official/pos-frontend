@@ -108,13 +108,19 @@ export const KpiTile = ({ icon, color, label, children }: KpiTileProps) => (
   </Paper>
 );
 
-/** One figure with a small line under it. */
+/** One figure with a small line under it. A long amount is set smaller so its tile never cuts it. */
 export const Figure = ({ value, hint, color }: { value: string; hint: string; color: string }) => (
   <>
-    <Text fw={800} size="lg" c={color} lh={1.15} style={{ whiteSpace: 'nowrap' }}>
+    <Text
+      className="kpi-tile-figure"
+      fw={800}
+      c={color}
+      lh={1.15}
+      style={{ '--figure-characters': value.length }}
+    >
       {value}
     </Text>
-    <Text size="xs" c="dimmed" lh={1.3} truncate>
+    <Text size="xs" c="dimmed" lh={1.3} lineClamp={2}>
       {hint}
     </Text>
   </>

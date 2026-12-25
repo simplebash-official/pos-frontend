@@ -15,7 +15,6 @@ vi.mock('../../api/invoicesApi', () => ({
   completeSale: vi.fn().mockResolvedValue({ invoice: {}, warnings: [] }),
   voidInvoice: vi.fn().mockResolvedValue({}),
   closeInvoice: vi.fn(),
-  fetchAllInvoices: vi.fn(),
   fetchPaginatedInvoices: vi.fn(),
 }));
 vi.mock('../../api/creditNotesApi', () => ({

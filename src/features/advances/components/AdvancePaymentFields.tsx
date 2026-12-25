@@ -1,7 +1,7 @@
 import { Group, Stack, Text, TextInput, rem } from '@mantine/core';
 import { IconCash, IconCreditCard, IconWorld } from '@tabler/icons-react';
-import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { MoneyInput } from '@/shared/components/MoneyInput';
+import { PaymentMethodPicker } from '@/shared/components/PaymentMethodPicker';
 import { t } from '@/shared/i18n/t';
 import { FadeIn } from '@/shared/motion';
 import { ADVANCE_METHODS, methodLabel, type ReceiveForm } from '../lib/advanceView';
@@ -59,31 +59,20 @@ export const AdvancePaymentFields = ({
         <Text size="sm" fw={500}>
           {t('How did the customer pay?')}
         </Text>
-        <ChoiceGroup
+        <PaymentMethodPicker
           label={t('How did the customer pay?')}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            gap: 'var(--mantine-spacing-xs)',
-          }}
-        >
-          {ADVANCE_METHODS.map((method) => {
-            const { Icon, hint, allowed } = METHOD_TILES[method];
-            return (
-              <ChoiceCard
-                key={method}
-                label={methodLabel(method)}
-                hint={hint()}
-                icon={<Icon size={22} />}
-                selected={form.method === method}
-                allowed={allowed}
-                tall
-                stacked
-                onSelect={() => onChange({ method })}
-              />
-            );
-          })}
-        </ChoiceGroup>
+          layout="tiles"
+          isMobile={isMobile}
+          value={form.method}
+          options={ADVANCE_METHODS.map((method) => ({
+            value: method,
+            label: methodLabel(method),
+            icon: METHOD_TILES[method].Icon,
+            hint: METHOD_TILES[method].hint(),
+            disabled: !METHOD_TILES[method].allowed,
+          }))}
+          onChange={(method) => onChange({ method })}
+        />
       </Stack>
 
       {form.method === 'card' && (

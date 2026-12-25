@@ -1,5 +1,6 @@
 import { Alert, Group, Paper, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
@@ -94,7 +95,7 @@ export const HeldAdvancesPage = () => {
                   <Group key={c.customerKey} justify="space-between" wrap="nowrap">
                     <Stack gap={0} style={{ minWidth: 0 }}>
                       <Text size="sm" fw={600} lineClamp={1}>
-                        {c.customerName}
+                        <CustomerLink customerKey={c.customerKey} name={c.customerName} />
                       </Text>
                       <Text size="xs" c="dimmed">
                         {t('Since')} {formatDate(c.oldestReceivedAt)} · {c.advanceCount}

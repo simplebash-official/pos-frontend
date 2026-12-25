@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Bulb check</title>
+    <style>
+      body {
+        margin: auto;
+        max-width: 860px;
+        padding: 24px;
+        background: #f4f5f7;
+        color: #152233;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #55606e;
+      }
+      section {
+        margin-top: 18px;
+      }
+      #sky {
+        overflow: hidden;
+        border-radius: 14px;
+        background: linear-gradient(120deg, #8cc4ff, #8df0e0 60%, #d6f8e4);
+      }
+      #sky.night {
+        background: linear-gradient(120deg, #0b3a5c, #4b8fb3 70%, #1f5a55);
+      }
+      canvas {
+        display: block;
+        width: min(100%, 560px);
+        aspect-ratio: 320 / 250;
+        margin: auto;
+        cursor: pointer;
+      }
+      button {
+        margin: 0 6px 8px 0;
+        padding: 8px 14px;
+        border: 1px solid #c6cdd6;
+        border-radius: 8px;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: #1c6fd6;
+        background: #1c6fd6;
+        color: #fff;
+      }
+      button:focus-visible {
+        outline: 3px solid #7db2f5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bulb check</h1>
+    <p>
+      Move the mouse and the face follows. Click the bulb to pet it. This is the same file and
+      player the POS uses.
+    </p>
+    <div id="sky"><canvas id="bulb" width="1120" height="875"></canvas></div>
+    <section>
+      <h2>Arriving (starts the file again, so the Rive splash plays first)</h2>
+      <button data-arrive="walkIn">Walk in, then point</button>
+      <button data-arrive="walkIn stretch">Morning: walk in, point, stretch</button>
+    </section>
+    <section>
+      <h2>One-time moves</h2>
+      <button data-trigger="pet">Pet</button>
+      <button data-trigger="cheer">Cheer</button>
+      <button data-trigger="point">Point</button>
+      <button id="nod">Nod</button>
+    </section>
+    <section>
+      <h2>Idle surprises (they also come by themselves every now and then)</h2>
+      <button data-trigger="sway">Sway</button>
+      <button data-trigger="yawn">Yawn</button>
+      <button data-trigger="hop">Little hop</button>
+      <button data-trigger="shy">Shy wave</button>
+      <button data-trigger="lookAround">Look around</button>
+      <button data-trigger="legDance">Leg dance</button>
+      <button data-trigger="egyptianDance">Egyptian dance</button>
+    </section>
+    <section>
+      <h2>On or off</h2>
+      <button id="carrying" aria-pressed="false">Carry a box</button>
+      <button id="sleep" aria-pressed="false">Sleep</button>
+      <button id="calm" aria-pressed="false">Reduced motion</button>
+      <button id="night" aria-pressed="false">Dark sky</button>
+    </section>
+    <script type="module">
+      import { Rive } from '@rive-app/react-canvas';
+      import '/src/shared/rive/riveRuntime.ts';
+      import { lookToward } from '/src/features/dashboard/lib/lookToward.ts';
+      import bulbUrl from './bulb.riv?url';
+
+      const canvas = document.getElementById('bulb');
+      const on = { carrying: false, sleep: false, calm: false };
+      let rive;
+      let scene;
+
+      const tell = () => {
+        scene.enum('mood').value = on.sleep ? 'evening' : 'idle';
+        scene.enum('eyes').value = on.sleep ? 'sleep' : 'open';
+        scene.boolean('joyful').value = false;
+        scene.boolean('carrying').value = on.carrying;
+        scene.boolean('calm').value = on.calm;
+      };
+      const start = (arrive) => {
+        rive?.cleanup();
+        rive = new Rive({
+          canvas,
+          src: bulbUrl,
+          stateMachine: 'Bulb',
+          autoBind: true,
+          autoplay: true,
+          shouldDisableRiveListeners: true,
+          onLoad: () => {
+            scene = rive.viewModelInstance;
+            tell();
+            for (const input of arrive) scene.boolean(input).value = true;
+          },
+        });
+      };
+
+      for (const button of document.querySelectorAll('[data-arrive]')) {
+        button.onclick = () => start(button.dataset.arrive.split(' '));
+      }
+      for (const button of document.querySelectorAll('[data-trigger]')) {
+        button.onclick = () => scene.trigger(button.dataset.trigger).trigger();
+      }
+      for (const input of Object.keys(on)) {
+        const button = document.getElementById(input);
+        button.onclick = () => {
+          on[input] = !on[input];
+          button.setAttribute('aria-pressed', on[input]);
+          tell();
+        };
+      }
+      document.getElementById('nod').onclick = () => {
+        scene.enum('mood').value = 'done';
+        setTimeout(tell, 1200);
+      };
+      document.getElementById('night').onclick = (event) => {
+        const night = document.getElementById('sky').classList.toggle('night');
+        event.currentTarget.setAttribute('aria-pressed', night);
+      };
+      canvas.onclick = () => {
+        scene.trigger('pet').trigger();
+        scene.enum('eyes').value = 'happy';
+        scene.boolean('joyful').value = true;
+        setTimeout(tell, 1400);
+      };
+      window.addEventListener('pointermove', (event) => {
+        if (on.calm) return;
+        const box = canvas.getBoundingClientRect();
+        const look = lookToward(
+          event.clientX - (box.left + box.width / 2),
+          event.clientY - (box.top + box.height / 2)
+        );
+        scene.number('lookX').value = look.x;
+        scene.number('lookY').value = look.y;
+      });
+
+      start(['walkIn']);
+    </script>
+  </body>
+</html>

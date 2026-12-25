@@ -87,4 +87,12 @@ describe('resolveProductByBarcode', () => {
     const found = await resolveProductByBarcode('9999999999999', local, fetchByBarcode);
     expect(found).toBeNull();
   });
+
+  it.each([0, 500])('passes on a %i: the server never said there is no match', async (code) => {
+    const failure = { statusCode: code, message: 'x' };
+    const fetchByBarcode = vi.fn().mockRejectedValue(failure);
+    await expect(resolveProductByBarcode('9999999999999', local, fetchByBarcode)).rejects.toBe(
+      failure
+    );
+  });
 });

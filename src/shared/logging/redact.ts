@@ -7,7 +7,7 @@
 export const REDACTED = '[REDACTED]';
 
 const SENSITIVE_KEY =
-  /(password|passwd|pwd|secret|token|authorization|cookie|api[_-]?key|jwt|cvv|card_?number|otp|\bpin\b|^pin$|_pin$|pin_code|pincode)/i;
+  /(password|passwd|pwd|secret|token|authorization|cookie|api[_-]?key|jwt|cvv|card_?number|otp|\bpin\b|pin$|pin_code|pincode)/i;
 
 const SECRET_VALUE =
   /(bearer\s+[A-Za-z0-9\-_.=]+|eyJ[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_.+/=]*|\b[a-f0-9]{64}\b)/gi;

@@ -1,4 +1,11 @@
-import { createSlice, createSelector, type PayloadAction } from '@reduxjs/toolkit';
+import {
+  createSlice,
+  createSelector,
+  isAnyOf,
+  nanoid,
+  type PayloadAction,
+  type UnknownAction,
+} from '@reduxjs/toolkit';
 import type { AppliedAdvance } from '@/features/advances/types';
 import { PAYMENT_METHODS, type PaymentMethod } from '@/constants/payment';
 import { STORAGE_KEYS } from '@/constants/storage';
@@ -13,6 +20,7 @@ import type { CentsRange } from '@/features/inventory/lib/priceTiers';
 import type { Product } from '@/features/inventory/types';
 import type { Quotation } from '@/features/quotations/types';
 import type { ProductWarranty } from '@/features/warranties/types';
+import { logout } from './authSlice';
 
 export interface CartItem {
   id: string;
@@ -95,23 +103,34 @@ export interface BillToConfirmation {
   jobCustomerKeys: string[];
 }
 
-export interface HeldCart {
-  id: string;
-  label?: string;
+/** What makes up a bill before it is paid; what is typed to pay it is not kept. */
+export interface BillSnapshot {
   items: CartItem[];
   customerId: string | null;
   customerName: string | null;
   customerPhone?: string | null;
+  // Sales held before these were kept do not have them.
+  customerAddress?: string | null;
+  customerBalanceCents?: number;
+  quotationKey?: string | null;
+  dueDate?: string | null;
+  assignedStaffId?: string | null;
+  assignedStaffName?: string | null;
   billToConfirmation?: BillToConfirmation;
   discountType: DiscountType | null;
   discountValue: number;
   paymentMethod: PaymentMethod;
   notes: string;
+}
+
+export interface HeldCart extends BillSnapshot {
+  id: string;
+  label?: string;
   heldAt: string;
   remindedAt?: string;
 }
 
-interface CartState {
+export interface CartState {
   items: CartItem[];
   lastRemovedItem: { item: CartItem; index: number } | null;
   customerId: string | null;
@@ -145,6 +164,12 @@ interface CartState {
   completedSale: CompletedSaleData | null;
   /** Quotation key if cart was loaded to fulfill a quotation. */
   activeQuotationKey: string | null;
+  /** Changes with every new sale, so a screen can start its own typed fields afresh. */
+  saleNumber: number;
+  /** The sale has been sent and its answer is not here yet: the bill cannot change. */
+  isSending: boolean;
+  /** Scanned while the sale was being sent; the next sale starts with these. */
+  nextSaleItems: CartItem[];
 }
 
 /**
@@ -170,14 +195,6 @@ const loadHeldCartsFromStorage = (): HeldCart[] => {
     return carts.map((cart) => ({ ...cart, items: cart.items.map(toTypedLineDiscount) }));
   } catch {
     return [];
-  }
-};
-
-const saveHeldCartsToStorage = (carts: HeldCart[]) => {
-  try {
-    localStorage.setItem(STORAGE_KEYS.HELD_CARTS, JSON.stringify(carts));
-  } catch {
-    // Ignore storage errors
   }
 };
 
@@ -222,9 +239,13 @@ const initialState: CartState = {
   heldCarts: loadHeldCartsFromStorage(),
   completedSale: null,
   activeQuotationKey: null,
+  saleNumber: 1,
+  isSending: false,
+  nextSaleItems: [],
 };
 
 const resetCartState = (state: CartState) => {
+  state.saleNumber += 1;
   state.items = [];
   state.lastRemovedItem = null;
   state.customerId = null;
@@ -263,64 +284,134 @@ const resetCartState = (state: CartState) => {
   }
 };
 
+/** Puts an item on the bill, on the line it already has when there is one. */
+const addLine = (state: CartState, item: CartItem) => {
+  const sourceType = item.sourceType || 'retail';
+
+  // Check existing line item
+  let existingIndex = -1;
+  if (sourceType === 'charge') {
+    // Each charge is its own line: two fees with the same name are still two fees.
+    existingIndex = -1;
+  } else if (sourceType === 'repair' || sourceType === 'print') {
+    if (item.sourceTicketNumber) {
+      existingIndex = state.items.findIndex(
+        (i) => i.sourceTicketNumber === item.sourceTicketNumber
+      );
+    }
+  } else {
+    // One line per product *and price*: the same product picked at two
+    // prices is two lines, each drawn from its own deliveries.
+    existingIndex = state.items.findIndex(
+      (i) =>
+        i.productId === item.productId &&
+        i.unitPriceCents === item.unitPriceCents &&
+        (!i.sourceType || i.sourceType === 'retail')
+    );
+  }
+
+  if (existingIndex >= 0) {
+    const existing = state.items[existingIndex];
+    // Service tickets are locked at quantity 1
+    const isService = sourceType === 'repair' || sourceType === 'print';
+    const newQty = existing.quantity + (isService ? 0 : item.quantity);
+    existing.quantity = newQty;
+    if (isService) {
+      // The ticket may have been re-priced or reassigned since it was first added.
+      existing.name = item.name;
+      existing.unitPriceCents = item.unitPriceCents;
+      existing.assignedEmployeeId = item.assignedEmployeeId;
+      existing.assignedEmployeeName = item.assignedEmployeeName;
+    }
+    if (item.serialNumbers && item.serialNumbers.length > 0) {
+      existing.serialNumbers = [...(existing.serialNumbers ?? []), ...item.serialNumbers];
+    }
+
+    // Move updated item to the top
+    const [moved] = state.items.splice(existingIndex, 1);
+    state.items.unshift(moved);
+    return;
+  }
+
+  // Newest line is inserted at the TOP
+  state.items.unshift({ ...item, sourceType });
+};
+
+/** Ends this sale and starts the next one with whatever was scanned for it meanwhile. */
+const startNextSale = (state: CartState) => {
+  const waiting = state.nextSaleItems;
+  state.nextSaleItems = [];
+  resetCartState(state);
+  waiting.forEach((item) => addLine(state, item));
+};
+
+export const billSnapshot = (state: CartState): BillSnapshot => ({
+  items: [...state.items],
+  customerId: state.customerId,
+  customerName: state.customerName,
+  customerPhone: state.customerPhone,
+  customerAddress: state.customerAddress,
+  customerBalanceCents: state.customerBalanceCents,
+  quotationKey: state.activeQuotationKey,
+  dueDate: state.dueDate,
+  assignedStaffId: state.assignedStaffId,
+  assignedStaffName: state.assignedStaffName,
+  billToConfirmation: state.billToConfirmation,
+  discountType: state.discountType,
+  discountValue: state.discountValue,
+  paymentMethod: state.paymentMethod,
+  notes: state.notes,
+});
+
+/** Starts a new sale with a bill that was saved before. */
+const openBill = (state: CartState, bill: BillSnapshot) => {
+  resetCartState(state);
+  state.items = [...bill.items];
+  state.customerId = bill.customerId;
+  state.customerName = bill.customerName;
+  state.customerPhone = bill.customerPhone ?? null;
+  state.customerAddress = bill.customerAddress ?? null;
+  state.customerBalanceCents = bill.customerBalanceCents ?? 0;
+  state.activeQuotationKey = bill.quotationKey ?? null;
+  state.dueDate = bill.dueDate ?? null;
+  state.assignedStaffId = bill.assignedStaffId ?? null;
+  state.assignedStaffName = bill.assignedStaffName ?? null;
+  state.billToConfirmation = bill.billToConfirmation;
+  state.discountType = bill.discountType;
+  state.discountValue = bill.discountValue;
+  state.paymentMethod = bill.paymentMethod;
+  state.notes = bill.notes;
+};
+
+/** Is there a bill on the counter that still has to be paid? */
+export const hasUnpaidBill = (state: CartState): boolean =>
+  // A finished sale stays on screen until the next one starts; keeping it would sell it twice.
+  state.items.length > 0 && state.completedSale === null;
+
+/** Puts the bill among the held sales; an empty or already paid one has nothing to hold. */
+const holdBill = (state: CartState, label?: string) => {
+  if (!hasUnpaidBill(state)) return;
+  state.heldCarts.push({
+    ...billSnapshot(state),
+    id: `held-${nanoid()}`,
+    label: label?.trim() || state.customerName || state.items[0].name,
+    heldAt: new Date().toISOString(),
+  });
+};
+
 const cartSlice = createSlice({
   name: 'cart',
   initialState,
   reducers: {
     addItem: (state, action: PayloadAction<CartItem>) => {
-      if (state.completedSale) {
-        resetCartState(state);
-      }
-      const item = action.payload;
-      const sourceType = item.sourceType || 'retail';
-
-      // Check existing line item
-      let existingIndex = -1;
-      if (sourceType === 'charge') {
-        // Each charge is its own line: two fees with the same name are still two fees.
-        existingIndex = -1;
-      } else if (sourceType === 'repair' || sourceType === 'print') {
-        if (item.sourceTicketNumber) {
-          existingIndex = state.items.findIndex(
-            (i) => i.sourceTicketNumber === item.sourceTicketNumber
-          );
-        }
-      } else {
-        // One line per product *and price*: the same product picked at two
-        // prices is two lines, each drawn from its own deliveries.
-        existingIndex = state.items.findIndex(
-          (i) =>
-            i.productId === item.productId &&
-            i.unitPriceCents === item.unitPriceCents &&
-            (!i.sourceType || i.sourceType === 'retail')
-        );
-      }
-
-      if (existingIndex >= 0) {
-        const existing = state.items[existingIndex];
-        // Service tickets are locked at quantity 1
-        const isService = sourceType === 'repair' || sourceType === 'print';
-        const newQty = existing.quantity + (isService ? 0 : item.quantity);
-        existing.quantity = newQty;
-        if (isService) {
-          // The ticket may have been re-priced or reassigned since it was first added.
-          existing.name = item.name;
-          existing.unitPriceCents = item.unitPriceCents;
-          existing.assignedEmployeeId = item.assignedEmployeeId;
-          existing.assignedEmployeeName = item.assignedEmployeeName;
-        }
-        if (item.serialNumbers && item.serialNumbers.length > 0) {
-          existing.serialNumbers = [...(existing.serialNumbers ?? []), ...item.serialNumbers];
-        }
-
-        // Move updated item to the top
-        const [moved] = state.items.splice(existingIndex, 1);
-        state.items.unshift(moved);
+      if (state.isSending) {
+        state.nextSaleItems.push(action.payload);
         return;
       }
-
-      // Newest line is inserted at the TOP
-      state.items.unshift({ ...item, sourceType });
+      if (state.completedSale) {
+        startNextSale(state);
+      }
+      addLine(state, action.payload);
     },
 
     removeItem: (state, action: PayloadAction<string>) => {
@@ -341,6 +432,13 @@ const cartSlice = createSlice({
 
     clearLastRemovedItem: (state) => {
       state.lastRemovedItem = null;
+    },
+
+    /** What is really left for the given lines (by line id); see `staleStock`. */
+    refreshStock: (state, action: PayloadAction<Record<string, number>>) => {
+      for (const item of state.items) {
+        if (item.id in action.payload) item.stockQuantity = action.payload[item.id];
+      }
     },
 
     updateQuantity: (state, action: PayloadAction<{ id: string; quantity: number }>) => {
@@ -481,6 +579,11 @@ const cartSlice = createSlice({
       }
     },
 
+    /** The shop's usual document for this kind of customer; the cashier's saved choice is kept. */
+    suggestDocument: (state, action: PayloadAction<CartState['documentSelection']>) => {
+      state.documentSelection = action.payload;
+    },
+
     setDueDate: (state, action: PayloadAction<string | null>) => {
       state.dueDate = action.payload;
     },
@@ -562,71 +665,50 @@ const cartSlice = createSlice({
     },
 
     parkCart: (state, action: PayloadAction<string | undefined>) => {
-      if (state.items.length === 0) return;
-      const customLabel = action.payload?.trim();
-      const defaultLabel =
-        state.customerName || (state.items[0] ? state.items[0].name : 'Unlabeled Sale');
-      const held: HeldCart = {
-        id: `held-${Date.now()}`,
-        label: customLabel || defaultLabel,
-        items: [...state.items],
-        customerId: state.customerId,
-        customerName: state.customerName,
-        customerPhone: state.customerPhone,
-        billToConfirmation: state.billToConfirmation,
-        discountType: state.discountType,
-        discountValue: state.discountValue,
-        paymentMethod: state.paymentMethod,
-        notes: state.notes,
-        heldAt: new Date().toISOString(),
-      };
-      state.heldCarts.push(held);
-      saveHeldCartsToStorage(state.heldCarts);
-
-      // Reset active cart
-      state.items = [];
-      state.lastRemovedItem = null;
-      state.customerId = null;
-      state.customerName = null;
-      state.customerPhone = null;
-      state.customerBalanceCents = 0;
-      state.billToConfirmation = undefined;
-      state.discountType = null;
-      state.discountValue = 0;
-      state.isCredit = false;
-      state.notes = '';
-      state.splitPayments = [];
+      if (!hasUnpaidBill(state)) return;
+      holdBill(state, action.payload);
+      startNextSale(state);
     },
 
     restoreCart: (state, action: PayloadAction<string>) => {
       const target = state.heldCarts.find((h) => h.id === action.payload);
       if (!target) return;
-      state.items = [...target.items];
-      state.customerId = target.customerId;
-      state.customerName = target.customerName;
-      state.customerPhone = target.customerPhone ?? null;
-      state.billToConfirmation = target.billToConfirmation;
-      state.discountType = target.discountType;
-      state.discountValue = target.discountValue;
-      state.paymentMethod = target.paymentMethod;
-      state.notes = target.notes;
+      holdBill(state);
+      openBill(state, target);
       state.heldCarts = state.heldCarts.filter((h) => h.id !== action.payload);
-      saveHeldCartsToStorage(state.heldCarts);
+    },
+
+    /** Brings back the bill that was on the counter before a reload or a crash. */
+    restoreActiveBill: (state, action: PayloadAction<BillSnapshot>) => {
+      if (state.items.length === 0) openBill(state, action.payload);
+    },
+
+    /** Another tab changed the held sales. */
+    reloadHeldCarts: (state) => {
+      state.heldCarts = loadHeldCartsFromStorage();
     },
 
     deleteHeldCart: (state, action: PayloadAction<string>) => {
       state.heldCarts = state.heldCarts.filter((h) => h.id !== action.payload);
-      saveHeldCartsToStorage(state.heldCarts);
     },
 
     markHeldCartReminded: (state, action: PayloadAction<string>) => {
       const target = state.heldCarts.find((h) => h.id === action.payload);
       if (!target) return;
       target.remindedAt = new Date().toISOString();
-      saveHeldCartsToStorage(state.heldCarts);
+    },
+
+    saleSendingStarted: (state) => {
+      state.isSending = true;
+    },
+
+    saleSendingEnded: (state) => {
+      state.isSending = false;
     },
 
     completeSaleSuccess: (state, action: PayloadAction<CompletedSaleData>) => {
+      // The person who made it signed out meanwhile: there is no bill left to show it on.
+      if (state.items.length === 0) return;
       state.completedSale = action.payload;
     },
 
@@ -641,6 +723,7 @@ const cartSlice = createSlice({
         catalogProducts?: Product[];
       }>
     ) => {
+      holdBill(state);
       resetCartState(state);
       const { quotation, catalogProducts = [] } = action.payload;
       state.activeQuotationKey = quotation.key;
@@ -690,13 +773,21 @@ const cartSlice = createSlice({
     },
 
     startNewSale: (state) => {
-      resetCartState(state);
+      startNextSale(state);
     },
 
     clearCart: (state) => {
-      resetCartState(state);
+      startNextSale(state);
       state.documentSelection = 'receipt';
     },
+  },
+  extraReducers: (builder) => {
+    // The bill belongs to the person who made it; the held sales belong to the shop.
+    builder.addCase(logout, (state) => {
+      state.nextSaleItems = [];
+      state.isSending = false;
+      resetCartState(state);
+    });
   },
 });
 
@@ -718,6 +809,8 @@ export const {
   setCreditDepositCents,
   setCreditDepositMethod,
   setDocumentSelection,
+  suggestDocument,
+  refreshStock,
   setDueDate,
   setDiscount,
   setPaymentMethod,
@@ -731,14 +824,39 @@ export const {
   toggleSound,
   parkCart,
   restoreCart,
+  restoreActiveBill,
+  reloadHeldCarts,
   deleteHeldCart,
   markHeldCartReminded,
+  saleSendingStarted,
+  saleSendingEnded,
   completeSaleSuccess,
   setActiveQuotationKey,
   loadQuotationIntoCart,
   startNewSale,
   clearCart,
 } = cartSlice.actions;
+
+/** What may still happen while a sale is being sent; every other change to the bill waits. */
+const allowedWhileSending = isAnyOf(
+  addItem,
+  clearLastRemovedItem,
+  toggleSound,
+  reloadHeldCarts,
+  deleteHeldCart,
+  markHeldCartReminded,
+  saleSendingStarted,
+  saleSendingEnded,
+  completeSaleSuccess
+);
+
+const cartReducer = (state: CartState | undefined, action: UnknownAction): CartState => {
+  const changesBill = action.type.startsWith(`${cartSlice.name}/`) && !allowedWhileSending(action);
+  return state?.isSending && changesBill ? state : cartSlice.reducer(state, action);
+};
+
+export const selectIsSending = (state: { cart: CartState }) => state.cart.isSending;
+export const selectSaleNumber = (state: { cart: CartState }) => state.cart.saleNumber;
 
 export const selectCartItems = (state: { cart: CartState }) => state.cart.items;
 export const selectActiveQuotationKey = (state: { cart: CartState }) =>
@@ -842,4 +960,4 @@ export const selectReservedQuantityByProductPrice = createSelector(
 
 export const selectSplitPayments = (state: { cart: CartState }) => state.cart.splitPayments;
 
-export default cartSlice.reducer;
+export default cartReducer;

@@ -37,6 +37,7 @@ import { fetchRepairs } from '@/features/repairs/api/repairsApi';
 import { fetchPrintJobs } from '@/features/print-jobs/api/printJobsApi';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { formatMoney } from '@/shared/lib/money';
+import { customerLink } from '@/features/customers/lib/customerLink';
 import { ROUTES } from '@/constants/routes';
 import { jobLink } from '@/features/jobs/lib/jobsView';
 import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
@@ -186,7 +187,7 @@ export const GlobalQuickSearchModal = () => {
       category: 'Customer',
       icon: IconUser,
       color: ACCENT.units,
-      route: ROUTES.CUSTOMERS,
+      route: customerLink(c.key),
     }));
 
     const repairRows: QuickSearchResult[] = repairHits.results.map((r) => ({

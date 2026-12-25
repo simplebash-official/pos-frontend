@@ -40,6 +40,7 @@ import {
   ListRow,
   type FooterAction,
 } from '@/shared/components/drawer';
+import { CustomerLink } from '@/features/customers/components/CustomerLink';
 import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
 import { ItemCountBadge } from '@/shared/components/ticket-items/ItemCountBadge';
 import { JobAdvances } from '@/features/advances';
@@ -445,7 +446,7 @@ export const PrintJobDetailView = ({
           <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
             <Stack gap="xs">
               <Text size="sm" fw={700}>
-                {job.customerName}
+                <CustomerLink customerKey={job.customerKey} name={job.customerName} />
               </Text>
               <PhoneDisplay primaryPhone={job.customerPhone} layout="stack" />
             </Stack>

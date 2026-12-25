@@ -1,5 +1,6 @@
 import type { ProductWarranty } from '@/features/warranties/types';
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import type {
   Invoice,
@@ -97,6 +98,8 @@ export interface CompleteSaleInput {
   items: CompleteSaleItemInput[];
   pricingAdjustments?: CompleteSalePricingAdjustments;
   payment: CompleteSalePaymentInput;
+  /** The total the customer was shown; the server refuses a sale that comes to another one. */
+  expectedTotalCents: number;
   quotationKey?: string;
   /** A manager's approval for charge costs that take cash out of the drawer. */
   costApproval?: { managerPin: string; overrideReason?: string };
@@ -280,18 +283,25 @@ export const toInvoice = (inv: BackendInvoice): Invoice => ({
 
 export interface CompleteSaleResult {
   invoice: Invoice;
+  /** What the customer gets back, as the server worked it out. */
+  changeDueCents: number;
   warnings: string[];
 }
 
 export const completeSale = async (input: CompleteSaleInput): Promise<CompleteSaleResult> => {
-  const response = await apiClient.post<ApiResponse<CompleteSaleResponseData>>(
+  const response = await postOnce<ApiResponse<CompleteSaleResponseData>>(
+    'sale',
     '/billing/sales',
     input
   );
-  return {
-    invoice: toInvoice(response.data.invoice),
-    warnings: response.data.warnings,
-  };
+  return { ...toCompletedSale(response), warnings: response.data.warnings };
+};
+
+/** A stored sale reply (one that was only confirmed after a reload) as the finished sale it shows. */
+export const toCompletedSale = (reply: unknown): { invoice: Invoice; changeDueCents: number } => {
+  const { invoice } = (reply as ApiResponse<CompleteSaleResponseData>).data;
+  // The server leaves the change out when there is none to give.
+  return { invoice: toInvoice(invoice), changeDueCents: invoice.changeDueCents ?? 0 };
 };
 
 export interface FetchInvoicesParams {
@@ -351,11 +361,7 @@ export const fetchPaginatedInvoices = async (
   };
 };
 
-// One page (backend's 200 max), used for a filtered/searched request —
-// called by `useBackendFilteredList` (`InvoicesList.tsx`) with `search`/
-// `status`/`paymentMethod`/`datePreset`/`customerKey`, where the top-200
-// matches are what's wanted, not every invoice. See `fetchAllInvoices`
-// below for the unfiltered default view.
+// The first 200 matches, for a short list such as the invoices that billed one ticket.
 export const fetchInvoices = async (params?: FetchInvoicesParams): Promise<Invoice[]> => {
   const response = await apiClient.get<ApiResponse<InvoiceListResponseData>>('/billing/invoices', {
     params: {
@@ -369,29 +375,6 @@ export const fetchInvoices = async (params?: FetchInvoicesParams): Promise<Invoi
     },
   });
   return response.data.invoices.map(toInvoice);
-};
-
-/**
- * Every invoice, looping past the backend's 200-per-page cap — for the
- * unfiltered `InvoicesList` default view, which (unlike a search) must not
- * silently truncate a shop's history once it grows past one page.
- */
-export const fetchAllInvoices = async (): Promise<Invoice[]> => {
-  const fetchPage = async (page: number) => {
-    const response = await apiClient.get<ApiResponse<InvoiceListResponseData>>(
-      '/billing/invoices',
-      { params: { page, limit: 200 } }
-    );
-    return response.data;
-  };
-
-  const firstPage = await fetchPage(1);
-  const invoices = [...firstPage.invoices];
-  for (let page = 2; page <= firstPage.totalPages; page += 1) {
-    const next = await fetchPage(page);
-    invoices.push(...next.invoices);
-  }
-  return invoices.map(toInvoice);
 };
 
 export const fetchInvoiceById = async (idOrKey: string): Promise<Invoice> => {

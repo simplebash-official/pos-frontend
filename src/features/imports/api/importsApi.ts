@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse, PaginatedResponse } from '@/shared/types/common';
 import { ImportBatchRecord, ProcessImportPayload } from '../types';
 
@@ -16,7 +17,11 @@ interface ImportBatchPageData {
 export const processImportBatch = async (
   payload: ProcessImportPayload
 ): Promise<ImportBatchRecord> => {
-  const response = await apiClient.post<ApiResponse<ImportBatchRecord>>('/imports', payload);
+  // Only an item import brings stock in.
+  const response =
+    payload.target === 'inventory'
+      ? await postOnce<ApiResponse<ImportBatchRecord>>('stock_import', '/imports', payload)
+      : await apiClient.post<ApiResponse<ImportBatchRecord>>('/imports', payload);
   return response.data;
 };
 

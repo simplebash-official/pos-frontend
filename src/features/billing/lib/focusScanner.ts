@@ -35,6 +35,16 @@ export const focusBarcodeScanner = (force = false): void => {
   }
 };
 
+/** Whether the cashier is in the scan box with something in it that has not been added yet. */
+export const isScanWaiting = (): boolean => {
+  const active = document.activeElement;
+  return (
+    active instanceof HTMLInputElement &&
+    active.matches('input[data-barcode-scanner]') &&
+    active.value.trim() !== ''
+  );
+};
+
 /**
  * Focuses and highlights (selects all text in) the quantity input field of
  * the most recently added item in the cart.

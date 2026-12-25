@@ -61,13 +61,20 @@ const LINE: CartItem = {
 };
 
 const openPicker = vi.fn();
+const viewCustomer = vi.fn();
 
 const Screen = () => {
   const billTo = useBillTo();
   useAttachJobCustomer(billTo);
   return (
     <>
-      {billTo.status !== 'none' && <BillToCard billTo={billTo} onOpenCustomerPicker={openPicker} />}
+      {billTo.status !== 'none' && (
+        <BillToCard
+          billTo={billTo}
+          onOpenCustomerPicker={openPicker}
+          onViewCustomer={viewCustomer}
+        />
+      )}
       <OtherCustomerJobs />
     </>
   );

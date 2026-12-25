@@ -9,49 +9,47 @@ import { BulbHelper, type HelperMood } from './BulbHelper';
 export interface ShopHelperProps {
   phase: DayPhase;
   doneToday: number;
+  readyToHandBack: number;
   goalReached: boolean;
   /** A register shift is open on this computer: someone is working, so no sleeping. */
   shiftOpen: boolean;
-  /** Hop and sparkle: only the first time the goal is seen reached on a shop day. */
+  /** Hop with hearts: only the first time the goal is seen reached on a shop day. */
   cheer: boolean;
 }
 
 const NOD_MS = 1200;
+const BOX_MS = 8000;
 
-const useNod = (doneToday: number): boolean => {
-  const [seen, setSeen] = useState(doneToday);
-  const [nodding, setNodding] = useState(false);
-  if (seen !== doneToday) {
-    setSeen(doneToday);
-    if (doneToday > seen) setNodding(true);
+/** True for `ms` each time `count` goes up; what is already there at the start does not count. */
+const useJustRose = (count: number, ms: number): boolean => {
+  const [seen, setSeen] = useState(count);
+  const [rose, setRose] = useState(false);
+  if (seen !== count) {
+    setSeen(count);
+    if (count > seen) setRose(true);
   }
   useEffect(() => {
-    if (!nodding) return;
-    const timer = setTimeout(() => setNodding(false), NOD_MS);
+    if (!rose) return;
+    const timer = setTimeout(() => setRose(false), ms);
     return () => clearTimeout(timer);
-  }, [nodding, doneToday]);
-  return nodding;
+  }, [rose, count, ms]);
+  return rose;
 };
 
-const moodOf = (
-  goalReached: boolean,
-  nodding: boolean,
-  phase: DayPhase,
-  shiftOpen: boolean
-): HelperMood => {
-  if (goalReached) return 'goal';
+const moodOf = (nodding: boolean, phase: DayPhase, shiftOpen: boolean): HelperMood => {
   if (nodding) return 'done';
-  if (phase === 'afternoon' || (phase === 'evening' && shiftOpen)) return 'idle';
-  return phase;
+  return phase === 'evening' && !shiftOpen ? 'evening' : 'idle';
 };
 
 /**
- * A quiet companion in the sky card: it follows the time of day, nods when a task is dealt with
- * and cheers the daily goal. It never looks sad, and can be hidden on this computer.
+ * A quiet companion in the sky card: it follows the time of day, nods when a task is dealt with,
+ * holds up a box when a repair becomes ready and cheers the daily goal. It never looks sad, and can
+ * be hidden on this computer.
  */
 export const ShopHelper = ({
   phase,
   doneToday,
+  readyToHandBack,
   goalReached,
   shiftOpen,
   cheer,
@@ -59,7 +57,8 @@ export const ShopHelper = ({
   const [hidden, setHidden] = useState(
     () => localStorage.getItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN) === 'true'
   );
-  const nodding = useNod(doneToday);
+  const nodding = useJustRose(doneToday, NOD_MS);
+  const carrying = useJustRose(readyToHandBack, BOX_MS);
   const label = t(hidden ? 'Show the helper' : 'Hide the helper');
   const toggle = () => {
     localStorage.setItem(STORAGE_KEYS.DASHBOARD_HELPER_HIDDEN, String(!hidden));
@@ -68,7 +67,13 @@ export const ShopHelper = ({
   return (
     <Group gap={4} align="flex-end" wrap="nowrap" ml="auto">
       {!hidden && (
-        <BulbHelper mood={moodOf(goalReached, nodding, phase, shiftOpen)} cheer={cheer} />
+        <BulbHelper
+          mood={moodOf(nodding, phase, shiftOpen)}
+          goalReached={goalReached}
+          cheer={cheer}
+          carrying={carrying}
+          morning={phase === 'morning'}
+        />
       )}
       <Tooltip label={label}>
         <ActionIcon

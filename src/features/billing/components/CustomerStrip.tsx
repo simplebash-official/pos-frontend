@@ -1,10 +1,21 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { t } from '@/shared/i18n/t';
 import { HeldAdvanceChip } from '@/features/advances';
-import { Box, Paper, Group, Text, Button, Stack, Badge, ThemeIcon } from '@mantine/core';
-import { IconUser, IconPlus } from '@tabler/icons-react';
+import {
+  Box,
+  Paper,
+  Group,
+  Text,
+  Button,
+  Stack,
+  Badge,
+  ThemeIcon,
+  UnstyledButton,
+} from '@mantine/core';
+import { IconChevronRight, IconUser, IconPlus } from '@tabler/icons-react';
 import { useCartCustomer } from '../hooks/useCart';
 import { useBillTo } from '../hooks/useBillTo';
+import { BillCustomerDrawer } from './BillCustomerDrawer';
 import { BillToCard } from './BillToCard';
 import { formatMoney } from '@/shared/lib/money';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
@@ -23,6 +34,9 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
     useCartCustomer();
   const billTo = useBillTo();
   const isMobile = useIsMobile();
+  // Stays in place once it has been opened, so it can slide shut.
+  const [viewed, setViewed] = useState<{ customerKey: string; opened: boolean } | null>(null);
+  const viewCustomer = (customerKey: string) => setViewed({ customerKey, opened: true });
   const asking = billTo.unanswered.length > 0;
   const hasActions = billActions !== null;
   const walkIn = billTo.status === 'none' && !customerName;
@@ -46,7 +60,11 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
           onClick={walkIn ? onOpenCustomerPicker : undefined}
         >
           {billTo.status !== 'none' ? (
-            <BillToCard billTo={billTo} onOpenCustomerPicker={onOpenCustomerPicker} />
+            <BillToCard
+              billTo={billTo}
+              onOpenCustomerPicker={onOpenCustomerPicker}
+              onViewCustomer={viewCustomer}
+            />
           ) : customerName ? (
             <Group
               justify={hasActions ? 'flex-start' : 'space-between'}
@@ -63,10 +81,35 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                   <IconUser size={18} />
                 </ThemeIcon>
                 <Stack gap={0} style={{ minWidth: 0, flex: 1 }}>
+                  {/* The name has the first line to itself, so the badges never squeeze it out. */}
                   <Group gap="xs" align="center" wrap="nowrap">
-                    <Text size="sm" fw={700} lineClamp={1}>
-                      {customerName}
-                    </Text>
+                    {customerId === null ? (
+                      <Text size="sm" fw={700} lineClamp={1}>
+                        {customerName}
+                      </Text>
+                    ) : (
+                      <UnstyledButton
+                        className="customer-link"
+                        onClick={() => viewCustomer(customerId)}
+                        aria-label={`${t('View customer')}: ${customerName}`}
+                        style={{ minWidth: 0 }}
+                        data-log-id="billing.view-customer"
+                      >
+                        <Group gap={2} wrap="nowrap">
+                          <Text size="sm" fw={700} lineClamp={1}>
+                            {customerName}
+                          </Text>
+                          <IconChevronRight size={14} style={{ flexShrink: 0 }} />
+                        </Group>
+                      </UnstyledButton>
+                    )}
+                  </Group>
+                  <Group gap="2px var(--mantine-spacing-xs)" align="center">
+                    {customerPhone && (
+                      <Text size="xs" c="dimmed" lineClamp={1}>
+                        {customerPhone}
+                      </Text>
+                    )}
                     <HeldAdvanceChip customerKey={customerId} />
                     {customerBalanceCents > 0 && (
                       <Badge
@@ -81,11 +124,6 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                       </Badge>
                     )}
                   </Group>
-                  {customerPhone && (
-                    <Text size="xs" c="dimmed" lineClamp={1}>
-                      {customerPhone}
-                    </Text>
-                  )}
                 </Stack>
               </Group>
 
@@ -137,6 +175,13 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
           </Group>
         )}
       </Group>
+      {viewed !== null && viewed.customerKey === customerId && (
+        <BillCustomerDrawer
+          customerKey={viewed.customerKey}
+          opened={viewed.opened}
+          onClose={() => setViewed({ ...viewed, opened: false })}
+        />
+      )}
     </Paper>
   );
 }

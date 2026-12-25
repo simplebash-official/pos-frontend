@@ -238,24 +238,6 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   '--paper-ink': PAPER.ink,
 };
 
-/** The dashboard's shop helper is a drawing: the same colours on every sky. */
-export const helperInk = {
-  '--dash-helper-glass': '#ffd54a',
-  '--dash-helper-rim': '#c98a0c',
-  '--dash-helper-limb': '#f0a91c',
-  '--dash-helper-shine': '#fff8dc',
-  '--dash-helper-halo': '#fff3c2',
-  '--dash-helper-filament': '#f08a2c',
-  '--dash-helper-ink': '#3b2713',
-  '--dash-helper-glint': '#ffffff',
-  '--dash-helper-mouth': '#a8432f',
-  '--dash-helper-cheek': '#ff8a80',
-  '--dash-helper-heart': '#ff6b81',
-  '--dash-helper-cap': '#9fadcb',
-  '--dash-helper-thread': '#8b9abb',
-  '--dash-helper-foot': '#7d8db0',
-};
-
 /** The set-up log window is a terminal: dark in both themes. */
 export const consoleInk = {
   '--console-bg': '#0a0f1d',

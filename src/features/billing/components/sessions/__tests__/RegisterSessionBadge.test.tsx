@@ -104,6 +104,7 @@ const makeSession = (over: Partial<RegisterSession> = {}): RegisterSession => ({
   totalCardSalesCents: 50_000,
   totalOnlineSalesCents: 0,
   totalCreditSalesCents: 0,
+  creditRepaymentsCents: 0,
   totalPayInCents: 0,
   totalPayOutCents: 0,
   totalCashDropsCents: 0,
@@ -158,6 +159,7 @@ describe('RegisterSessionBadge', () => {
           isInitialized: true,
           isLoading: false,
           isLocked: false,
+          isServerUnreachable: false,
         },
       },
     });

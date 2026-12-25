@@ -391,22 +391,11 @@ describe('InvoiceDetailDrawer', () => {
     const pausedBtn = button('Cash Count In Progress');
     expect(pausedBtn?.disabled).toBe(true);
 
-    const methodInput = document.body.querySelector(
-      'input[value="Cash"]'
-    ) as HTMLInputElement | null;
-    expect(methodInput).not.toBeNull();
-    await act(async () => methodInput!.click());
-    await until(() =>
-      expect(
-        Array.from(document.body.querySelectorAll('[role="option"]')).find((el) =>
-          el.textContent?.includes('Card')
-        )
-      ).toBeDefined()
+    const card = document.body.querySelector<HTMLButtonElement>(
+      '[role="radio"][aria-label="Card"]'
     );
-    const cardOption = Array.from(document.body.querySelectorAll('[role="option"]')).find((el) =>
-      el.textContent?.includes('Card')
-    ) as HTMLElement;
-    await act(async () => cardOption.click());
+    expect(card).not.toBeNull();
+    await act(async () => card!.click());
 
     await until(() => expect(button('Confirm & Update Balance')?.disabled).toBe(false));
     expect(text()).not.toContain('Kasun is counting the drawer.');

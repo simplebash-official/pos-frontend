@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client';
+import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 
 // Mirrors the backend's `domain::billing::PaymentRecord` — the server-side
@@ -57,7 +58,8 @@ export const recordPayment = async (
   invoiceId: string,
   input: RecordPaymentInput
 ): Promise<PaymentRecord> => {
-  const response = await apiClient.post<ApiResponse<BackendPaymentRecord>>(
+  const response = await postOnce<ApiResponse<BackendPaymentRecord>>(
+    'payment',
     `/billing/invoices/${invoiceId}/payments`,
     input
   );

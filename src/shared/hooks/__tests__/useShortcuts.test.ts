@@ -355,6 +355,24 @@ describe('useAppShortcuts utility', () => {
       expect(bgHandler).toHaveBeenCalledTimes(1);
     });
 
+    it('runs only the first shortcut that matches a key', () => {
+      const first = vi.fn();
+      const second = vi.fn();
+      const TestComp = () => {
+        useAppShortcuts([
+          { key: 'F9', handler: first },
+          { key: ['F9'], handler: second },
+        ]);
+        return null;
+      };
+      act(() => {
+        root.render(React.createElement(TestComp));
+      });
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F9', bubbles: true }));
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).not.toHaveBeenCalled();
+    });
+
     it('respects ignoreInput flag when an input is focused', () => {
       const ignoredHandler = vi.fn();
       const allowedHandler = vi.fn();

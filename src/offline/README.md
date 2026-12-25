@@ -14,9 +14,11 @@ some of it (`ConnectivityMonitor`) is still actively used today:
   by `src/shared/hooks/useModuleStats.ts`).
 - `db/maintenance.ts` — `estimateStorage`/`requestPersistentStorage`,
   generic browser storage-quota helpers.
-- `connectivity/` — `ConnectivityMonitor`, still live: it feeds TanStack
-  Query's `onlineManager` via `connectivity/onlineManagerBridge.ts`, which
-  `src/app/providers.tsx` imports for its side effect.
+- `connectivity/` — `ConnectivityMonitor`, started by
+  `src/app/components/ConnectionWatcher.tsx`, which also tells the person
+  when the connection is lost. It feeds TanStack Query's `onlineManager` via
+  `connectivity/onlineManagerBridge.ts`, which `src/app/providers.tsx`
+  imports for its side effect.
 - `react/useLiveQuery.ts` — a generic Dexie `liveQuery` → React hook, used
   by `useModuleStats`.
 

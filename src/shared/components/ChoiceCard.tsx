@@ -1,8 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Text, rem } from '@mantine/core';
-import { IconCheck, IconLock } from '@tabler/icons-react';
-import { motion } from 'framer-motion';
-import { useMotionPresets } from '@/shared/motion';
+import { IconLock } from '@tabler/icons-react';
 
 export interface ChoiceGroupProps {
   /** Said by screen readers as the name of the group, e.g. "Kind of cash movement". */
@@ -63,13 +61,16 @@ export interface ChoiceCardProps {
   footer?: ReactNode;
   /** Taller on a phone so a finger can hit it. */
   tall: boolean;
-  /** Leave out the corner tick; the blue border and tint still show the chosen card. */
-  hideTick?: boolean;
   /** A centred tile, the icon in a circle above the name, for a few options side by side. */
   stacked?: boolean;
+  /** An extra style class for a variant of the card. */
+  className?: string;
 }
 
-/** One option of a `ChoiceGroup`. The tick pops in when it is chosen. */
+/**
+ * One option of a `ChoiceGroup`. The blue border and tint show the chosen one; there is
+ * deliberately no tick mark.
+ */
 export const ChoiceCard = ({
   label,
   hint,
@@ -80,10 +81,9 @@ export const ChoiceCard = ({
   trailing,
   footer,
   tall,
-  hideTick,
   stacked,
+  className,
 }: ChoiceCardProps) => {
-  const { pop, transition } = useMotionPresets();
   const footerId = useId();
   return (
     <button
@@ -93,12 +93,8 @@ export const ChoiceCard = ({
       aria-label={label}
       aria-describedby={footer ? footerId : undefined}
       disabled={!allowed}
-      className={stacked ? 'choice-card choice-tile' : 'choice-card'}
-      // A footer lifts the name to the top of the card, beside the tick, so room is kept for it.
-      style={{
-        minHeight: stacked ? rem(112) : tall ? rem(56) : rem(44),
-        paddingRight: footer && !hideTick ? rem(28) : undefined,
-      }}
+      className={['choice-card', stacked && 'choice-tile', className].filter(Boolean).join(' ')}
+      style={{ minHeight: stacked ? rem(112) : tall ? rem(56) : rem(44) }}
       onClick={onSelect}
     >
       {icon && (
@@ -130,29 +126,6 @@ export const ChoiceCard = ({
       {!allowed && (
         <IconLock className="choice-lock" size={16} aria-hidden color="var(--text-muted)" />
       )}
-      {/* The tick sits in the corner, outside the text's room, so choosing a card never changes how
-          its text wraps and the card does not need a column of its own for it. */}
-      <span
-        aria-hidden
-        style={{
-          position: 'absolute',
-          top: rem(6),
-          right: rem(6),
-          display: 'flex',
-          color: 'var(--mantine-primary-color-filled)',
-        }}
-      >
-        {selected && !hideTick && (
-          <motion.span
-            initial={pop.initial}
-            animate={pop.animate}
-            transition={transition}
-            style={{ display: 'flex' }}
-          >
-            <IconCheck size={16} />
-          </motion.span>
-        )}
-      </span>
     </button>
   );
 };

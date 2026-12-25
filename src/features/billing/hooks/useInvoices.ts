@@ -1,16 +1,15 @@
 import { invalidateInvoiceBalance } from './useInvoiceBalance';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
 import {
   closeInvoice,
   completeSale,
-  fetchAllInvoices,
   fetchPaginatedInvoices,
   voidInvoice,
   type CompleteSaleInput,
   type CompleteSaleResult,
+  type FetchInvoicesParams,
 } from '../api/invoicesApi';
-import type { Invoice } from '../types';
 
 export interface VoidInvoicePayload {
   invoiceKey: string;
@@ -21,15 +20,13 @@ export interface CloseInvoicePayload {
   invoiceKey: string;
 }
 
-const NO_INVOICES: Invoice[] = [];
-
-export const useAllInvoices = () => {
-  const query = useQuery({
-    queryKey: queryKeys.billing.invoices(),
-    queryFn: fetchAllInvoices,
+/** One page of the shop's invoices, newest first; the server does the searching and filtering. */
+export const useInvoicePage = (params: FetchInvoicesParams) =>
+  useQuery({
+    queryKey: queryKeys.billing.invoices({ ...params }),
+    queryFn: () => fetchPaginatedInvoices(params),
+    placeholderData: keepPreviousData,
   });
-  return { ...query, data: query.data ?? NO_INVOICES };
-};
 
 export const useSessionInvoices = (
   sessionKey?: string,

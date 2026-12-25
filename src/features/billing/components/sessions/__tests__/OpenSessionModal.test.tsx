@@ -119,6 +119,7 @@ const existingSharedSession: RegisterSession = {
   totalCardSalesCents: 0,
   totalOnlineSalesCents: 0,
   totalCreditSalesCents: 0,
+  creditRepaymentsCents: 0,
   totalPayInCents: 0,
   totalPayOutCents: 0,
   totalCashDropsCents: 0,

@@ -107,13 +107,22 @@ describe('HeldSalesDrawer', () => {
 
   it('restores a sale to the cart and closes', async () => {
     HELD = [held('h1', 'Nimal', 0.1, 1)];
+    loadHeldCart.mockReturnValue(true);
     await open();
     await act(async () => button('Restore to cart')!.click());
     expect(loadHeldCart).toHaveBeenCalledWith('h1');
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('discards a held sale', async () => {
+  it('stays open when the sale could not be restored yet', async () => {
+    HELD = [held('h1', 'Nimal', 0.1, 1)];
+    loadHeldCart.mockReturnValue(false);
+    await open();
+    await act(async () => button('Restore to cart')!.click());
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks before it discards a held sale', async () => {
     HELD = [held('h1', 'Nimal', 0.1, 1)];
     await open();
     await act(async () =>
@@ -121,6 +130,12 @@ describe('HeldSalesDrawer', () => {
         document.body.querySelector('button[aria-label="Discard held sale"]') as HTMLButtonElement
       ).click()
     );
+    expect(removeHeldCart).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.waitFor(() => expect(button('Yes, discard it')).toBeDefined());
+    });
+    expect(text()).toContain('Nimal');
+    await act(async () => button('Yes, discard it')!.click());
     expect(removeHeldCart).toHaveBeenCalledWith('h1');
   });
 });

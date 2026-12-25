@@ -126,6 +126,7 @@ export const SkyHero = ({
           <ShopHelper
             phase={phase}
             doneToday={doneToday}
+            readyToHandBack={readyToHandBack}
             goalReached={goalReached}
             shiftOpen={shiftOpen}
             cheer={cheer}

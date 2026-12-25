@@ -1,5 +1,6 @@
 import { normalizeDigits } from '@/shared/lib/search';
 import type { Product } from '../types';
+import { isRefusedByServer } from './lookupError';
 
 /** A scanned/typed barcode is "real" once it's 8–14 digits — same range the backend accepts. */
 export const looksLikeBarcode = (term: string): boolean => {
@@ -22,7 +23,8 @@ export const isValidManualBarcode = (value: string): boolean => /^\d{8,14}$/.tes
  * compare, so `"890 123"` matches a stored `"890123"`), then falls back to the
  * backend's exact-lookup endpoint for a product that isn't in the local list.
  * Returns `null` when nothing matches — the caller decides what "not found"
- * means (shake the scan bar, show an empty picker, etc.).
+ * means (shake the scan bar, show an empty picker, etc.) — and throws when the
+ * server could not be asked.
  */
 export const resolveProductByBarcode = async (
   term: string,
@@ -37,9 +39,9 @@ export const resolveProductByBarcode = async (
 
   try {
     return await fetchByBarcode(digits);
-  } catch {
-    // 404 (no product with that barcode) or any transient failure — treat as
-    // "no exact match" and let the caller fall through to fuzzy search.
-    return null;
+  } catch (error) {
+    // 404: no product has that barcode, so the caller falls through to its own search.
+    if (isRefusedByServer(error)) return null;
+    throw error;
   }
 };

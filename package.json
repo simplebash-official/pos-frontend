@@ -21,7 +21,8 @@
     "test:jest": "NODE_OPTIONS='--experimental-vm-modules' jest",
     "test:all": "vitest run && NODE_OPTIONS='--experimental-vm-modules' jest",
     "test:watch": "vitest",
-    "generate:icons": "node scripts/generate-icon-shards.mjs"
+    "generate:icons": "node scripts/generate-icon-shards.mjs",
+    "rive:bulb": "rive rive/bulb --publish && cp rive/bulb/build/bulb.riv rive/bulb/bulb.riv"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -63,13 +64,14 @@
     "@mantine/modals": "^9.5.0",
     "@mantine/notifications": "^9.5.0",
     "@reduxjs/toolkit": "^2.12.0",
+    "@rive-app/react-canvas": "^4.45.0",
     "@tabler/icons-react": "^3.45.0",
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-virtual": "^3.14.9",
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/plugin-process": "^2.3.1",
     "@tauri-apps/plugin-updater": "^2.11.0",
-    "axios": "^1.18.1",
+    "axios": "^1.22.0",
     "dayjs": "^1.11.21",
     "dexie": "^4.4.4",
     "framer-motion": "^14.2.0",

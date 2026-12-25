@@ -32,7 +32,8 @@ export interface CartActionsProps {
 
 /** What can be done with the whole bill: quote it, hold it, clear it. */
 export function CartActions({ inline }: CartActionsProps) {
-  const { items, itemCount, clear, completedSale } = useCartItems();
+  const { items, itemCount, clear, completedSale, isSending } = useCartItems();
+  const isLocked = completedSale !== null || isSending;
   const { data: checkout, isCurrent, discountType, discountValue } = useCheckout();
   const { customerId, customerName, customerPhone, customerAddress } = useCartCustomer();
   const { holdCurrentCart } = useHeldCarts();
@@ -54,9 +55,7 @@ export function CartActions({ inline }: CartActionsProps) {
             variant="light"
             color="brand"
             leftSection={<IconFileText size={14} />}
-            disabled={
-              items.length === 0 || Boolean(completedSale) || checkout === undefined || !isCurrent
-            }
+            disabled={items.length === 0 || isLocked || checkout === undefined || !isCurrent}
             onClick={() =>
               checkout !== undefined &&
               setQuotationDraft(
@@ -89,7 +88,7 @@ export function CartActions({ inline }: CartActionsProps) {
           variant="light"
           color="warn"
           leftSection={<IconPlayerPause size={14} />}
-          disabled={items.length === 0 || Boolean(completedSale)}
+          disabled={items.length === 0 || isLocked}
           onClick={() => holdCurrentCart()}
           style={{
             height: rem(30),
@@ -110,7 +109,7 @@ export function CartActions({ inline }: CartActionsProps) {
           variant="light"
           color="error"
           leftSection={<IconTrash size={14} />}
-          disabled={items.length === 0 || Boolean(completedSale)}
+          disabled={items.length === 0 || isLocked}
           onClick={() => setClearDialogOpen(true)}
           style={{
             height: rem(30),

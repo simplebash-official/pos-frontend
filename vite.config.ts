@@ -70,7 +70,7 @@ if (!isTauri) {
       filename: 'sw.ts',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       injectManifest: {
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,wasm}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,wasm,riv}'],
         // The Tabler icon shards are large.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
