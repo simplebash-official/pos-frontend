@@ -436,6 +436,16 @@ describe('CustomerDetailDrawer', () => {
     expect(text()).not.toContain('#INV-2');
   });
 
+  it('marks an amount that was typed without its comma', async () => {
+    await open();
+    await until(() => expect(tab('Bills')).toBeDefined());
+    await press(tab('Bills')!);
+    await type('12000');
+    await until(() =>
+      expect(document.body.querySelector('mark.search-highlight')?.textContent).toBe('12,000')
+    );
+  });
+
   it('looks among every bill when no unpaid one matches', async () => {
     ledger.fetchLedgerBills.mockImplementation(async (_key, view) =>
       page(

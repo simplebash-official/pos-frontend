@@ -158,6 +158,26 @@ describe('getMatchRanges', () => {
     const [range] = getMatchRanges(text, tokenizeQuery('blue'));
     expect(text.slice(range[0], range[1])).toBe('Blue');
   });
+
+  it.each([
+    ['Rs. 1,707.50', '1707', ['1,707']],
+    ['Rs. 1,707.50', '1707.5', ['1,707.5']],
+    ['Rs. 1,707.50', '1707.50', ['1,707.50']],
+    ['Rs. 1,707.50', '1,707', ['1,707']],
+    ['Rs. 1,707.50', '170', ['1,70']],
+    ['Rs. 1,707.50', '707', ['707']],
+    ['Rs. 1,234,567.00', '1234567', ['1,234,567']],
+    ['Rs. 1,234,567.00', '4567', ['4,567']],
+    ['Rs. 1,707.50 of Rs. 21,707.00', '1707', ['1,707', '1,707']],
+  ])('marks an amount in %s for "%s", with or without the comma', (text, query, marked) => {
+    const ranges = getMatchRanges(text, tokenizeQuery(query));
+    expect(ranges.map(([start, end]) => text.slice(start, end))).toEqual(marked);
+  });
+
+  it('leaves commas that do not group thousands alone', () => {
+    expect(getMatchRanges('14 Dec 2026, 12:46 AM', tokenizeQuery('202612'))).toEqual([]);
+    expect(getMatchRanges('Sizes 1,2 and 1,2345', tokenizeQuery('12'))).toEqual([]);
+  });
 });
 
 describe('sequence field matching', () => {

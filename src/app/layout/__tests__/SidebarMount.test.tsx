@@ -97,10 +97,10 @@ describe('Sidebar mounts in a browser', () => {
 
     act(() => first.click());
     expect(headers()[0].getAttribute('aria-expanded')).toBe('false');
-    expect(links()).toBe(before - 2);
+    expect(links()).toBe(before - 1);
     expect(localStorage.getItem('pos-sidebar-folded')).toContain('sales');
     // A folded section says how many items it hides, and points at the open page when it holds it.
-    expect(headers()[0].querySelector('.sidebar-section-count')?.textContent).toBe('2');
+    expect(headers()[0].querySelector('.sidebar-section-count')?.textContent).toBe('1');
     expect(headers()[0].getAttribute('data-holds-active')).toBe('true');
     expect(headers()[0].querySelector('[aria-label="Current page is in here"]')).not.toBeNull();
     expect(headers()[1].querySelector('.sidebar-section-count')).toBeNull();
@@ -110,8 +110,8 @@ describe('Sidebar mounts in a browser', () => {
       container.querySelector<HTMLElement>(`button[aria-label="${label}"]`)!;
     act(() => button('Collapse All').click());
     expect(headers().every((h) => h.getAttribute('aria-expanded') === 'false')).toBe(true);
-    // The pinned Dashboard, Billing and Jobs belong to no section, so they stay.
-    expect(links()).toBe(3);
+    // The pinned Dashboard, Billing, Jobs and Customers belong to no section, so they stay.
+    expect(links()).toBe(4);
 
     act(() => button('Expand All').click());
     expect(links()).toBe(before);

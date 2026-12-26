@@ -714,7 +714,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
         {/* Scrollable Upper Region: out of reach while the sale is being sent */}
         <Box
           inert={isProcessing}
-          className="no-scrollbar"
+          className="no-scrollbar billing-pay-region"
           style={{
             flex: 1,
             overflowY: 'auto',
@@ -724,8 +724,12 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           }}
         >
           <Stack gap="xs">
-            {/* 1. Subtotal Line */}
-            <Group justify="space-between" align="center">
+            {/* 1. Subtotal Line; a short screen drops it while it only repeats the total */}
+            <Group
+              justify="space-between"
+              align="center"
+              className={subtotalCents === totalCents ? 'billing-pay-optional' : undefined}
+            >
               <Text size="sm" c="dimmed">
                 {t('Subtotal')}
               </Text>
@@ -936,7 +940,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
               </Tooltip>
             )}
 
-            <Divider my={4} color="var(--border-strong)" />
+            <Divider my={4} color="var(--border-strong)" className="billing-pay-optional" />
 
             {/* 6. CREDIT MODE: In-System Amber Credit Banner & Due Date */}
             {isCredit && (
@@ -1540,6 +1544,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
         {/* Sticky Action Footer */}
         <Box
+          className="billing-pay-region"
           style={{
             padding: regionPadding,
             borderTop: '1px solid var(--border)',
@@ -1549,7 +1554,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           {/* PRINT choice lives with the action button so it is never hidden below the scroll. */}
           {/* 9. PRINT / Document Selection Control */}
           <Box mb="xs">
-            <Group justify="space-between" align="center" mb={6}>
+            <Group justify="space-between" align="center" mb={6} className="billing-pay-optional">
               <Text
                 size="xs"
                 fw={700}

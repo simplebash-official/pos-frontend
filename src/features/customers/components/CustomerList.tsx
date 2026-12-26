@@ -266,7 +266,12 @@ export const CustomerList = () => {
       width: '20%',
       sortable: true,
       render: (c) => (
-        <Text size="sm" fw={700} c={c.outstandingBalanceCents > 0 ? 'error' : 'ok'}>
+        <Text
+          size="sm"
+          fw={700}
+          c={c.outstandingBalanceCents > 0 ? 'error' : 'ok'}
+          style={{ whiteSpace: 'nowrap' }}
+        >
           {formatMoney(c.outstandingBalanceCents || 0)}
         </Text>
       ),
@@ -278,7 +283,7 @@ export const CustomerList = () => {
       width: '20%',
       sortable: true,
       render: (c) => (
-        <Text size="sm" fw={600}>
+        <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
           {formatMoney(c.totalPurchasesCents || 0)}
         </Text>
       ),

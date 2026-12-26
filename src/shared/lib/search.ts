@@ -295,8 +295,13 @@ export function filterIndex<T>(index: SearchIndex<T>, terms: readonly SearchTerm
   return index.filter((entry) => scoreEntry(entry, terms) !== null).map((entry) => entry.item);
 }
 
+const THOUSANDS_COMMA = /(\d),(?=\d{3}(?!\d))/g;
+
 /**
  * Where each term occurs in `text`, merged and in order, for highlighting.
+ *
+ * An amount typed without its commas is found too, and marked with them: "1707"
+ * marks "1,707" in "Rs. 1,707.50".
  *
  * This matches against a plain lowercase copy rather than `normalizeText`, so
  * the offsets still line up with the original string. The trade-off is that a
@@ -309,12 +314,27 @@ export function getMatchRanges(text: string, terms: readonly SearchTerm[]): read
   const haystack = text.toLowerCase();
   const found: Array<[number, number]> = [];
 
+  const commas = [...haystack.matchAll(THOUSANDS_COMMA)].map((match) => match.index + 1);
+  const withoutCommas = haystack.replace(THOUSANDS_COMMA, '$1');
+  // Where a character of `withoutCommas` sits in `text`.
+  const toTextIndex = (at: number) =>
+    commas.reduce((index, comma) => (comma <= index ? index + 1 : index), at);
+
   for (const term of terms) {
     if (!term.text) continue;
+    const { length } = term.text;
+
     let at = haystack.indexOf(term.text);
     while (at !== -1) {
-      found.push([at, at + term.text.length]);
-      at = haystack.indexOf(term.text, at + term.text.length);
+      found.push([at, at + length]);
+      at = haystack.indexOf(term.text, at + length);
+    }
+
+    if (commas.length === 0) continue;
+    at = withoutCommas.indexOf(term.text);
+    while (at !== -1) {
+      found.push([toTextIndex(at), toTextIndex(at + length - 1) + 1]);
+      at = withoutCommas.indexOf(term.text, at + length);
     }
   }
 

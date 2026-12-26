@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Badge, Button, Group, Stack, Text } from '@mantine/core';
+import { Badge, Button, Group, Stack, Text, rem } from '@mantine/core';
 import { IconCoins, IconTruckDelivery, IconUsers } from '@tabler/icons-react';
 import { AnimatedTabs } from '@/shared/components/drawer';
 import { DataTable, type Column } from '@/shared/components/DataTable';
@@ -50,7 +50,7 @@ export const BalancesPage = () => {
         header: t('Supplier'),
         align: 'left',
         render: (row) => (
-          <Text size="sm" fw={600} lineClamp={1}>
+          <Text size="sm" fw={600} lineClamp={2} miw={rem(130)}>
             {row.name}
           </Text>
         ),
@@ -179,7 +179,7 @@ export const BalancesPage = () => {
         align: 'left',
         render: (row) => (
           <Stack gap={0}>
-            <Text size="sm" fw={600} lineClamp={1}>
+            <Text size="sm" fw={600} lineClamp={2} miw={rem(130)}>
               {row.name}
             </Text>
             {row.lastGivenOn !== undefined && (

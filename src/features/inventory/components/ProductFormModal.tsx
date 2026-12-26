@@ -693,7 +693,7 @@ const ProductFormContent = ({
                       <IconBuildingStore size={18} stroke={1.6} />
                     </ThemeIcon>
                     <div style={{ minWidth: 0 }}>
-                      <Text size="sm" fw={600} c="var(--text-primary)" lineClamp={1}>
+                      <Text size="sm" fw={600} c="var(--text-primary)" lineClamp={2}>
                         {t('Who did you buy this from?')}
                       </Text>
                       <Text size="xs" c="dimmed" lineClamp={2}>
