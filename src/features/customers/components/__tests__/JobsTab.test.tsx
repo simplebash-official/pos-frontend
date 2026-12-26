@@ -12,6 +12,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import settingsReducer from '@/store/slices/settingsSlice';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import type { CustomerJob } from '@/features/customer-jobs/types';
+import { historyTerms } from '../../lib/historySearch';
 import { JobsTab, type JobsTabProps } from '../detail/JobsTab';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,6 +48,7 @@ describe('the customer’s jobs tab', () => {
   let root: Root;
   const printSlip = vi.fn();
   const retry = vi.fn();
+  const clear = vi.fn();
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -84,6 +86,7 @@ describe('the customer’s jobs tab', () => {
                   onRetry={retry}
                   mayPrint={{ repair: true, print: true }}
                   onPrintSlip={printSlip}
+                  search={{ terms: [], clear }}
                   {...props}
                 />
                 <Where />
@@ -134,6 +137,34 @@ describe('the customer’s jobs tab', () => {
     expect(container.querySelector('[data-testid="where"]')?.textContent).toBe(
       '/jobs?jobKey=prn_1'
     );
+  });
+
+  it('finds jobs by name, and keeps the counts and the slip about every open job', async () => {
+    await render({ search: { terms: historyTerms('mug'), clear } });
+    expect(text()).toContain('#PRN_1');
+    expect(text()).not.toContain('#REP_1');
+    expect(text()).toContain('Open (2)');
+    expect(text()).toContain('All (3)');
+    await act(async () => button('Print job slip')?.click());
+    expect(printSlip).toHaveBeenCalledWith([JOBS[0], JOBS[1]]);
+  });
+
+  it('offers to look in every job when no open one matches', async () => {
+    await render({ search: { terms: historyTerms('delivered'), clear } });
+    expect(text()).toContain('Nothing here matches your search.');
+    await act(async () => button('Search all jobs')?.click());
+    expect(text()).toContain('#REP_2');
+  });
+
+  it('says which bill a job is on only when that is what was looked for', async () => {
+    const jobs = [job('rep_1', { billedInvoiceNumber: 'INV-000227' })];
+    await render({ jobs });
+    expect(text()).not.toContain('INV-000227');
+    await render({ jobs, search: { terms: historyTerms('inv-227'), clear } });
+    expect(text()).toContain('Bill: INV-000227');
+    await render({ jobs, search: { terms: historyTerms('nothing like it'), clear } });
+    await act(async () => button('Clear search')?.click());
+    expect(clear).toHaveBeenCalled();
   });
 
   it('says when the jobs could not be loaded, and tries again', async () => {

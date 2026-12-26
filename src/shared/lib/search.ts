@@ -288,6 +288,14 @@ export function searchIndex<T>(
 }
 
 /**
+ * The rows that match, in the order they came. For a list whose order means something, such as a
+ * running balance, where the best match must not jump to the top.
+ */
+export function filterIndex<T>(index: SearchIndex<T>, terms: readonly SearchTerm[]): T[] {
+  return index.filter((entry) => scoreEntry(entry, terms) !== null).map((entry) => entry.item);
+}
+
+/**
  * Where each term occurs in `text`, merged and in order, for highlighting.
  *
  * This matches against a plain lowercase copy rather than `normalizeText`, so

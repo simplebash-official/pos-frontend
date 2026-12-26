@@ -3,9 +3,11 @@ import { ActionIcon, Box, Button, Group, Menu, Stack, Text } from '@mantine/core
 import { IconArrowBackUp, IconCash, IconDots, IconReceipt, IconX } from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
 import { formatMoney } from '@/shared/calculations/currency';
+import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import { formatDateTime } from '@/shared/lib/date';
+import { formatDate, formatTime } from '@/shared/lib/date';
+import type { SearchTerm } from '@/shared/lib/search';
 import { t } from '@/shared/i18n/t';
 import { FadeIn } from '@/shared/motion';
 import { colorVar } from '@/styles/colors';
@@ -15,6 +17,8 @@ import type { SettleAdvanceTarget } from './SettleAdvanceModal';
 
 export interface AdvanceListProps {
   advances: readonly Advance[];
+  /** Words to mark in the rows; empty for none. */
+  terms: readonly SearchTerm[];
   onReceipt: (advance: Advance) => void;
   onSettle: (target: SettleAdvanceTarget) => void;
   /** Told when a "more actions" menu opens or closes, so a window around it ignores Escape. */
@@ -29,7 +33,13 @@ const untouched = (advance: Advance): boolean =>
   advance.reversedCents === 0;
 
 /** Advances newest first, each with when it was paid, how, who took it and what is left. */
-export const AdvanceList = ({ advances, onReceipt, onSettle, onMenuChange }: AdvanceListProps) => {
+export const AdvanceList = ({
+  advances,
+  terms,
+  onReceipt,
+  onSettle,
+  onMenuChange,
+}: AdvanceListProps) => {
   const isMobile = useIsMobile();
   const mayRefund = useHasPermission(PERMISSIONS.ADVANCES_REFUND);
   const mayForfeit = useHasPermission(PERMISSIONS.ADVANCES_FORFEIT);
@@ -54,7 +64,7 @@ export const AdvanceList = ({ advances, onReceipt, onSettle, onMenuChange }: Adv
             >
               <Group justify="space-between" wrap="nowrap" gap="xs">
                 <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatMoney(advance.amountCents)}
+                  <SearchHighlight text={formatMoney(advance.amountCents)} terms={terms} />
                 </Text>
                 <Group gap={6} wrap="nowrap">
                   <Box
@@ -63,25 +73,38 @@ export const AdvanceList = ({ advances, onReceipt, onSettle, onMenuChange }: Adv
                     style={{ borderRadius: '50%', background: colorVar(look.color, 'filled') }}
                   />
                   <Text size="xs" fw={700} c={look.color}>
-                    {look.label}
+                    <SearchHighlight text={look.label} terms={terms} />
                   </Text>
                 </Group>
               </Group>
 
               <Text size="xs" mt={4}>
-                {methodLabel(advance.paymentMethod)} · {formatDateTime(advance.receivedAt)}
+                <SearchHighlight
+                  text={`${methodLabel(advance.paymentMethod)} · ${formatDate(advance.receivedAt)}`}
+                  terms={terms}
+                />
+                , {formatTime(advance.receivedAt)}
               </Text>
               <Text size="xs" c="dimmed">
-                {advance.advanceNumber} · {advance.receivedByNameSnapshot}
+                <SearchHighlight
+                  text={`${advance.advanceNumber} · ${advance.receivedByNameSnapshot}`}
+                  terms={terms}
+                />
               </Text>
               {advance.remainingCents !== advance.amountCents && (
                 <Text size="xs" c="dimmed">
                   {spentParts([advance]).map((part) => (
                     <Fragment key={part.label}>
-                      {part.label} {formatMoney(part.cents)} ·{' '}
+                      <SearchHighlight
+                        text={`${part.label} ${formatMoney(part.cents)} · `}
+                        terms={terms}
+                      />
                     </Fragment>
                   ))}
-                  {t('Held')} {formatMoney(Math.max(0, advance.remainingCents))}
+                  <SearchHighlight
+                    text={`${t('Held')} ${formatMoney(Math.max(0, advance.remainingCents))}`}
+                    terms={terms}
+                  />
                 </Text>
               )}
 

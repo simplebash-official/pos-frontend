@@ -16,31 +16,33 @@ describe('computeUiScale', () => {
     [1330, 975, 0.95],
     [1329, 975, 0.9],
     [1260, 975, 0.9],
-    [1259, 975, 0.85],
-    // Your screenshots: width alone, then height alone.
-    [1299, 975, 0.9],
-    [1670, 801, 0.8],
-    [1399, 801, 0.8],
+    // The floor: a narrower or shorter window reflows instead of shrinking further.
+    [1259, 975, 0.9],
+    [1670, 801, 0.9],
     // A 1366x768 laptop with a browser's chrome, and Windows at 125%.
-    [1366, 650, 0.65],
-    [1536, 730, 0.7],
-    [1064, 801, 0.75],
-    [980, 975, 0.7],
+    [1366, 650, 0.9],
+    [1536, 730, 0.9],
+    [1064, 801, 0.9],
   ])('%ix%i gives %f', (width, height, expected) => {
     expect(desktop(width, height)).toBe(expected);
   });
 
-  it('never goes below the floor', () => {
-    expect(desktop(900, 975)).toBe(0.65);
-    expect(desktop(800, 500)).toBe(UI_SCALE.min);
-    expect(desktop(768, 400)).toBe(UI_SCALE.min);
+  it('keeps text readable in every mouse-driven window', () => {
+    for (const tier of ['tablet', 'desktop'] as const) {
+      for (let width = 768; width <= 1500; width += 7) {
+        for (const height of [400, 640, 800, 975]) {
+          const scale = computeUiScale({ width, height, tier, coarsePointer: false });
+          // 14px body text stays above 12.5px.
+          expect(scale * 14).toBeGreaterThan(12.5);
+        }
+      }
+    }
   });
 
   it('takes the tighter of width and height', () => {
-    expect(desktop(1400, 800)).toBe(0.8);
-    expect(desktop(1200, 975)).toBe(0.85);
-    expect(desktop(1200, 800)).toBe(0.8);
-    expect(desktop(1100, 880)).toBe(0.75);
+    expect(desktop(1400, 930)).toBe(0.95);
+    expect(desktop(1260, 930)).toBe(0.9);
+    expect(desktop(1330, 880)).toBe(0.9);
   });
 
   it('only returns whole steps of 0.05', () => {
@@ -55,7 +57,7 @@ describe('computeUiScale', () => {
   });
 
   it('never leaves less room than the design needs above the floor', () => {
-    for (let width = 1200; width <= 1400; width += 3) {
+    for (let width = 1260; width <= 1400; width += 3) {
       const scale = desktop(width, 2000);
       expect(width / scale).toBeGreaterThanOrEqual(UI_SCALE.refWidth - 1e-6);
     }
@@ -79,15 +81,10 @@ describe('computeUiScale', () => {
     );
   });
 
-  it('is a flat half size for a mouse-driven window under 1200px', () => {
-    for (const [width, height] of [
-      [1199, 975],
-      [1100, 801],
-      [849, 801],
-      [768, 400],
-    ]) {
-      expect(computeUiScale({ width, height, tier: 'tablet', coarsePointer: false })).toBe(0.5);
-    }
+  it('does not jump where the tablet tier starts', () => {
+    expect(computeUiScale({ width: 1199, height: 975, tier: 'tablet', coarsePointer: false })).toBe(
+      desktop(1200, 975)
+    );
   });
 });
 
