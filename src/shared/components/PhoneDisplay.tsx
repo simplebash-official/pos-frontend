@@ -45,7 +45,9 @@ export const PhoneDisplay = ({
         {t('Primary')}
       </Badge>
       <Group gap={4} wrap="nowrap" align="center">
-        <Text size="xs">{displayPrimary}</Text>
+        <Text size="xs" style={{ whiteSpace: 'nowrap' }}>
+          {displayPrimary}
+        </Text>
         {displayPrimary !== 'N/A' && (
           <Tooltip label={t('Copy Primary Phone')} withArrow position="top">
             <ActionIcon
@@ -83,7 +85,7 @@ export const PhoneDisplay = ({
         {secondaryLabel}
       </Badge>
       <Group gap={4} wrap="nowrap" align="center">
-        <Text size="xs" fw={600} c="dimmed">
+        <Text size="xs" fw={600} c="dimmed" style={{ whiteSpace: 'nowrap' }}>
           {secondaryPhone}
         </Text>
         <Tooltip label={`Copy ${secondaryLabel} Phone`} withArrow position="top">

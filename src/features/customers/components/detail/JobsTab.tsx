@@ -6,13 +6,17 @@ import { jobLink } from '@/features/jobs/lib/jobsView';
 import type { CustomerJob, JobKind } from '@/features/customer-jobs/types';
 import { MAX_SLIP_JOBS } from '@/features/job-receipts/lib/jobSlip';
 import { ListRow } from '@/shared/components/drawer';
+import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { formatDateTime } from '@/shared/lib/date';
-import { formatMoney } from '@/shared/lib/money';
+import { buildSearchIndex, filterIndex } from '@/shared/lib/search';
 import { colorVar } from '@/styles/colors';
+import { JOB_FIELDS } from '../../lib/historySearch';
+import { jobPrice } from '../../lib/ledgerView';
 import { HistorySwitch } from './HistorySwitch';
-import { EmptyRows, FailedRows, LoadingRows } from './PagedRows';
+import { EmptyRows, FailedRows, LoadingRows, NoMatches } from './PagedRows';
+import { FoundIn, When } from './searchMarks';
+import type { HistorySearch } from './types';
 
 type Filter = 'open' | 'all';
 
@@ -25,15 +29,18 @@ export interface JobsTabProps {
   mayPrint: Record<JobKind, boolean>;
   /** Asks for one slip listing these jobs. */
   onPrintSlip: (jobs: CustomerJob[]) => void;
+  search: HistorySearch;
 }
 
-const amount = (job: CustomerJob) => {
-  if (job.priceCents !== undefined) return formatMoney(job.priceCents);
-  return job.isRework ? t('Free (warranty)') : t('Not priced yet');
-};
-
 /** A customer's repair and print jobs in one list, with one slip for the open ones. */
-export const JobsTab = ({ jobs, isError, onRetry, mayPrint, onPrintSlip }: JobsTabProps) => {
+export const JobsTab = ({
+  jobs,
+  isError,
+  onRetry,
+  mayPrint,
+  onPrintSlip,
+  search,
+}: JobsTabProps) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [filter, setFilter] = useState<Filter>('open');
@@ -43,7 +50,9 @@ export const JobsTab = ({ jobs, isError, onRetry, mayPrint, onPrintSlip }: JobsT
   }
   if (jobs === undefined) return <LoadingRows />;
 
-  const shown = filter === 'open' ? jobs.filter((job) => job.isOpen) : jobs;
+  const { terms } = search;
+  const listed = filter === 'open' ? jobs.filter((job) => job.isOpen) : jobs;
+  const shown = filterIndex(buildSearchIndex(listed, JOB_FIELDS), terms);
   // The newest open jobs that fit on one slip.
   const slipJobs = jobs.filter((job) => job.isOpen && mayPrint[job.kind]).slice(0, MAX_SLIP_JOBS);
 
@@ -75,7 +84,16 @@ export const JobsTab = ({ jobs, isError, onRetry, mayPrint, onPrintSlip }: JobsT
         )}
       </Group>
 
-      {shown.length === 0 ? (
+      {shown.length === 0 && terms.length > 0 ? (
+        <NoMatches
+          search={search}
+          wider={
+            filter === 'open'
+              ? { label: t('Search all jobs'), onClick: () => setFilter('all') }
+              : undefined
+          }
+        />
+      ) : shown.length === 0 ? (
         <EmptyRows
           icon={<IconTools size={22} />}
           text={
@@ -97,11 +115,26 @@ export const JobsTab = ({ jobs, isError, onRetry, mayPrint, onPrintSlip }: JobsT
                 icon={
                   <JobIcon size={20} style={{ color: colorVar(color, 'filled'), flexShrink: 0 }} />
                 }
-                title={`#${job.ticketNumber} · ${job.title}`}
-                meta={`${job.statusLabel} · ${formatDateTime(job.createdAt)}`}
+                title={
+                  <SearchHighlight text={`#${job.ticketNumber} · ${job.title}`} terms={terms} />
+                }
+                meta={
+                  <>
+                    <SearchHighlight text={job.statusLabel} terms={terms} /> ·{' '}
+                    <When at={job.createdAt} terms={terms} />
+                    {job.billedInvoiceNumber !== undefined && (
+                      <FoundIn
+                        label={t('Bill')}
+                        texts={[job.billedInvoiceNumber]}
+                        kind="sequence"
+                        terms={terms}
+                      />
+                    )}
+                  </>
+                }
                 trailing={
                   <Text size="sm" fw={700}>
-                    {amount(job)}
+                    <SearchHighlight text={jobPrice(job)} terms={terms} />
                   </Text>
                 }
                 onOpen={() => navigate(jobLink(job.id))}

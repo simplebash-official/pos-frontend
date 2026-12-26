@@ -68,6 +68,12 @@ export const NAV_PINNED: NavItemConfig[] = [
     to: ROUTES.JOBS,
     color: NAV_COLOR.jobs,
   },
+  {
+    label: 'Customers',
+    icon: IconUsers,
+    to: ROUTES.CUSTOMERS,
+    color: NAV_COLOR.customers,
+  },
 ];
 
 /** Ordered from most to least used. */
@@ -83,12 +89,6 @@ export const NAV_CATEGORIES: NavCategoryGroup[] = [
         icon: IconFileDollar,
         to: ROUTES.INVOICES,
         color: NAV_COLOR.invoices,
-      },
-      {
-        label: 'Customers',
-        icon: IconUsers,
-        to: ROUTES.CUSTOMERS,
-        color: NAV_COLOR.customers,
       },
       {
         label: 'Warranties',

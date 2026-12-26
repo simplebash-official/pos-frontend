@@ -3,32 +3,35 @@ import { Button, Group, Stack, Text } from '@mantine/core';
 import { IconCash, IconFileInvoice, IconPackage } from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
 import { ListRow, StatusDot } from '@/shared/components/drawer';
+import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatBillAmount } from '@/shared/lib/billAmount';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
+import type { SearchTerm } from '@/shared/lib/search';
 import { colorVar } from '@/styles/colors';
 import { useLedgerBills, useLedgerItems } from '../../hooks/useCustomerLedger';
-import { billStatus } from '../../lib/ledgerView';
+import { billDate, billStatus } from '../../lib/ledgerView';
 import type { LedgerBill, LedgerBillView } from '../../types';
 import { HistorySwitch } from './HistorySwitch';
 import { PagedRows } from './PagedRows';
-import type { BillOpener } from './types';
+import { FoundIn } from './searchMarks';
+import type { BillOpener, HistorySearch } from './types';
 
 const TABULAR = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 
 type View = LedgerBillView | 'items';
 
-const BillAmount = ({ bill }: { bill: LedgerBill }) =>
+const BillAmount = ({ bill, terms }: { bill: LedgerBill; terms: readonly SearchTerm[] }) =>
   bill.balanceDueCents > 0 ? (
     <>
       <Text size="sm" fw={700} c={bill.isOverdue ? 'error' : 'warn'} style={TABULAR}>
-        {formatMoney(bill.balanceDueCents)}
+        <SearchHighlight text={formatMoney(bill.balanceDueCents)} terms={terms} />
       </Text>
       <Text size="xs" c="dimmed" style={TABULAR}>
-        {t('of')} {formatMoney(bill.totalCents)}
+        {t('of')} <SearchHighlight text={formatMoney(bill.totalCents)} terms={terms} />
       </Text>
     </>
   ) : (
@@ -39,7 +42,7 @@ const BillAmount = ({ bill }: { bill: LedgerBill }) =>
       td={bill.status === 'voided' ? 'line-through' : undefined}
       style={TABULAR}
     >
-      {formatBillAmount(bill.totalCents)}
+      <SearchHighlight text={formatBillAmount(bill.totalCents)} terms={terms} />
     </Text>
   );
 
@@ -47,16 +50,23 @@ const BillRows = ({
   customerKey,
   view,
   bills,
+  search,
+  onSearchAll,
 }: {
   customerKey: string;
   view: LedgerBillView;
   bills: BillOpener;
+  search: HistorySearch;
+  /** Looks for the same words among every bill, paid ones too. */
+  onSearchAll: () => void;
 }) => {
   const isMobile = useIsMobile();
   const mayTakePayment = useHasPermission(PERMISSIONS.BILLING_WRITE);
   return (
     <PagedRows
-      list={useLedgerBills(customerKey, view)}
+      list={useLedgerBills(customerKey, view, search.terms)}
+      search={search}
+      wider={view === 'unpaid' ? { label: t('Search all bills'), onClick: onSearchAll } : undefined}
       empty={{
         icon: <IconFileInvoice size={22} />,
         text: view === 'unpaid' ? t('Every bill is paid.') : t('No bills for this customer yet.'),
@@ -76,18 +86,24 @@ const BillRows = ({
                 style={{ color: colorVar(status.color, 'filled'), flexShrink: 0 }}
               />
             }
-            title={`#${bill.invoiceNumber}`}
+            title={<SearchHighlight text={`#${bill.invoiceNumber}`} terms={search.terms} />}
             meta={
-              <Group gap="0 6px">
-                <StatusDot {...status} />
-                <span>
-                  {isUnpaid && bill.dueDate !== undefined
-                    ? `${t('Due')} ${formatDate(bill.dueDate)}`
-                    : formatDate(bill.createdAt)}
-                </span>
-              </Group>
+              <>
+                <Group gap="0 6px">
+                  <StatusDot {...status} />
+                  <span>
+                    <SearchHighlight text={billDate(bill)} terms={search.terms} />
+                  </span>
+                </Group>
+                <FoundIn
+                  label={t('Items')}
+                  texts={bill.itemNames}
+                  kind="text"
+                  terms={search.terms}
+                />
+              </>
             }
-            trailing={<BillAmount bill={bill} />}
+            trailing={<BillAmount bill={bill} terms={search.terms} />}
             opening={bills.openingRow === bill.invoiceKey}
             onOpen={() => bills.openBill(bill.invoiceKey, bill.invoiceKey, 'view')}
             action={
@@ -113,9 +129,18 @@ const BillRows = ({
   );
 };
 
-const ItemRows = ({ customerKey, bills }: { customerKey: string; bills: BillOpener }) => (
+const ItemRows = ({
+  customerKey,
+  bills,
+  search,
+}: {
+  customerKey: string;
+  bills: BillOpener;
+  search: HistorySearch;
+}) => (
   <PagedRows
-    list={useLedgerItems(customerKey)}
+    list={useLedgerItems(customerKey, search.terms)}
+    search={search}
     empty={{ icon: <IconPackage size={22} />, text: t('Nothing has been bought yet.') }}
   >
     {(item, index) => {
@@ -126,15 +151,27 @@ const ItemRows = ({ customerKey, bills }: { customerKey: string; bills: BillOpen
           index={index}
           first={index === 0}
           icon={<IconPackage size={20} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />}
-          title={item.name}
-          meta={`${t('Last bought')} ${formatDate(item.lastBoughtAt)} · #${item.lastInvoiceNumber}`}
+          title={<SearchHighlight text={item.name} terms={search.terms} />}
+          meta={
+            <>
+              {t('Last bought')}{' '}
+              <SearchHighlight
+                text={`${formatDate(item.lastBoughtAt)} · #${item.lastInvoiceNumber}`}
+                terms={search.terms}
+              />
+            </>
+          }
           trailing={
             <>
               <Text size="sm" fw={700} style={TABULAR}>
                 × {item.quantity}
               </Text>
               <Text size="xs" c="dimmed" style={TABULAR}>
-                {formatBillAmount(item.lastUnitPriceCents)} {t('each')}
+                <SearchHighlight
+                  text={formatBillAmount(item.lastUnitPriceCents)}
+                  terms={search.terms}
+                />{' '}
+                {t('each')}
               </Text>
             </>
           }
@@ -147,7 +184,15 @@ const ItemRows = ({ customerKey, bills }: { customerKey: string; bills: BillOpen
 );
 
 /** What is still to pay, every bill, and everything the customer bought and kept. */
-export const BillsTab = ({ customerKey, bills }: { customerKey: string; bills: BillOpener }) => {
+export const BillsTab = ({
+  customerKey,
+  bills,
+  search,
+}: {
+  customerKey: string;
+  bills: BillOpener;
+  search: HistorySearch;
+}) => {
   const [view, setView] = useState<View>('unpaid');
   return (
     <Stack gap="xs">
@@ -162,9 +207,16 @@ export const BillsTab = ({ customerKey, bills }: { customerKey: string; bills: B
         ]}
       />
       {view === 'items' ? (
-        <ItemRows customerKey={customerKey} bills={bills} />
+        <ItemRows customerKey={customerKey} bills={bills} search={search} />
       ) : (
-        <BillRows key={view} customerKey={customerKey} view={view} bills={bills} />
+        <BillRows
+          key={view}
+          customerKey={customerKey}
+          view={view}
+          bills={bills}
+          search={search}
+          onSearchAll={() => setView('all')}
+        />
       )}
     </Stack>
   );

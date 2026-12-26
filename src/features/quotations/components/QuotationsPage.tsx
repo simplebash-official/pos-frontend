@@ -123,7 +123,7 @@ export const QuotationsPage = () => {
         header: t('Number'),
         align: 'left',
         render: (q) => (
-          <Text size="sm" fw={700}>
+          <Text size="sm" fw={700} style={{ whiteSpace: 'nowrap' }}>
             {q.quotationNumber}
           </Text>
         ),

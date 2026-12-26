@@ -51,7 +51,7 @@ const SIZES = {
     gapR: 5,
     padR: '0 12px',
     time: '0.9rem',
-    period: '0.585rem',
+    period: 'max(0.585rem, 9px)',
   },
 } as const;
 

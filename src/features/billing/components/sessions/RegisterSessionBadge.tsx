@@ -173,6 +173,7 @@ export const RegisterSessionBadge: React.FC = () => {
                 size={isMobile ? 'sm' : 'xs'}
                 variant="light"
                 color={badgeColor}
+                aria-label={`${session.sessionNumber} · ${shiftKindLabel}`}
                 style={isMobile ? { minHeight: rem(44) } : undefined}
                 leftSection={
                   isReopened ? (
@@ -186,11 +187,16 @@ export const RegisterSessionBadge: React.FC = () => {
               >
                 <Group gap={6} wrap="nowrap">
                   <LiveDot isShopShift={isShopShift} />
-                  <Text size="xs" fw={700}>
+                  <Text size="xs" fw={700} className="shell-header-shift-detail">
                     {session.sessionNumber}
                   </Text>
                   {isReopened && (
-                    <Badge size="xs" variant="light" color={ACCENT.reopened}>
+                    <Badge
+                      size="xs"
+                      variant="light"
+                      color={ACCENT.reopened}
+                      className="shell-header-shift-detail"
+                    >
                       {t('Reopened')}
                     </Badge>
                   )}
@@ -199,6 +205,7 @@ export const RegisterSessionBadge: React.FC = () => {
                       size="xs"
                       variant="light"
                       color={ACCENT.sharedShift}
+                      className="shell-header-shift-detail"
                       leftSection={<IconBuildingStore size={12} />}
                     >
                       {t('Shop Shift')}
@@ -357,9 +364,14 @@ export const RegisterSessionBadge: React.FC = () => {
               onClick={() => setCloseModalOpen(true)}
             >
               <Text size="xs" fw={700}>
-                {session.closingCashierNameSnapshot
-                  ? `${session.sessionNumber} · ${t('Closing')} (${session.closingCashierNameSnapshot})`
-                  : `${session.sessionNumber} · ${t('Closing...')}`}
+                <span className="shell-header-shift-detail">{session.sessionNumber} · </span>
+                {session.closingCashierNameSnapshot ? t('Closing') : t('Closing...')}
+                {session.closingCashierNameSnapshot && (
+                  <span className="shell-header-shift-detail">
+                    {' '}
+                    ({session.closingCashierNameSnapshot})
+                  </span>
+                )}
               </Text>
             </Button>
           </Tooltip>

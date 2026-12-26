@@ -6,7 +6,7 @@ import { IconChevronRight } from '@tabler/icons-react';
 export interface ListRowProps {
   /** Leading tile (an icon in a tinted square). */
   icon: ReactNode;
-  title: string;
+  title: ReactNode;
   /** Small lines under the title. */
   meta?: ReactNode;
   /** Right-aligned figure or status. */

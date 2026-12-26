@@ -13,6 +13,7 @@ import {
   Paper,
   Badge,
   ThemeIcon,
+  SimpleGrid,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconUser, IconPhone, IconPercentage, IconCoin, IconId } from '@tabler/icons-react';
@@ -166,7 +167,7 @@ export const EmployeeFormModal = ({
                   </Badge>
                 </Group>
 
-                <Group align="flex-end" grow>
+                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" style={{ alignItems: 'end' }}>
                   <div>
                     <Text size="xs" fw={600} mb={4}>
                       {t('Split Calculation Mode')}
@@ -222,7 +223,7 @@ export const EmployeeFormModal = ({
                     }
                     {...form.getInputProps('defaultSplitValueRupeesOrPercent')}
                   />
-                </Group>
+                </SimpleGrid>
 
                 <Paper
                   withBorder

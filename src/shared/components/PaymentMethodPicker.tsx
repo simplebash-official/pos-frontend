@@ -37,6 +37,7 @@ export const PaymentMethodPicker = <Method extends string>({
   return (
     <ChoiceGroup
       label={label}
+      className={tiles ? undefined : 'choice-methods-compact'}
       style={{
         display: 'grid',
         gridTemplateColumns: `repeat(${tiles ? options.length : 2}, minmax(0, 1fr))`,

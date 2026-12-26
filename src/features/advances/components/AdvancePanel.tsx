@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Box, Button, Skeleton, Text, rem } from '@mantine/core';
 import { IconPlus, IconWallet } from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -7,12 +7,20 @@ import { formatMoney } from '@/shared/calculations/currency';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { buildSearchIndex, filterIndex, type SearchTerm } from '@/shared/lib/search';
+import { ADVANCE_FIELDS } from '../lib/advanceSearch';
 import { heldTotal, spentParts } from '../lib/advanceView';
 import type { Advance, AdvanceJob } from '../types';
 import { AdvanceList } from './AdvanceList';
 import { AdvanceReceiptModal } from './AdvanceReceiptModal';
 import { SettleAdvanceModal, type SettleAdvanceTarget } from './SettleAdvanceModal';
 import { TakeAdvanceModal, type AdvanceCustomer } from './TakeAdvanceModal';
+
+/** What is being looked for among the advances, and what to show when none matches. */
+export interface AdvanceSearch {
+  terms: readonly SearchTerm[];
+  nothingFound: ReactNode;
+}
 
 export interface AdvancePanelProps {
   title: string;
@@ -27,6 +35,8 @@ export interface AdvancePanelProps {
   heldLabel: string;
   /** Told when one of this card's windows opens or closes (a drawer around it ignores Escape). */
   onNestedWindowChange?: (open: boolean) => void;
+  /** Hides the advances that do not match; the totals always cover them all. */
+  search?: AdvanceSearch;
 }
 
 /**
@@ -42,6 +52,7 @@ export const AdvancePanel = ({
   canTake,
   heldLabel,
   onNestedWindowChange,
+  search,
 }: AdvancePanelProps) => {
   const isMobile = useIsMobile();
   const mayView = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
@@ -60,6 +71,8 @@ export const AdvancePanel = ({
   if (!mayView) return null;
 
   const list = advances === undefined ? [] : advances;
+  const terms = search === undefined ? [] : search.terms;
+  const shown = filterIndex(buildSearchIndex(list, ADVANCE_FIELDS), terms);
   const received = list.reduce((sum, a) => sum + a.amountCents, 0);
 
   return (
@@ -115,12 +128,17 @@ export const AdvancePanel = ({
                   .join(' · ')}
               </Text>
             </Box>
-            <AdvanceList
-              advances={list}
-              onReceipt={setReceipt}
-              onSettle={setSettling}
-              onMenuChange={setMenuOpen}
-            />
+            {search !== undefined && shown.length === 0 ? (
+              search.nothingFound
+            ) : (
+              <AdvanceList
+                advances={shown}
+                terms={terms}
+                onReceipt={setReceipt}
+                onSettle={setSettling}
+                onMenuChange={setMenuOpen}
+              />
+            )}
           </>
         )}
       </DrawerCard>

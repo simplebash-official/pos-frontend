@@ -322,10 +322,16 @@ fieldset:disabled .app-press:active {
   line-height: 1.25;
 }
 
+/* Equal widths on one row, wrapping only when an amount does not fit. */
 .billing-quick-chips {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(rem(88px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: rem(6px);
+}
+
+.billing-quick-chips > * {
+  flex: 1 1 0;
+  min-width: max-content;
 }
 
 /* A narrow cart gives the item name the room the category icon would take. */
@@ -344,6 +350,52 @@ fieldset:disabled .app-press:active {
   .billing-breakdown,
   .billing-pay-hint {
     display: none;
+  }
+}
+
+/* A narrow payment column: the lock of a switched-off method moves to the corner, off its name. */
+@container (max-width: rem(300px)) {
+  .choice-compact .choice-lock {
+    position: absolute;
+    top: rem(4px);
+    right: rem(4px);
+    width: rem(12px);
+    height: rem(12px);
+  }
+}
+
+/* A laptop's or small phone's screen is short: the payment panel keeps its text size but gives up air and repeated
+   lines, so the amount received and the quick-cash buttons show without scrolling. */
+@media (max-height: 800px) {
+  .billing-pay-optional {
+    display: none;
+  }
+
+  .billing-pay-region {
+    padding-block: var(--mantine-spacing-xs) !important;
+  }
+
+  .billing-pay .choice-methods-compact {
+    /* Over the two-column grid the picker sets inline. */
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: rem(6px) !important;
+  }
+
+  .billing-pay .choice-compact {
+    min-height: rem(38px) !important;
+    padding: rem(4px);
+    text-align: center;
+  }
+
+  .billing-pay .choice-compact :is(.choice-icon, .choice-lock) {
+    display: none;
+  }
+
+  /* Fingers need a taller button than a mouse does. */
+  @media (pointer: coarse) {
+    .billing-pay .choice-compact {
+      min-height: rem(44px) !important;
+    }
   }
 }
 
@@ -616,6 +668,16 @@ th.mantine-Table-th {
 .mantine-Table-tbody td,
 .data-table-td {
   vertical-align: middle;
+}
+
+/* The smallest badge text is 9px by design; the interface scale never takes it lower. */
+.mantine-Badge-root {
+  --badge-fz-xs: max(rem(9px), 9px);
+}
+
+/* A status badge keeps its whole word; a table with no room scrolls sideways instead. */
+.mantine-Table-tbody td .mantine-Badge-root {
+  min-width: max-content;
 }
 
 /* Entity Grid Card styling */
@@ -2959,6 +3021,14 @@ body.app-restarting {
 .shell-header-end {
   grid-column: 3;
   justify-self: end;
+}
+
+/* A phone's top bar has no room for the shift's number and kind: with them, the menu button is
+   squeezed out. The icon and its colour still tell the kinds apart. */
+@media (max-width: 479px) {
+  .shell-header-shift-detail {
+    display: none;
+  }
 }
 
 /* The medium-width menu opts out of the card look the other drawers get above. */

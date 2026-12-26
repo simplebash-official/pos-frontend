@@ -87,6 +87,8 @@ export interface LedgerBill {
   returnedCents: number;
   /** Left to pay; 0 for a till sale and a voided bill. */
   balanceDueCents: number;
+  /** What is on the bill, one name for each line. */
+  itemNames: string[];
 }
 
 /** One thing that happened, and what the customer owed after it. */
@@ -109,6 +111,8 @@ export interface LedgerActivity {
   /** How much this changed what the customer owes. */
   effectCents: number;
   balanceAfterCents: number;
+  /** A bill's lines; on a return the goods brought back, then those given for them. None on a payment. */
+  itemNames: string[];
 }
 
 export interface LedgerPayment {
