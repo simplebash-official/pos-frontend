@@ -853,13 +853,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         selectedCustomerId={customerId}
         onSelectCustomer={(cust) => {
           if (cust) {
-            attachCustomer(
-              cust.key,
-              cust.name,
-              cust.primaryPhone,
-              cust.address,
-              cust.outstandingBalanceCents
-            );
+            attachCustomer(cust.key, cust.name, cust.primaryPhone, cust.address);
           } else {
             attachCustomer(null, null);
           }

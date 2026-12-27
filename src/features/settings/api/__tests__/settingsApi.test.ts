@@ -32,6 +32,7 @@ describe('settingsApi', () => {
     allowSharedUserSessions: false,
     allowStaffMultiDeviceSessions: false,
     dailySalesGoalCents: null,
+    printOutstandingBills: false,
   };
 
   it('calls GET /settings/shop-profile and returns data', async () => {

@@ -22,6 +22,9 @@ import type { CalcCheckoutRequest } from '../../types';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const { fetchLedgerSummary } = vi.hoisted(() => ({ fetchLedgerSummary: vi.fn() }));
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({ fetchLedgerSummary }));
+
 const calc = vi.fn();
 vi.mock('@/wasm', () => ({
   calc_checkout: (request: CalcCheckoutRequest) => calc(request),
@@ -55,7 +58,9 @@ describe('useCheckout', () => {
     await act(async () => {
       root.render(
         <Provider store={store}>
-          <QueryClientProvider client={new QueryClient()}>
+          <QueryClientProvider
+            client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+          >
             <Probe />
           </QueryClientProvider>
         </Provider>
@@ -116,7 +121,12 @@ describe('useCheckout', () => {
   });
 
   it("sends the customer's balance and the credit deposit for a credit sale", async () => {
-    store.dispatch(setCustomer({ id: 'c1', name: 'Rita', outstandingBalanceCents: 20_000 }));
+    fetchLedgerSummary.mockResolvedValue({
+      balanceDueCents: 20_000,
+      overdueCents: 0,
+      unpaidBillCount: 1,
+    });
+    store.dispatch(setCustomer({ id: 'c1', name: 'Rita' }));
     store.dispatch(setIsCredit(true));
     store.dispatch(setCreditDepositCents(50_000));
     await render();
@@ -125,6 +135,13 @@ describe('useCheckout', () => {
       customerBalanceCents: 20_000,
       creditDepositCents: 50_000,
     });
+  });
+
+  it('says the balance is not known when it cannot be read, never that it is 0', async () => {
+    fetchLedgerSummary.mockRejectedValue(new Error('down'));
+    store.dispatch(setCustomer({ id: 'c1', name: 'Rita' }));
+    await render();
+    expect(lastRequest().payment.customerBalanceCents).toBeUndefined();
   });
 
   it('has no figures and an error when the server cannot answer, and works nothing out', async () => {

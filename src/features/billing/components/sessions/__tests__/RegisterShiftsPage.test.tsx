@@ -145,6 +145,7 @@ vi.mock('@/features/settings', () => ({
     shopProfile: {
       allowSharedUserSessions: mockAllowShared,
       allowStaffMultiDeviceSessions: mockAllowStaffMulti,
+      printOutstandingBills: false,
     },
     isLoading: false,
   }),

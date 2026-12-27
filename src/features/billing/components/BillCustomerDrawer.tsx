@@ -1,6 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { useCustomer } from '@/features/customers/hooks/useCustomerLedger';
-import { useCartCustomer } from '../hooks/useCart';
+import { lazy, Suspense } from 'react';
 
 const CustomerDetailDrawer = lazy(() =>
   import('@/features/customers/components/CustomerDetailDrawer').then((m) => ({
@@ -15,32 +13,9 @@ export interface BillCustomerDrawerProps {
   onClose: () => void;
 }
 
-/**
- * The bill's customer in full, over the bill. A payment taken or a return made from here changes
- * what they owe, so the balance on the bill follows.
- */
-export const BillCustomerDrawer = ({ customerKey, opened, onClose }: BillCustomerDrawerProps) => {
-  const { customerName, customerPhone, customerAddress, customerBalanceCents, attachCustomer } =
-    useCartCustomer();
-  const { data: customer } = useCustomer(customerKey);
-  const balanceCents = customer?.outstandingBalanceCents;
-
-  useEffect(() => {
-    if (balanceCents === undefined || balanceCents === customerBalanceCents) return;
-    attachCustomer(customerKey, customerName, customerPhone, customerAddress, balanceCents);
-  }, [
-    attachCustomer,
-    balanceCents,
-    customerAddress,
-    customerBalanceCents,
-    customerKey,
-    customerName,
-    customerPhone,
-  ]);
-
-  return (
-    <Suspense fallback={null}>
-      <CustomerDetailDrawer customerKey={opened ? customerKey : null} onClose={onClose} />
-    </Suspense>
-  );
-};
+/** The bill's customer in full, over the bill. */
+export const BillCustomerDrawer = ({ customerKey, opened, onClose }: BillCustomerDrawerProps) => (
+  <Suspense fallback={null}>
+    <CustomerDetailDrawer customerKey={opened ? customerKey : null} onClose={onClose} />
+  </Suspense>
+);

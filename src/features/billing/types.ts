@@ -667,7 +667,7 @@ export interface CalcCheckoutRequest {
     method: PaymentMethod;
     tenderedCents: number;
     splitLegsCents: number[];
-    customerBalanceCents: number;
+    customerBalanceCents: number | undefined;
     isCredit: boolean;
     creditDepositCents: number;
   };
@@ -695,7 +695,7 @@ export interface CalcCheckoutPaymentReply {
   splitAllocatedCents: number;
   splitRemainingCents: number;
   isSplitValid: boolean;
-  newCustomerBalanceCents: number;
+  newCustomerBalanceCents: number | undefined;
   creditPaidNowCents: number;
   creditRemainderCents: number;
   /** The `amountReceivedCents` to send with the sale. */

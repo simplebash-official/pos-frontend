@@ -143,13 +143,8 @@ export const useCartCustomer = () => {
   const customer = useAppSelector(selectCustomerInfo);
 
   const attachCustomer = useCallback(
-    (
-      id: string | null,
-      name: string | null,
-      phone?: string | null,
-      address?: string | null,
-      outstandingBalanceCents?: number
-    ) => dispatch(setCustomer({ id, name, phone, address, outstandingBalanceCents })),
+    (id: string | null, name: string | null, phone?: string | null, address?: string | null) =>
+      dispatch(setCustomer({ id, name, phone, address })),
     [dispatch]
   );
 
@@ -158,7 +153,6 @@ export const useCartCustomer = () => {
     customerName: customer.name,
     customerPhone: customer.phone,
     customerAddress: customer.address,
-    customerBalanceCents: customer.balanceCents,
     attachCustomer,
   };
 };

@@ -19,7 +19,9 @@ interface UseInvoiceDocumentResult {
 // hand it to `PdfCanvasViewer` (in-app themed rendering) and `printPdfBlob`
 // (printing) directly, neither of which needs an object URL. Not a synced
 // resource, so this is a plain TanStack Query fetch like the rest of
-// `billing`/`invoices`. `design` is `null` while the screen is still deciding between the
+// `billing`/`invoices`. A bill's figures change after it is printed (a payment, a return), so the
+// PDF is fetched each time a screen opens it and given out only once the newest one is here: a
+// cashier can never print the one before. `design` is `null` while the screen is still deciding between the
 // original and the current design: nothing is fetched until it is known.
 export const useInvoiceDocument = (
   invoiceId: string | undefined,
@@ -32,7 +34,6 @@ export const useInvoiceDocument = (
 
   const {
     data: blob,
-    isLoading,
     isError,
     error,
     fetchStatus,
@@ -55,11 +56,15 @@ export const useInvoiceDocument = (
         templateName
       ),
     enabled,
+    // Kept while the screen shows it, never for the next opening.
+    staleTime: Infinity,
+    gcTime: 0,
   });
+  const isNewest = blob !== undefined && !isError && fetchStatus === 'idle';
 
   return {
-    blob: blob ?? null,
-    loading: enabled && isLoading,
+    blob: isNewest ? blob : null,
+    loading: enabled && fetchStatus === 'fetching',
     error: enabled && isError,
     errorCode: enabled && isError ? ((error as { code?: string } | null)?.code ?? null) : null,
     isPaused: enabled && fetchStatus === 'paused',

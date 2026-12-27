@@ -253,6 +253,16 @@ fieldset:disabled .app-press:active {
     border-radius: 0 !important;
     border: none !important;
   }
+
+  /* A short list that rises from the bottom edge and is only as tall as it needs to be. */
+  .mantine-Drawer-content.bottom-sheet {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 85dvh !important;
+    border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0 !important;
+  }
 }
 
 .mantine-Drawer-header {

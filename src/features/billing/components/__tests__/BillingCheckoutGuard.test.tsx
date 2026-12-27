@@ -28,6 +28,14 @@ installDrawerTestEnv();
 
 const completeSale = vi.fn();
 const setHeldDrawerOpen = vi.fn();
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({
+  fetchLedgerSummary: vi.fn(async () => ({
+    balanceDueCents: 0,
+    overdueCents: 0,
+    unpaidBillCount: 0,
+  })),
+  fetchLedgerBills: vi.fn(),
+}));
 vi.mock('@/api/deviceId', () => ({ getDeviceId: () => 'counter-1' }));
 vi.mock('../../hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: { key: 'ses_1', status: 'open' }, isLoading: false }),
@@ -146,9 +154,7 @@ describe('completing a sale when the payment panel is not on screen', () => {
 
   it('sends no due date for a credit sale left open-ended', async () => {
     await act(async () => {
-      store.dispatch(
-        setCustomer({ id: 'cus_1', name: 'Nimal', phone: '', outstandingBalanceCents: 0 })
-      );
+      store.dispatch(setCustomer({ id: 'cus_1', name: 'Nimal', phone: '' }));
       store.dispatch(setIsCredit(true));
     });
     await complete();

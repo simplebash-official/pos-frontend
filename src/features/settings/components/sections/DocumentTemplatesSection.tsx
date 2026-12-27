@@ -1,7 +1,7 @@
 import { t } from '@/shared/i18n/t';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { NumberInput, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import { NumberInput, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notify } from '@/shared/notify';
 import { queryKeys } from '@/api/queryKeys';
@@ -20,13 +20,15 @@ interface DocumentTemplatesFormValues {
   jobReceiptTermsText: string;
   /** Empty when the shop prints no pickup warning. */
   uncollectedAfterDays: number | '';
+  printOutstandingBills: boolean;
 }
 
 const JOB_RECEIPT_TERMS_MAX = 600;
 const UNCOLLECTED_DAYS_MAX = 365;
 
 /**
- * The shop's standing text on printed documents: its general warranty policy (on invoices,
+ * What the shop's printed documents say: whether a bill lists the customer's other unpaid bills,
+ * and the shop's standing text: its general warranty policy (on invoices,
  * receipts and warranty cards), the quotation footer and the receipt's thank-you line. Saved to
  * the shop profile on the server, so every device prints the same words. A sale keeps the policy
  * it was made with.
@@ -46,6 +48,7 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
       receiptFooterText: shopProfile?.receiptFooterText ?? '',
       jobReceiptTermsText: shopProfile?.jobReceiptTermsText ?? '',
       uncollectedAfterDays: shopProfile?.uncollectedAfterDays ?? '',
+      printOutstandingBills: shopProfile?.printOutstandingBills === true,
     },
   });
 
@@ -57,6 +60,7 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
       receiptFooterText: shopProfile.receiptFooterText,
       jobReceiptTermsText: shopProfile.jobReceiptTermsText,
       uncollectedAfterDays: shopProfile.uncollectedAfterDays ?? '',
+      printOutstandingBills: shopProfile.printOutstandingBills,
     };
     form.setInitialValues(loaded);
     form.setValues(loaded);
@@ -79,6 +83,7 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
         // The server reads 0 as "no warning".
         uncollectedAfterDays:
           form.values.uncollectedAfterDays === '' ? 0 : form.values.uncollectedAfterDays,
+        printOutstandingBills: form.values.printOutstandingBills,
       });
       dispatch(setShopProfile(persisted));
       queryClient.setQueryData(queryKeys.settings.shopProfile(), persisted);
@@ -88,13 +93,14 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
         receiptFooterText: persisted.receiptFooterText,
         jobReceiptTermsText: persisted.jobReceiptTermsText,
         uncollectedAfterDays: persisted.uncollectedAfterDays ?? '',
+        printOutstandingBills: persisted.printOutstandingBills,
       };
       form.setInitialValues(saved);
       form.setValues(saved);
       form.resetDirty(saved);
       notify.success({
         title: t('Settings Saved'),
-        message: t('The text on your documents is saved.'),
+        message: t('Your document settings are saved.'),
       });
     } catch (error: unknown) {
       notify.error({
@@ -118,6 +124,16 @@ export const DocumentTemplatesSection = ({ onDirtyChange }: SectionProps) => {
       onCancel={() => form.reset()}
     >
       <Stack gap="md">
+        <Switch
+          label={t('Show other unpaid bills on invoices and receipts')}
+          description={t(
+            'Lists the customer’s other unpaid bills with the date, time and total of each. Billing always shows them.'
+          )}
+          disabled={!shopProfile}
+          data-log-id="settings.print-outstanding-bills"
+          {...form.getInputProps('printOutstandingBills', { type: 'checkbox' })}
+        />
+
         <div>
           <Textarea
             label={t('Warranty policy')}

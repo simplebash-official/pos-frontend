@@ -120,7 +120,7 @@ export const SaleDocumentPreviewModal = ({
   const fetchDesign = designOverride ? 'current' : designChoice.design;
 
   const invoiceDoc = useInvoiceDocument(
-    invoice?.id,
+    opened ? invoice?.id : undefined,
     invoiceDocType,
     fetchDesign,
     paperWidthMm,

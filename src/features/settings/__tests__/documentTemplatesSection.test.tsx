@@ -73,6 +73,7 @@ const PROFILE: ShopProfile = {
   allowSharedUserSessions: false,
   allowStaffMultiDeviceSessions: false,
   dailySalesGoalCents: null,
+  printOutstandingBills: false,
 };
 
 const getProfile = vi.mocked(settingsApi.getShopProfileApi);
@@ -180,5 +181,25 @@ describe('job receipt settings', () => {
     expect(updateProfile).toHaveBeenCalledWith(
       expect.objectContaining({ uncollectedAfterDays: 0 })
     );
+  });
+
+  it('turns on printing the other unpaid bills', async () => {
+    updateProfile.mockResolvedValue({ ...PROFILE, printOutstandingBills: true });
+    await render();
+    const toggle = () =>
+      document.querySelector<HTMLInputElement>(
+        '[data-log-id="settings.print-outstanding-bills"]'
+      ) as HTMLInputElement;
+    expect(toggle().checked).toBe(false);
+
+    await act(async () => toggle().click());
+    await act(async () => save()?.click());
+
+    await vi.waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
+    expect(updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ printOutstandingBills: true })
+    );
+    await vi.waitFor(() => expect(toggle().checked).toBe(true));
+    expect(save()?.disabled).toBe(true);
   });
 });

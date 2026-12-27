@@ -44,6 +44,8 @@ import {
 import { getDeviceId } from '@/api/deviceId';
 import { useCurrentSession } from '../hooks/useRegisterSession';
 import { AdvanceUsePanel } from './AdvanceUsePanel';
+import { UnpaidBillsLine } from './UnpaidBillsLine';
+import { useBillCustomerBalance } from '../hooks/useBillCustomerBalance';
 import { OpenSessionModal } from './sessions/OpenSessionModal';
 import { SessionClosingAlert } from './sessions/SessionClosingAlert';
 
@@ -148,7 +150,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
     // Advances that pay the whole bill leave no money to take, so no method or card is asked.
     const { payableCents } = paymentState;
     const advanceCoversAll = paymentState.advanceCents > 0 && payableCents === 0;
-    const { customerId, customerName, customerBalanceCents } = useCartCustomer();
+    const { customerId, customerName } = useCartCustomer();
+    const customerBalanceCents = useBillCustomerBalance();
     const billTo = useBillTo();
     const {
       paymentMethod,
@@ -400,8 +403,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
       if (isButtonDisabled) return;
 
-      // In-system 2-click guardrail for existing customer balance
-      if (isCredit && (customerBalanceCents || 0) > 0 && !confirmCreditRequired) {
+      // More credit for a customer who owes already, or may owe, takes a second click.
+      if (isCredit && customerBalanceCents !== 0 && !confirmCreditRequired) {
         setConfirmCreditRequired(true);
         if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
         resetTimeoutRef.current = setTimeout(() => {
@@ -724,6 +727,8 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
           }}
         >
           <Stack gap="xs">
+            {customerId !== null && <UnpaidBillsLine key={customerId} customerKey={customerId} />}
+
             {/* 1. Subtotal Line; a short screen drops it while it only repeats the total */}
             <Group
               justify="space-between"
@@ -968,11 +973,6 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                           {t('CREDIT SALE PREVIEW')}
                         </Text>
                       </Group>
-                      {(customerBalanceCents || 0) > 0 && (
-                        <Badge size="xs" color="warn" variant="light">
-                          {t('BAL:')} {formatMoney(customerBalanceCents)}
-                        </Badge>
-                      )}
                     </Group>
 
                     <Text size="xs" c="var(--text-primary)" lh={1.4}>
@@ -983,32 +983,34 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       {t("'s credit balance.")}
                     </Text>
 
-                    <Group
-                      justify="space-between"
-                      align="center"
-                      mt={2}
-                      style={{
-                        borderTop: '1px dashed var(--mantine-color-warn-border)',
-                        paddingTop: rem(6),
-                      }}
-                    >
-                      <Text
-                        size="xs"
-                        fw={700}
-                        c="dimmed"
-                        tt="uppercase"
-                        style={{ letterSpacing: '0.04em', fontSize: rem(10) }}
+                    {newCreditBalanceCents !== undefined && (
+                      <Group
+                        justify="space-between"
+                        align="center"
+                        mt={2}
+                        style={{
+                          borderTop: '1px dashed var(--mantine-color-warn-border)',
+                          paddingTop: rem(6),
+                        }}
                       >
-                        {t('RESULTING NEW BALANCE')}
-                      </Text>
-                      <Text
-                        fw={800}
-                        c="warn"
-                        style={{ fontFamily: 'monospace', fontSize: rem(14) }}
-                      >
-                        {formatMoney(newCreditBalanceCents)}
-                      </Text>
-                    </Group>
+                        <Text
+                          size="xs"
+                          fw={700}
+                          c="dimmed"
+                          tt="uppercase"
+                          style={{ letterSpacing: '0.04em', fontSize: rem(10) }}
+                        >
+                          {t('RESULTING NEW BALANCE')}
+                        </Text>
+                        <Text
+                          fw={800}
+                          c="warn"
+                          style={{ fontFamily: 'monospace', fontSize: rem(14) }}
+                        >
+                          {formatMoney(newCreditBalanceCents)}
+                        </Text>
+                      </Group>
+                    )}
                   </Stack>
                 </Paper>
 
@@ -1718,7 +1720,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                               ? `${t('Paid from advance')} · ${formatMoney(totalCents)}`
                               : isCredit
                                 ? confirmCreditRequired
-                                  ? `${t('Confirm Credit Sale · New Bal')} ${formatMoney(newCreditBalanceCents)}`
+                                  ? newCreditBalanceCents === undefined
+                                    ? t('Confirm credit sale')
+                                    : `${t('Confirm Credit Sale · New Bal')} ${formatMoney(newCreditBalanceCents)}`
                                   : creditPaidNowCents > 0
                                     ? `${t('Paid now')} ${formatMoney(creditPaidNowCents)} · ${t('On account')} ${formatMoney(creditRemainderCents)}`
                                     : `${t('Issue on Credit')} · ${formatMoney(totalCents)}`
@@ -1752,25 +1756,29 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                       ? billToLabel
                       : blocker === 'handover'
                         ? t('Choose Now or Later for each repair or print job above.')
-                        : confirmCreditRequired
-                          ? isMobile
-                            ? t('Customer has existing debt. Tap again to confirm credit sale.')
-                            : t(
-                                'Customer has existing debt. Press F2 or click again to confirm credit sale.'
-                              )
-                          : isButtonDisabled
-                            ? blocker === 'short'
-                              ? t('Enter tendered cash amount to complete')
-                              : blocker === 'card_digits'
-                                ? t('Card last 4 digits required to complete payment')
-                                : blocker === 'split'
-                                  ? t('The split payments must add up to the total.')
-                                  : blocker === 'due_date'
-                                    ? t(
-                                        'Choose a due date for the rest, because the customer pays part now.'
-                                      )
-                                    : t('Complete disabled')
-                            : `${printConsequenceText} · ${t('Press F2')}`}
+                        : confirmCreditRequired && customerBalanceCents === undefined
+                          ? t(
+                              'Unpaid bills could not be checked. Press again to confirm the credit sale.'
+                            )
+                          : confirmCreditRequired
+                            ? isMobile
+                              ? t('Customer has existing debt. Tap again to confirm credit sale.')
+                              : t(
+                                  'Customer has existing debt. Press F2 or click again to confirm credit sale.'
+                                )
+                            : isButtonDisabled
+                              ? blocker === 'short'
+                                ? t('Enter tendered cash amount to complete')
+                                : blocker === 'card_digits'
+                                  ? t('Card last 4 digits required to complete payment')
+                                  : blocker === 'split'
+                                    ? t('The split payments must add up to the total.')
+                                    : blocker === 'due_date'
+                                      ? t(
+                                          'Choose a due date for the rest, because the customer pays part now.'
+                                        )
+                                      : t('Complete disabled')
+                              : `${printConsequenceText} · ${t('Press F2')}`}
           </Text>
         </Box>
         <OpenSessionModal

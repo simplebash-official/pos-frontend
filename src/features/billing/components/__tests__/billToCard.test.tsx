@@ -21,6 +21,13 @@ import { OtherCustomerJobs } from '../OtherCustomerJobs';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({
+  fetchLedgerSummary: vi.fn(async () => ({
+    balanceDueCents: 0,
+    overdueCents: 0,
+    unpaidBillCount: 0,
+  })),
+}));
 vi.mock('@/features/repairs/api/repairsApi', () => ({
   fetchRepairJob: vi.fn(),
   fetchCustomerRepairs: vi.fn(),
@@ -141,7 +148,6 @@ describe('the till’s bill-to card and other jobs', () => {
           key,
           name: 'Kamal Silva',
           primaryPhone: '0771234567',
-          outstandingBalanceCents: 0,
         }) as never
     );
     store = makeStore();

@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionGlobalConfig } from 'framer-motion';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -131,7 +132,9 @@ describe('bundle screens', () => {
           <MantineProvider>
             <LayoutTierProvider>
               <UiScaleProvider>
-                <MemoryRouter>{ui}</MemoryRouter>
+                <QueryClientProvider client={new QueryClient()}>
+                  <MemoryRouter>{ui}</MemoryRouter>
+                </QueryClientProvider>
               </UiScaleProvider>
             </LayoutTierProvider>
           </MantineProvider>
