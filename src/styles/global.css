@@ -794,9 +794,11 @@ th.mantine-Table-th {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .calc-number[data-error] {
+  cursor: default;
   color: var(--mantine-color-error-text);
   animation: calc-shake 320ms ease-out;
 }
@@ -860,8 +862,39 @@ th.mantine-Table-th {
   color: var(--mantine-color-brand-text);
 }
 
+.calc-round {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--calc-round);
+  color: var(--calc-key-ink);
+  box-shadow: var(--calc-key-edge);
+  touch-action: manipulation;
+  transition: transform 260ms var(--ease-spring-bounce);
+}
+
+.calc-round[aria-pressed='true'] {
+  background: var(--mantine-color-brand-filled);
+  color: var(--on-accent);
+}
+
+.calc-round[data-danger] {
+  background: var(--mantine-color-error-filled);
+  color: var(--on-accent);
+}
+
+.calc-round:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* The light that fills a pressed key; only its opacity changes, so it costs no repaint. */
-.calc-key::after {
+.calc-key::after,
+.calc-round::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -876,9 +909,16 @@ th.mantine-Table-th {
   .calc-key:hover::after {
     opacity: 0.06;
   }
+
+  /* Pointing at the number lights the copy button, because a click on it copies too. */
+  .calc-round:hover:not(:disabled)::after,
+  .calc-display:has(.calc-number:hover) .calc-round:not(:disabled)::after {
+    opacity: 0.12;
+  }
 }
 
 .calc-key:active,
+.calc-round:active:not(:disabled),
 .calc-key[data-lit] {
   transform: scale(0.94);
   transition-duration: 60ms;
@@ -886,6 +926,7 @@ th.mantine-Table-th {
 }
 
 .calc-key:active::after,
+.calc-round:active:not(:disabled)::after,
 .calc-key[data-lit]::after {
   opacity: 0.22;
   transition-duration: 0ms;
@@ -920,6 +961,8 @@ th.mantine-Table-th {
 
 @media (prefers-reduced-motion: reduce) {
   .calc-key,
+  .calc-round,
+  .calc-round:active:not(:disabled),
   .calc-key:active,
   .calc-key[data-lit] {
     transform: none;

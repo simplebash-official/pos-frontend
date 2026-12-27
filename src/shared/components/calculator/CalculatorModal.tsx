@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Group, Modal, Text } from '@mantine/core';
-import { IconHistory, IconPictureInPicture } from '@tabler/icons-react';
+import { IconHistory, IconPictureInPicture, IconX } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { Calculator, type CalculatorProps } from './Calculator';
-import { CalculatorHeaderButton } from './CalculatorHeaderButton';
+import { CalculatorRoundButton } from './CalculatorRoundButton';
 import type { Place } from './floatingCalculator';
 
 /** Above every window in the app and the floating calculator, below dropdowns and tooltips. */
@@ -41,41 +41,49 @@ export const CalculatorModal = ({
     onPopOut({ x: box.left, y: box.top });
   };
 
+  const close = () => {
+    setHistoryOpen(false);
+    onClose();
+  };
+
   return (
     <Modal
       opened={opened}
-      onClose={() => {
-        setHistoryOpen(false);
-        onClose();
-      }}
+      onClose={close}
+      withCloseButton={false}
       returnFocus={returnFocus}
       zIndex={MODAL_LAYER}
       centered
       fullScreen={isMobile}
       size={320}
       title={
-        <Group justify="space-between" wrap="nowrap" pr="xs">
+        <Group justify="space-between" gap="xs" wrap="nowrap">
           <Text fw={700} size="lg" truncate>
             {title || t('Calculator')}
           </Text>
-          <Group gap="3xs" wrap="nowrap">
-            <CalculatorHeaderButton
+          <Group gap="2xs" wrap="nowrap" flex="none">
+            <CalculatorRoundButton
               label={t('History')}
-              icon={<IconHistory size={18} />}
+              icon={IconHistory}
               pressed={historyOpen}
               onClick={() => setHistoryOpen((open) => !open)}
             />
             {!isMobile && (
-              <CalculatorHeaderButton
+              <CalculatorRoundButton
                 label={t('Pop out')}
-                icon={<IconPictureInPicture size={18} />}
+                icon={IconPictureInPicture}
                 onClick={popOut}
               />
             )}
+            <CalculatorRoundButton label={t('Close')} icon={IconX} danger onClick={close} />
           </Group>
         </Group>
       }
-      styles={{ title: { flex: 1, minWidth: 0 } }}
+      styles={{
+        // As tall as the floating window's title bar, so popping out moves nothing.
+        header: { paddingBlock: 0, paddingInlineEnd: 'var(--mantine-spacing-md)' },
+        title: { flex: 1, minWidth: 0 },
+      }}
     >
       <div ref={contentRef}>
         <Calculator

@@ -8,13 +8,13 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
-import { CloseButton, Group, Text } from '@mantine/core';
-import { IconHistory, IconPictureInPictureOff } from '@tabler/icons-react';
+import { Group, Text } from '@mantine/core';
+import { IconHistory, IconPictureInPictureOff, IconX } from '@tabler/icons-react';
 import { motion, useIsPresent } from 'framer-motion';
 import { t } from '@/shared/i18n/t';
 import { useMotionPresets } from '@/shared/motion';
 import { Calculator, type CalculatorProps } from './Calculator';
-import { CalculatorHeaderButton } from './CalculatorHeaderButton';
+import { CalculatorRoundButton } from './CalculatorRoundButton';
 import { keepOnScreen, type Place, type Size } from './floatingCalculator';
 
 export interface CalculatorWindowProps extends Pick<CalculatorProps, 'state' | 'update'> {
@@ -199,19 +199,19 @@ export const CalculatorWindow = ({
           <Text fw={700} size="lg" truncate>
             {t('Calculator')}
           </Text>
-          <Group gap="3xs" wrap="nowrap">
-            <CalculatorHeaderButton
+          <Group gap="2xs" wrap="nowrap" flex="none">
+            <CalculatorRoundButton
               label={t('History')}
-              icon={<IconHistory size={18} />}
+              icon={IconHistory}
               pressed={historyOpen}
               onClick={() => setHistoryOpen((open) => !open)}
             />
-            <CalculatorHeaderButton
+            <CalculatorRoundButton
               label={t('Back to the center')}
-              icon={<IconPictureInPictureOff size={18} />}
+              icon={IconPictureInPictureOff}
               onClick={onDock}
             />
-            <CloseButton aria-label={t('Close')} onClick={onClose} />
+            <CalculatorRoundButton label={t('Close')} icon={IconX} danger onClick={onClose} />
           </Group>
         </div>
         <Calculator

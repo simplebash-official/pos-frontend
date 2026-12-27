@@ -182,6 +182,33 @@ describe('calculator window', () => {
     expect(notify.success).not.toHaveBeenCalled();
   });
 
+  it('copies from the number too, and shows a tick for a moment', async () => {
+    await open();
+    await tapAll('4 2');
+    await act(async () => document.querySelector<HTMLElement>('.calc-number')!.click());
+    expect(writeText.mock.calls).toEqual([['42']]);
+    expect(button('Copied!').querySelector('.tabler-icon-check')).not.toBeNull();
+    await wait(1500);
+    expect(button('Copy Result').querySelector('.tabler-icon-copy')).not.toBeNull();
+  });
+
+  it('copies nothing while it shows an error', async () => {
+    await open();
+    await tapAll('8 ÷ 0 =');
+    await act(async () => document.querySelector<HTMLElement>('.calc-number')!.click());
+    expect(button('Copy Result').disabled).toBe(true);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('closes with its own red close button', async () => {
+    await open();
+    expect(button('Close').dataset.danger).toBe('true');
+    expect(button('History').dataset.danger).toBeUndefined();
+    await tap('Close');
+    await wait(500);
+    expect(calculator.isOpen).toBe(false);
+  });
+
   it('leaves other shortcuts alone, and clears with a plain C', async () => {
     await open();
     await tapAll('4 2');
@@ -365,6 +392,20 @@ describe('floating calculator', () => {
     expect(saved().place).toEqual({ x: 200, y: 100 });
     await drag([210, 110], [-500, 60]);
     expect(saved().place).toEqual({ x: 0, y: 50 });
+  });
+
+  it('is not dragged by its buttons', async () => {
+    await popOut();
+    const before = floating()!.style.transform;
+    const history = button('History');
+    const send = (kind: string, clientX: number) =>
+      act(
+        async () =>
+          void history.dispatchEvent(new MouseEvent(kind, { bubbles: true, clientX, clientY: 0 }))
+      );
+    await send('pointerdown', 0);
+    await send('pointermove', 80);
+    expect(floating()!.style.transform).toBe(before);
   });
 
   it('moves in the pointer event itself, and measures only when it is grabbed', async () => {

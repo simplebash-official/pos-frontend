@@ -8,6 +8,7 @@ import type { UpdateSum } from './useCalculatorSums';
 
 /** How long a key stays lit after its keyboard key: long enough to see the press land. */
 const KEY_FLASH_MS = 140;
+const COPIED_TICK_MS = 1500;
 
 const newStamp = (): engine.HistoryStamp => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -46,10 +47,15 @@ const keyFor = (key: string): string | null => {
 export const useCalculator = (state: CalculatorState, update: UpdateSum) => {
   const [litKeys, setLitKeys] = useState<readonly string[]>([]);
   const flashTimers = useRef(new Map<string, number>());
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const timers = flashTimers.current;
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(copiedTimer.current);
+    };
   }, []);
 
   /** Each key has its own timer, so typing the next key never cuts this one short. */
@@ -104,6 +110,9 @@ export const useCalculator = (state: CalculatorState, update: UpdateSum) => {
     if (state.hasError) return;
     try {
       await navigator.clipboard.writeText(state.display);
+      setCopied(true);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_TICK_MS);
       notify.success({ title: t('Copied!'), message: state.display, autoClose: 2000 });
     } catch {
       // Refused, or not there at all on a page that is not https.
@@ -139,6 +148,7 @@ export const useCalculator = (state: CalculatorState, update: UpdateSum) => {
     litKeys,
     press,
     clearAll,
+    copied,
     copyResult,
     takeResult,
     recallHistory,

@@ -36,6 +36,7 @@ export const Calculator = ({
     litKeys,
     press,
     clearAll,
+    copied,
     copyResult,
     takeResult,
     recallHistory,
@@ -61,6 +62,7 @@ export const Calculator = ({
         display={state.display}
         hasError={state.hasError}
         errorVersion={state.errorVersion}
+        copied={copied}
         onCopy={copyResult}
       />
 

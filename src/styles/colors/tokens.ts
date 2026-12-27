@@ -98,6 +98,8 @@ export const lightTokens = {
   '--calc-key': '#DDDDE3',
   '--calc-key-top': '#EDEDF1',
   '--calc-key-ink': 'var(--text-primary)',
+  // The small round buttons around the number, quieter than the keys.
+  '--calc-round': '#E6E6EB',
   '--calc-key-edge':
     'inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(16, 24, 40, 0.05)',
   // Depth. Every raised thing uses one of these.
@@ -222,6 +224,7 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   '--calc-key': '#55565B',
   '--calc-key-top': '#717277',
   '--calc-key-ink': '#FFFFFF',
+  '--calc-round': '#3B3C40',
   '--calc-key-edge':
     'inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.05)',
 

@@ -1,14 +1,17 @@
 import type { CSSProperties } from 'react';
-import { ActionIcon, Group, Text, Tooltip } from '@mantine/core';
-import { IconCopy } from '@tabler/icons-react';
+import { Group, Text } from '@mantine/core';
+import { IconCheck, IconCopy } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatDisplayNumber } from './calculatorEngine';
+import { CalculatorRoundButton } from './CalculatorRoundButton';
 
 export interface CalculatorDisplayProps {
   expression: string;
   display: string;
   hasError: boolean;
   errorVersion: number;
+  /** The number was just copied: the button shows a tick for a moment. */
+  copied: boolean;
   onCopy: () => void;
 }
 
@@ -17,25 +20,20 @@ export const CalculatorDisplay = ({
   display,
   hasError,
   errorVersion,
+  copied,
   onCopy,
 }: CalculatorDisplayProps) => {
   const shown = hasError ? t(display) : formatDisplayNumber(display);
 
   return (
     <div className="calc-display">
-      <Group justify="space-between" gap="xs" h={24} wrap="nowrap">
-        <Tooltip label={t('Copy Result')}>
-          <ActionIcon
-            size="sm"
-            variant="subtle"
-            color="idle"
-            onClick={onCopy}
-            disabled={hasError}
-            aria-label={t('Copy Result')}
-          >
-            <IconCopy size={15} />
-          </ActionIcon>
-        </Tooltip>
+      <Group justify="space-between" gap="xs" wrap="nowrap">
+        <CalculatorRoundButton
+          label={copied ? t('Copied!') : t('Copy Result')}
+          icon={copied ? IconCheck : IconCopy}
+          disabled={hasError}
+          onClick={onCopy}
+        />
         <Text size="sm" c="dimmed" truncate>
           {expression}
         </Text>
@@ -46,6 +44,8 @@ export const CalculatorDisplay = ({
         className="calc-number"
         role="status"
         data-error={hasError || undefined}
+        // A shortcut for the mouse; the button above and Ctrl+C do the same for the keyboard.
+        onClick={onCopy}
         style={{ '--calc-chars': shown.length } as CSSProperties}
       >
         {shown}
