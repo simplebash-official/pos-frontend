@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Box, Group, Stack, Text, rem } from '@mantine/core';
-import { IconShieldCheck } from '@tabler/icons-react';
+import { Box, Group, Stack, Text, Tooltip, VisuallyHidden, rem } from '@mantine/core';
+import { IconReceipt, IconShieldCheck } from '@tabler/icons-react';
 import type { JobStatus } from '@/constants';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
@@ -10,7 +10,7 @@ import type { SearchTerm } from '@/shared/lib/search';
 import { SearchHighlight } from './SearchHighlight';
 import { JOB_STATUS_COLORS, colorVar } from '@/styles/colors';
 
-/** Cells shared by the repair and print job tables: a strong first line, a dimmed second line. */
+/** Cells of the Jobs table, one line each, and the status and amount of its phone cards. */
 
 const TABULAR = { fontVariantNumeric: 'tabular-nums' } as const;
 
@@ -25,111 +25,154 @@ const flexible = (minWidth: number): CSSProperties => ({
   minWidth,
 });
 
-interface TwoLineProps {
-  primary: ReactNode;
-  secondary?: ReactNode;
-  /** The full text, shown on hover when a line is cut. */
+interface LineCellProps {
+  /** The full text, shown on hover when the line is cut. */
   title: string;
+  children: ReactNode;
 }
 
-/** A strong line over a dimmed one, each kept to a single line. */
-export const TwoLineCell = ({ primary, secondary, title }: TwoLineProps) => (
-  <Stack gap={2} style={flexible(100)} title={title}>
-    <Text size="sm" fw={600} truncate>
-      {primary}
-    </Text>
-    {secondary !== undefined && (
-      <Text size="xs" c="dimmed" truncate component="div">
-        {secondary}
-      </Text>
-    )}
-  </Stack>
+/** Text kept to a single line. */
+export const LineCell = ({ title, children }: LineCellProps) => (
+  <Text size="sm" truncate style={flexible(100)} title={title}>
+    {children}
+  </Text>
+);
+
+interface HintIconProps {
+  icon: ReactNode;
+  /** What the icon stands for, shown on hover and read out by screen readers. */
+  label: string;
+}
+
+export const HintIcon = ({ icon, label }: HintIconProps) => (
+  <Tooltip label={label} multiline maw={rem(320)}>
+    <Box component="span" role="img" aria-label={label} style={{ display: 'flex', flexShrink: 0 }}>
+      {icon}
+    </Box>
+  </Tooltip>
 );
 
 interface TicketCellProps {
   ticketNumber: string;
-  createdAt: string;
   /** Ticket number of the job this one reworks under warranty. */
   reworkOf?: string;
   terms: readonly SearchTerm[];
 }
 
-export const TicketCell = ({ ticketNumber, createdAt, reworkOf, terms }: TicketCellProps) => (
-  <Stack gap={2} style={{ whiteSpace: 'nowrap' }}>
+export const TicketCell = ({ ticketNumber, reworkOf, terms }: TicketCellProps) => (
+  <Group gap={6} wrap="nowrap" style={{ whiteSpace: 'nowrap' }}>
     <Text size="sm" fw={700} style={TABULAR}>
       <SearchHighlight text={ticketNumber} terms={terms} />
     </Text>
-    {reworkOf === undefined ? (
-      <Text size="xs" c="dimmed" style={TABULAR}>
-        {formatDate(createdAt)}
-      </Text>
-    ) : (
-      <Group gap={4} wrap="nowrap">
-        <IconShieldCheck
-          size={12}
-          style={{ color: 'var(--mantine-color-busy-text)', flexShrink: 0 }}
-        />
-        <Text size="xs" c="dimmed">
-          {t('Rework of')} {reworkOf}
-        </Text>
-      </Group>
+    {reworkOf !== undefined && (
+      <HintIcon
+        icon={<IconShieldCheck size={16} style={{ color: 'var(--mantine-color-busy-text)' }} />}
+        label={`${t('Rework of')} ${reworkOf}`}
+      />
     )}
-  </Stack>
+  </Group>
 );
 
-interface CustomerCellProps {
-  name: string;
-  phone: string;
-  terms: readonly SearchTerm[];
-}
-
-export const CustomerCell = ({ name, phone, terms }: CustomerCellProps) => (
-  <TwoLineCell
-    title={phone === '' ? name : `${name} · ${phone}`}
-    primary={<SearchHighlight text={name} terms={terms} />}
-    secondary={phone === '' ? undefined : <SearchHighlight text={phone} terms={terms} />}
-  />
+export const CreatedCell = ({ createdAt }: { createdAt: string }) => (
+  <Text size="sm" style={{ ...TABULAR, whiteSpace: 'nowrap' }}>
+    {formatDate(createdAt)}
+  </Text>
 );
 
-interface TechnicianCellProps {
-  name?: string;
-  earnedCents?: number;
+interface DueDateCellProps {
+  status: JobStatus;
+  promisedReadyAt?: string;
 }
 
-export const TechnicianCell = ({ name, earnedCents }: TechnicianCellProps) => {
-  if (!name) {
+/**
+ * The promised date, coloured when it is near or past; the word for the colour shows on hover.
+ * From Ready on the shop no longer works to the date, so there is only a dash.
+ */
+export const DueDateCell = ({ status, promisedReadyAt }: DueDateCellProps) => {
+  if (isJobFinished(status) || promisedReadyAt === undefined) {
     return (
-      <Text size="sm" c="dimmed">
-        {t('Unassigned')}
+      <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+        {isJobFinished(status) ? '—' : t('No due date')}
+      </Text>
+    );
+  }
+  const due = getJobDueMeta({ promisedReadyAt, status });
+  if (due === null) {
+    return (
+      <Text size="sm" style={{ ...TABULAR, whiteSpace: 'nowrap' }}>
+        {formatDate(promisedReadyAt)}
       </Text>
     );
   }
   return (
-    <Stack gap={0} style={flexible(100)} title={name}>
-      <Text size="sm" fw={500} truncate>
-        {name}
+    <Tooltip label={due.label}>
+      <Text
+        size="sm"
+        c={due.color}
+        fw={600}
+        w="fit-content"
+        // Holds the hidden word in place, so it cannot widen the page past the table's scroll box.
+        pos="relative"
+        style={{ ...TABULAR, whiteSpace: 'nowrap' }}
+      >
+        <VisuallyHidden>{due.label} </VisuallyHidden>
+        {formatDate(promisedReadyAt)}
       </Text>
-      {earnedCents ? (
-        <Text size="xs" c="dimmed" truncate style={TABULAR}>
-          {t('Earned')} {formatMoney(earnedCents)}
-        </Text>
-      ) : null}
-    </Stack>
+    </Tooltip>
   );
 };
 
-interface StatusCellProps {
-  /** For the dot's colour and the due date; the words come from `label`. */
+interface StatusLineProps {
+  /** For the dot's colour; the words come from `label`. */
   status: JobStatus;
   /** The status in words, already translated: a print job's "In Production" is a repair's "In Repair". */
   label: string;
+}
+
+/** A coloured dot and the status in words. */
+const StatusLine = ({ status, label }: StatusLineProps) => (
+  <Group gap={8} wrap="nowrap">
+    <Box
+      w={8}
+      h={8}
+      bg={colorVar(JOB_STATUS_COLORS[status], 'filled')}
+      style={{ borderRadius: '50%', flexShrink: 0 }}
+    />
+    <Text size="sm" fw={600}>
+      {label}
+    </Text>
+  </Group>
+);
+
+/** Billed while the job is still in the shop: worth flagging until it is handed back. */
+const isBilledAndOpen = (status: JobStatus, billedInvoiceNumber: string | undefined): boolean =>
+  billedInvoiceNumber !== undefined && status !== 'delivered';
+
+interface TableStatusCellProps extends StatusLineProps {
+  /** The invoice that billed the job. While the job is still open it is flagged by an icon. */
+  billedInvoiceNumber?: string;
+}
+
+export const TableStatusCell = ({ status, label, billedInvoiceNumber }: TableStatusCellProps) => (
+  <Group gap={8} wrap="nowrap" style={{ whiteSpace: 'nowrap' }}>
+    <StatusLine status={status} label={label} />
+    {isBilledAndOpen(status, billedInvoiceNumber) && (
+      <HintIcon
+        icon={<IconReceipt size={16} style={{ color: 'var(--mantine-color-ok-text)' }} />}
+        label={`${t('Billed on')} ${billedInvoiceNumber}`}
+      />
+    )}
+  </Group>
+);
+
+interface StatusCellProps extends StatusLineProps {
   promisedReadyAt?: string;
   /** The invoice that billed the job. While the job is still open it is shown under the status. */
   billedInvoiceNumber?: string;
 }
 
 /**
- * A coloured dot and the status in words. While the job is open the due date sits under it, and a
+ * The status of a phone card. While the job is open the due date sits under it, and a
  * date that is near or past turns into "Due today", "Due soon" or "Overdue" in colour. From Ready
  * on there is no due line.
  */
@@ -139,7 +182,6 @@ export const StatusCell = ({
   promisedReadyAt,
   billedInvoiceNumber,
 }: StatusCellProps) => {
-  const billedAndOpen = billedInvoiceNumber !== undefined && status !== 'delivered';
   const due = promisedReadyAt ? getJobDueMeta({ promisedReadyAt, status }) : null;
   const dueLine = promisedReadyAt
     ? due
@@ -148,17 +190,7 @@ export const StatusCell = ({
     : t('No due date');
   return (
     <Stack gap={2} style={{ whiteSpace: 'nowrap' }}>
-      <Group gap={8} wrap="nowrap">
-        <Box
-          w={8}
-          h={8}
-          bg={colorVar(JOB_STATUS_COLORS[status], 'filled')}
-          style={{ borderRadius: '50%', flexShrink: 0 }}
-        />
-        <Text size="sm" fw={600}>
-          {label}
-        </Text>
-      </Group>
+      <StatusLine status={status} label={label} />
       {!isJobFinished(status) && (
         <Text
           size="xs"
@@ -169,7 +201,7 @@ export const StatusCell = ({
           {dueLine}
         </Text>
       )}
-      {billedAndOpen && (
+      {isBilledAndOpen(status, billedInvoiceNumber) && (
         <Text size="xs" c="ok" fw={600} style={{ ...TABULAR, paddingLeft: rem(16) }}>
           {t('Billed on')} {billedInvoiceNumber}
         </Text>

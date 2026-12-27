@@ -1,17 +1,18 @@
 import { DataTable, type Column } from '@/shared/components/DataTable';
 import {
-  AmountCell,
-  CustomerCell,
-  StatusCell,
-  TechnicianCell,
+  CreatedCell,
+  DueDateCell,
+  HintIcon,
+  LineCell,
+  TableStatusCell,
   TicketCell,
-  TwoLineCell,
 } from '@/shared/components/jobTableCells';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { t } from '@/shared/i18n/t';
 import type { SearchTerm } from '@/shared/lib/search';
-import { Group, Text } from '@mantine/core';
-import { jobAmount, jobStatusLabel, jobSummary, reworkOf } from '../lib/jobPresentation';
+import { Group } from '@mantine/core';
+import { IconNote } from '@tabler/icons-react';
+import { jobStatusLabel, jobSummary, reworkOf } from '../lib/jobPresentation';
 import { PAGE_SIZES } from '../lib/jobsView';
 import type { Job } from '../types';
 import { JobKindBadge } from './JobKindBadge';
@@ -53,58 +54,62 @@ export const JobsTable = ({
       render: (job) => (
         <Group gap="xs" wrap="nowrap">
           <JobKindBadge kind={job.kind} />
-          <TicketCell
-            ticketNumber={job.job.ticketNumber}
-            createdAt={job.job.createdAt}
-            reworkOf={reworkOf(job)}
-            terms={terms}
-          />
+          <TicketCell ticketNumber={job.job.ticketNumber} reworkOf={reworkOf(job)} terms={terms} />
         </Group>
       ),
     },
     {
       key: 'customer',
-      width: '17%',
+      width: '20%',
       header: t('Customer'),
       align: 'left',
       render: ({ job }) => (
-        <CustomerCell name={job.customerName} phone={job.customerPhone} terms={terms} />
+        <LineCell title={job.customerName}>
+          <SearchHighlight text={job.customerName} terms={terms} />
+        </LineCell>
       ),
     },
     {
       key: 'job',
-      width: '20%',
+      width: '18%',
       header: t('Job'),
       align: 'left',
       render: (job) => {
-        const summary = jobSummary(job);
+        const { title } = jobSummary(job);
         return (
-          <TwoLineCell
-            title={`${summary.title} · ${summary.detail}`}
-            primary={<SearchHighlight text={summary.title} terms={terms} />}
-            secondary={
-              summary.note === undefined ? (
-                summary.detail
-              ) : (
-                <>
-                  <div>{summary.detail}</div>
-                  <Text size="xs" fs="italic" truncate>
-                    {summary.note}
-                  </Text>
-                </>
-              )
-            }
-          />
+          <LineCell title={title}>
+            <SearchHighlight text={title} terms={terms} />
+          </LineCell>
         );
       },
     },
     {
-      key: 'technician',
-      width: '12%',
-      header: t('Technician'),
+      key: 'details',
+      width: '24%',
+      header: t('Details'),
+      align: 'left',
+      render: (job) => {
+        const { detail, note } = jobSummary(job);
+        return (
+          <Group gap={6} wrap="nowrap">
+            <LineCell title={detail}>{detail}</LineCell>
+            {note !== undefined && <HintIcon icon={<IconNote size={16} />} label={note} />}
+          </Group>
+        );
+      },
+    },
+    {
+      key: 'created',
+      header: t('Created'),
+      align: 'left',
+      render: ({ job }) => <CreatedCell createdAt={job.createdAt} />,
+    },
+    {
+      key: 'due',
+      header: t('Due date'),
       align: 'left',
       render: ({ job }) => (
-        <TechnicianCell name={job.assignedEmployeeName} earnedCents={job.employeeEarningsCents} />
+        <DueDateCell status={job.status} promisedReadyAt={job.promisedReadyAt} />
       ),
     },
     {
@@ -112,19 +117,12 @@ export const JobsTable = ({
       header: t('Status'),
       align: 'left',
       render: (job) => (
-        <StatusCell
+        <TableStatusCell
           status={job.job.status}
           label={jobStatusLabel(job)}
-          promisedReadyAt={job.job.promisedReadyAt}
           billedInvoiceNumber={job.job.billedInvoiceNumber}
         />
       ),
-    },
-    {
-      key: 'amount',
-      header: t('Amount'),
-      align: 'right',
-      render: (job) => <AmountCell {...jobAmount(job)} />,
     },
   ];
 
