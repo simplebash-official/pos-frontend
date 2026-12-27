@@ -111,7 +111,6 @@ export interface BillSnapshot {
   customerPhone?: string | null;
   // Sales held before these were kept do not have them.
   customerAddress?: string | null;
-  customerBalanceCents?: number;
   quotationKey?: string | null;
   dueDate?: string | null;
   assignedStaffId?: string | null;
@@ -137,7 +136,6 @@ export interface CartState {
   customerName: string | null;
   customerPhone: string | null;
   customerAddress: string | null;
-  customerBalanceCents: number;
   billToConfirmation?: BillToConfirmation;
   discountType: DiscountType | null;
   discountValue: number;
@@ -217,7 +215,6 @@ const initialState: CartState = {
   customerName: null,
   customerPhone: null,
   customerAddress: null,
-  customerBalanceCents: 0,
   discountType: null,
   discountValue: 0,
   paymentMethod: PAYMENT_METHODS.CASH,
@@ -252,7 +249,6 @@ const resetCartState = (state: CartState) => {
   state.customerName = null;
   state.customerPhone = null;
   state.customerAddress = null;
-  state.customerBalanceCents = 0;
   state.billToConfirmation = undefined;
   state.discountType = null;
   state.discountValue = 0;
@@ -351,7 +347,6 @@ export const billSnapshot = (state: CartState): BillSnapshot => ({
   customerName: state.customerName,
   customerPhone: state.customerPhone,
   customerAddress: state.customerAddress,
-  customerBalanceCents: state.customerBalanceCents,
   quotationKey: state.activeQuotationKey,
   dueDate: state.dueDate,
   assignedStaffId: state.assignedStaffId,
@@ -371,7 +366,6 @@ const openBill = (state: CartState, bill: BillSnapshot) => {
   state.customerName = bill.customerName;
   state.customerPhone = bill.customerPhone ?? null;
   state.customerAddress = bill.customerAddress ?? null;
-  state.customerBalanceCents = bill.customerBalanceCents ?? 0;
   state.activeQuotationKey = bill.quotationKey ?? null;
   state.dueDate = bill.dueDate ?? null;
   state.assignedStaffId = bill.assignedStaffId ?? null;
@@ -512,7 +506,6 @@ const cartSlice = createSlice({
         name: string | null;
         phone?: string | null;
         address?: string | null;
-        outstandingBalanceCents?: number;
       }>
     ) => {
       if (state.customerId !== action.payload.id) {
@@ -523,7 +516,6 @@ const cartSlice = createSlice({
       state.customerName = action.payload.name;
       state.customerPhone = action.payload.phone ?? null;
       state.customerAddress = action.payload.address ?? null;
-      state.customerBalanceCents = action.payload.outstandingBalanceCents ?? 0;
       if (!action.payload.id) {
         state.isCredit = false;
         state.creditDepositCents = 0;
@@ -893,14 +885,12 @@ export const selectCustomerInfo = createSelector(
     (state: { cart: CartState }) => state.cart.customerName,
     (state: { cart: CartState }) => state.cart.customerPhone,
     (state: { cart: CartState }) => state.cart.customerAddress,
-    (state: { cart: CartState }) => state.cart.customerBalanceCents,
   ],
-  (id, name, phone, address, balanceCents) => ({
+  (id, name, phone, address) => ({
     id,
     name,
     phone,
     address,
-    balanceCents,
   })
 );
 

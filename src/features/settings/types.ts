@@ -25,6 +25,8 @@ export interface ShopProfile {
   dailySalesGoalCents: number | null;
   allowSharedUserSessions: boolean;
   allowStaffMultiDeviceSessions: boolean;
+  /** Whether invoices and receipts list the customer's other unpaid bills. */
+  printOutstandingBills: boolean;
 }
 
 export type UpdateShopProfileInput = Partial<ShopProfile>;

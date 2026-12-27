@@ -1,137 +1,117 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { SimpleGrid, UnstyledButton, rem } from '@mantine/core';
-import { IconBackspace } from '@tabler/icons-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { UnstyledButton } from '@mantine/core';
+import {
+  IconBackspace,
+  IconDivide,
+  IconEqual,
+  IconMinus,
+  IconPercentage,
+  IconPlus,
+  IconPlusMinus,
+  IconX,
+} from '@tabler/icons-react';
+import { t } from '@/shared/i18n/t';
 import type { CalculatorOperator } from './types';
 
+/** Holding ⌫ this long clears everything, as on the Mac. */
+const HOLD_TO_CLEAR_MS = 500;
+const ICON_SIZE = 26;
+
+type KeyKind = 'number' | 'top' | 'operator';
+
+const KEYS: { id: string; kind: KeyKind; icon?: ReactNode }[] = [
+  { id: '⌫', kind: 'top', icon: <IconBackspace size={ICON_SIZE} /> },
+  { id: 'AC', kind: 'top' },
+  { id: '%', kind: 'top', icon: <IconPercentage size={ICON_SIZE} /> },
+  { id: '÷', kind: 'operator', icon: <IconDivide size={ICON_SIZE} /> },
+  { id: '7', kind: 'number' },
+  { id: '8', kind: 'number' },
+  { id: '9', kind: 'number' },
+  { id: '×', kind: 'operator', icon: <IconX size={ICON_SIZE} /> },
+  { id: '4', kind: 'number' },
+  { id: '5', kind: 'number' },
+  { id: '6', kind: 'number' },
+  { id: '-', kind: 'operator', icon: <IconMinus size={ICON_SIZE} /> },
+  { id: '1', kind: 'number' },
+  { id: '2', kind: 'number' },
+  { id: '3', kind: 'number' },
+  { id: '+', kind: 'operator', icon: <IconPlus size={ICON_SIZE} /> },
+  { id: '±', kind: 'number', icon: <IconPlusMinus size={ICON_SIZE} /> },
+  { id: '0', kind: 'number' },
+  { id: '.', kind: 'number' },
+  { id: '=', kind: 'operator', icon: <IconEqual size={ICON_SIZE} /> },
+];
+
 export interface CalculatorKeypadProps {
-  currentOperator: CalculatorOperator | null;
-  waitingForNewOperand: boolean;
-  activeKey: string | null;
-  display: string;
-  onDigit: (digit: string) => void;
-  onDecimal: () => void;
-  onOperator: (op: CalculatorOperator) => void;
-  onCalculate: () => void;
-  onToggleSign: () => void;
-  onPercent: () => void;
-  onBackspace: () => void;
-  onClear: () => void;
+  /** The operator waiting for its second number; its key stays marked. */
+  pendingOperator: CalculatorOperator | null;
+  /** Keys lit by the keyboard. */
+  litKeys: readonly string[];
+  clearLabel: 'AC' | 'C';
+  /** Covered by the history: nothing can be tapped or reached with Tab. */
+  inert: boolean;
+  onPress: (key: string) => void;
+  onClearAll: () => void;
 }
 
 export const CalculatorKeypad = ({
-  currentOperator,
-  waitingForNewOperand,
-  activeKey,
-  display,
-  onDigit,
-  onDecimal,
-  onOperator,
-  onCalculate,
-  onToggleSign,
-  onPercent,
-  onBackspace,
-  onClear,
+  pendingOperator,
+  litKeys,
+  clearLabel,
+  inert,
+  onPress,
+  onClearAll,
 }: CalculatorKeypadProps) => {
-  const isClearAll = display === '0';
+  const holdTimer = useRef<number | undefined>(undefined);
+  const held = useRef(false);
 
-  const isOpActive = (op: CalculatorOperator) => currentOperator === op && waitingForNewOperand;
+  const stopHold = () => window.clearTimeout(holdTimer.current);
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
-  const btnBaseStyle: CSSProperties = {
-    height: rem(50),
-    fontSize: '1.05rem',
-    border: '1px solid var(--border)',
+  const startHold = () => {
+    held.current = false;
+    stopHold();
+    holdTimer.current = window.setTimeout(() => {
+      held.current = true;
+      onClearAll();
+    }, HOLD_TO_CLEAR_MS);
   };
 
-  const renderKey = (
-    label: ReactNode,
-    keyIdentifier: string,
-    onClick: () => void,
-    variantType: 'number' | 'operator' | 'function' | 'equals',
-    highlightActive = false
-  ) => {
-    const isPressed = activeKey === keyIdentifier;
+  const holdProps = {
+    onPointerDown: startHold,
+    onPointerUp: stopHold,
+    onPointerLeave: stopHold,
+    onPointerCancel: stopHold,
+    // A long press on a touch screen would open the browser's menu.
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
 
-    let bg = 'var(--bg-card)';
-    let color = 'var(--text-primary)';
-    let border = '1px solid var(--border)';
-    let extraClass = '';
-
-    if (variantType === 'number') {
-      bg = isPressed ? 'var(--bg-active)' : 'var(--bg-card)';
-      color = 'var(--text-primary)';
-    } else if (variantType === 'function') {
-      bg = isPressed ? 'var(--border-strong)' : 'var(--bg-active)';
-      color = 'var(--text-primary)';
-      border = '1px solid var(--border)';
-    } else if (variantType === 'operator') {
-      const isSelected = highlightActive || isPressed;
-      bg = isSelected ? 'var(--mantine-color-brand-mark)' : 'var(--mantine-color-brand-light)';
-      color = isSelected ? 'var(--on-accent)' : 'var(--mantine-color-brand-mark)';
-      border = isSelected ? '1px solid var(--mantine-color-brand-mark)' : '1px solid var(--border)';
-      if (highlightActive) {
-        extraClass = 'calc-key-op-active';
-      }
-    } else if (variantType === 'equals') {
-      extraClass = 'calc-key-equals';
+  const handleClick = (id: string) => {
+    // The click that ends a long press has already done its work.
+    if (id === '⌫' && held.current) {
+      held.current = false;
+      return;
     }
-
-    const classNames = ['calc-key', isPressed ? 'calc-key-pressed' : '', extraClass]
-      .filter(Boolean)
-      .join(' ');
-
-    return (
-      <UnstyledButton
-        key={keyIdentifier}
-        onClick={onClick}
-        className={classNames}
-        aria-label={typeof label === 'string' ? label : keyIdentifier}
-        style={{
-          ...btnBaseStyle,
-          ...(variantType !== 'equals' ? { backgroundColor: bg, color, border } : {}),
-          boxShadow:
-            variantType === 'equals'
-              ? undefined
-              : isPressed
-                ? 'inset var(--shadow-sm)'
-                : 'var(--shadow-sm)',
-        }}
-      >
-        {label}
-      </UnstyledButton>
-    );
+    onPress(id);
   };
 
   return (
-    <SimpleGrid cols={4} spacing="xs">
-      {/* Row 1 */}
-      {renderKey(isClearAll ? 'AC' : 'C', 'AC', onClear, 'function')}
-      {renderKey('±', '±', onToggleSign, 'function')}
-      {renderKey('%', '%', onPercent, 'function')}
-      {renderKey('÷', '÷', () => onOperator('÷'), 'operator', isOpActive('÷'))}
-
-      {/* Row 2 */}
-      {renderKey('7', '7', () => onDigit('7'), 'number')}
-      {renderKey('8', '8', () => onDigit('8'), 'number')}
-      {renderKey('9', '9', () => onDigit('9'), 'number')}
-      {renderKey('×', '×', () => onOperator('×'), 'operator', isOpActive('×'))}
-
-      {/* Row 3 */}
-      {renderKey('4', '4', () => onDigit('4'), 'number')}
-      {renderKey('5', '5', () => onDigit('5'), 'number')}
-      {renderKey('6', '6', () => onDigit('6'), 'number')}
-      {renderKey('-', '-', () => onOperator('-'), 'operator', isOpActive('-'))}
-
-      {/* Row 4 */}
-      {renderKey('1', '1', () => onDigit('1'), 'number')}
-      {renderKey('2', '2', () => onDigit('2'), 'number')}
-      {renderKey('3', '3', () => onDigit('3'), 'number')}
-      {renderKey('+', '+', () => onOperator('+'), 'operator', isOpActive('+'))}
-
-      {/* Row 5 */}
-      {renderKey('0', '0', () => onDigit('0'), 'number')}
-      {renderKey('.', '.', onDecimal, 'number')}
-      {renderKey(<IconBackspace size={18} />, '⌫', onBackspace, 'function')}
-      {renderKey('=', '=', onCalculate, 'equals')}
-    </SimpleGrid>
+    // A click does not take the focus, or typing next would draw a focus ring on the last clicked key.
+    <div className="calc-keypad" inert={inert} onMouseDown={(e) => e.preventDefault()}>
+      {KEYS.map(({ id, kind, icon }) => (
+        <UnstyledButton
+          key={id}
+          className="calc-key"
+          data-kind={kind}
+          data-lit={litKeys.includes(id) || undefined}
+          data-pending={pendingOperator === id || undefined}
+          aria-label={id === '⌫' ? t('Delete') : id === 'AC' ? clearLabel : id}
+          onClick={() => handleClick(id)}
+          {...(id === '⌫' ? holdProps : {})}
+        >
+          {icon ?? (id === 'AC' ? clearLabel : id)}
+        </UnstyledButton>
+      ))}
+    </div>
   );
 };

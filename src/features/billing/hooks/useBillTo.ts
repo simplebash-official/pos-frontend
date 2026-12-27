@@ -34,7 +34,7 @@ const ticketQuery = (line: CartItem) =>
         queryFn: (): Promise<TicketOwner> => fetchPrintJob(line.productId),
       };
 
-/** The customer's record is read fresh each time it goes on a bill: the balance must be today's. */
+/** The customer's record is read fresh each time it goes on a bill. */
 const customerQuery = (key: string) => ({
   queryKey: queryKeys.customers.detail(key),
   queryFn: () => fetchCustomerById(key),
@@ -98,13 +98,7 @@ export const useBillTo = () => {
 
   const attach = useCallback(
     (customer: Customer) =>
-      attachCustomer(
-        customer.key,
-        customer.name,
-        customer.primaryPhone,
-        customer.address,
-        customer.outstandingBalanceCents
-      ),
+      attachCustomer(customer.key, customer.name, customer.primaryPhone, customer.address),
     [attachCustomer]
   );
 

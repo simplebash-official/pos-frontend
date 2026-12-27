@@ -17,6 +17,7 @@ const job = (id: string, jobType: PrintJob['jobType']): PrintJob => ({
   frames: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-12-03T05:00:00Z',
 });
 

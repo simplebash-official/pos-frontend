@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import {
   IconCash,
   IconFileDescription,
@@ -14,13 +14,15 @@ import type { Quotation } from '@/features/quotations';
 import { AnimatedTabs } from '@/shared/components/drawer';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { t } from '@/shared/i18n/t';
+import { historyTerms } from '../../lib/historySearch';
 import type { Customer } from '../../types';
 import { ActivityTab } from './ActivityTab';
 import { BillsTab } from './BillsTab';
+import { HistorySearchBox } from './HistorySearchBox';
 import { JobsTab } from './JobsTab';
 import { PaymentsTab } from './PaymentsTab';
 import { QuotesTab } from './QuotesTab';
-import type { BillOpener } from './types';
+import type { BillOpener, HistorySearch } from './types';
 import { WarrantyTab } from './WarrantyTab';
 
 type HistoryTab = 'activity' | 'bills' | 'payments' | 'jobs' | 'warranty' | 'quotes';
@@ -38,7 +40,8 @@ export interface CustomerHistoryProps {
 
 /**
  * Everything on record about a customer, one kind to a tab. Each tab asks for its own list when it
- * is opened; a tab the person may not see is left out, so its list is never asked for.
+ * is opened; a tab the person may not see is left out, so its list is never asked for. One search
+ * box covers them all, and what is typed stays when the tab changes.
  */
 export const CustomerHistory = ({
   customer,
@@ -51,6 +54,12 @@ export const CustomerHistory = ({
   onAdvanceWindowChange,
 }: CustomerHistoryProps) => {
   const [tab, setTab] = useState<HistoryTab>('activity');
+  const [text, setText] = useState('');
+  const settledText = useDeferredValue(text);
+  const search: HistorySearch = {
+    terms: useMemo(() => historyTerms(settledText), [settledText]),
+    clear: () => setText(''),
+  };
   const canViewWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
   const canViewQuotations = useHasPermission(PERMISSIONS.QUOTATIONS_MANAGE);
   const mayPrintSlip = {
@@ -72,18 +81,24 @@ export const CustomerHistory = ({
   }
 
   return (
-    <AnimatedTabs<HistoryTab> value={tab} onChange={setTab} tabs={tabs}>
+    <AnimatedTabs<HistoryTab>
+      value={tab}
+      onChange={setTab}
+      tabs={tabs}
+      toolbar={<HistorySearchBox value={text} onChange={setText} />}
+    >
       {(value) => {
         switch (value) {
           case 'activity':
-            return <ActivityTab customerKey={customer.key} bills={bills} />;
+            return <ActivityTab customerKey={customer.key} bills={bills} search={search} />;
           case 'bills':
-            return <BillsTab customerKey={customer.key} bills={bills} />;
+            return <BillsTab customerKey={customer.key} bills={bills} search={search} />;
           case 'payments':
             return (
               <PaymentsTab
                 customer={customer}
                 bills={bills}
+                search={search}
                 onAdvanceWindowChange={onAdvanceWindowChange}
               />
             );
@@ -94,6 +109,7 @@ export const CustomerHistory = ({
                 isError={jobs.isError}
                 onRetry={jobs.retry}
                 mayPrint={mayPrintSlip}
+                search={search}
                 onPrintSlip={(chosen) =>
                   onPrintSlip({
                     customerKey: customer.key,
@@ -107,12 +123,15 @@ export const CustomerHistory = ({
             return (
               <WarrantyTab
                 customerKey={customer.key}
+                search={search}
                 onOpenWarranty={onOpenWarranty}
                 onOpenClaim={onOpenClaim}
               />
             );
           case 'quotes':
-            return <QuotesTab customerKey={customer.key} onOpen={onOpenQuotation} />;
+            return (
+              <QuotesTab customerKey={customer.key} search={search} onOpen={onOpenQuotation} />
+            );
         }
       }}
     </AnimatedTabs>

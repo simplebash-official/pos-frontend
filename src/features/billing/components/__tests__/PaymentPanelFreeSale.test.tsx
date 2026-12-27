@@ -24,6 +24,14 @@ import { PaymentPanel } from '../PaymentPanel';
 
 installDrawerTestEnv();
 
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({
+  fetchLedgerSummary: vi.fn(async () => ({
+    balanceDueCents: 500,
+    overdueCents: 0,
+    unpaidBillCount: 1,
+  })),
+  fetchLedgerBills: vi.fn(),
+}));
 vi.mock('@/api/deviceId', () => ({ getDeviceId: () => 'counter-1' }));
 vi.mock('../../hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: { key: 'ses_1', status: 'open' }, isLoading: false }),
@@ -67,9 +75,7 @@ describe('PaymentPanel on a free sale', () => {
     onCompleteCheckout.mockReset();
     store = makeStore();
     store.dispatch(line('gift', 0));
-    store.dispatch(
-      setCustomer({ id: 'cus_1', name: 'Nimal', phone: '', outstandingBalanceCents: 500 })
-    );
+    store.dispatch(setCustomer({ id: 'cus_1', name: 'Nimal', phone: '' }));
     store.dispatch(setIsCredit(true));
     store.dispatch(setPaymentMethod('card'));
     container = document.createElement('div');

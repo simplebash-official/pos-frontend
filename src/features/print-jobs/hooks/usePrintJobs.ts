@@ -6,6 +6,8 @@ import type { PrintJobInput, NewPrintJobInput } from '../types';
 
 export interface UpdatePrintJobPayload {
   printJobKey: string;
+  /** The version of the job the change was made on. */
+  version: number;
   input: Partial<PrintJobInput>;
 }
 export interface DeletePrintJobsPayload {
@@ -28,9 +30,12 @@ export const useCreatePrintJob = () => {
 export const useUpdatePrintJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ printJobKey, input }: UpdatePrintJobPayload) =>
-      updatePrintJobRaw(printJobKey, input),
-    onSuccess: () => {
+    mutationFn: ({ printJobKey, version, input }: UpdatePrintJobPayload) =>
+      updatePrintJobRaw(printJobKey, version, input),
+    // Shown at once, so a second change right after this one names the new version.
+    onSuccess: (job) => queryClient.setQueryData(queryKeys.jobs.detail(job.id), job),
+    // After a refusal too: the job on screen is then older than the saved one.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
     },

@@ -47,6 +47,7 @@ const makeProfile = (over: Partial<ShopProfile> = {}): ShopProfile => ({
   allowSharedUserSessions: true,
   allowStaffMultiDeviceSessions: false,
   dailySalesGoalCents: null,
+  printOutstandingBills: false,
   ...over,
 });
 

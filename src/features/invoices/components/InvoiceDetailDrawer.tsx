@@ -637,7 +637,7 @@ export const InvoiceDetailDrawer = ({
 
                 <DrawerAfter>
                   <DrawerCard label={t('Documents')} icon={<IconFileText size={14} />}>
-                    <Group grow gap="sm">
+                    <Group grow preventGrowOverflow={false} gap="sm">
                       <Button
                         variant="light"
                         color="brand"

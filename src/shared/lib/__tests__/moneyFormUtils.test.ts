@@ -41,6 +41,7 @@ describe('moneyFormUtils conversions', () => {
         assignedEmployeeName: 'Bob',
         splitType: 'fixed',
         splitValue: 2000, // Rs. 20.00 in fixed cents
+        version: 1,
         createdAt: '2026-08-20T10:00:00.000Z',
       };
 
@@ -113,6 +114,7 @@ describe('moneyFormUtils conversions', () => {
         frames: [],
         priceCents: 0,
         costCents: 0,
+        version: 1,
         createdAt: '2026-08-20T10:00:00.000Z',
       };
 

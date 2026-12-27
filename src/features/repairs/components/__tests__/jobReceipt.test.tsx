@@ -119,6 +119,7 @@ const JOB: RepairJob = {
   items: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 const NEW_JOB: RepairJob = { ...JOB, id: 'rep_9', ticketNumber: 'REP-000009' };
@@ -248,12 +249,10 @@ describe('the receipt on the repair list', () => {
   });
 
   it('saves job after job for one customer, then prints them on one slip', async () => {
-    createJob
-      .mockResolvedValueOnce({ job: NEW_JOB, advance: null })
-      .mockResolvedValueOnce({
-        job: { ...NEW_JOB, id: 'rep_10', ticketNumber: 'REP-000010' },
-        advance: null,
-      });
+    createJob.mockResolvedValueOnce({ job: NEW_JOB, advance: null }).mockResolvedValueOnce({
+      job: { ...NEW_JOB, id: 'rep_10', ticketNumber: 'REP-000010' },
+      advance: null,
+    });
     await render();
     await act(async () => button('New repair')?.click());
     await vi.waitFor(() => expect(button('Save & add another')).toBeDefined());

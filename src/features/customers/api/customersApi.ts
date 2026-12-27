@@ -1,5 +1,5 @@
 import { apiClient } from '@/api/client';
-import { ApiResponse } from '@/shared/types/common';
+import { ApiResponse, BulkDeleteResult } from '@/shared/types/common';
 import {
   Customer,
   CustomerInput,
@@ -55,23 +55,13 @@ export const updateCustomer = async (idOrKey: string, input: CustomerInput): Pro
   return response.data;
 };
 
-/** Partial update — preserves fields not specified in the payload. */
-export const patchCustomer = async (
-  idOrKey: string,
-  updates: Partial<CustomerInput>
-): Promise<Customer> => {
-  const response = await apiClient.patch<ApiResponse<Customer>>(`/customers/${idOrKey}`, updates);
-  return response.data;
-};
-
 export const deleteCustomer = async (idOrKey: string): Promise<void> => {
   await apiClient.delete(`/customers/${idOrKey}`);
 };
 
-export const deleteCustomers = async (ids: string[]): Promise<{ deletedCount: number }> => {
-  const response = await apiClient.delete<ApiResponse<{ deletedCount: number }>>(
-    '/customers/batch',
-    { data: { ids } }
-  );
+export const deleteCustomers = async (ids: string[]): Promise<BulkDeleteResult> => {
+  const response = await apiClient.delete<ApiResponse<BulkDeleteResult>>('/customers/batch', {
+    data: { ids },
+  });
   return response.data;
 };

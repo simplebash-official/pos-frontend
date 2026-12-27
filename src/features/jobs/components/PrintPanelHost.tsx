@@ -36,10 +36,15 @@ export const PrintPanelHost = ({ panel, onPanelChange, listed }: PrintPanelHostP
   const createMutation = useCreatePrintJob();
   const updateMutation = useUpdatePrintJob();
 
-  const handleFormSubmit = async (values: PrintJobInput, advance: AdvancePaymentInput | null) => {
-    if (panel.mode === 'edit' && openJob !== null) {
+  const handleFormSubmit = async (
+    values: PrintJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => {
+    if (panel.mode === 'edit' && openJob !== null && version !== null) {
       const updatedJob = await updateMutation.mutateAsync({
         printJobKey: openJob.id,
+        version,
         input: values,
       });
       notify.success({

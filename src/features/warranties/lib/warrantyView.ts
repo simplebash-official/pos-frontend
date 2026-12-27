@@ -117,6 +117,7 @@ const EVENT_LABEL: Record<WarrantyEventKind, string> = {
   supplier_sent: 'Sent to the supplier',
   supplier_returned: 'Back from the supplier',
   returned_to_customer: 'Given back to the customer',
+  reinstated: 'Warranty back in force',
 };
 
 export const eventLabel = (kind: WarrantyEventKind): string => t(EVENT_LABEL[kind]);

@@ -7,15 +7,23 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import { ListRow } from '@/shared/components/drawer';
+import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { t } from '@/shared/i18n/t';
-import { formatDateTime } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
+import type { SearchTerm } from '@/shared/lib/search';
 import { colorVar } from '@/styles/colors';
 import { useLedgerActivity } from '../../hooks/useCustomerLedger';
-import { paymentMethodName, signedMoney } from '../../lib/ledgerView';
+import {
+  activityName,
+  activityStanding,
+  cashBackWord,
+  paymentMethodName,
+  signedMoney,
+} from '../../lib/ledgerView';
 import type { LedgerActivity } from '../../types';
 import { PagedRows } from './PagedRows';
-import type { BillOpener } from './types';
+import { FoundIn, When } from './searchMarks';
+import type { BillOpener, HistorySearch } from './types';
 
 const TABULAR = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 
@@ -25,51 +33,50 @@ const ICONS: Record<LedgerActivity['kind'], { icon: Icon; color: string }> = {
   return: { icon: IconArrowBackUp, color: 'warn' },
 };
 
-const title = (row: LedgerActivity): string => {
-  switch (row.kind) {
-    case 'bill':
-      return `${t('Bill')} #${row.invoiceNumber}`;
-    case 'payment':
-      return row.amountCents < 0 ? t('Money paid back') : t('Payment');
-    case 'return':
-      return `${t('Return')} #${row.creditNoteNumber}`;
-  }
-};
-
 /** The small line: when, on which bill, and the money that changed hands with a return. */
-const details = (row: LedgerActivity): string => {
-  const parts = [formatDateTime(row.at)];
+const Details = ({ row, terms }: { row: LedgerActivity; terms: readonly SearchTerm[] }) => {
+  const parts: string[] = [];
   if (row.kind !== 'bill') parts.push(`#${row.invoiceNumber}`);
   if (row.paymentMethod !== undefined) parts.push(paymentMethodName(row.paymentMethod));
   if (row.cashBackCents !== undefined && row.cashBackCents !== 0) {
-    parts.push(
-      `${formatMoney(Math.abs(row.cashBackCents))} ${row.cashBackCents > 0 ? t('paid back') : t('paid extra')}`
-    );
+    parts.push(`${formatMoney(Math.abs(row.cashBackCents))} ${cashBackWord(row)}`);
   }
-  return parts.join(' · ');
+  return (
+    <>
+      <When at={row.at} terms={terms} />
+      <SearchHighlight text={parts.map((part) => ` · ${part}`).join('')} terms={terms} />
+      <FoundIn label={t('Items')} texts={row.itemNames} kind="text" terms={terms} />
+    </>
+  );
 };
 
-const Change = ({ row }: { row: LedgerActivity }) => {
-  if (row.isVoided) {
-    return (
-      <>
-        <Text size="sm" fw={700} c="dimmed" td="line-through" style={TABULAR}>
-          {formatMoney(row.amountCents)}
-        </Text>
-        <Text size="xs" c="dimmed">
-          {t('Voided')}
-        </Text>
-      </>
-    );
+const title = (row: LedgerActivity): string => {
+  switch (row.kind) {
+    case 'bill':
+      return `${activityName(row)} #${row.invoiceNumber}`;
+    case 'payment':
+      return activityName(row);
+    case 'return':
+      return `${activityName(row)} #${row.creditNoteNumber}`;
   }
-  if (!row.isCredit) {
+};
+
+const Change = ({ row, terms }: { row: LedgerActivity; terms: readonly SearchTerm[] }) => {
+  const standing = activityStanding(row);
+  if (standing !== null) {
     return (
       <>
-        <Text size="sm" fw={700} style={TABULAR}>
-          {formatMoney(row.amountCents)}
+        <Text
+          size="sm"
+          fw={700}
+          c={row.isVoided ? 'dimmed' : undefined}
+          td={row.isVoided ? 'line-through' : undefined}
+          style={TABULAR}
+        >
+          <SearchHighlight text={formatMoney(row.amountCents)} terms={terms} />
         </Text>
         <Text size="xs" c="dimmed">
-          {row.kind === 'bill' ? t('Paid at the counter') : t('Counter sale')}
+          <SearchHighlight text={standing} terms={terms} />
         </Text>
       </>
     );
@@ -77,19 +84,28 @@ const Change = ({ row }: { row: LedgerActivity }) => {
   return (
     <>
       <Text size="sm" fw={700} c={row.effectCents > 0 ? 'warn' : 'ok'} style={TABULAR}>
-        {signedMoney(row.effectCents)}
+        <SearchHighlight text={signedMoney(row.effectCents)} terms={terms} />
       </Text>
       <Text size="xs" c="dimmed" style={TABULAR}>
-        {t('Balance')} {formatMoney(row.balanceAfterCents)}
+        {t('Balance')} <SearchHighlight text={formatMoney(row.balanceAfterCents)} terms={terms} />
       </Text>
     </>
   );
 };
 
 /** Bills, payments and returns, newest first, with what the customer owed after each. */
-export const ActivityTab = ({ customerKey, bills }: { customerKey: string; bills: BillOpener }) => (
+export const ActivityTab = ({
+  customerKey,
+  bills,
+  search,
+}: {
+  customerKey: string;
+  bills: BillOpener;
+  search: HistorySearch;
+}) => (
   <PagedRows
-    list={useLedgerActivity(customerKey)}
+    list={useLedgerActivity(customerKey, search.terms)}
+    search={search}
     empty={{ icon: <IconHistory size={22} />, text: t('Nothing has been bought yet.') }}
   >
     {(row, index) => {
@@ -100,9 +116,9 @@ export const ActivityTab = ({ customerKey, bills }: { customerKey: string; bills
           index={index}
           first={index === 0}
           icon={<RowIcon size={20} style={{ color: colorVar(color, 'filled'), flexShrink: 0 }} />}
-          title={title(row)}
-          meta={details(row)}
-          trailing={<Change row={row} />}
+          title={<SearchHighlight text={title(row)} terms={search.terms} />}
+          meta={<Details row={row} terms={search.terms} />}
+          trailing={<Change row={row} terms={search.terms} />}
           opening={bills.openingRow === row.key}
           onOpen={() => bills.openBill(row.key, row.invoiceKey, 'view')}
         />

@@ -32,11 +32,16 @@ describe('sidebar icons', () => {
 
 describe('sidebar order', () => {
   it('pins the daily screens, then lists the sections from most to least used', () => {
-    expect(NAV_PINNED.map((item) => item.label)).toEqual(['Dashboard', 'Billing', 'Jobs']);
+    expect(NAV_PINNED.map((item) => item.label)).toEqual([
+      'Dashboard',
+      'Billing',
+      'Jobs',
+      'Customers',
+    ]);
     expect(
       NAV_CATEGORIES.map((category) => [category.title, category.items.map((item) => item.label)])
     ).toEqual([
-      ['Sales', ['Invoices', 'Customers', 'Warranties', 'Quotations']],
+      ['Sales', ['Invoices', 'Warranties', 'Quotations']],
       ['Stock', ['Items & Stock', 'Suppliers', 'Labels']],
       [
         'Money',

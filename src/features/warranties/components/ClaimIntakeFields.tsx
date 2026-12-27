@@ -47,13 +47,6 @@ const sectionLabel = (text: string, required = false) => (
   </Text>
 );
 
-const DEFAULT_STARTER_CONDITIONS = [
-  'Physical damage / cracks',
-  'Liquid damage',
-  'Seal broken',
-  'Opened or tampered with',
-];
-
 /** The item's name, serial, customer, invoice and how many units are claimed already. */
 export const ClaimItemSummary = ({ warranty }: { warranty: Warranty }) => {
   const isMultiUnit = warranty.quantity > 1;
@@ -196,13 +189,9 @@ export const ConditionsField = <T extends Story>({
 
   const availableOptions = useMemo(() => {
     const list: string[] = [];
-    if (conditionsQuery.data && conditionsQuery.data.length > 0) {
+    if (conditionsQuery.data !== undefined) {
       for (const item of conditionsQuery.data) {
         if (!list.includes(item.name)) list.push(item.name);
-      }
-    } else {
-      for (const item of DEFAULT_STARTER_CONDITIONS) {
-        if (!list.includes(item)) list.push(item);
       }
     }
     for (const item of value.conditions) {

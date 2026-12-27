@@ -41,6 +41,9 @@ export interface Column<T> {
   sortFn?: (a: T, b: T, direction: 'asc' | 'desc') => number;
 }
 
+/** The narrowest a virtualized table gets, in design pixels; with less room it scrolls sideways. */
+const VIRTUAL_TABLE_MIN_WIDTH = 960;
+
 export interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
@@ -541,6 +544,7 @@ export const DataTable = <T,>({
               style={{
                 display: 'grid',
                 gridTemplateColumns: virtualGridTemplate,
+                minWidth: rem(VIRTUAL_TABLE_MIN_WIDTH),
                 borderBottom: '1px solid var(--border)',
                 background: 'var(--bg-card)',
                 position: 'sticky',
@@ -654,7 +658,11 @@ export const DataTable = <T,>({
 
             <div
               ref={virtualScrollRef}
-              style={{ height: rem(virtualizedHeight), overflow: 'auto' }}
+              style={{
+                height: rem(virtualizedHeight),
+                minWidth: rem(VIRTUAL_TABLE_MIN_WIDTH),
+                overflow: 'auto',
+              }}
             >
               <div
                 style={{
@@ -808,7 +816,12 @@ export const DataTable = <T,>({
                       {columns.map((col) => (
                         <Table.Td
                           key={col.key}
-                          style={{ textAlign: col.align, verticalAlign: 'middle' }}
+                          style={{
+                            textAlign: col.align,
+                            verticalAlign: 'middle',
+                            // Right-aligned cells hold amounts: "Rs." must not part from its number.
+                            whiteSpace: col.align === 'right' ? 'nowrap' : undefined,
+                          }}
                         >
                           {col.render(item, index)}
                         </Table.Td>

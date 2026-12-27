@@ -28,8 +28,8 @@ export const MetricCard = ({
   skeletonWidth = 80,
 }: MetricCardDef) => (
   <Paper p="md" withBorder style={{ backgroundColor: 'var(--bg-card)' }}>
-    <Group justify="space-between" align="flex-start">
-      <div>
+    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
+      <div style={{ minWidth: 0 }}>
         <Text size="xs" fw={700} c="dimmed" tt="uppercase">
           {t(label)}
         </Text>
@@ -47,7 +47,7 @@ export const MetricCard = ({
           </Text>
         )}
       </div>
-      <ThemeIcon color={color} variant="light" size="lg">
+      <ThemeIcon color={color} variant="light" size="lg" style={{ flexShrink: 0 }}>
         {icon}
       </ThemeIcon>
     </Group>

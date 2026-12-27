@@ -58,7 +58,6 @@ describe('holding a sale', () => {
         name: 'Nimal',
         phone: '0771234567',
         address: '12 Lake Road',
-        outstandingBalanceCents: 900,
       }),
       setActiveQuotationKey('quo_1'),
       setPaymentMethod(PAYMENT_METHODS.CARD),
@@ -79,14 +78,13 @@ describe('holding a sale', () => {
     expect(saleNumber).not.toBe(first);
   });
 
-  it('brings the quotation, address, balance, due date and staff back with it', () => {
+  it('brings the quotation, address, due date and staff back with it', () => {
     const held = run(withEverything(), parkCart());
     const back = run(held, restoreCart(held.heldCarts[0].id));
     expect(back).toMatchObject({
       activeQuotationKey: 'quo_1',
       customerId: 'cus_1',
       customerAddress: '12 Lake Road',
-      customerBalanceCents: 900,
       dueDate: '2026-12-30',
       assignedStaffId: 'emp_1',
       assignedStaffName: 'Kamal',
@@ -112,7 +110,6 @@ describe('holding a sale', () => {
     expect(names(back.items)).toEqual(['old']);
     expect(back).toMatchObject({
       customerAddress: null,
-      customerBalanceCents: 0,
       activeQuotationKey: null,
       dueDate: null,
       assignedStaffId: null,

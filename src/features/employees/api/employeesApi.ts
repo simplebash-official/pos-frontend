@@ -1,5 +1,5 @@
 import { apiClient } from '@/api/client';
-import { ApiResponse } from '@/shared/types/common';
+import { ApiResponse, BulkDeleteResult } from '@/shared/types/common';
 import { Employee, EmployeeInput } from '../types';
 
 export interface EmployeeListParams {
@@ -39,8 +39,11 @@ export const deleteEmployee = async (id: string): Promise<void> => {
   await apiClient.delete(`/employees/${id}`);
 };
 
-export const deleteEmployees = async (ids: string[]): Promise<void> => {
-  await apiClient.delete('/employees/batch', { data: { ids } });
+export const deleteEmployees = async (ids: string[]): Promise<BulkDeleteResult> => {
+  const response = await apiClient.delete<ApiResponse<BulkDeleteResult>>('/employees/batch', {
+    data: { ids },
+  });
+  return response.data;
 };
 
 /** The signed-in admin's own employee profile (role owner), made from their account name. */

@@ -83,6 +83,7 @@ const makeJob = (overrides: Partial<PrintJob> = {}): PrintJob => ({
   frames: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-20T10:00:00.000Z',
   ...overrides,
 });

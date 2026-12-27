@@ -84,7 +84,10 @@ describe('what changes warranties refreshes the warranty screens', () => {
     ['a sale', () => hooks.sale.mutateAsync({} as never)],
     ['voiding an invoice', () => hooks.voidInvoice.mutateAsync({ invoiceKey: 'i', reason: 'r' })],
     ['a return', () => hooks.creditNote.mutateAsync({ input: {} as never })],
-    ['updating a repair job', () => hooks.repair.mutateAsync({ repairKey: 'r', input: {} })],
+    [
+      'updating a repair job',
+      () => hooks.repair.mutateAsync({ repairKey: 'r', version: 1, input: {} }),
+    ],
   ])('%s', async (_name, run) => {
     const spy = vi.spyOn(client, 'invalidateQueries');
     await act(async () => {

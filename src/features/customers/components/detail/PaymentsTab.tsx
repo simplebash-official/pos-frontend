@@ -8,26 +8,36 @@ import { fetchCustomerCreditNotes } from '@/features/billing/api/creditNotesApi'
 import type { CreditNote } from '@/features/billing/types';
 import { getCreditNoteStatusMeta } from '@/features/invoices/lib/invoiceStatus';
 import { ListRow, StatusDot } from '@/shared/components/drawer';
-import { usePagedList } from '@/shared/hooks/usePagedList';
+import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { t } from '@/shared/i18n/t';
-import { formatDateTime } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
+import type { SearchTerm } from '@/shared/lib/search';
 import { colorVar } from '@/styles/colors';
 import { useLedgerPayments } from '../../hooks/useCustomerLedger';
+import { useHistoryList } from '../../hooks/useHistoryList';
+import { RETURN_FIELDS, returnItemNames } from '../../lib/historySearch';
 import { paymentMethodName } from '../../lib/ledgerView';
 import type { Customer } from '../../types';
 import { HistorySwitch } from './HistorySwitch';
-import { PagedRows } from './PagedRows';
-import type { BillOpener } from './types';
+import { NoMatches, PagedRows } from './PagedRows';
+import { FoundIn, When } from './searchMarks';
+import type { BillOpener, HistorySearch } from './types';
 
 const TABULAR = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } as const;
 
 type View = 'payments' | 'advances' | 'returns';
 
-const PaymentRows = ({ customerKey, bills }: { customerKey: string; bills: BillOpener }) => (
+interface RowsProps {
+  customerKey: string;
+  bills: BillOpener;
+  search: HistorySearch;
+}
+
+const PaymentRows = ({ customerKey, bills, search }: RowsProps) => (
   <PagedRows
-    list={useLedgerPayments(customerKey)}
+    list={useLedgerPayments(customerKey, search.terms)}
+    search={search}
     empty={{ icon: <IconCash size={22} />, text: t('No payments from this customer yet.') }}
   >
     {(payment, index) => {
@@ -43,16 +53,29 @@ const PaymentRows = ({ customerKey, bills }: { customerKey: string; bills: BillO
               style={{ color: colorVar(paidBack ? 'warn' : 'ok', 'filled'), flexShrink: 0 }}
             />
           }
-          title={paymentMethodName(payment.paymentMethod)}
-          meta={`${formatDateTime(payment.at)} · #${payment.invoiceNumber} · ${payment.recordedBy}`}
+          title={
+            <SearchHighlight text={paymentMethodName(payment.paymentMethod)} terms={search.terms} />
+          }
+          meta={
+            <>
+              <When at={payment.at} terms={search.terms} />
+              <SearchHighlight
+                text={` · #${payment.invoiceNumber} · ${payment.recordedBy}`}
+                terms={search.terms}
+              />
+            </>
+          }
           trailing={
             <>
               <Text size="sm" fw={700} c={paidBack ? 'warn' : 'ok'} style={TABULAR}>
-                {formatMoney(Math.abs(payment.amountCents))}
+                <SearchHighlight
+                  text={formatMoney(Math.abs(payment.amountCents))}
+                  terms={search.terms}
+                />
               </Text>
               {paidBack && (
                 <Text size="xs" c="dimmed">
-                  {t('Paid back')}
+                  <SearchHighlight text={t('Paid back')} terms={search.terms} />
                 </Text>
               )}
             </>
@@ -69,10 +92,12 @@ const ReturnRow = ({
   note,
   index,
   bills,
+  terms,
 }: {
   note: CreditNote;
   index: number;
   bills: BillOpener;
+  terms: readonly SearchTerm[];
 }) => {
   const status = getCreditNoteStatusMeta(note.status);
   const { invoiceId, invoiceNumber } = note;
@@ -83,16 +108,21 @@ const ReturnRow = ({
       icon={
         <IconArrowBackUp size={20} style={{ color: colorVar('warn', 'filled'), flexShrink: 0 }} />
       }
-      title={`#${note.creditNoteNumber}`}
+      title={<SearchHighlight text={`#${note.creditNoteNumber}`} terms={terms} />}
       meta={
-        invoiceNumber === undefined
-          ? `${formatDateTime(note.createdAt)} · ${t('No bill')}`
-          : `${formatDateTime(note.createdAt)} · #${invoiceNumber}`
+        <>
+          <When at={note.createdAt} terms={terms} />
+          <SearchHighlight
+            text={` · ${invoiceNumber === undefined ? t('No bill') : `#${invoiceNumber}`}`}
+            terms={terms}
+          />
+          <FoundIn label={t('Items')} texts={returnItemNames(note)} kind="text" terms={terms} />
+        </>
       }
       trailing={
         <>
           <Text size="sm" fw={700} style={TABULAR}>
-            {formatMoney(note.returnSubtotalCents)}
+            <SearchHighlight text={formatMoney(note.returnSubtotalCents)} terms={terms} />
           </Text>
           <StatusDot color={status.color} label={t(status.label)} />
         </>
@@ -105,14 +135,20 @@ const ReturnRow = ({
   );
 };
 
-const ReturnRows = ({ customerKey, bills }: { customerKey: string; bills: BillOpener }) => (
+const ReturnRows = ({ customerKey, bills, search }: RowsProps) => (
   <PagedRows
-    list={usePagedList(queryKeys.billing.creditNotes.forCustomer(customerKey), (page, limit) =>
-      fetchCustomerCreditNotes(customerKey, page, limit)
+    list={useHistoryList(
+      queryKeys.billing.creditNotes.forCustomer(customerKey),
+      (page, limit) => fetchCustomerCreditNotes(customerKey, page, limit),
+      RETURN_FIELDS,
+      search.terms
     )}
+    search={search}
     empty={{ icon: <IconArrowBackUp size={22} />, text: t('Nothing has been returned.') }}
   >
-    {(note, index) => <ReturnRow key={note.id} note={note} index={index} bills={bills} />}
+    {(note, index) => (
+      <ReturnRow key={note.id} note={note} index={index} bills={bills} terms={search.terms} />
+    )}
   </PagedRows>
 );
 
@@ -120,10 +156,12 @@ const ReturnRows = ({ customerKey, bills }: { customerKey: string; bills: BillOp
 export const PaymentsTab = ({
   customer,
   bills,
+  search,
   onAdvanceWindowChange,
 }: {
   customer: Customer;
   bills: BillOpener;
+  search: HistorySearch;
   onAdvanceWindowChange: (open: boolean) => void;
 }) => {
   const canViewAdvances = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
@@ -140,14 +178,19 @@ export const PaymentsTab = ({
           { value: 'returns', label: t('Returns') },
         ]}
       />
-      {view === 'payments' && <PaymentRows customerKey={customer.key} bills={bills} />}
+      {view === 'payments' && (
+        <PaymentRows customerKey={customer.key} bills={bills} search={search} />
+      )}
       {view === 'advances' && (
         <CustomerAdvances
           customer={{ key: customer.key, name: customer.name }}
+          search={{ terms: search.terms, nothingFound: <NoMatches search={search} /> }}
           onNestedWindowChange={onAdvanceWindowChange}
         />
       )}
-      {view === 'returns' && <ReturnRows customerKey={customer.key} bills={bills} />}
+      {view === 'returns' && (
+        <ReturnRows customerKey={customer.key} bills={bills} search={search} />
+      )}
     </Stack>
   );
 };

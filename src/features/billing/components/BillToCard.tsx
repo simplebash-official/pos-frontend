@@ -1,11 +1,11 @@
-import { Badge, Box, Button, Group, Loader, Radio, Stack, Text, rem } from '@mantine/core';
+import { Box, Button, Group, Loader, Radio, Stack, Text, rem } from '@mantine/core';
 import { IconAlertTriangle, IconRefresh, IconUser, IconUserPlus } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
-import { formatMoney } from '@/shared/lib/money';
 import type { BillTo } from '../hooks/useBillTo';
 import { useCartCustomer } from '../hooks/useCart';
 import type { JobOwner } from '../lib/billTo';
+import { OwesBadge } from './OwesBadge';
 
 /** The radio value for "the customer already named on the bill", who owns none of the jobs. */
 const CURRENT = 'current';
@@ -31,7 +31,7 @@ const shortTickets = ({ ticketNumbers }: JobOwner) =>
  */
 export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: BillToCardProps) => {
   const isMobile = useIsMobile();
-  const { customerId, customerName, customerPhone, customerBalanceCents } = useCartCustomer();
+  const { customerId, customerName, customerPhone } = useCartCustomer();
   const { status, owners, unanswered, stateOf } = billTo;
   const asking = unanswered.length > 0;
   const payerOwns = owners.some((owner) => owner.key === customerId);
@@ -51,13 +51,6 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: Bil
     </Button>
   );
 
-  const balance =
-    customerBalanceCents > 0 ? (
-      <Badge size="xs" color="error" variant="light" radius="xl" fw={600}>
-        {t('Bal:')} {formatMoney(customerBalanceCents)}
-      </Badge>
-    ) : null;
-
   const option = (value: string, name: string, detail: string, isPayer: boolean) => (
     <Radio
       key={value}
@@ -72,7 +65,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: Bil
           <Text component="span" size="sm" fw={700} truncate>
             {name}
           </Text>
-          {isPayer && balance}
+          {isPayer && <OwesBadge />}
         </Group>
       }
       description={detail}

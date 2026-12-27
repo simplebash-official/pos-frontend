@@ -190,6 +190,7 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
   const [loaded, setLoaded] = useState(() => ({
     signature: savedSignature,
     drafts: draftsFromSaved(job.items),
+    version: job.version,
   }));
   const [drafts, setDrafts] = useState<PrintDraft[]>(loaded.drafts);
   const savedOneLine = snapshot(oneLineDraft(job.oneLine));
@@ -209,8 +210,18 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
   // The saved items changed (a save here, or in the full form) and nothing was typed: follow it.
   if (loaded.signature !== savedSignature && !itemsDirty) {
     const fresh = draftsFromSaved(job.items);
-    setLoaded({ signature: savedSignature, drafts: fresh });
+    setLoaded({ ...loaded, signature: savedSignature, drafts: fresh });
     setDrafts(fresh);
+  }
+  // A save names the version the rows on screen come from. That is the newest one while the saved
+  // work is still what was loaded; once someone else changes the work, it stays behind and the
+  // save is refused.
+  if (
+    loaded.version !== job.version &&
+    loaded.signature === savedSignature &&
+    loadedOneLine === savedOneLine
+  ) {
+    setLoaded({ ...loaded, version: job.version });
   }
 
   const frame = (count: number, body: ReactNode) =>
@@ -250,6 +261,7 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
     try {
       await update.mutateAsync({
         printJobKey: job.id,
+        version: loaded.version,
         // Only what changed, so naming the line never fails because stock moved.
         input: {
           ...(itemsDirty && { items: toItemInputs(drafts, rework) }),
@@ -572,7 +584,11 @@ export const PrintJobDetailFooter = ({
   const moveOn = async () => {
     if (step === null) return;
     try {
-      await update.mutateAsync({ printJobKey: job.id, input: { status: step } });
+      await update.mutateAsync({
+        printJobKey: job.id,
+        version: job.version,
+        input: { status: step },
+      });
       notify.success({
         title: t('Print Job Updated'),
         message: `${job.ticketNumber}: ${t(PRINT_JOB_STATUS_LABELS[step])}`,

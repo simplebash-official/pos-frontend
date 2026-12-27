@@ -1,84 +1,97 @@
-import { Modal, Group, Text, ThemeIcon, Badge, Box } from '@mantine/core';
-import { IconCalculator } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
+import { Group, Modal, Text } from '@mantine/core';
+import { IconHistory, IconPictureInPicture, IconX } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import { Calculator } from './Calculator';
-import type { CalculatorProps } from './types';
+import { Calculator, type CalculatorProps } from './Calculator';
+import { CalculatorRoundButton } from './CalculatorRoundButton';
+import type { Place } from './floatingCalculator';
 
-export interface CalculatorModalProps extends CalculatorProps {
+/** Above every window in the app and the floating calculator, below dropdowns and tooltips. */
+const MODAL_LAYER = 470;
+
+export interface CalculatorModalProps extends Pick<
+  CalculatorProps,
+  'state' | 'update' | 'onSelectResult'
+> {
   opened: boolean;
   onClose: () => void;
+  /** Turns it into a floating window, starting exactly where it is now. */
+  onPopOut: (place: Place) => void;
+  /** Off when it closes by popping out: the floating window has the keyboard then. */
+  returnFocus: boolean;
   title?: string;
 }
 
 export const CalculatorModal = ({
   opened,
   onClose,
-  onSelectResult,
-  initialValue,
-  showHistory = true,
+  onPopOut,
+  returnFocus,
   title,
+  ...calculator
 }: CalculatorModalProps) => {
   const isMobile = useIsMobile();
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
-  const handleSelectResult = (val: string) => {
-    if (onSelectResult) {
-      onSelectResult(val);
-      onClose();
-    }
+  const popOut = () => {
+    const box = contentRef.current!.closest('.mantine-Modal-content')!.getBoundingClientRect();
+    setHistoryOpen(false);
+    onPopOut({ x: box.left, y: box.top });
+  };
+
+  const close = () => {
+    setHistoryOpen(false);
+    onClose();
   };
 
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={close}
+      withCloseButton={false}
+      returnFocus={returnFocus}
+      zIndex={MODAL_LAYER}
       centered
       fullScreen={isMobile}
-      size={isMobile ? '100%' : 390}
-      padding={isMobile ? 'sm' : 'md'}
-      transitionProps={{
-        transition: 'pop',
-        duration: 200,
-        timingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-      overlayProps={{
-        backgroundOpacity: 0.45,
-        blur: 3,
-      }}
+      size={320}
       title={
-        <Group gap="xs" align="center">
-          <ThemeIcon size="md" variant="light" color="brand" radius="md">
-            <IconCalculator size={18} />
-          </ThemeIcon>
-          <Text fw={700} size="md">
+        <Group justify="space-between" gap="xs" wrap="nowrap">
+          <Text fw={700} size="lg" truncate>
             {title || t('Calculator')}
           </Text>
-          <Badge size="xs" variant="outline" color="idle" visibleFrom="xs">
-            Alt+C
-          </Badge>
+          <Group gap="2xs" wrap="nowrap" flex="none">
+            <CalculatorRoundButton
+              label={t('History')}
+              icon={IconHistory}
+              pressed={historyOpen}
+              onClick={() => setHistoryOpen((open) => !open)}
+            />
+            {!isMobile && (
+              <CalculatorRoundButton
+                label={t('Pop out')}
+                icon={IconPictureInPicture}
+                onClick={popOut}
+              />
+            )}
+            <CalculatorRoundButton label={t('Close')} icon={IconX} danger onClick={close} />
+          </Group>
         </Group>
       }
       styles={{
-        header: {
-          borderBottom: '1px solid var(--border)',
-          paddingBottom: 'var(--mantine-spacing-xs)',
-          marginBottom: 'var(--mantine-spacing-xs)',
-        },
-        body: {
-          paddingTop: 0,
-        },
-        content: {
-          boxShadow: 'var(--shadow-lg)',
-        },
+        // As tall as the floating window's title bar, so popping out moves nothing.
+        header: { paddingBlock: 0, paddingInlineEnd: 'var(--mantine-spacing-md)' },
+        title: { flex: 1, minWidth: 0 },
       }}
     >
-      <Box pt="xs" style={{ display: 'flex', justifyContent: 'center' }}>
+      <div ref={contentRef}>
         <Calculator
-          initialValue={initialValue}
-          onSelectResult={onSelectResult ? handleSelectResult : undefined}
-          showHistory={showHistory}
+          {...calculator}
+          historyOpen={historyOpen}
+          onHistoryClose={() => setHistoryOpen(false)}
         />
-      </Box>
+      </div>
     </Modal>
   );
 };

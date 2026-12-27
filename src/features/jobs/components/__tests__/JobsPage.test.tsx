@@ -55,6 +55,7 @@ const JOB: RepairJob = {
   items: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 const PAGE = { jobs: [{ kind: 'repair' as const, job: JOB }], total: 1, page: 1, totalPages: 1 };

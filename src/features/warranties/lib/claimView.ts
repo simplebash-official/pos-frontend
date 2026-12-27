@@ -5,8 +5,8 @@ import type {
   ClaimStatus,
   SupplierOutcome,
   VoidChecks,
+  Warranty,
   WarrantyClaim,
-  WarrantySourceType,
 } from '../types';
 import type { StateLook } from './warrantyView';
 import { ACCENT } from '@/styles/colors';
@@ -168,6 +168,7 @@ export const claimStages = (claim: WarrantyClaim): ClaimStage[] => {
 export type ClaimAction =
   | 'inspect'
   | 'decide'
+  | 'reject'
   | 'sendToSupplier'
   | 'supplierReturn'
   | 'resolve'
@@ -177,15 +178,23 @@ export type ClaimAction =
   | 'paidPrintJob'
   | 'rework';
 
+/** What the next steps of a claim depend on from the warranty it is about. */
+export type ClaimedWarranty = Pick<Warranty, 'sourceType' | 'state'>;
+
 /**
- * The steps that can be taken next, first one first. `source` is where the claimed warranty came
- * from: repair or print work can be redone as a free rework job, and a rejected claim on print
- * work becomes a paid print job instead of a paid repair. Pass `null` while it is not known.
+ * The steps that can be taken next, first one first. `warranty` is the claimed warranty, `null`
+ * while it is not known. Repair or print work can be redone as a free rework job, and a rejected
+ * claim on print work becomes a paid print job instead of a paid repair. When the warranty was
+ * cancelled meanwhile, a claim that is not a repair can only be rejected.
  */
 export const claimActions = (
   claim: WarrantyClaim,
-  source: WarrantySourceType | null
+  warranty: ClaimedWarranty | null
 ): ClaimAction[] => {
+  const source = warranty === null ? null : warranty.sourceType;
+  const waitsForOutcome =
+    claim.status === 'inspected' || (claim.status === 'decided' && claim.decision !== 'repair');
+  if (warranty !== null && warranty.state === 'void' && waitsForOutcome) return ['reject'];
   const paidJobMade = claim.paidRepairKey !== undefined || claim.paidPrintJobKey !== undefined;
   const paidJob: ClaimAction[] =
     claim.decision === 'reject' && !paidJobMade

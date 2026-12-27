@@ -38,8 +38,15 @@ export interface RepairEditorOptions {
   job: RepairJob | null;
   /** The form is on screen. It loads the job when this turns on and clears itself when it turns off. */
   active: boolean;
-  /** `advance` is taken with a new job only; it is `null` when changing one. */
-  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  /**
+   * `advance` is taken with a new job only; it is `null` when changing one. `version` is the saved
+   * version the form was opened on; `null` for a new job.
+   */
+  onSubmit: (
+    values: RepairJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   /** Called once a save went through (before the browser moves on to billing, if it does). */
   onSaved: () => void;
 }
@@ -80,6 +87,8 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
 
   const [drafts, setDrafts] = useState<ItemDraft[]>([]);
   const [tried, setTried] = useState(false);
+  /** Kept from when the form opened: a background refresh must not hide someone else's save. */
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null);
   const [oneLine, setOneLine] = useState<OneLineDraft>(null);
   /** "Print as one line" as the form opened with it. */
   const [loadedOneLine, setLoadedOneLine] = useState(() => snapshot(null));
@@ -104,17 +113,21 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
   const jobKey = job === null ? null : job.id;
   useEffect(() => {
     if (active) {
+      // Loading the job being edited into local state when the form opens.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoadedVersion(job === null ? null : job.version);
       const values = fromRepairJob(job);
       const items = job === null ? [] : itemsFromSaved(job.items);
       form.setValues(values);
       // Loading the job being edited into local state when the form opens.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       setDrafts(items);
       setBaseline([values, items]);
       const saved = oneLineDraft(job === null ? undefined : job.oneLine);
       setOneLine(saved);
       setLoadedOneLine(snapshot(saved));
     } else {
+      setLoadedVersion(null);
       form.reset();
       setDrafts([]);
       setBaseline([fromRepairJob(null), []]);
@@ -202,14 +215,15 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
         workLocked ? undefined : toItemInputs(drafts, rework),
         !workLocked && oneLineChanged ? toOneLine(oneLine) : undefined
       ),
-      advance.payment()
+      advance.payment(),
+      loadedVersion
     );
     return true;
   };
 
   const advances = useJobAdvances(job === null ? null : job.id);
   const heldCents = advances.data === undefined ? 0 : heldTotal(advances.data.advances);
-  const handleSubmit = async (
+  const saveAndLeave = async (
     values: RepairFormValues,
     billAfterSave: string | null,
     cancelConfirmed = false
@@ -227,11 +241,12 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
     if (billAfterSave !== null) navigate(`${ROUTES.BILLING}?billRepair=${billAfterSave}`);
   };
 
-  // The Update Ticket button leaves a failed save to the page; this one must say it stayed here.
-  const billAfterSave = (values: RepairFormValues, jobId: string) =>
-    handleSubmit(values, jobId).catch((error: unknown) =>
+  /** Saves and leaves the form; a refused save says why and keeps what was typed. */
+  const handleSubmit = (...args: Parameters<typeof saveAndLeave>) =>
+    saveAndLeave(...args).catch((error: unknown) =>
       notify.error({ title: t('Could not save the repair'), message: getErrorMessage(error) })
     );
+  const billAfterSave = (values: RepairFormValues, jobId: string) => handleSubmit(values, jobId);
 
   /** Saves this ticket and leaves the form open, empty, for the same customer's next one. */
   const addAnother = async (values: RepairFormValues) => {
@@ -300,9 +315,7 @@ export const useRepairEditor = ({ job, active, onSubmit, onSaved }: RepairEditor
       const values = cancelAsk;
       setCancelAsk(null);
       setNestedOpen(false);
-      handleSubmit(values, null, true).catch((error: unknown) =>
-        notify.error({ title: t('Could not save the repair'), message: getErrorMessage(error) })
-      );
+      void handleSubmit(values, null, true);
     },
     dirty,
     focusFirstError,

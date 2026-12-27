@@ -96,6 +96,7 @@ const makeJob = (overrides: Partial<PrintJob> = {}): PrintJob => ({
   frames: [],
   priceCents: 2_500_000,
   costCents: 1_300_000,
+  version: 1,
   createdAt: '2026-11-20T10:00:00Z',
   ...overrides,
 });
@@ -248,17 +249,41 @@ describe('PrintJobDrawer in view mode', () => {
     expect(button('Save items')).toBeUndefined();
   });
 
+  it('saves the work on the version it was loaded from', async () => {
+    const job = makeJob();
+    await open(job);
+    await act(async () => button('Design fee')?.click());
+    // Someone else moves the job on: the work is still what was loaded.
+    await open({ ...job, version: 2 });
+    // Then someone else changes the work, under what is being typed here.
+    await open({
+      ...job,
+      version: 3,
+      items: [{ ...job.items[0], description: 'Mugs, both sides' }],
+    });
+    await act(async () => button('Save items')?.click());
+    expect(update.mock.calls[0][0].version).toBe(2);
+  });
+
   it('moves the job to its next status, sending only the status', async () => {
     await open(makeJob({ status: 'in_repair' }));
     await act(async () => button('Mark ready for pickup')?.click());
-    expect(update).toHaveBeenCalledWith({ printJobKey: 'prn_1', input: { status: 'ready' } });
+    expect(update).toHaveBeenCalledWith({
+      printJobKey: 'prn_1',
+      version: 1,
+      input: { status: 'ready' },
+    });
   });
 
   it('starts production from received, sending in_repair (a print job never diagnoses)', async () => {
     await open(makeJob({ status: 'received' }));
     expect(button('Start diagnosing')).toBeUndefined();
     await act(async () => button('Start production')?.click());
-    expect(update).toHaveBeenCalledWith({ printJobKey: 'prn_1', input: { status: 'in_repair' } });
+    expect(update).toHaveBeenCalledWith({
+      printJobKey: 'prn_1',
+      version: 1,
+      input: { status: 'in_repair' },
+    });
   });
 
   it('holds back ready until there are items', async () => {
@@ -314,7 +339,11 @@ describe('PrintJobDrawer in view mode', () => {
     });
 
     await act(async () => button('Hand back')?.click());
-    expect(update).toHaveBeenCalledWith({ printJobKey: 'prn_1', input: { status: 'delivered' } });
+    expect(update).toHaveBeenCalledWith({
+      printJobKey: 'prn_1',
+      version: 1,
+      input: { status: 'delivered' },
+    });
   });
 
   it('shows a warranty rework as free, linking the job it redoes, with no Bill', async () => {
@@ -354,7 +383,11 @@ describe('PrintJobDrawer in view mode', () => {
     );
     expect(button('Bill')).toBeUndefined();
     await act(async () => button('Mark handed back')?.click());
-    expect(update).toHaveBeenCalledWith({ printJobKey: 'prn_1', input: { status: 'delivered' } });
+    expect(update).toHaveBeenCalledWith({
+      printJobKey: 'prn_1',
+      version: 1,
+      input: { status: 'delivered' },
+    });
   });
 
   it('has no next step once handed back, and offers no Bill', async () => {

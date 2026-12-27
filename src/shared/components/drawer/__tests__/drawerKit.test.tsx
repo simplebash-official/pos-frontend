@@ -156,6 +156,27 @@ describe('drawer kit', () => {
       expect(onChange).toHaveBeenCalledWith('b');
     });
 
+    it('keeps the toolbar in place, with what was typed in it, when the tab changes', async () => {
+      const tabs = [
+        { value: 'a' as const, label: 'Alpha', icon: null },
+        { value: 'b' as const, label: 'Beta', icon: null },
+      ];
+      const at = (value: 'a' | 'b') => (
+        <AnimatedTabs value={value} onChange={() => undefined} tabs={tabs} toolbar={<input />}>
+          {(v) => <div>{`panel ${v}`}</div>}
+        </AnimatedTabs>
+      );
+      await show(at('a'));
+      const box = document.body.querySelector('input')!;
+      box.value = 'cable';
+      await show(at('b'));
+      await act(async () => {
+        await vi.waitFor(() => expect(text()).toContain('panel b'), { timeout: 2000 });
+      });
+      expect(document.body.querySelector('input')).toBe(box);
+      expect(box.closest('[role="tabpanel"]')).toBeNull();
+    });
+
     it("only takes the parent's height when asked to fill", async () => {
       const panelStyle = () =>
         (document.body.querySelector('[role="tabpanel"]') as HTMLElement).style;

@@ -1,535 +1,156 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { t } from '@/shared/i18n/t';
 import { notify } from '@/shared/notify';
-import type { CalculatorOperator, CalculatorHistoryItem, CalculatorState } from './types';
+import * as engine from './calculatorEngine';
+import type { CalculatorHistoryItem, CalculatorOperator, CalculatorState } from './types';
+import type { UpdateSum } from './useCalculatorSums';
 
-const STORAGE_KEY = 'simplebash_calculator_history';
-const MAX_HISTORY_ITEMS = 25;
+/** How long a key stays lit after its keyboard key: long enough to see the press land. */
+const KEY_FLASH_MS = 140;
+const COPIED_TICK_MS = 1500;
 
-/**
- * Strips floating point arithmetic inaccuracies (e.g. 0.1 + 0.2 = 0.30000000000000004 -> 0.3).
- * Limits output to max 10 decimal digits without unnecessary trailing zeros.
- */
-export const formatNumberSafe = (num: number): string => {
-  if (isNaN(num) || !isFinite(num)) {
-    return 'Error';
-  }
-  // Convert with high precision, then parse back to eliminate artifacts
-  const rounded = Number(num.toPrecision(12));
-  // Round to 10 decimal places to eliminate tiny binary fractions
-  const fixed = Number(rounded.toFixed(10));
-  return fixed.toString();
-};
+const newStamp = (): engine.HistoryStamp => ({
+  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  timestamp: Date.now(),
+});
 
-const performOperation = (
-  a: number,
-  b: number,
-  operator: CalculatorOperator
-): { result: number | null; error?: string } => {
-  switch (operator) {
+/** The on-screen key for a keyboard key, or null when the calculator does not use it. */
+const keyFor = (key: string): string | null => {
+  if (/^[0-9]$/.test(key)) return key;
+  switch (key.toLowerCase()) {
+    case '.':
+    case ',':
+      return '.';
     case '+':
-      return { result: a + b };
     case '-':
-      return { result: a - b };
-    case '×':
-      return { result: a * b };
-    case '÷':
-      if (b === 0) {
-        return { result: null, error: 'Cannot divide by 0' };
-      }
-      return { result: a / b };
+    case '%':
+      return key;
+    case '*':
+    case 'x':
+      return '×';
+    case '/':
+      return '÷';
+    case '=':
+    case 'enter':
+      return '=';
+    case 'backspace':
+      return '⌫';
+    case 'c':
+      return 'AC';
     default:
-      return { result: b };
+      return null;
   }
 };
 
-export const useCalculator = (initialValue?: string) => {
-  const [state, setState] = useState<CalculatorState>(() => {
-    let savedHistory: CalculatorHistoryItem[] = [];
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        savedHistory = JSON.parse(stored);
-      }
-    } catch {
-      // Ignore JSON parse errors
-    }
+/** The keys of one calculator. Its sum lives in `useCalculatorSums`, so it outlasts the window. */
+export const useCalculator = (state: CalculatorState, update: UpdateSum) => {
+  const [litKeys, setLitKeys] = useState<readonly string[]>([]);
+  const flashTimers = useRef(new Map<string, number>());
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef<number | undefined>(undefined);
 
-    const startDisplay = initialValue && !isNaN(Number(initialValue)) ? initialValue : '0';
-
-    return {
-      display: startDisplay,
-      expression: '',
-      previousValue: null,
-      currentOperator: null,
-      waitingForNewOperand: false,
-      hasError: false,
-      history: savedHistory,
-      isCalculated: false,
-      displayVersion: 0,
-      errorVersion: 0,
+  useEffect(() => {
+    const timers = flashTimers.current;
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(copiedTimer.current);
     };
-  });
-
-  const [activeKey, setActiveKey] = useState<string | null>(null);
-
-  // Sync initialValue when dynamically provided or changed externally
-  const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
-  if (initialValue !== prevInitialValue) {
-    setPrevInitialValue(initialValue);
-    if (initialValue !== undefined && initialValue !== '' && !isNaN(Number(initialValue))) {
-      setState((prev) => ({
-        ...prev,
-        display: initialValue,
-        expression: '',
-        previousValue: null,
-        currentOperator: null,
-        waitingForNewOperand: false,
-        hasError: false,
-        isCalculated: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      }));
-    }
-  }
-
-  // Synchronize history to local storage
-  const saveHistory = useCallback((item: CalculatorHistoryItem) => {
-    setState((prev) => {
-      const nextHistory = [item, ...prev.history.filter((h) => h.id !== item.id)].slice(
-        0,
-        MAX_HISTORY_ITEMS
-      );
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextHistory));
-      } catch {
-        // Storage might be unavailable
-      }
-      return { ...prev, history: nextHistory };
-    });
   }, []);
 
-  const clearHistory = useCallback(() => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore
-    }
-    setState((prev) => ({ ...prev, history: [] }));
+  /** Each key has its own timer, so typing the next key never cuts this one short. */
+  const flash = useCallback((key: string) => {
+    window.clearTimeout(flashTimers.current.get(key));
+    setLitKeys((lit) => (lit.includes(key) ? lit : [...lit, key]));
+    flashTimers.current.set(
+      key,
+      window.setTimeout(() => setLitKeys((lit) => lit.filter((k) => k !== key)), KEY_FLASH_MS)
+    );
   }, []);
 
-  const inputDigit = useCallback((digit: string) => {
-    setState((prev) => {
-      if (prev.hasError) {
-        return {
-          ...prev,
-          display: digit,
-          hasError: false,
-          expression: '',
-          previousValue: null,
-          currentOperator: null,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      if (prev.waitingForNewOperand) {
-        return {
-          ...prev,
-          display: digit === '00' ? '0' : digit,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      if (prev.display === '0') {
-        if (digit === '00' || digit === '0') {
-          return prev;
+  /** What a key does, whether it was tapped or typed. */
+  const press = useCallback(
+    (key: string) => {
+      const stamp = newStamp();
+      update((prev) => {
+        switch (key) {
+          case '.':
+            return engine.inputDecimal(prev);
+          case '±':
+            return engine.toggleSign(prev);
+          case '%':
+            return engine.inputPercent(prev);
+          case '⌫':
+            return engine.backspace(prev);
+          case 'AC':
+            return engine.clear(prev);
+          case '=':
+            return engine.calculate(prev, stamp);
+          case '+':
+          case '-':
+          case '×':
+          case '÷':
+            return engine.setOperator(prev, key satisfies CalculatorOperator);
+          default:
+            return engine.inputDigit(prev, key);
         }
-        return {
-          ...prev,
-          display: digit,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      // Max 16 characters on display
-      if (prev.display.replace('-', '').length >= 16) {
-        return prev;
-      }
-
-      return {
-        ...prev,
-        display: prev.display + digit,
-        isCalculated: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const inputDecimal = useCallback(() => {
-    setState((prev) => {
-      if (prev.hasError) {
-        return {
-          ...prev,
-          display: '0.',
-          hasError: false,
-          expression: '',
-          previousValue: null,
-          currentOperator: null,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      if (prev.waitingForNewOperand) {
-        return {
-          ...prev,
-          display: '0.',
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      if (!prev.display.includes('.')) {
-        return {
-          ...prev,
-          display: prev.display + '.',
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      return prev;
-    });
-  }, []);
-
-  const toggleSign = useCallback(() => {
-    setState((prev) => {
-      if (prev.hasError || prev.display === '0') return prev;
-
-      const nextDisplay = prev.display.startsWith('-') ? prev.display.slice(1) : '-' + prev.display;
-
-      return {
-        ...prev,
-        display: nextDisplay,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const inputPercent = useCallback(() => {
-    setState((prev) => {
-      if (prev.hasError) return prev;
-
-      const current = parseFloat(prev.display);
-      if (isNaN(current)) return prev;
-
-      let resultValue: number;
-      // Contextual percentage: if we already have an active operator (+ or -)
-      if (
-        prev.previousValue !== null &&
-        (prev.currentOperator === '+' || prev.currentOperator === '-')
-      ) {
-        // e.g. 200 + 10% -> 200 + (200 * 0.10)
-        const percentPortion = prev.previousValue * (current / 100);
-        resultValue = percentPortion;
-      } else {
-        // Standalone or multiplicative percent: e.g. 50% -> 0.5
-        resultValue = current / 100;
-      }
-
-      const formatted = formatNumberSafe(resultValue);
-      return {
-        ...prev,
-        display: formatted,
-        waitingForNewOperand: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const backspace = useCallback(() => {
-    setState((prev) => {
-      if (prev.hasError || prev.waitingForNewOperand) {
-        return {
-          ...prev,
-          display: '0',
-          hasError: false,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      if (prev.display.length <= 1 || (prev.display.length === 2 && prev.display.startsWith('-'))) {
-        return {
-          ...prev,
-          display: '0',
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      return {
-        ...prev,
-        display: prev.display.slice(0, -1),
-        isCalculated: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const clear = useCallback(() => {
-    setState((prev) => {
-      // If display is not 0, clear display first (like 'C')
-      if (prev.display !== '0' && !prev.hasError && !prev.waitingForNewOperand) {
-        return {
-          ...prev,
-          display: '0',
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-        };
-      }
-
-      // Full reset (like 'AC')
-      return {
-        ...prev,
-        display: '0',
-        expression: '',
-        previousValue: null,
-        currentOperator: null,
-        waitingForNewOperand: false,
-        hasError: false,
-        isCalculated: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const setOperator = useCallback((operator: CalculatorOperator) => {
-    setState((prev) => {
-      if (prev.hasError) return prev;
-
-      const inputValue = parseFloat(prev.display);
-
-      if (prev.previousValue === null) {
-        return {
-          ...prev,
-          previousValue: inputValue,
-          currentOperator: operator,
-          expression: `${prev.display} ${operator}`,
-          waitingForNewOperand: true,
-          isCalculated: false,
-        };
-      }
-
-      // If user clicks another operator right after one without entering new digits, just switch operator
-      if (prev.waitingForNewOperand && prev.currentOperator) {
-        return {
-          ...prev,
-          currentOperator: operator,
-          expression: `${formatNumberSafe(prev.previousValue)} ${operator}`,
-        };
-      }
-
-      // Chain calculation: calculate previous result and chain next operator
-      const { result, error } = performOperation(
-        prev.previousValue,
-        inputValue,
-        prev.currentOperator!
-      );
-
-      if (error || result === null) {
-        return {
-          ...prev,
-          hasError: true,
-          display: error || 'Error',
-          expression: '',
-          previousValue: null,
-          currentOperator: null,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-          errorVersion: (prev.errorVersion || 0) + 1,
-        };
-      }
-
-      const formatted = formatNumberSafe(result);
-      return {
-        ...prev,
-        display: formatted,
-        previousValue: result,
-        currentOperator: operator,
-        expression: `${formatted} ${operator}`,
-        waitingForNewOperand: true,
-        isCalculated: false,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, []);
-
-  const calculate = useCallback(() => {
-    setState((prev) => {
-      if (prev.hasError || prev.currentOperator === null || prev.previousValue === null) {
-        return prev;
-      }
-
-      const currentValue = parseFloat(prev.display);
-      const { result, error } = performOperation(
-        prev.previousValue,
-        currentValue,
-        prev.currentOperator
-      );
-
-      if (error || result === null) {
-        return {
-          ...prev,
-          hasError: true,
-          display: error || 'Error',
-          expression: `${formatNumberSafe(prev.previousValue)} ${prev.currentOperator} ${prev.display} =`,
-          previousValue: null,
-          currentOperator: null,
-          waitingForNewOperand: false,
-          isCalculated: false,
-          displayVersion: (prev.displayVersion || 0) + 1,
-          errorVersion: (prev.errorVersion || 0) + 1,
-        };
-      }
-
-      const formattedResult = formatNumberSafe(result);
-      const completedExpression = `${formatNumberSafe(prev.previousValue)} ${prev.currentOperator} ${prev.display} =`;
-
-      // Save to history
-      saveHistory({
-        id: `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-        expression: completedExpression,
-        result: formattedResult,
-        timestamp: Date.now(),
       });
+    },
+    [update]
+  );
 
-      return {
-        ...prev,
-        display: formattedResult,
-        expression: completedExpression,
-        previousValue: null,
-        currentOperator: null,
-        waitingForNewOperand: true,
-        hasError: false,
-        isCalculated: true,
-        displayVersion: (prev.displayVersion || 0) + 1,
-      };
-    });
-  }, [saveHistory]);
+  const clearAll = useCallback(() => update(engine.clearAll), [update]);
+  const recallHistory = useCallback(
+    (item: CalculatorHistoryItem) => update((prev) => engine.recall(prev, item)),
+    [update]
+  );
+  const clearHistory = useCallback(() => update((prev) => ({ ...prev, history: [] })), [update]);
 
-  const recallHistory = useCallback((item: CalculatorHistoryItem) => {
-    setState((prev) => ({
-      ...prev,
-      display: item.result,
-      expression: `Ans (${item.expression})`,
-      previousValue: null,
-      currentOperator: null,
-      waitingForNewOperand: true,
-      hasError: false,
-      isCalculated: true,
-      displayVersion: (prev.displayVersion || 0) + 1,
-    }));
-  }, []);
-
-  const copyResult = useCallback(() => {
-    if (state.hasError || state.display === 'Error') return;
-
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(state.display);
-      notify.success({
-        title: 'Copied to clipboard',
-        message: `${state.display} is ready to paste`,
-        autoClose: 2000,
-      });
+  const copyResult = useCallback(async () => {
+    if (state.hasError) return;
+    try {
+      await navigator.clipboard.writeText(state.display);
+      setCopied(true);
+      window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), COPIED_TICK_MS);
+      notify.success({ title: t('Copied!'), message: state.display, autoClose: 2000 });
+    } catch {
+      // Refused, or not there at all on a page that is not https.
+      notify.error({ title: t('Could not copy'), message: state.display });
     }
   }, [state.display, state.hasError]);
 
-  // Visual active key flash for physical keyboard events
-  const triggerKeyVisual = useCallback((key: string) => {
-    setActiveKey(key);
-    setTimeout(() => setActiveKey(null), 120);
-  }, []);
+  /** The number to hand to a money field, or null when the sum cannot be worked out. */
+  const takeResult = (): string | null => {
+    const finished = engine.finish(state, newStamp());
+    update(() => finished);
+    return finished.hasError ? null : finished.display;
+  };
 
-  // Keyboard handler for when the calculator is active/focused
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      const key = e.key;
-
-      if (key >= '0' && key <= '9') {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'c') {
         e.preventDefault();
-        triggerKeyVisual(key);
-        inputDigit(key);
-      } else if (key === '.' || key === ',') {
-        e.preventDefault();
-        triggerKeyVisual('.');
-        inputDecimal();
-      } else if (key === '+') {
-        e.preventDefault();
-        triggerKeyVisual('+');
-        setOperator('+');
-      } else if (key === '-') {
-        e.preventDefault();
-        triggerKeyVisual('-');
-        setOperator('-');
-      } else if (key === '*' || key.toLowerCase() === 'x') {
-        e.preventDefault();
-        triggerKeyVisual('×');
-        setOperator('×');
-      } else if (key === '/') {
-        e.preventDefault();
-        triggerKeyVisual('÷');
-        setOperator('÷');
-      } else if (key === '=' || key === 'Enter') {
-        e.preventDefault();
-        triggerKeyVisual('=');
-        calculate();
-      } else if (key === 'Backspace') {
-        e.preventDefault();
-        triggerKeyVisual('⌫');
-        backspace();
-      } else if (key === 'Escape' || key.toLowerCase() === 'c') {
-        e.preventDefault();
-        triggerKeyVisual('AC');
-        clear();
-      } else if (key === '%') {
-        e.preventDefault();
-        triggerKeyVisual('%');
-        inputPercent();
+        void copyResult();
+        return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = keyFor(e.key);
+      if (key === null) return;
+      e.preventDefault();
+      flash(key);
+      press(key);
     },
-    [
-      triggerKeyVisual,
-      inputDigit,
-      inputDecimal,
-      setOperator,
-      calculate,
-      backspace,
-      clear,
-      inputPercent,
-    ]
+    [copyResult, flash, press]
   );
 
   return {
-    state,
-    activeKey,
-    inputDigit,
-    inputDecimal,
-    setOperator,
-    calculate,
-    toggleSign,
-    inputPercent,
-    backspace,
-    clear,
+    litKeys,
+    press,
+    clearAll,
+    copied,
     copyResult,
+    takeResult,
     recallHistory,
     clearHistory,
     handleKeyDown,

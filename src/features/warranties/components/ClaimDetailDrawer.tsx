@@ -60,6 +60,7 @@ import { ACCENT } from '@/styles/colors';
 const ACTION_LABEL: Record<ClaimAction, string> = {
   inspect: 'Inspect',
   decide: 'Decide',
+  reject: 'Reject the claim',
   sendToSupplier: 'Send to the supplier',
   supplierReturn: 'Back from the supplier',
   resolve: 'Finish the claim',
@@ -121,7 +122,8 @@ export const ClaimDetailDrawer = ({
     setDialog(action);
   };
 
-  const source = warranty.data === undefined ? null : warranty.data.warranty.sourceType;
+  const claimed = warranty.data === undefined ? null : warranty.data.warranty;
+  const source = claimed === null ? null : claimed.sourceType;
   // Opening a job, paid or rework, also needs the right to change that kind of job.
   const allowed = (action: ClaimAction) => {
     if (!canRecord) return false;
@@ -161,7 +163,7 @@ export const ClaimDetailDrawer = ({
               </DrawerFooter>
             );
           }
-          const actions = claimActions(loaded.claim, source).filter(allowed);
+          const actions = claimActions(loaded.claim, claimed).filter(allowed);
           return (
             <DrawerFooter
               start={

@@ -64,10 +64,20 @@ const batches: StockBatch[] = [
   }),
 ];
 
+const adjust = vi.hoisted(() => vi.fn());
 vi.mock('../../hooks/useProducts', () => ({
   useProductBatches: () => ({ data: batches, isLoading: false }),
   useUpdateStockBatch: () => ({ mutate: () => undefined, isPending: false }),
-  useAdjustStock: () => ({ mutate: () => undefined, isPending: false }),
+  useAdjustStock: () => ({ mutate: adjust, isPending: false }),
+}));
+vi.mock('../../hooks/useProductSerials', () => ({
+  useProductSerials: () => ({
+    data: [
+      { serialNumber: 'SN-1', batchKey: 'stb_1' },
+      { serialNumber: 'SN-2', batchKey: 'stb_1' },
+      { serialNumber: 'SN-OTHER', batchKey: 'stb_2' },
+    ],
+  }),
 }));
 
 const product = {
@@ -92,6 +102,7 @@ describe('ItemStockCard', () => {
   let root: Root;
 
   beforeEach(() => {
+    adjust.mockReset();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -159,5 +170,80 @@ describe('ItemStockCard', () => {
     await open('staff');
     expect(container.querySelectorAll('button[aria-label="Take stock out"]')).toHaveLength(1);
     expect(container.querySelectorAll('button[aria-label="Change price"]')).toHaveLength(2);
+  });
+
+  const button = (label: string) =>
+    [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === label || b.getAttribute('aria-label') === label
+    ) as HTMLButtonElement;
+  const type = async (input: HTMLInputElement, value: string) =>
+    act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  const field = (label: string) => {
+    const found = [...container.querySelectorAll('label')].find((l) =>
+      l.textContent?.startsWith(label)
+    ) as HTMLLabelElement;
+    return document.getElementById(found.htmlFor) as HTMLInputElement;
+  };
+
+  it('asks for the serial number of every unit added by hand', async () => {
+    await open('admin', { ...product, isSerialized: true });
+    await act(async () => button('Add stock by hand').click());
+    await type(field('Units to add'), '2');
+    await type(field('Selling Price each'), '40');
+    const reason = container.querySelector(
+      'input[placeholder="e.g. Found in store room"]'
+    ) as HTMLInputElement;
+    await type(reason, 'Found');
+    const boxes = [
+      ...container.querySelectorAll<HTMLInputElement>(
+        'input[aria-label^="Serial number for unit"]'
+      ),
+    ];
+    expect(boxes).toHaveLength(2);
+    expect(button('Add Stock').disabled).toBe(true);
+    await type(boxes[0], ' SN-8 ');
+    await type(boxes[1], 'SN-9');
+    await act(async () => button('Add Stock').click());
+    expect(adjust.mock.calls[0][0].adjustment).toMatchObject({
+      direction: 'in',
+      delta: 2,
+      serialNumbers: ['SN-8', 'SN-9'],
+    });
+  });
+
+  it('takes a serial-tracked unit out only when it is named', async () => {
+    batches[0].remainingQuantity = 2;
+    await open('admin', { ...product, isSerialized: true });
+    await act(async () => button('Take stock out').click());
+    await type(field('How many to take out'), '1');
+    const reason = container.querySelector(
+      'input[placeholder="e.g. Damaged, Stock count correction"]'
+    ) as HTMLInputElement;
+    await type(reason, 'Damaged');
+    expect(button('Take out').disabled).toBe(true);
+    await act(async () => field('Serial numbers taken out').click());
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    const mine = options.filter((o) => o.textContent?.startsWith('SN-'));
+    expect(mine.map((o) => o.textContent)).toEqual(['SN-1', 'SN-2']);
+    await act(async () => mine[0].click());
+    await act(async () => button('Take out').click());
+    expect(adjust.mock.calls[0][0].adjustment).toEqual({
+      direction: 'out',
+      delta: 1,
+      reason: 'Damaged',
+      batchKey: 'stb_1',
+      serialNumbers: ['SN-1'],
+    });
+    batches[0].remainingQuantity = 20;
+  });
+
+  it('asks nothing about serial numbers for an ordinary item', async () => {
+    await open('admin', { ...product, isSerialized: false });
+    await act(async () => button('Take stock out').click());
+    expect(container.textContent).not.toContain('Serial numbers');
   });
 });

@@ -6,6 +6,8 @@ import type { RepairJobInput, NewRepairJobInput } from '../types';
 
 export interface UpdateRepairPayload {
   repairKey: string;
+  /** The version of the job the change was made on. */
+  version: number;
   input: Partial<RepairJobInput>;
 }
 export interface DeleteRepairsPayload {
@@ -28,8 +30,12 @@ export const useCreateRepairJob = () => {
 export const useUpdateRepairJob = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ repairKey, input }: UpdateRepairPayload) => updateRepairJobRaw(repairKey, input),
-    onSuccess: () => {
+    mutationFn: ({ repairKey, version, input }: UpdateRepairPayload) =>
+      updateRepairJobRaw(repairKey, version, input),
+    // Shown at once, so a second change right after this one names the new version.
+    onSuccess: (job) => queryClient.setQueryData(queryKeys.jobs.detail(job.id), job),
+    // After a refusal too: the job on screen is then older than the saved one.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
       // Handing back a warranty rework takes its parts out of stock.

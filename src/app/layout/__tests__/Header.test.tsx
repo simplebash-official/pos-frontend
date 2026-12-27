@@ -31,6 +31,7 @@ const TEST_SHOP_PROFILE: ShopProfile = {
   allowSharedUserSessions: false,
   allowStaffMultiDeviceSessions: false,
   dailySalesGoalCents: null,
+  printOutstandingBills: false,
 };
 
 let mockPathname = '/dashboard';

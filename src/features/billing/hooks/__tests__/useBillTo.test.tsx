@@ -51,7 +51,6 @@ const customer = (key: string, name: string) =>
     name,
     primaryPhone: '0771234567',
     address: 'Kandy',
-    outstandingBalanceCents: 500,
   }) as never;
 
 describe('useBillTo', () => {
@@ -112,7 +111,6 @@ describe('useBillTo', () => {
     expect(cart()).toMatchObject({
       customerId: 'cus_kamal',
       customerAddress: 'Kandy',
-      customerBalanceCents: 500,
     });
     expect(latest.stateOf('cus_kamal')).toBe('same');
     expect(latest.unanswered.map((owner) => owner.key)).toEqual(['cus_saman']);

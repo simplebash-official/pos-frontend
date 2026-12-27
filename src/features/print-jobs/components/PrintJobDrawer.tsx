@@ -19,7 +19,11 @@ export interface PrintJobDrawerProps {
   /** The job the panel is about; `null` while a new order is being made. */
   job: PrintJob | null;
   /** Saves the form: a new order when `job` is `null`, otherwise a change to `job`. */
-  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  onSubmit: (
+    values: PrintJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   loading: boolean;
   /** Tickets saved since the new-job form was opened. */
   savedTickets: readonly string[];

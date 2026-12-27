@@ -101,6 +101,7 @@ const row = (over: Partial<LedgerActivity>): LedgerActivity => ({
   amountCents: 1_200_000,
   effectCents: 1_200_000,
   balanceAfterCents: 1_200_000,
+  itemNames: [],
   ...over,
 });
 
@@ -137,6 +138,7 @@ const bill = (over: Partial<LedgerBill>): LedgerBill => ({
   paidCents: 400_000,
   returnedCents: 200_000,
   balanceDueCents: 600_000,
+  itemNames: [],
   ...over,
 });
 
@@ -323,6 +325,8 @@ describe('CustomerDetailDrawer', () => {
         {
           id: 'cn_1',
           creditNoteNumber: 'CN-1',
+          items: [{ name: 'Mouse' }],
+          exchangeItems: [],
           returnSubtotalCents: 200_000,
           status: 'resolved',
           createdAt: '2026-12-18T05:00:00Z',
@@ -364,6 +368,7 @@ describe('CustomerDetailDrawer', () => {
           quotationNumber: 'QUO-1',
           status: 'active',
           isExpired: true,
+          items: [{ name: 'Printer' }],
           totalCents: 90_000,
           validUntil: '2026-12-01',
           createdAt: '2026-11-18T05:00:00Z',
@@ -385,6 +390,119 @@ describe('CustomerDetailDrawer', () => {
     await until(() => expect(text()).toContain('Expired'));
     await press(button('#QUO-1'));
     expect(shown('quotation')?.textContent).toBe('quo_1');
+  });
+
+  const box = () =>
+    document.body.querySelector<HTMLInputElement>(
+      'input[aria-label="Search this customer’s history"]'
+    )!;
+  const type = (value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box(), value);
+      box().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  const escape = () =>
+    act(async () => {
+      box().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+  it('finds activity in its own order, and brings everything back when cleared', async () => {
+    await open();
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    await type('return');
+    await until(() => expect(text()).not.toContain('Bill #INV-1'));
+    expect(text()).toContain('Return #CN-1');
+    expect(ledger.fetchLedgerActivity).toHaveBeenCalledTimes(1); // all of it was here already
+    await press(button('Clear search'));
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    expect(box().value).toBe('');
+  });
+
+  it('keeps the words when the tab changes, and says which item was found', async () => {
+    ledger.fetchLedgerBills.mockResolvedValue(
+      page([
+        bill({ itemNames: ['USB Cable', 'Mouse'] }),
+        bill({ invoiceKey: 'inv_2', invoiceNumber: 'INV-2', itemNames: ['Pen'] }),
+      ])
+    );
+    await open();
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    await type('cable');
+    await until(() => expect(text()).toContain('Nothing here matches your search.'));
+    await press(tab('Bills')!);
+    await until(() => expect(text()).toContain('Items: USB Cable'));
+    expect(box().value).toBe('cable');
+    expect(text()).not.toContain('Mouse');
+    expect(text()).not.toContain('#INV-2');
+  });
+
+  it('marks an amount that was typed without its comma', async () => {
+    await open();
+    await until(() => expect(tab('Bills')).toBeDefined());
+    await press(tab('Bills')!);
+    await type('12000');
+    await until(() =>
+      expect(document.body.querySelector('mark.search-highlight')?.textContent).toBe('12,000')
+    );
+  });
+
+  it('looks among every bill when no unpaid one matches', async () => {
+    ledger.fetchLedgerBills.mockImplementation(async (_key, view) =>
+      page(
+        view === 'unpaid'
+          ? [bill({})]
+          : [bill({}), bill({ invoiceKey: 'inv_9', invoiceNumber: 'INV-000009', status: 'paid' })]
+      )
+    );
+    await open();
+    await until(() => expect(tab('Bills')).toBeDefined());
+    await press(tab('Bills')!);
+    await type('#INV-9');
+    await until(() => expect(button('Search all bills')).toBeDefined());
+    await press(button('Search all bills'));
+    await until(() => expect(text()).toContain('#INV-000009'));
+    expect(button('Search all bills')).toBeUndefined();
+  });
+
+  it('loads a long list to its end before saying nothing matches', async () => {
+    let finish = () => {};
+    ledger.fetchLedgerActivity.mockImplementation(async (_key, _page, limit) => {
+      if (limit === 20) return page([row({})], 25);
+      await new Promise<void>((resolve) => (finish = resolve));
+      return page([row({}), row({ key: 'inv_old', invoiceNumber: 'INV-OLD' })], 2);
+    });
+    await open();
+    await until(() => expect(button('Show more')).toBeDefined());
+    await type('old');
+    await until(() => expect(document.body.querySelector('[aria-busy="true"]')).not.toBeNull());
+    expect(text()).not.toContain('Nothing here matches');
+    await act(async () => finish());
+    await until(() => expect(text()).toContain('Bill #INV-OLD'));
+    expect(ledger.fetchLedgerActivity).toHaveBeenLastCalledWith('cus_1', 1, 200);
+    expect(button('Show more')).toBeUndefined();
+  });
+
+  it('empties the box on Escape, then closes on the next one', async () => {
+    await open();
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    await type('zzz');
+    await escape();
+    expect(box().value).toBe('');
+    expect(onClose).not.toHaveBeenCalled();
+    await escape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts empty for another customer', async () => {
+    vi.mocked(customersApi.fetchCustomerById).mockImplementation(async (key) => ({
+      ...CUSTOMER,
+      key,
+    }));
+    await open();
+    await until(() => expect(text()).toContain('Bill #INV-1'));
+    await type('cable');
+    await open({ customerKey: 'cus_2' });
+    await until(() => expect(box().value).toBe(''));
   });
 
   it('prints one slip for the open jobs', async () => {

@@ -5,6 +5,7 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
+import type { ApiError } from '@/shared/types/common';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
@@ -24,6 +25,7 @@ import {
 import { cashHint, paidFromLabel } from '../lib/expenseView';
 import type { ExpensePayment, ExpenseRow, LedgerPaidFrom } from '../types';
 import { ExpenseNoteField } from './ExpenseTextFields';
+import { PaidMonthQuestion } from './PaidMonthQuestion';
 
 const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 
@@ -51,14 +53,19 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
       : paymentToForm(editing)
   );
   const [error, setError] = useState<string | null>(null);
+  /** What the server said when the bill's month was already paid; `null` until it asks. */
+  const [paidMonth, setPaidMonth] = useState<string | null>(null);
 
   const patch = (changes: Partial<PaymentFormState>) => {
-    setForm((current) => ({ ...current, ...changes }));
+    // An answer given for other figures does not count for these.
+    setForm((current) => ({ ...current, ...changes, confirmDuplicate: false }));
+    setPaidMonth(null);
     setError(null);
   };
 
   const handleClose = () => {
     setForm(emptyPaymentForm(formatDate(new Date(), 'YYYY-MM-DD')));
+    setPaidMonth(null);
     setError(null);
     onClose();
   };
@@ -108,6 +115,10 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
       });
       handleClose();
     } catch (err) {
+      if ((err as Partial<ApiError>).code === 'PERIOD_ALREADY_PAID') {
+        setPaidMonth(getErrorMessage(err));
+        return;
+      }
       setError(getErrorMessage(err, t('The payment could not be saved. Please try again.')));
     }
   };
@@ -230,6 +241,16 @@ export const ExpensePaymentModal: React.FC<ExpensePaymentModalProps> = ({
               maxLength={60}
             />
             <ExpenseNoteField value={form.note} onChange={(note) => patch({ note })} />
+
+            {paidMonth !== null && (
+              <PaidMonthQuestion
+                message={paidMonth}
+                confirmed={form.confirmDuplicate}
+                onConfirmedChange={(confirmDuplicate) =>
+                  setForm((current) => ({ ...current, confirmDuplicate }))
+                }
+              />
+            )}
 
             {error && (
               <Alert

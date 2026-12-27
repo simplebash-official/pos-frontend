@@ -9,14 +9,19 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
+import type { ApiError } from '@/shared/types/common';
 import { formatDate } from '@/shared/lib/date';
 import { t } from '@/shared/i18n/t';
-import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
+import { useCashCategories, usePeriodStatus } from '@/features/billing/hooks/useCashLookups';
+import { savedPayeeType } from '@/features/billing/lib/savedPayee';
+import { PaidMonthNotice } from '@/features/billing/components/sessions/movement/PaidMonthNotice';
+import { movementBlockerText } from '@/features/billing/components/sessions/movement/blockerText';
 import { getTypeLabel } from '@/features/billing/components/sessions/movement/movementTypes';
 import { useCreateExpense, useExpenseDetail, useUpdateExpense } from '../hooks/useExpenses';
 import {
   emptyExpenseForm,
   expenseToForm,
+  isDay,
   toExpenseInput,
   toExpenseUpdateInput,
   validateExpense,
@@ -28,11 +33,11 @@ import { formatMoney } from '@/shared/lib/money';
 import type { ExpenseRow, LedgerPaidFrom } from '../types';
 import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
 import { needsItemDescription } from '../lib/itemDescription';
+import { ExpensePayeeField } from './ExpensePayeeField';
 import { ExpenseNoteField, ItemDescriptionField } from './ExpenseTextFields';
 import { NewExpenseCategory } from './NewExpenseCategory';
+import { PaidMonthQuestion } from './PaidMonthQuestion';
 
-/** A name typed instead of picked; stands in for a payee in the list until it is saved. */
-const TYPED_PAYEE = '__typed__';
 const PAYMENT_CHOICES: LedgerPaidFrom[] = ['cash', 'bank', 'card', 'online'];
 
 /** Starting values for a bill that is about to be paid; all can still be changed. */
@@ -76,7 +81,6 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
     { forExpenses: true },
     opened
   );
-  const { data: payees = [], isLoading: payeesLoading } = usePayees({}, opened);
 
   const [form, setForm] = useState<ExpenseFormState>(() => {
     if (editing !== undefined) return expenseToForm(editing);
@@ -94,11 +98,24 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
         };
   });
   const [error, setError] = useState<string | null>(null);
+  /** What the server said when the bill's month was already paid; `null` until it asks. */
+  const [paidMonth, setPaidMonth] = useState<string | null>(null);
   /** The name of a category being added; `null` while none is. */
   const [newCategory, setNewCategory] = useState<string | null>(null);
   const canCreateCategory = useHasPermission(PERMISSIONS.CASH_CATEGORIES_CREATE);
 
   const chosenCategory = categories.find((c) => c.key === form.categoryKey);
+  // A new rent or bill is asked about when its month is already paid, as the cash window does.
+  const asksForMonth =
+    editing === undefined &&
+    chosenCategory?.movementType === 'rent_and_bills' &&
+    form.payeeKey !== null &&
+    isDay(form.date);
+  const periodStatus = usePeriodStatus(
+    asksForMonth ? form.categoryKey : null,
+    form.payeeKey,
+    asksForMonth ? form.date.slice(0, 7) : null
+  ).data;
   const paidCents = detail?.expense.paidCents ?? 0;
   /** A payment that paid supplier bills pins the amount, category and payee. */
   const locked = detail !== undefined && detail.settledPaymentKeys.length > 0;
@@ -108,8 +125,22 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
       JSON.stringify(toExpenseUpdateInput(expenseToForm(editing), paidCents));
 
   const patch = (changes: Partial<ExpenseFormState>) => {
-    setForm((current) => ({ ...current, ...changes }));
+    if (editing === undefined) {
+      setForm((current) => ({ ...current, ...changes }));
+    } else {
+      // An answer given for another month or payee does not count for this one.
+      setForm((current) => ({ ...current, ...changes, confirmDuplicate: false }));
+      setPaidMonth(null);
+    }
     setError(null);
+  };
+
+  /** A payee of one kind cannot be paid for another kind of cost, so changing the kind clears them. */
+  const chooseCategory = (categoryKey: string | null) => {
+    const next = categories.find((c) => c.key === categoryKey);
+    const keepsPayee =
+      savedPayeeType(next?.movementType) === savedPayeeType(chosenCategory?.movementType);
+    patch(keepsPayee ? { categoryKey } : { categoryKey, payeeKey: null, payeeName: '' });
   };
 
   const categoryItems: SearchComboboxItem[] = useMemo(
@@ -124,18 +155,6 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
       })),
     [categories]
   );
-
-  const payeeItems: SearchComboboxItem[] = useMemo(() => {
-    const items: SearchComboboxItem[] = payees.map((p) => ({
-      value: p.key,
-      label: p.name,
-      description: p.phone,
-    }));
-    if (form.payeeName && !form.payeeKey) {
-      items.unshift({ value: TYPED_PAYEE, label: form.payeeName });
-    }
-    return items;
-  }, [payees, form.payeeName, form.payeeKey]);
 
   const choiceButton = (choice: ExpensePaidFrom) => (
     <Button
@@ -152,6 +171,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
 
   const handleClose = () => {
     setForm(emptyExpenseForm(formatDate(new Date(), 'YYYY-MM-DD')));
+    setPaidMonth(null);
     setError(null);
     setNewCategory(null);
     onClose();
@@ -176,6 +196,10 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
       notify.success({ title: t('Expense updated'), message: row.number });
       handleClose();
     } catch (err) {
+      if ((err as Partial<ApiError>).code === 'PERIOD_ALREADY_PAID') {
+        setPaidMonth(getErrorMessage(err));
+        return;
+      }
       setError(getErrorMessage(err, t('The expense could not be saved. Please try again.')));
     }
   };
@@ -192,6 +216,10 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
         : t('Finish adding the new category, or cancel it.');
     if (problem) {
       setError(problem);
+      return;
+    }
+    if (periodStatus?.alreadyPaid === true && !form.confirmDuplicate) {
+      setError(movementBlockerText('period_already_paid'));
       return;
     }
     try {
@@ -267,7 +295,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
                 loading={categoriesLoading}
                 items={categoryItems}
                 value={form.categoryKey}
-                onChange={(key) => patch({ categoryKey: key })}
+                onChange={chooseCategory}
                 required
                 disabled={locked}
                 create={
@@ -297,7 +325,7 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
               initialName={newCategory}
               expenseCategories={categories}
               onPicked={(categoryKey) => {
-                patch({ categoryKey });
+                chooseCategory(categoryKey);
                 setNewCategory(null);
               }}
               onCancel={() => {
@@ -313,31 +341,20 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
             required={needsItemDescription(chosenCategory)}
           />
 
-          <SearchCombobox
-            label={t('Paid to (optional)')}
-            description={t('Type a name, or pick someone you paid before.')}
-            placeholder={t('Name of the person or company')}
-            loading={payeesLoading}
-            items={payeeItems}
-            value={form.payeeKey ?? (form.payeeName ? TYPED_PAYEE : null)}
-            onChange={(key) =>
-              patch(
-                key === null || key === TYPED_PAYEE
-                  ? { payeeKey: null, payeeName: key === null ? '' : form.payeeName }
-                  : { payeeKey: key, payeeName: '' }
-              )
-            }
-            clearable
+          <ExpensePayeeField
+            movementType={chosenCategory?.movementType}
+            payeeKey={form.payeeKey}
+            payeeName={form.payeeName}
+            onChange={patch}
             disabled={locked}
-            onTypedCommit={(typed) => patch({ payeeKey: null, payeeName: typed })}
-            emptyText={t('No one saved yet. Type a name to use it.')}
-            create={{
-              labelFor: (typed) => `${t('Use')} "${typed}"`,
-              emptyLabel: t('Type a name to use it'),
-              requiresName: true,
-              onCreate: (typed) => typed && patch({ payeeKey: null, payeeName: typed }),
-            }}
           />
+          {periodStatus !== undefined && (
+            <PaidMonthNotice
+              status={periodStatus}
+              confirmed={form.confirmDuplicate}
+              onConfirmedChange={(confirmDuplicate) => patch({ confirmDuplicate })}
+            />
+          )}
 
           {editing === undefined && (
             <Stack
@@ -388,6 +405,16 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
             maxLength={60}
           />
           <ExpenseNoteField value={form.note} onChange={(note) => patch({ note })} />
+
+          {paidMonth !== null && (
+            <PaidMonthQuestion
+              message={paidMonth}
+              confirmed={form.confirmDuplicate}
+              onConfirmedChange={(confirmDuplicate) =>
+                setForm((current) => ({ ...current, confirmDuplicate }))
+              }
+            />
+          )}
 
           {error && (
             <Alert

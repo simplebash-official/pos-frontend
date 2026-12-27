@@ -170,6 +170,8 @@ export const ClaimStepDialog = ({
       );
 
     case 'decide':
+    case 'reject': {
+      const chosen = action === 'reject' ? 'reject' : decision;
       return (
         <ManagerApprovalModal
           opened
@@ -183,24 +185,31 @@ export const ClaimStepDialog = ({
           reasonLabel={t('Why this decision?')}
           confirmLabel={t('Save the decision')}
           confirmColor="brand"
-          blocker={decision === null ? t('Choose what to do.') : null}
+          blocker={chosen === null ? t('Choose what to do.') : null}
           loading={loading}
           error={error}
           onConfirm={(approval) => {
-            if (decision !== null) run({ kind: 'decide', key, decision, approval });
+            if (chosen !== null) run({ kind: 'decide', key, decision: chosen, approval });
           }}
         >
-          <ChoiceCards
-            groupLabel={t('What to do')}
-            value={decision}
-            onChange={setDecision}
-            options={DECISIONS}
-            label={decisionLabel}
-            hint={decisionHint}
-            unavailable={null}
-          />
+          {action === 'reject' ? (
+            <Text size="sm">
+              {t('This warranty was cancelled, so the claim can only be rejected.')}
+            </Text>
+          ) : (
+            <ChoiceCards
+              groupLabel={t('What to do')}
+              value={decision}
+              onChange={setDecision}
+              options={DECISIONS}
+              label={decisionLabel}
+              hint={decisionHint}
+              unavailable={null}
+            />
+          )}
         </ManagerApprovalModal>
       );
+    }
 
     case 'sendToSupplier':
       return (

@@ -4,7 +4,6 @@ import {
   selectCartDiscountType,
   selectCartDiscountValue,
   selectCartItems,
-  selectCustomerInfo,
   selectIsCredit,
   selectAdvanceCents,
   selectCreditDepositCents,
@@ -24,6 +23,7 @@ import {
   type CalcCheckoutReply,
   type CalcCheckoutRequest,
 } from '@/wasm';
+import { useBillCustomerBalance } from './useBillCustomerBalance';
 
 /** A cart line as the calculator wants it. A line with no source type is a retail line. */
 export const toCalcLine = (item: CartItem): CalcCartLine => ({
@@ -61,7 +61,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
   const method = useAppSelector(selectPaymentMethod);
   const tenderedCents = useAppSelector(selectTenderedAmountCents);
   const splitPayments = useAppSelector(selectSplitPayments);
-  const { balanceCents } = useAppSelector(selectCustomerInfo);
+  const customerBalanceCents = useBillCustomerBalance();
   const isCredit = useAppSelector(selectIsCredit);
   const creditDepositCents = useAppSelector(selectCreditDepositCents);
   const advanceCents = useAppSelector(selectAdvanceCents);
@@ -77,7 +77,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
         method,
         tenderedCents,
         splitLegsCents: splitPayments.map((leg) => leg.amountCents),
-        customerBalanceCents: balanceCents,
+        customerBalanceCents,
         isCredit,
         creditDepositCents,
         advanceCents,
@@ -104,7 +104,7 @@ export const useCheckout = (): LiveCalc<CalcCheckoutReply> & {
     method,
     tenderedCents,
     splitPayments,
-    balanceCents,
+    customerBalanceCents,
     isCredit,
     creditDepositCents,
     advanceCents,
@@ -134,7 +134,7 @@ export const useHeldCartTotals = (heldCarts: HeldCart[]): Map<string, CalcChecko
           method: held.paymentMethod,
           tenderedCents: 0,
           splitLegsCents: [],
-          customerBalanceCents: 0,
+          customerBalanceCents: undefined,
           isCredit: false,
           creditDepositCents: 0,
           advanceCents: 0,

@@ -1,6 +1,7 @@
 import type { Advance, CreatedJob } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
+import { HEADER_IF_MATCH } from '@/offline/constants';
 import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
@@ -42,6 +43,7 @@ export interface BackendPrintJob {
   splitValue?: number;
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  version: number;
   createdAt: string;
 }
 
@@ -86,6 +88,7 @@ export const toPrintJob = (job: BackendPrintJob): PrintJob => ({
     splitType: job.splitType,
     splitValue: job.splitValue ?? 0,
   }).commissionCents,
+  version: job.version,
   createdAt: job.createdAt,
 });
 
@@ -151,11 +154,15 @@ export const createPrintJobRaw = async (input: NewPrintJobInput): Promise<Create
   return { job: toPrintJob(response.data), advance: response.data.advance };
 };
 
+/** Saves a change made on `version` of the job; refused when someone saved it since. */
 export const updatePrintJobRaw = async (
   id: string,
+  version: number,
   input: Partial<PrintJobInput>
 ): Promise<PrintJob> => {
-  const response = await apiClient.patch<ApiResponse<BackendPrintJob>>(`/print-jobs/${id}`, input);
+  const response = await apiClient.patch<ApiResponse<BackendPrintJob>>(`/print-jobs/${id}`, input, {
+    headers: { [HEADER_IF_MATCH]: String(version) },
+  });
   return toPrintJob(response.data);
 };
 

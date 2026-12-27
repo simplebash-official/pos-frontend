@@ -1,16 +1,15 @@
 import {
-  Stack,
-  Group,
-  Text,
-  UnstyledButton,
-  ScrollArea,
   ActionIcon,
-  Tooltip,
   Center,
-  Divider,
+  Group,
+  ScrollArea,
+  Text,
+  Tooltip,
+  UnstyledButton,
 } from '@mantine/core';
-import { IconTrash, IconHistory } from '@tabler/icons-react';
+import { IconTrash } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
+import { formatDisplayNumber } from './calculatorEngine';
 import type { CalculatorHistoryItem } from './types';
 
 export interface CalculatorHistoryProps {
@@ -19,76 +18,48 @@ export interface CalculatorHistoryProps {
   onClear: () => void;
 }
 
-export const CalculatorHistory = ({ history, onRecall, onClear }: CalculatorHistoryProps) => {
-  return (
-    <Stack gap="xs" style={{ userSelect: 'none' }}>
-      <Group justify="space-between" align="center">
-        <Group gap={6}>
-          <IconHistory size={14} style={{ opacity: 0.7 }} />
-          <Text size="xs" fw={700} c="dimmed">
-            {t('Calculation History')}
-          </Text>
-        </Group>
-
-        {history.length > 0 && (
-          <Tooltip label={t('Clear History')} withArrow position="top">
-            <ActionIcon
-              size="xs"
-              variant="subtle"
-              color="error"
-              onClick={onClear}
-              aria-label={t('Clear History')}
-            >
-              <IconTrash size={13} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-      </Group>
-
-      <Divider />
-
-      <ScrollArea.Autosize
-        mah={160}
-        type="auto"
-        classNames={{ viewport: 'scrollarea-fluid-content' }}
-      >
-        {history.length === 0 ? (
-          <Center py="sm">
-            <Text size="xs" c="dimmed">
-              {t('No recent calculations')}
+export const CalculatorHistory = ({ history, onRecall, onClear }: CalculatorHistoryProps) => (
+  <>
+    <Group justify="space-between" h={32} px="xs">
+      <Text size="sm" fw={700}>
+        {t('History')}
+      </Text>
+      {history.length > 0 && (
+        <Tooltip label={t('Clear History')}>
+          <ActionIcon
+            variant="subtle"
+            color="error"
+            onClick={onClear}
+            aria-label={t('Clear History')}
+          >
+            <IconTrash size={16} />
+          </ActionIcon>
+        </Tooltip>
+      )}
+    </Group>
+    {history.length === 0 ? (
+      <Center flex={1}>
+        <Text size="sm" c="dimmed">
+          {t('No recent calculations')}
+        </Text>
+      </Center>
+    ) : (
+      <ScrollArea flex={1} mih={0} classNames={{ viewport: 'scrollarea-fluid-content' }}>
+        {history.map((item) => (
+          <UnstyledButton
+            key={item.id}
+            className="calc-history-item"
+            onClick={() => onRecall(item)}
+          >
+            <Text size="xs" c="dimmed" truncate>
+              {item.expression}
             </Text>
-          </Center>
-        ) : (
-          <Stack gap={6}>
-            {history.map((item) => (
-              <UnstyledButton
-                key={item.id}
-                onClick={() => onRecall(item)}
-                p="xs"
-                className="calc-history-item"
-              >
-                <Group justify="space-between" align="center" wrap="nowrap">
-                  <Text
-                    size="xs"
-                    c="dimmed"
-                    style={{
-                      fontFamily: 'monospace',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {item.expression}
-                  </Text>
-                  <Text size="sm" fw={700} c="brand">
-                    = {item.result}
-                  </Text>
-                </Group>
-              </UnstyledButton>
-            ))}
-          </Stack>
-        )}
-      </ScrollArea.Autosize>
-    </Stack>
-  );
-};
+            <Text size="md" fw={600} truncate>
+              {formatDisplayNumber(item.result)}
+            </Text>
+          </UnstyledButton>
+        ))}
+      </ScrollArea>
+    )}
+  </>
+);

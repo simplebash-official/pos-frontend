@@ -45,7 +45,6 @@ vi.mock('../../hooks/useCart', () => ({
   useCartCustomer: () => ({
     customerId: undefined,
     customerName: undefined,
-    customerBalanceCents: 0,
   }),
   useCartCheckout: () => ({
     paymentMethod: 'cash',

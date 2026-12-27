@@ -19,6 +19,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { t } from '@/shared/i18n/t';
 import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
+import { savedPayeeType } from '@/features/billing/lib/savedPayee';
 import { getTypeLabel } from '@/features/billing/components/sessions/movement/movementTypes';
 import { useCreateRecurringExpense, useUpdateRecurringExpense } from '../hooks/useRecurring';
 import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
@@ -62,6 +63,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const chosenCategory = categories.find((c) => c.key === form.categoryKey);
+  const payeeType = savedPayeeType(chosenCategory?.movementType);
 
   const patch = (changes: Partial<RecurringFormState>) => {
     setForm((current) => ({ ...current, ...changes }));
@@ -80,8 +82,11 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
     [categories]
   );
   const payeeItems: SearchComboboxItem[] = useMemo(
-    () => payees.map((p) => ({ value: p.key, label: p.name, description: p.phone })),
-    [payees]
+    () =>
+      payees
+        .filter((p) => payeeType === undefined || p.payeeType === payeeType)
+        .map((p) => ({ value: p.key, label: p.name, description: p.phone })),
+    [payees, payeeType]
   );
 
   const submit = async (event: React.FormEvent) => {
@@ -149,7 +154,7 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
               loading={categoriesLoading}
               items={categoryItems}
               value={form.categoryKey}
-              onChange={(key) => patch({ categoryKey: key })}
+              onChange={(key) => patch({ categoryKey: key, payeeKey: null })}
               disabled={editing !== undefined}
               required
               emptyText={t('No category matches.')}

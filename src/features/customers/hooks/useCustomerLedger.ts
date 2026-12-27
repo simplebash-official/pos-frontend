@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
-import { usePagedList } from '@/shared/hooks/usePagedList';
+import type { SearchTerm } from '@/shared/lib/search';
 import {
   fetchLedgerActivity,
   fetchLedgerBills,
@@ -9,7 +9,9 @@ import {
   fetchLedgerSummary,
 } from '../api/customerLedgerApi';
 import { fetchCustomerById } from '../api/customersApi';
+import { ACTIVITY_FIELDS, BILL_FIELDS, ITEM_FIELDS, PAYMENT_FIELDS } from '../lib/historySearch';
 import type { LedgerBillView } from '../types';
+import { useHistoryList } from './useHistoryList';
 
 /** One customer, read fresh. Pass `null` to wait. */
 export const useCustomer = (customerKey: string | null) =>
@@ -29,22 +31,38 @@ export const useLedgerSummary = (customerKey: string | null) =>
     staleTime: 0,
   });
 
-export const useLedgerActivity = (customerKey: string) =>
-  usePagedList(queryKeys.customers.ledgerList(customerKey, 'activity'), (page, limit) =>
-    fetchLedgerActivity(customerKey, page, limit)
+export const useLedgerActivity = (customerKey: string, terms: readonly SearchTerm[]) =>
+  useHistoryList(
+    queryKeys.customers.ledgerList(customerKey, 'activity'),
+    (page, limit) => fetchLedgerActivity(customerKey, page, limit),
+    ACTIVITY_FIELDS,
+    terms
   );
 
-export const useLedgerBills = (customerKey: string, view: LedgerBillView) =>
-  usePagedList(queryKeys.customers.ledgerList(customerKey, view), (page, limit) =>
-    fetchLedgerBills(customerKey, view, page, limit)
+export const useLedgerBills = (
+  customerKey: string,
+  view: LedgerBillView,
+  terms: readonly SearchTerm[]
+) =>
+  useHistoryList(
+    queryKeys.customers.ledgerList(customerKey, view),
+    (page, limit) => fetchLedgerBills(customerKey, view, page, limit),
+    BILL_FIELDS,
+    terms
   );
 
-export const useLedgerPayments = (customerKey: string) =>
-  usePagedList(queryKeys.customers.ledgerList(customerKey, 'payments'), (page, limit) =>
-    fetchLedgerPayments(customerKey, page, limit)
+export const useLedgerPayments = (customerKey: string, terms: readonly SearchTerm[]) =>
+  useHistoryList(
+    queryKeys.customers.ledgerList(customerKey, 'payments'),
+    (page, limit) => fetchLedgerPayments(customerKey, page, limit),
+    PAYMENT_FIELDS,
+    terms
   );
 
-export const useLedgerItems = (customerKey: string) =>
-  usePagedList(queryKeys.customers.ledgerList(customerKey, 'items'), (page, limit) =>
-    fetchLedgerItems(customerKey, page, limit)
+export const useLedgerItems = (customerKey: string, terms: readonly SearchTerm[]) =>
+  useHistoryList(
+    queryKeys.customers.ledgerList(customerKey, 'items'),
+    (page, limit) => fetchLedgerItems(customerKey, page, limit),
+    ITEM_FIELDS,
+    terms
   );

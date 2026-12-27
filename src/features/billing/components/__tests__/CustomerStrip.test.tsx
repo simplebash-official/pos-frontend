@@ -11,13 +11,14 @@ import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import cartReducer, { addItem, setCustomer } from '@/store/slices/cartSlice';
 import settingsReducer from '@/store/slices/settingsSlice';
-import * as customersApi from '@/features/customers/api/customersApi';
+import * as ledgerApi from '@/features/customers/api/customerLedgerApi';
 import * as repairsApi from '@/features/repairs/api/repairsApi';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { CustomerStrip } from '../CustomerStrip';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({ fetchLedgerSummary: vi.fn() }));
 vi.mock('@/features/repairs/api/repairsApi', () => ({ fetchRepairJob: vi.fn() }));
 vi.mock('@/features/print-jobs/api/printJobsApi', () => ({ fetchPrintJob: vi.fn() }));
 vi.mock('@/features/customers/api/customersApi', () => ({ fetchCustomerById: vi.fn() }));
@@ -160,34 +161,42 @@ describe('the customer strip with the bill actions inside it', () => {
     expect(container.querySelector('[data-testid="bill-actions"]')).toBeNull();
   });
 
-  it('opens the customer over the bill, and the balance on the bill follows', async () => {
-    vi.mocked(customersApi.fetchCustomerById).mockResolvedValue({
-      key: 'cus_nimal',
-      name: 'Nimal Perera',
-      outstandingBalanceCents: 600_000,
-    } as never);
-    await render(null);
-    await act(async () => {
-      store.dispatch(
-        setCustomer({
-          id: 'cus_nimal',
-          name: 'Nimal Perera',
-          phone: '0771234567',
-          outstandingBalanceCents: 1_000_000,
-        })
-      );
+  const attachNimal = () =>
+    act(async () => {
+      store.dispatch(setCustomer({ id: 'cus_nimal', name: 'Nimal Perera', phone: '0771234567' }));
     });
+
+  it('says what the customer owes, from their ledger', async () => {
+    vi.mocked(ledgerApi.fetchLedgerSummary).mockResolvedValue({
+      balanceDueCents: 600_000,
+      overdueCents: 0,
+      unpaidBillCount: 2,
+    });
+    await render(null);
+    await attachNimal();
+    await settle();
+    expect(ledgerApi.fetchLedgerSummary).toHaveBeenCalledWith('cus_nimal');
+    expect(text()).toMatch(/Owes Rs\.\s?6,000\.00/);
+  });
+
+  it('claims nothing about a balance that could not be read', async () => {
+    vi.mocked(ledgerApi.fetchLedgerSummary).mockRejectedValue(new Error('down'));
+    await render(null);
+    await attachNimal();
+    await settle();
+    expect(text()).toContain('Nimal Perera');
+    expect(text()).not.toContain('Owes');
+  });
+
+  it('opens the customer over the bill', async () => {
+    await render(null);
+    await attachNimal();
     await click(container.querySelector('[aria-label="View customer: Nimal Perera"]')!);
     await settle();
     await act(async () => {
       await vi.waitFor(() =>
         expect(document.body.querySelector('[data-testid="drawer"]')?.textContent).toBe('cus_nimal')
       );
-    });
-    expect(store.getState().cart).toMatchObject({
-      customerId: 'cus_nimal',
-      customerPhone: '0771234567',
-      customerBalanceCents: 600_000,
     });
     expect(openPicker).not.toHaveBeenCalled();
   });

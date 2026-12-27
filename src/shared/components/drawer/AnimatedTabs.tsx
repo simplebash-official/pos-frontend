@@ -21,6 +21,8 @@ export interface AnimatedTabsProps<V extends string> {
   onChange: (value: V) => void;
   /** The panel for the tab that is active. */
   children: (value: V) => ReactNode;
+  /** Stays put between the tab bar and the panel while the panels change, such as a search box. */
+  toolbar?: ReactNode;
   /** Take all the height the parent has, so a panel can scroll a long list inside itself. */
   fill?: boolean;
   /** Stretch tabs to fill the entire bar width (default false to keep natural widths). */
@@ -88,6 +90,7 @@ export const AnimatedTabs = <V extends string>({
   value,
   onChange,
   children,
+  toolbar,
   fill = false,
   grow = false,
 }: AnimatedTabsProps<V>) => {
@@ -233,6 +236,12 @@ export const AnimatedTabs = <V extends string>({
           })}
         </Tabs.List>
       </Tabs>
+
+      {toolbar !== undefined && (
+        <Box px="md" pt="md">
+          {toolbar}
+        </Box>
+      )}
 
       <Box p="md" style={{ overflow: 'hidden', ...(fill ? FILL : undefined) }}>
         <AnimatePresence mode="wait" initial={false}>

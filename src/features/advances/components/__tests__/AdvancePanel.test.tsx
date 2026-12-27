@@ -7,6 +7,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
+import { tokenizeQuery } from '@/shared/lib/search';
 import type { Advance } from '../../types';
 import { AdvancePanel } from '../AdvancePanel';
 
@@ -48,7 +49,12 @@ describe('AdvancePanel', () => {
     container.remove();
   });
 
-  const show = async (permissions: string[], advances: Advance[] | undefined, canTake = true) => {
+  const show = async (
+    permissions: string[],
+    advances: Advance[] | undefined,
+    canTake = true,
+    look?: string
+  ) => {
     await act(async () => {
       root.render(
         <TestHarness key={permissions.join()} role="staff" permissions={permissions}>
@@ -59,6 +65,11 @@ describe('AdvancePanel', () => {
             customer={{ key: 'cust_1', name: 'Nimal Perera' }}
             canTake={canTake}
             heldLabel="Held for this job"
+            search={
+              look === undefined
+                ? undefined
+                : { terms: tokenizeQuery(look), nothingFound: 'nothing found' }
+            }
           />
         </TestHarness>
       );
@@ -122,6 +133,20 @@ describe('AdvancePanel', () => {
     expect(text()).toContain('Received Rs. 5,000.00 · Paid back Rs. 1,000.00');
     expect(text()).toContain('Paid back Rs. 1,000.00 · Held Rs. 4,000.00');
     expect(text()).not.toContain('Used Rs.');
+  });
+
+  it('hides advances that do not match, and still counts them in the totals', async () => {
+    const both = [
+      advance({}),
+      advance({ key: 'adv_2', advanceNumber: 'ADV-000002', paymentMethod: 'card' }),
+    ];
+    await show(['advances:view'], both, true, 'card 5000');
+    expect(text()).toContain('ADV-000002');
+    expect(text()).not.toContain('ADV-000001');
+    expect(text()).toContain('Received Rs. 10,000.00');
+    await show(['advances:view'], both, true, 'zzz');
+    expect(text()).toContain('nothing found');
+    expect(text()).toContain('Received Rs. 10,000.00');
   });
 
   it('offers no cancel for an advance already used on a bill', async () => {

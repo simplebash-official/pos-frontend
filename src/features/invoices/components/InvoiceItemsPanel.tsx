@@ -149,7 +149,8 @@ export const InvoiceItemsPanel = ({
   }
   const claimable = canRecord
     ? (warranties?.items ?? [])
-        .filter(canStartClaim)
+        // Goods given in exchange are not a line of the bill, so they have no row to tick here.
+        .filter((warranty) => warranty.lineIndex < invoice.items.length && canStartClaim(warranty))
         .sort((first, second) => first.lineIndex - second.lineIndex)
     : [];
   // Picking several only helps with two or more; the bar also stays while its window is open,

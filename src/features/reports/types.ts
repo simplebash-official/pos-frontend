@@ -38,6 +38,8 @@ export interface PaymentMethodBreakdown {
   cardCents: number;
   onlineCents: number;
   creditCents: number;
+  /** Paid from an advance the customer had left with the shop. */
+  advanceCents: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -412,35 +414,6 @@ export interface DailySalesReportResponse {
   paymentMethods: PaymentMethodBreakdown;
 }
 
-/** `GET /reports/monthly-profit` */
-export interface MonthlyProfitDayEntry {
-  date: string;
-  revenueCents: number;
-  refundsCents: number;
-  cogsCents: number;
-  grossProfitCents: number;
-  commissionsCents: number;
-  netProfitCents: number;
-  invoiceCount: number;
-}
-
-export interface MonthlyProfitReportResponse {
-  yearMonth: string;
-  totalRevenueCents: number;
-  retailRevenueCents: number;
-  repairRevenueCents: number;
-  printRevenueCents: number;
-  chargeRevenueCents: number;
-  totalDiscountsCents: number;
-  cogsCents: number;
-  grossProfitCents: number;
-  commissionPayoutsCents: number;
-  netProfitCents: number;
-  totalRefundsCents: number;
-  totalInvoicesCount: number;
-  dailyBreakdown: MonthlyProfitDayEntry[];
-}
-
 /** `GET /reports/top-products` */
 export interface TopProductEntry {
   productKey?: string;
@@ -578,7 +551,6 @@ export interface SalesFeedData {
 }
 
 export interface ProfitFeedData {
-  monthlyProfit: MonthlyProfitReportResponse;
   timeseries: TimeSeriesResponse;
 }
 

@@ -33,7 +33,7 @@ import {
   IconLayoutGrid,
   IconList,
 } from '@tabler/icons-react';
-import { notify } from '@/shared/notify';
+import { notify, notifyBulkDelete } from '@/shared/notify';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { DataTable, Column } from '@/shared/components/DataTable';
@@ -186,34 +186,8 @@ export const CustomerList = () => {
   };
 
   const handleBatchDelete = async (ids: string[]) => {
-    const selectedCustomers = customers.filter((c) => ids.includes(c.id));
-    const debtFreeIds = selectedCustomers
-      .filter((c) => (c.outstandingBalanceCents || 0) === 0)
-      .map((c) => c.id);
-    const withDebtCount = selectedCustomers.length - debtFreeIds.length;
-
-    if (debtFreeIds.length === 0) {
-      notify.error({
-        title: 'Batch Deletion Blocked',
-        message:
-          'All selected customers have outstanding balances. Customers with debt cannot be deleted.',
-      });
-      return;
-    }
-
-    if (withDebtCount > 0) {
-      notify.warning({
-        title: 'Partial Batch Deletion',
-        message: `Skipped ${withDebtCount} customer(s) with outstanding debt. Deleting ${debtFreeIds.length} customer(s)...`,
-      });
-    }
-
     try {
-      await deleteBatchMutation.mutateAsync({ customerKeys: debtFreeIds });
-      notify.success({
-        title: 'Customers Deleted',
-        message: `${debtFreeIds.length} customer record(s) removed successfully`,
-      });
+      notifyBulkDelete(await deleteBatchMutation.mutateAsync({ customerKeys: ids }));
     } catch {
       notify.error({
         title: 'Error',
@@ -266,7 +240,12 @@ export const CustomerList = () => {
       width: '20%',
       sortable: true,
       render: (c) => (
-        <Text size="sm" fw={700} c={c.outstandingBalanceCents > 0 ? 'error' : 'ok'}>
+        <Text
+          size="sm"
+          fw={700}
+          c={c.outstandingBalanceCents > 0 ? 'error' : 'ok'}
+          style={{ whiteSpace: 'nowrap' }}
+        >
           {formatMoney(c.outstandingBalanceCents || 0)}
         </Text>
       ),
@@ -278,7 +257,7 @@ export const CustomerList = () => {
       width: '20%',
       sortable: true,
       render: (c) => (
-        <Text size="sm" fw={600}>
+        <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
           {formatMoney(c.totalPurchasesCents || 0)}
         </Text>
       ),

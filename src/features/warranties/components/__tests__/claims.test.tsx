@@ -34,7 +34,9 @@ vi.mock('../../api/claimsApi', () => ({
   returnClaimToCustomer: vi.fn(),
   convertClaimToPaidRepair: vi.fn(),
   openClaimRework: vi.fn(),
-  fetchConditions: vi.fn().mockResolvedValue([]),
+  fetchConditions: vi
+    .fn()
+    .mockResolvedValue([{ key: 'wcon_liquid', name: 'Liquid damage', active: true }]),
   createCondition: vi
     .fn()
     .mockImplementation((name: string) =>

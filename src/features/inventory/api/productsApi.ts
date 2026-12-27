@@ -1,6 +1,6 @@
 import { apiClient } from '@/api/client';
 import { patchOnce, postOnce } from '@/api/confirmedWrite';
-import { ApiResponse, PaginatedResponse } from '@/shared/types/common';
+import { ApiResponse, BulkDeleteResult, PaginatedResponse } from '@/shared/types/common';
 import {
   Product,
   CreateProductInput,
@@ -106,12 +106,11 @@ export const deleteProduct = async (id: string): Promise<void> => {
   await apiClient.delete(`/inventory/products/${id}`);
 };
 
-export const deleteProducts = async (productIds: string[]): Promise<number> => {
-  const response = await apiClient.delete<ApiResponse<{ deletedCount: number }>>(
-    '/inventory/products',
-    { data: { productIds } }
-  );
-  return response.data.deletedCount;
+export const deleteProducts = async (productIds: string[]): Promise<BulkDeleteResult> => {
+  const response = await apiClient.delete<ApiResponse<BulkDeleteResult>>('/inventory/products', {
+    data: { productIds },
+  });
+  return response.data;
 };
 
 export const adjustStock = async (
@@ -120,12 +119,18 @@ export const adjustStock = async (
 ): Promise<StockAdjustmentResult> => {
   const body =
     input.direction === 'out'
-      ? { delta: -Math.abs(input.delta), reason: input.reason, batchKey: input.batchKey }
+      ? {
+          delta: -Math.abs(input.delta),
+          reason: input.reason,
+          batchKey: input.batchKey,
+          serialNumbers: input.serialNumbers,
+        }
       : {
           delta: Math.abs(input.delta),
           reason: input.reason,
           unitCostCents: input.unitCostCents,
           sellingPriceCents: input.sellingPriceCents,
+          serialNumbers: input.serialNumbers,
         };
   const response = await patchOnce<ApiResponse<StockAdjustmentResult>>(
     'stock_adjustment',

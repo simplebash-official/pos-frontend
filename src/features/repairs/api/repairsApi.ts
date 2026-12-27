@@ -1,6 +1,7 @@
 import type { Advance, CreatedJob } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import { apiClient } from '@/api/client';
+import { HEADER_IF_MATCH } from '@/offline/constants';
 import { postOnce } from '@/api/confirmedWrite';
 import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
@@ -35,6 +36,7 @@ export interface BackendRepair {
   splitValue?: number;
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  version: number;
   createdAt: string;
 }
 
@@ -82,6 +84,7 @@ export const toRepairJob = (repair: BackendRepair): RepairJob => ({
     splitType: repair.splitType,
     splitValue: repair.splitValue ?? 0,
   }).commissionCents,
+  version: repair.version,
   createdAt: repair.createdAt,
 });
 
@@ -149,11 +152,15 @@ export const createRepairJobRaw = async (
   return { job: toRepairJob(response.data), advance: response.data.advance };
 };
 
+/** Saves a change made on `version` of the job; refused when someone saved it since. */
 export const updateRepairJobRaw = async (
   id: string,
+  version: number,
   input: Partial<RepairJobInput>
 ): Promise<RepairJob> => {
-  const response = await apiClient.patch<ApiResponse<BackendRepair>>(`/repairs/${id}`, input);
+  const response = await apiClient.patch<ApiResponse<BackendRepair>>(`/repairs/${id}`, input, {
+    headers: { [HEADER_IF_MATCH]: String(version) },
+  });
   return toRepairJob(response.data);
 };
 

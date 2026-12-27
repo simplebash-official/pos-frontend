@@ -31,6 +31,14 @@ import { PaymentPanel } from '../PaymentPanel';
 
 installDrawerTestEnv();
 
+vi.mock('@/features/customers/api/customerLedgerApi', () => ({
+  fetchLedgerSummary: vi.fn(async () => ({
+    balanceDueCents: 0,
+    overdueCents: 0,
+    unpaidBillCount: 0,
+  })),
+  fetchLedgerBills: vi.fn(),
+}));
 vi.mock('@/api/deviceId', () => ({ getDeviceId: () => 'counter-1' }));
 vi.mock('../../hooks/useRegisterSession', () => ({
   useCurrentSession: () => ({ session: { key: 'ses_1', status: 'open' }, isLoading: false }),
@@ -137,9 +145,7 @@ describe('PaymentPanel amounts and dates', () => {
 
   it('asks for a due date only when part of a credit sale is paid now', async () => {
     await act(async () => {
-      store.dispatch(
-        setCustomer({ id: 'cus_1', name: 'Nimal', phone: '', outstandingBalanceCents: 0 })
-      );
+      store.dispatch(setCustomer({ id: 'cus_1', name: 'Nimal', phone: '' }));
       store.dispatch(setIsCredit(true));
     });
     expect(button('Issue on Credit')!.disabled).toBe(false);

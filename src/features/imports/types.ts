@@ -24,6 +24,8 @@ export interface ImportOptionToggle {
   label: string;
   description?: string;
   defaultValue?: boolean;
+  /** Offered to the Admin only; the server refuses it from anyone else. */
+  adminOnly?: boolean;
 }
 
 export interface ImportOptions {

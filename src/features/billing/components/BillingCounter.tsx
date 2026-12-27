@@ -351,13 +351,14 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
           : advanceCoversAll
             ? { paymentMethod: 'advance', isCredit: false, advances: appliedAdvances }
             : {
-                paymentMethod,
+                // A credit sale is paid by what is handed over now, not by the pay-now button last used.
+                paymentMethod: isCredit ? creditDepositMethod : paymentMethod,
                 advances: appliedAdvances,
                 isCredit,
                 amountReceivedCents: checkout.payment.amountReceivedCents,
                 depositMethod: isCredit && creditDepositCents > 0 ? creditDepositMethod : undefined,
                 splitPayments:
-                  paymentMethod === PAYMENT_METHODS.SPLIT
+                  !isCredit && paymentMethod === PAYMENT_METHODS.SPLIT
                     ? splitPayments.map((sp) => ({
                         method: sp.method,
                         amountCents: sp.amountCents,
@@ -853,13 +854,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
         selectedCustomerId={customerId}
         onSelectCustomer={(cust) => {
           if (cust) {
-            attachCustomer(
-              cust.key,
-              cust.name,
-              cust.primaryPhone,
-              cust.address,
-              cust.outstandingBalanceCents
-            );
+            attachCustomer(cust.key, cust.name, cust.primaryPhone, cust.address);
           } else {
             attachCustomer(null, null);
           }

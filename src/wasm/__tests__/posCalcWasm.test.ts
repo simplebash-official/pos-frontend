@@ -305,6 +305,7 @@ describe('pos-calc-wasm calculations and integration parity', () => {
         assignedEmployeeName: 'Sunil',
         splitType: 'percentage',
         splitValue: 25, // 25% of 10000 = 2500 cents
+        version: 1,
         createdAt: '2026-10-28T00:00:00Z',
       };
 
@@ -342,6 +343,7 @@ describe('pos-calc-wasm calculations and integration parity', () => {
         assignedEmployeeId: 'emp_2',
         splitType: 'fixed',
         splitValue: 1500, // 1500 cents fixed split
+        version: 1,
         createdAt: '2026-10-28T00:00:00Z',
       };
 

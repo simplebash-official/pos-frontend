@@ -91,45 +91,26 @@ describe('sessionClosing helpers', () => {
 });
 
 describe('creditNoteUsesCashDrawer', () => {
-  it('treats customer-owing exchanges as using the cash drawer', () => {
-    expect(
-      creditNoteUsesCashDrawer({
-        netRefundCents: -500,
-        refundCashCents: 0,
-        isCustomerOwing: true,
-        refundLegs: [],
-        refundBreakdown: {},
-        noReceipt: false,
-        invoicePaymentMethod: 'card',
-      })
-    ).toBe(true);
+  it('follows the method the cashier picked when the bill cannot say', () => {
+    const picked = (chosenMethod: string) =>
+      creditNoteUsesCashDrawer({ chosenMethod, refundLegs: [], refundBreakdown: {} });
+    expect(picked('cash')).toBe(true);
+    expect(picked('card')).toBe(false);
   });
 
   it('ignores even exchanges', () => {
     expect(
-      creditNoteUsesCashDrawer({
-        netRefundCents: 0,
-        refundCashCents: 0,
-        isCustomerOwing: false,
-        refundLegs: [],
-        refundBreakdown: {},
-        noReceipt: false,
-        invoicePaymentMethod: 'cash',
-      })
+      creditNoteUsesCashDrawer({ chosenMethod: null, refundLegs: [], refundBreakdown: {} })
     ).toBe(false);
   });
 
   it('checks edited split breakdown legs accurately', () => {
     const base = {
-      netRefundCents: 500,
-      refundCashCents: 500,
-      isCustomerOwing: false,
+      chosenMethod: null,
       refundLegs: [
         { method: 'cash', amountCents: 300 },
         { method: 'card', amountCents: 200 },
       ],
-      noReceipt: false,
-      invoicePaymentMethod: 'split',
     };
     expect(creditNoteUsesCashDrawer({ ...base, refundBreakdown: {} })).toBe(true);
     expect(creditNoteUsesCashDrawer({ ...base, refundBreakdown: { cash: 0, card: 500 } })).toBe(
@@ -137,50 +118,14 @@ describe('creditNoteUsesCashDrawer', () => {
     );
   });
 
-  it('handles single-leg and fallback payment methods accurately', () => {
-    expect(
+  it('follows the one way the bill was paid', () => {
+    const paidBy = (method: string) =>
       creditNoteUsesCashDrawer({
-        netRefundCents: 500,
-        refundCashCents: 500,
-        isCustomerOwing: false,
-        refundLegs: [{ method: 'card', amountCents: 500 }],
+        chosenMethod: null,
+        refundLegs: [{ method, amountCents: 500 }],
         refundBreakdown: {},
-        noReceipt: false,
-        invoicePaymentMethod: 'card',
-      })
-    ).toBe(false);
-    expect(
-      creditNoteUsesCashDrawer({
-        netRefundCents: 500,
-        refundCashCents: 500,
-        isCustomerOwing: false,
-        refundLegs: [{ method: 'cash', amountCents: 500 }],
-        refundBreakdown: {},
-        noReceipt: false,
-        invoicePaymentMethod: 'cash',
-      })
-    ).toBe(true);
-    expect(
-      creditNoteUsesCashDrawer({
-        netRefundCents: 500,
-        refundCashCents: 500,
-        isCustomerOwing: false,
-        refundLegs: [],
-        refundBreakdown: {},
-        noReceipt: false,
-        invoicePaymentMethod: 'cash',
-      })
-    ).toBe(true);
-    expect(
-      creditNoteUsesCashDrawer({
-        netRefundCents: 500,
-        refundCashCents: 500,
-        isCustomerOwing: false,
-        refundLegs: [],
-        refundBreakdown: {},
-        noReceipt: true,
-        invoicePaymentMethod: 'card',
-      })
-    ).toBe(true);
+      });
+    expect(paidBy('card')).toBe(false);
+    expect(paidBy('cash')).toBe(true);
   });
 });

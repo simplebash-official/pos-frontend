@@ -59,6 +59,7 @@ export const CancelWithAdvanceModal = ({
           </Alert>
           <AdvanceList
             advances={held}
+            terms={[]}
             onReceipt={setReceipt}
             onSettle={setSettling}
             onMenuChange={setMenuOpen}

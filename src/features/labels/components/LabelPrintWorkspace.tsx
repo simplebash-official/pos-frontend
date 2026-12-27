@@ -656,7 +656,12 @@ export const LabelPrintWorkspace = ({
           {getErrorMessage(templatesQuery.error)}
         </Alert>
       )}
-      {templates !== undefined && showSetup && renderSetup()}
+      {templates !== undefined && showSetup && (
+        // A short window scrolls the setup, so the print buttons under it stay in view.
+        <Box style={fitting ? { flex: 1, minHeight: 0, overflowY: 'auto' } : undefined}>
+          {renderSetup()}
+        </Box>
+      )}
       {templates !== undefined && !showSetup && template !== undefined && (
         <Group justify="space-between" wrap="wrap" gap="sm">
           <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: rem(200) }}>

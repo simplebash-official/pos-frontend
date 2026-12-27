@@ -23,6 +23,13 @@ import type { Employee } from '@/features/employees';
 import type { RepairJob } from '@/features/repairs';
 import type { PrintJob } from '@/features/print-jobs';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
+import { formatMoney } from '@/shared/lib/money';
+
+/** An amount as it reads on screen and as people type it: "Rs. 1,200.00" and "1200.00". */
+export const moneySearchText = (cents: number): string => {
+  const amount = Math.abs(cents);
+  return `${formatMoney(amount)} ${formatMoney(amount, false).replace(/,/g, '')}`;
+};
 
 export const PRODUCT_SEARCH_FIELDS: readonly SearchField<Product>[] = [
   { get: (p) => p.name, weight: 3, kind: 'text' },

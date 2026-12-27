@@ -133,6 +133,7 @@ const JOB: PrintJob = {
   frames: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 const NEW_JOB: PrintJob = { ...JOB, id: 'prn_9', ticketNumber: 'PRN-000009' };
@@ -266,12 +267,10 @@ describe('the receipt on the print job list', () => {
   });
 
   it('saves job after job for one customer, then prints them on one slip', async () => {
-    createJob
-      .mockResolvedValueOnce({ job: NEW_JOB, advance: null })
-      .mockResolvedValueOnce({
-        job: { ...NEW_JOB, id: 'prn_10', ticketNumber: 'PRN-000010' },
-        advance: null,
-      });
+    createJob.mockResolvedValueOnce({ job: NEW_JOB, advance: null }).mockResolvedValueOnce({
+      job: { ...NEW_JOB, id: 'prn_10', ticketNumber: 'PRN-000010' },
+      advance: null,
+    });
     await render();
     await act(async () => button('New print job')?.click());
     await vi.waitFor(() => expect(button('Save & add another')).toBeDefined());

@@ -77,6 +77,7 @@ const makeJob = (overrides: Partial<RepairJob> = {}): RepairJob => ({
   costCents: 300_000,
   assignedEmployeeName: 'Kamal',
   employeeEarningsCents: 18_000,
+  version: 1,
   createdAt: '2026-11-20T10:00:00Z',
   ...overrides,
 });
@@ -207,10 +208,30 @@ describe('RepairDrawer in view mode', () => {
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 
+  it('saves the work on the version it was loaded from', async () => {
+    const oneLine = { name: 'Screen work', warranty: WORK.warranty };
+    const job = makeJob({ oneLine });
+    await open(job);
+    const oneLineSwitch = document.querySelector<HTMLButtonElement>(
+      '[role="switch"][aria-label="Print as one line"]'
+    );
+    await act(async () => oneLineSwitch?.click());
+    // Someone else moves the job on: the work is still what was loaded.
+    await open({ ...job, version: 2 });
+    // Then someone else renames the line that is being switched off here.
+    await open({ ...job, version: 3, oneLine: { ...oneLine, name: 'Screen and frame' } });
+    await act(async () => button('Save work')?.click());
+    expect(update.mock.calls[0][0].version).toBe(2);
+  });
+
   it('moves the job to its next status, sending only the status', async () => {
     await open(makeJob({ status: 'received' }));
     await act(async () => button('Start diagnosing')?.click());
-    expect(update).toHaveBeenCalledWith({ repairKey: 'rep_1', input: { status: 'diagnosing' } });
+    expect(update).toHaveBeenCalledWith({
+      repairKey: 'rep_1',
+      version: 1,
+      input: { status: 'diagnosing' },
+    });
   });
 
   it('holds back ready until there is work', async () => {
@@ -251,7 +272,11 @@ describe('RepairDrawer in view mode', () => {
     );
     expect(button('Bill')).toBeUndefined();
     await act(async () => button('Mark handed back')?.click());
-    expect(update).toHaveBeenCalledWith({ repairKey: 'rep_1', input: { status: 'delivered' } });
+    expect(update).toHaveBeenCalledWith({
+      repairKey: 'rep_1',
+      version: 1,
+      input: { status: 'delivered' },
+    });
   });
 
   it('hands back a billed job with a part from stock after one confirmation', async () => {
@@ -283,7 +308,11 @@ describe('RepairDrawer in view mode', () => {
     });
 
     await act(async () => button('Hand back')?.click());
-    expect(update).toHaveBeenCalledWith({ repairKey: 'rep_1', input: { status: 'delivered' } });
+    expect(update).toHaveBeenCalledWith({
+      repairKey: 'rep_1',
+      version: 1,
+      input: { status: 'delivered' },
+    });
   });
 
   it('has no next step once the job is handed back, and offers no Bill', async () => {

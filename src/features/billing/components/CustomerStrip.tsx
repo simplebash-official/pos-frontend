@@ -1,23 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { t } from '@/shared/i18n/t';
 import { HeldAdvanceChip } from '@/features/advances';
-import {
-  Box,
-  Paper,
-  Group,
-  Text,
-  Button,
-  Stack,
-  Badge,
-  ThemeIcon,
-  UnstyledButton,
-} from '@mantine/core';
+import { Box, Paper, Group, Text, Button, Stack, ThemeIcon, UnstyledButton } from '@mantine/core';
 import { IconChevronRight, IconUser, IconPlus } from '@tabler/icons-react';
 import { useCartCustomer } from '../hooks/useCart';
 import { useBillTo } from '../hooks/useBillTo';
 import { BillCustomerDrawer } from './BillCustomerDrawer';
 import { BillToCard } from './BillToCard';
-import { formatMoney } from '@/shared/lib/money';
+import { OwesBadge } from './OwesBadge';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { focusBarcodeScanner } from '../lib/focusScanner';
@@ -30,8 +20,7 @@ export interface CustomerStripProps {
 
 /** Who the bill is for: the job owners, an attached customer, or a walk-in. */
 export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStripProps) {
-  const { customerId, customerName, customerPhone, customerBalanceCents, attachCustomer } =
-    useCartCustomer();
+  const { customerId, customerName, customerPhone, attachCustomer } = useCartCustomer();
   const billTo = useBillTo();
   const isMobile = useIsMobile();
   // Stays in place once it has been opened, so it can slide shut.
@@ -69,13 +58,15 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
             <Group
               justify={hasActions ? 'flex-start' : 'space-between'}
               align="center"
-              wrap="nowrap"
+              gap="xs"
+              wrap={hasActions ? 'nowrap' : 'wrap'}
             >
+              {/* A narrow strip moves the buttons below, so what the customer owes stays readable. */}
               <Group
                 gap="xs"
                 wrap="nowrap"
                 align="center"
-                style={{ minWidth: 0, flex: hasActions ? undefined : 1 }}
+                style={{ minWidth: 0, flex: hasActions ? undefined : '1 1 190px' }}
               >
                 <ThemeIcon size={36} color="brand" variant="light" style={{ flexShrink: 0 }}>
                   <IconUser size={18} />
@@ -111,18 +102,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                       </Text>
                     )}
                     <HeldAdvanceChip customerKey={customerId} />
-                    {customerBalanceCents > 0 && (
-                      <Badge
-                        size="xs"
-                        color="error"
-                        variant="light"
-                        radius="xl"
-                        fw={600}
-                        style={{ flexShrink: 0 }}
-                      >
-                        {t('Bal:')} {formatMoney(customerBalanceCents)}
-                      </Badge>
-                    )}
+                    <OwesBadge />
                   </Group>
                 </Stack>
               </Group>

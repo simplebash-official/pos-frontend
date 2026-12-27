@@ -135,7 +135,7 @@ export const InvoicesList = () => {
         header: 'Invoice #',
         align: 'left',
         render: (inv) => (
-          <Text size="xs" fw={700} style={{ fontFamily: 'monospace' }}>
+          <Text size="xs" fw={700} style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
             {inv.invoiceNumber}
           </Text>
         ),
@@ -226,6 +226,7 @@ export const InvoicesList = () => {
             fw={700}
             style={{
               fontVariantNumeric: 'tabular-nums',
+              whiteSpace: 'nowrap',
             }}
           >
             {formatBillAmount(inv.totalCents)}

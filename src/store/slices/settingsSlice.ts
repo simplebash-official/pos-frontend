@@ -28,7 +28,8 @@ const isLoadedShopProfile = (value: unknown): value is ShopProfile =>
   value !== null &&
   typeof value === 'object' &&
   typeof (value as ShopProfile).allowSharedUserSessions === 'boolean' &&
-  typeof (value as ShopProfile).allowStaffMultiDeviceSessions === 'boolean';
+  typeof (value as ShopProfile).allowStaffMultiDeviceSessions === 'boolean' &&
+  typeof (value as ShopProfile).printOutstandingBills === 'boolean';
 
 const loadSettingsFromStorage = (): SettingsState => {
   try {

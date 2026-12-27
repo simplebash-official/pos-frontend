@@ -185,7 +185,8 @@ export const inventoryImportConfig: ImportConfig = {
       label: 'Track Serials',
       required: false,
       aliases: ['is_serialized', 'serialized', 'track_serials'],
-      description: 'Whether units are tracked by serial numbers (Yes/No)',
+      description:
+        'Whether units are tracked by serial numbers (Yes/No). These items are imported without stock',
       example: 'No',
       transform: (val) => {
         const str = String(val).trim().toLowerCase();
@@ -205,6 +206,7 @@ export const inventoryImportConfig: ImportConfig = {
       label: 'Automatically create missing categories and subcategories',
       description: 'Creates new category entries in your catalog if they do not already exist',
       defaultValue: true,
+      adminOnly: true,
     },
   ],
   sampleRows: [
