@@ -12,11 +12,7 @@ export const CalculatorProvider = ({ children }: CalculatorProviderProps) => {
   const [options, setOptions] = useState<OpenCalculatorOptions | null>(null);
 
   const openCalculator = useCallback((newOptions?: OpenCalculatorOptions) => {
-    if (newOptions) {
-      setOptions(newOptions);
-    } else {
-      setOptions(null);
-    }
+    setOptions(newOptions ?? null);
     setIsOpen(true);
   }, []);
 
@@ -24,14 +20,14 @@ export const CalculatorProvider = ({ children }: CalculatorProviderProps) => {
     setIsOpen(false);
   }, []);
 
-  const toggleCalculator = useCallback((newOptions?: OpenCalculatorOptions) => {
-    setIsOpen((prev) => {
-      if (!prev && newOptions) {
-        setOptions(newOptions);
-      }
-      return !prev;
-    });
-  }, []);
+  const toggleCalculator = useCallback(
+    (newOptions?: OpenCalculatorOptions) => {
+      if (isOpen) closeCalculator();
+      // Never the last field's options: its "Use Value" would write into that field again.
+      else openCalculator(newOptions);
+    },
+    [isOpen, openCalculator, closeCalculator]
+  );
 
   const handleSelectResult = useCallback(
     (value: string) => {

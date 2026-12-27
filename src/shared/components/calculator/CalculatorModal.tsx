@@ -1,13 +1,15 @@
-import { Modal, Group, Text, ThemeIcon, Badge, Box } from '@mantine/core';
-import { IconCalculator } from '@tabler/icons-react';
+import { useState } from 'react';
+import { ActionIcon, Group, Modal, Text, Tooltip } from '@mantine/core';
+import { IconHistory } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { Calculator } from './Calculator';
-import type { CalculatorProps } from './types';
 
-export interface CalculatorModalProps extends CalculatorProps {
+export interface CalculatorModalProps {
   opened: boolean;
   onClose: () => void;
+  onSelectResult?: (value: string) => void;
+  initialValue?: string;
   title?: string;
 }
 
@@ -16,69 +18,50 @@ export const CalculatorModal = ({
   onClose,
   onSelectResult,
   initialValue,
-  showHistory = true,
   title,
 }: CalculatorModalProps) => {
   const isMobile = useIsMobile();
+  const [historyOpen, setHistoryOpen] = useState(false);
 
-  const handleSelectResult = (val: string) => {
-    if (onSelectResult) {
-      onSelectResult(val);
-      onClose();
-    }
+  const handleClose = () => {
+    setHistoryOpen(false);
+    onClose();
   };
 
   return (
     <Modal
       opened={opened}
-      onClose={onClose}
+      onClose={handleClose}
       centered
       fullScreen={isMobile}
-      size={isMobile ? '100%' : 390}
-      padding={isMobile ? 'sm' : 'md'}
-      transitionProps={{
-        transition: 'pop',
-        duration: 200,
-        timingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-      overlayProps={{
-        backgroundOpacity: 0.45,
-        blur: 3,
-      }}
+      size={320}
       title={
-        <Group gap="xs" align="center">
-          <ThemeIcon size="md" variant="light" color="brand" radius="md">
-            <IconCalculator size={18} />
-          </ThemeIcon>
-          <Text fw={700} size="md">
+        <Group justify="space-between" wrap="nowrap" pr="xs">
+          <Text fw={700} size="lg" truncate>
             {title || t('Calculator')}
           </Text>
-          <Badge size="xs" variant="outline" color="idle" visibleFrom="xs">
-            Alt+C
-          </Badge>
+          <Tooltip label={t('History')}>
+            <ActionIcon
+              size={isMobile ? 44 : 'md'}
+              variant={historyOpen ? 'light' : 'subtle'}
+              color={historyOpen ? 'brand' : 'idle'}
+              aria-label={t('History')}
+              aria-pressed={historyOpen}
+              onClick={() => setHistoryOpen((open) => !open)}
+            >
+              <IconHistory size={18} />
+            </ActionIcon>
+          </Tooltip>
         </Group>
       }
-      styles={{
-        header: {
-          borderBottom: '1px solid var(--border)',
-          paddingBottom: 'var(--mantine-spacing-xs)',
-          marginBottom: 'var(--mantine-spacing-xs)',
-        },
-        body: {
-          paddingTop: 0,
-        },
-        content: {
-          boxShadow: 'var(--shadow-lg)',
-        },
-      }}
+      styles={{ title: { flex: 1, minWidth: 0 } }}
     >
-      <Box pt="xs" style={{ display: 'flex', justifyContent: 'center' }}>
-        <Calculator
-          initialValue={initialValue}
-          onSelectResult={onSelectResult ? handleSelectResult : undefined}
-          showHistory={showHistory}
-        />
-      </Box>
+      <Calculator
+        initialValue={initialValue}
+        onSelectResult={onSelectResult}
+        historyOpen={historyOpen}
+        onHistoryClose={() => setHistoryOpen(false)}
+      />
     </Modal>
   );
 };

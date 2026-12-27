@@ -94,6 +94,12 @@ export const lightTokens = {
   '--billing-total-ink': '#FFFFFF',
   '--billing-total-credit': '#FFD43B',
   '--billing-total-refund': '#FFA94D',
+  // Calculator keys: number keys, the lighter top row, and the glassy light edge on all of them.
+  '--calc-key': '#DDDDE3',
+  '--calc-key-top': '#EDEDF1',
+  '--calc-key-ink': 'var(--text-primary)',
+  '--calc-key-edge':
+    'inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(16, 24, 40, 0.05)',
   // Depth. Every raised thing uses one of these.
   '--shadow-sm': '0 1px 3px rgba(0, 0, 0, 0.08)',
   '--shadow-md': '0 6px 18px rgba(0, 0, 0, 0.06)',
@@ -212,6 +218,12 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   '--billing-total-ink': 'var(--mantine-color-blue-6)',
   '--billing-total-credit': 'var(--mantine-color-amber-7)',
   '--billing-total-refund': 'var(--mantine-color-orange-8)',
+
+  '--calc-key': '#55565B',
+  '--calc-key-top': '#717277',
+  '--calc-key-ink': '#FFFFFF',
+  '--calc-key-edge':
+    'inset 0 1px 1px rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.05)',
 
   '--shadow-sm': '0 1px 3px rgba(0, 0, 0, 0.4)',
   '--shadow-md': '0 6px 18px rgba(0, 0, 0, 0.45)',

@@ -766,117 +766,41 @@ th.mantine-Table-th {
 }
 
 /* ==========================================================================
-   Calculator Component Animations & Tactile Styles
+   Calculator: round keys that react on pointer-down, like the Mac's
    ========================================================================== */
 
-/* Keypad button tactile press & hover */
-.calc-key {
-  position: relative;
-  overflow: hidden;
+.calc {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  max-width: rem(340px);
+  margin: 0 auto;
   user-select: none;
-  border-radius: var(--mantine-radius-md);
-  font-weight: 600;
-  transition:
-    transform 120ms var(--ease-spring),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    color 150ms ease;
   outline: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .calc-key:hover:not(:active):not(.calc-key-pressed) {
-    transform: translateY(-1.5px);
-  }
+.calc-display {
+  container-type: inline-size;
 }
 
-.calc-key:active,
-.calc-key-pressed {
-  transform: scale(0.92) !important;
+/* As large as fits on one line: a digit is about 0.6em wide. */
+.calc-number {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: rem(60px);
+  font-size: min(rem(48px), calc(100cqw / (var(--calc-chars) * 0.6)));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* Operator pulsing animation when waiting for next operand */
-@keyframes calc-op-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 var(--glow-brand);
-  }
-  50% {
-    transform: scale(1.03);
-    box-shadow: 0 0 0 4px var(--glow-brand-soft);
-  }
+.calc-number[data-error] {
+  color: var(--mantine-color-error-text);
+  animation: calc-shake 320ms ease-out;
 }
 
-.calc-key-op-active {
-  animation: calc-op-pulse 1.8s ease-in-out infinite;
-}
-
-/* Equals button vibrant styling */
-.calc-key-equals {
-  background: linear-gradient(
-    135deg,
-    var(--mantine-color-brand-mark) 0%,
-    var(--mantine-color-brand-filled-hover) 100%
-  ) !important;
-  color: var(--on-accent) !important;
-  border: 1px solid var(--mantine-color-brand-filled-hover) !important;
-  box-shadow: 0 2px 8px var(--glow-brand);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .calc-key-equals:hover:not(:active):not(.calc-key-pressed) {
-    transform: translateY(-1.5px) scale(1.01) !important;
-    box-shadow: 0 4px 14px var(--glow-brand) !important;
-  }
-}
-
-.calc-key-equals:active,
-.calc-key-equals.calc-key-pressed {
-  transform: scale(0.93) !important;
-  box-shadow: 0 1px 4px var(--glow-brand) !important;
-}
-
-/* Display number pop animation on value update */
-@keyframes calc-display-pop {
-  0% {
-    transform: scale(0.96);
-    opacity: 0.85;
-  }
-  60% {
-    transform: scale(1.015);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.calc-display-animated {
-  animation: calc-display-pop 160ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Calculation completed celebratory pulse */
-@keyframes calc-result-pulse {
-  0% {
-    transform: scale(1.04);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.calc-result-animated {
-  animation: calc-result-pulse 220ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* Error horizontal shake (only transform: translateX) */
 @keyframes calc-shake {
   0%,
   100% {
@@ -892,83 +816,119 @@ th.mantine-Table-th {
   }
 }
 
-.calc-display-shake {
-  animation: calc-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+.calc-body {
+  position: relative;
 }
 
-/* Expression breadcrumb slide-in */
-@keyframes calc-slide-down {
-  0% {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.calc-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: rem(10px);
 }
 
-.calc-expression-animated {
-  animation: calc-slide-down 180ms ease-out;
+.calc-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--calc-key);
+  color: var(--calc-key-ink);
+  box-shadow: var(--calc-key-edge);
+  font-size: rem(25px);
+  font-weight: 500;
+  /* No double-tap zoom, which would hold back quick taps on a touch screen. */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  transition: transform 260ms var(--ease-spring-bounce);
 }
 
-/* Copy checkmark bounce */
-@keyframes calc-check-bounce {
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.25);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+.calc-key[data-kind='top'] {
+  background: var(--calc-key-top);
 }
 
-.calc-check-animated {
-  animation: calc-check-bounce 250ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.calc-key[data-kind='operator'] {
+  background: var(--mantine-color-brand-filled);
+  color: var(--on-accent);
 }
 
-/* History item entry slide-down */
-@keyframes calc-history-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* The operator waiting for its second number swaps its colours. */
+.calc-key[data-pending] {
+  background: var(--mantine-color-brand-light);
+  color: var(--mantine-color-brand-text);
 }
 
-.calc-history-item {
-  cursor: pointer;
-  border-radius: var(--mantine-radius-sm);
-  background-color: var(--bg-card);
-  border: 1px solid var(--border);
-  animation: calc-history-enter 180ms ease-out;
-  transition:
-    transform 120ms ease,
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
-  user-select: none;
+/* The light that fills a pressed key; only its opacity changes, so it costs no repaint. */
+.calc-key::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: round;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .calc-history-item:hover {
-    transform: translateY(-1px);
-    background-color: var(--bg-hover) !important;
-    border-color: var(--mantine-color-brand-border) !important;
-    box-shadow: var(--shadow-md);
+  .calc-key:hover::after {
+    opacity: 0.06;
   }
 }
 
-.calc-history-item:active {
-  transform: scale(0.98);
+.calc-key:active,
+.calc-key[data-lit] {
+  transform: scale(0.94);
+  transition-duration: 60ms;
+  transition-timing-function: var(--ease-spring);
+}
+
+.calc-key:active::after,
+.calc-key[data-lit]::after {
+  opacity: 0.22;
+  transition-duration: 0ms;
+}
+
+.calc-history-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.calc-history {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--mantine-color-body);
+  pointer-events: auto;
+}
+
+.calc-history-item {
+  display: block;
+  width: 100%;
+  padding: rem(8px) var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  text-align: right;
+}
+
+.calc-history-item:hover {
+  background: var(--bg-active);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-key,
+  .calc-key:active,
+  .calc-key[data-lit] {
+    transform: none;
+    transition: none;
+  }
+
+  .calc-number[data-error] {
+    animation: none;
+  }
 }
 
 /* Settings Navigation Menu Items */

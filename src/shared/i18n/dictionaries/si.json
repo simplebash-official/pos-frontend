@@ -4823,5 +4823,12 @@
   "Deleted": "මකා දැමුවා",
   "Not deleted": "මකා දැමුවේ නැති",
   "Nothing was deleted": "කිසිවක් මකා දැමුවේ නැහැ",
-  "Some were not deleted": "සමහර ඒවා මකා දැමුවේ නැහැ"
+  "Some were not deleted": "සමහර ඒවා මකා දැමුවේ නැහැ",
+  "Calculator": "කැල්කියුලේටරය (Calculator)",
+  "Clear History": "පරණ විස්තර මකන්න",
+  "Copy Result": "උත්තරය Copy කරන්න",
+  "Could not copy": "Copy කරන්න බැරි වුණා",
+  "Use Value": "මේ ගාණ දාන්න",
+  "No recent calculations": "තාම ගණනය කිරීම් නැහැ",
+  "Cannot divide by 0": "0 න් බෙදන්න බැහැ"
 }
