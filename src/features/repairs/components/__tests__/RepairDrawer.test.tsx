@@ -249,7 +249,7 @@ describe('RepairDrawer in view mode', () => {
   it('gives a ready, unbilled job Bill as its only next step, and no hand-back', async () => {
     const job = makeJob({ status: 'ready' });
     await open(job);
-    expect(button('Mark handed back')).toBeUndefined();
+    expect(button('Customer collected it')).toBeUndefined();
     expect(button('Bill')?.getAttribute('data-variant')).toBe('filled');
     expect(button('Bill')?.getAttribute('data-log-id')).toBe('repairs.bill');
     await act(async () => button('Bill')?.click());
@@ -271,7 +271,7 @@ describe('RepairDrawer in view mode', () => {
       })
     );
     expect(button('Bill')).toBeUndefined();
-    await act(async () => button('Mark handed back')?.click());
+    await act(async () => button('Customer collected it')?.click());
     expect(update).toHaveBeenCalledWith({
       repairKey: 'rep_1',
       version: 1,
@@ -298,16 +298,20 @@ describe('RepairDrawer in view mode', () => {
     expect(button('Save work')).toBeUndefined();
     expect(button('Bill')).toBeUndefined();
 
-    await act(async () => button('Mark handed back')?.click());
+    await act(async () => button('Customer collected it')?.click());
     expect(update).not.toHaveBeenCalled();
     // The question opens in its own window, outside the drawer.
     await act(async () => {
       await vi.waitFor(() =>
-        expect(document.body.textContent).toContain('Its warranties start today.')
+        expect(document.body.textContent).toContain('Did the customer collect it?')
       );
     });
 
-    await act(async () => button('Hand back')?.click());
+    // The question opens in its own window, after the drawer: its button is the last one.
+    const confirm = Array.from(document.body.querySelectorAll('button'))
+      .filter((b) => b.textContent?.includes('Customer collected it'))
+      .at(-1);
+    await act(async () => confirm?.click());
     expect(update).toHaveBeenCalledWith({
       repairKey: 'rep_1',
       version: 1,
@@ -317,7 +321,7 @@ describe('RepairDrawer in view mode', () => {
 
   it('has no next step once the job is handed back, and offers no Bill', async () => {
     await open(makeJob({ status: 'delivered' }));
-    expect(button('Mark handed back')).toBeUndefined();
+    expect(button('Customer collected it')).toBeUndefined();
     expect(button('Start')).toBeUndefined();
     expect(button('Bill')).toBeUndefined();
   });

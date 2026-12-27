@@ -49,7 +49,7 @@ const ICON: Record<UrgentItemType, Icon> = {
 const FILTERS: { value: PlanFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'credit', label: 'Payments' },
-  { value: 'repairs', label: 'Repairs' },
+  { value: 'repairs', label: 'Jobs' },
   { value: 'stock', label: 'Stock' },
   { value: 'quotations', label: 'Quotations' },
   { value: 'warranties', label: 'Warranties' },

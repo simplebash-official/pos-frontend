@@ -33,7 +33,7 @@ export const stepLabel = (next: JobStatus): string => {
     case JOB_STATUS.READY:
       return t('Mark ready for pickup');
     case JOB_STATUS.DELIVERED:
-      return t('Mark handed back');
+      return t('Customer collected it');
     default:
       throw new Error(`No step leads into ${next}`);
   }
@@ -59,7 +59,7 @@ export const printJobStepLabel = (next: PrintJobStatus): string => {
     case PRINT_JOB_STATUS.READY:
       return t('Mark ready for pickup');
     case PRINT_JOB_STATUS.DELIVERED:
-      return t('Mark handed back');
+      return t('Customer collected it');
     default:
       throw new Error(`No print job step leads into ${next}`);
   }

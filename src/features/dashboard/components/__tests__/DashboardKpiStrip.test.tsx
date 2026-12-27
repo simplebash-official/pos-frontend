@@ -9,7 +9,7 @@ const kpis: DashboardPulseKpis = {
   todayInvoicesCount: 12,
   avgBasketCents: 128_750,
   activeRepairsCount: 5,
-  readyRepairsCount: 2,
+  readyToHandBackCount: 2,
   uncollectedReadyValueCents: 850_000,
   activePrintJobsCount: 3,
 };

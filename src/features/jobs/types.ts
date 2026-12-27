@@ -7,7 +7,10 @@ export type JobKind = 'repair' | 'print';
 /** One row of the list: the whole job, tagged with its kind. */
 export type Job = { kind: 'repair'; job: RepairJob } | { kind: 'print'; job: PrintJob };
 
-/** Stages the server filters by; `open` and `overdue` span several statuses. */
+/**
+ * Stages the server filters by. `open` is every job still being worked on (received, diagnosing,
+ * in repair) and `overdue` the late ones among them; a job that is ready is in neither.
+ */
 export type JobStage =
   | 'open'
   | 'overdue'

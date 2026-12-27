@@ -652,13 +652,13 @@ export const PrintJobDetailFooter = ({
           setConfirmingHandBack(false);
           void moveOn();
         }}
-        title={t('Hand it back?')}
-        confirmLabel={t('Hand back')}
+        title={t('Did the customer collect it?')}
+        confirmLabel={t('Customer collected it')}
         confirmColor="ok"
         loading={update.isPending}
         zIndex={400}
       >
-        {`${t('Hand')} ${job.ticketNumber} ${t('back to')} ${job.customerName}? ${t('Its warranties start today.')}`}
+        {`${job.ticketNumber} · ${job.customerName}. ${t('Its warranties start today.')}`}
       </ConfirmDialog>
     </>
   );

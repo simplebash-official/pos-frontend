@@ -85,7 +85,7 @@ const DashboardContent = ({ data, phase }: { data: DashboardData; phase: DayPhas
               firstName={firstName}
               insight={pickInsight(phase, data.day, data.kpis.todayInvoicesCount)}
               billsToday={data.kpis.todayInvoicesCount}
-              readyToHandBack={data.kpis.readyRepairsCount}
+              readyToHandBack={data.kpis.readyToHandBackCount}
               doneToday={plan.doneCount}
               goalReached={goalReached}
               shiftOpen={data.shiftSummary !== null}
