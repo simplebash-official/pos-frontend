@@ -29,19 +29,18 @@ const CLEARED = {
 const isNumeric = (value: string | undefined): value is string =>
   value !== undefined && value !== '' && !Number.isNaN(Number(value));
 
-export const createState = (
-  initialValue: string | undefined,
-  history: CalculatorHistoryItem[]
-): CalculatorState => ({
+/** A new sum that starts with `value`, or with 0 when there is none. The history is kept. */
+export const startWith = (state: CalculatorState, value: string | undefined): CalculatorState => ({
+  ...state,
   ...CLEARED,
-  display: isNumeric(initialValue) ? initialValue : '0',
+  display: isNumeric(value) ? value : '0',
+});
+
+export const createState = (history: CalculatorHistoryItem[]): CalculatorState => ({
+  ...CLEARED,
   history,
   errorVersion: 0,
 });
-
-/** The number a money field hands over when the calculator is opened again. */
-export const startWith = (state: CalculatorState, value: string | undefined): CalculatorState =>
-  isNumeric(value) ? { ...state, ...CLEARED, display: value } : state;
 
 const operate = (a: number, b: number, operator: CalculatorOperator): number => {
   switch (operator) {

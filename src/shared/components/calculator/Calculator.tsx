@@ -1,32 +1,38 @@
-import { useEffect } from 'react';
+import { useEffect, type RefObject } from 'react';
 import { Button } from '@mantine/core';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { t } from '@/shared/i18n/t';
 import { useMotionPresets } from '@/shared/motion';
 import { clearsEntryOnly } from './calculatorEngine';
+import type { CalculatorState } from './types';
 import { useCalculator } from './useCalculator';
+import type { UpdateSum } from './useCalculatorSums';
 import { CalculatorDisplay } from './CalculatorDisplay';
 import { CalculatorKeypad } from './CalculatorKeypad';
 import { CalculatorHistory } from './CalculatorHistory';
 
 export interface CalculatorProps {
+  state: CalculatorState;
+  update: UpdateSum;
   /** Given when a field opened the calculator: receives the result to fill in. */
   onSelectResult?: (value: string) => void;
-  initialValue?: string;
+  /** Only keys pressed inside this element count; without it, every key on the page does. */
+  keysFrom?: RefObject<HTMLElement | null>;
   historyOpen: boolean;
   onHistoryClose: () => void;
 }
 
 export const Calculator = ({
+  state,
+  update,
   onSelectResult,
-  initialValue,
+  keysFrom,
   historyOpen,
   onHistoryClose,
 }: CalculatorProps) => {
   const { reduced, transition } = useMotionPresets();
   const {
-    state,
     litKeys,
     press,
     clearAll,
@@ -35,12 +41,15 @@ export const Calculator = ({
     recallHistory,
     clearHistory,
     handleKeyDown,
-  } = useCalculator(initialValue);
+  } = useCalculator(state, update);
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
+    const source: HTMLElement | Window = keysFrom?.current ?? window;
+    // An element's listener takes a plain Event; a keydown is always a KeyboardEvent.
+    const listener = (e: Event) => handleKeyDown(e as KeyboardEvent);
+    source.addEventListener('keydown', listener);
+    return () => source.removeEventListener('keydown', listener);
+  }, [handleKeyDown, keysFrom]);
 
   const offScreen = reduced ? { opacity: 0 } : { y: '100%' };
 

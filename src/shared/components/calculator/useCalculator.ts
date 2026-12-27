@@ -4,18 +4,10 @@ import { t } from '@/shared/i18n/t';
 import { notify } from '@/shared/notify';
 import * as engine from './calculatorEngine';
 import type { CalculatorHistoryItem, CalculatorOperator, CalculatorState } from './types';
+import type { UpdateSum } from './useCalculatorSums';
 
-const STORAGE_KEY = 'simplebash_calculator_history';
 /** How long a key stays lit after its keyboard key: long enough to see the press land. */
 const KEY_FLASH_MS = 140;
-
-const readHistory = (): CalculatorHistoryItem[] => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-  } catch {
-    return [];
-  }
-};
 
 const newStamp = (): engine.HistoryStamp => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -50,28 +42,10 @@ const keyFor = (key: string): string | null => {
   }
 };
 
-export const useCalculator = (initialValue?: string) => {
-  const [state, setState] = useState<CalculatorState>(() =>
-    engine.createState(initialValue, readHistory())
-  );
+/** The keys of one calculator. Its sum lives in `useCalculatorSums`, so it outlasts the window. */
+export const useCalculator = (state: CalculatorState, update: UpdateSum) => {
   const [litKeys, setLitKeys] = useState<readonly string[]>([]);
   const flashTimers = useRef(new Map<string, number>());
-
-  // The window can be opened for another field before it has finished closing.
-  const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
-  if (initialValue !== prevInitialValue) {
-    setPrevInitialValue(initialValue);
-    setState((prev) => engine.startWith(prev, initialValue));
-  }
-
-  const { history } = state;
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-    } catch {
-      // Storage can be full or blocked; the sums still work without a saved history.
-    }
-  }, [history]);
 
   useEffect(() => {
     const timers = flashTimers.current;
@@ -89,39 +63,42 @@ export const useCalculator = (initialValue?: string) => {
   }, []);
 
   /** What a key does, whether it was tapped or typed. */
-  const press = useCallback((key: string) => {
-    const stamp = newStamp();
-    setState((prev) => {
-      switch (key) {
-        case '.':
-          return engine.inputDecimal(prev);
-        case '±':
-          return engine.toggleSign(prev);
-        case '%':
-          return engine.inputPercent(prev);
-        case '⌫':
-          return engine.backspace(prev);
-        case 'AC':
-          return engine.clear(prev);
-        case '=':
-          return engine.calculate(prev, stamp);
-        case '+':
-        case '-':
-        case '×':
-        case '÷':
-          return engine.setOperator(prev, key satisfies CalculatorOperator);
-        default:
-          return engine.inputDigit(prev, key);
-      }
-    });
-  }, []);
-
-  const clearAll = useCallback(() => setState(engine.clearAll), []);
-  const recallHistory = useCallback(
-    (item: CalculatorHistoryItem) => setState((prev) => engine.recall(prev, item)),
-    []
+  const press = useCallback(
+    (key: string) => {
+      const stamp = newStamp();
+      update((prev) => {
+        switch (key) {
+          case '.':
+            return engine.inputDecimal(prev);
+          case '±':
+            return engine.toggleSign(prev);
+          case '%':
+            return engine.inputPercent(prev);
+          case '⌫':
+            return engine.backspace(prev);
+          case 'AC':
+            return engine.clear(prev);
+          case '=':
+            return engine.calculate(prev, stamp);
+          case '+':
+          case '-':
+          case '×':
+          case '÷':
+            return engine.setOperator(prev, key satisfies CalculatorOperator);
+          default:
+            return engine.inputDigit(prev, key);
+        }
+      });
+    },
+    [update]
   );
-  const clearHistory = useCallback(() => setState((prev) => ({ ...prev, history: [] })), []);
+
+  const clearAll = useCallback(() => update(engine.clearAll), [update]);
+  const recallHistory = useCallback(
+    (item: CalculatorHistoryItem) => update((prev) => engine.recall(prev, item)),
+    [update]
+  );
+  const clearHistory = useCallback(() => update((prev) => ({ ...prev, history: [] })), [update]);
 
   const copyResult = useCallback(async () => {
     if (state.hasError) return;
@@ -137,7 +114,7 @@ export const useCalculator = (initialValue?: string) => {
   /** The number to hand to a money field, or null when the sum cannot be worked out. */
   const takeResult = (): string | null => {
     const finished = engine.finish(state, newStamp());
-    setState(finished);
+    update(() => finished);
     return finished.hasError ? null : finished.display;
   };
 
@@ -159,7 +136,6 @@ export const useCalculator = (initialValue?: string) => {
   );
 
   return {
-    state,
     litKeys,
     press,
     clearAll,

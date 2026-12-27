@@ -5,7 +5,7 @@ import type { CalculatorOperator, CalculatorState } from '../types';
 const stamp = { id: 'a', timestamp: 1 };
 
 /** Types keys one by one, as on the keypad. */
-const type = (keys: string, from = engine.createState(undefined, [])): CalculatorState =>
+const type = (keys: string, from = engine.createState([])): CalculatorState =>
   keys.split(' ').reduce((state, key) => {
     if (/^\d$/.test(key)) return engine.inputDigit(state, key);
     if (key === '.') return engine.inputDecimal(state);
@@ -63,7 +63,7 @@ describe('calculator sums', () => {
   });
 
   it('keeps the 25 newest sums, and none for a failed one', () => {
-    let state = engine.createState(undefined, []);
+    let state = engine.createState([]);
     for (let i = 0; i < 30; i++) state = type(`AC AC ${i % 10} + 1 =`, state);
     expect(state.history).toHaveLength(25);
     expect(state.history[0]).toMatchObject({ expression: '9 + 1 =', result: '10' });
@@ -77,18 +77,21 @@ describe('calculator sums', () => {
     expect(engine.finish(type('1 2 + 5 ='), stamp).history).toHaveLength(1);
   });
 
-  it('starts with the number of the field, and ignores one that is not a number', () => {
-    expect(engine.createState('1250.5', []).display).toBe('1250.5');
-    expect(engine.createState('abc', []).display).toBe('0');
-    expect(engine.startWith(type('1 + 2'), '40')).toMatchObject({
-      display: '40',
+  it('starts a new sum with the number of the field, or 0, and keeps the history', () => {
+    const before = type('1 + 2 = + 5');
+    expect(engine.startWith(before, '1250.5')).toMatchObject({
+      display: '1250.5',
       currentOperator: null,
+      previousValue: null,
+      history: before.history,
     });
+    expect(engine.startWith(before, 'abc').display).toBe('0');
+    expect(engine.startWith(before, undefined).display).toBe('0');
   });
 
   it('goes on from a recalled result', () => {
     const { history } = type('6 × 7 =');
-    const recalled = engine.recall(engine.createState(undefined, history), history[0]);
+    const recalled = engine.recall(engine.createState(history), history[0]);
     expect(type('+ 8 =', recalled).display).toBe('50');
   });
 });

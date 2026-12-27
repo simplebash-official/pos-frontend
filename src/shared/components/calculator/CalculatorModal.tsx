@@ -1,37 +1,55 @@
-import { useState } from 'react';
-import { ActionIcon, Group, Modal, Text, Tooltip } from '@mantine/core';
-import { IconHistory } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
+import { Group, Modal, Text } from '@mantine/core';
+import { IconHistory, IconPictureInPicture } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
-import { Calculator } from './Calculator';
+import { Calculator, type CalculatorProps } from './Calculator';
+import { CalculatorHeaderButton } from './CalculatorHeaderButton';
+import type { Place } from './floatingCalculator';
 
-export interface CalculatorModalProps {
+/** Above every window in the app and the floating calculator, below dropdowns and tooltips. */
+const MODAL_LAYER = 470;
+
+export interface CalculatorModalProps extends Pick<
+  CalculatorProps,
+  'state' | 'update' | 'onSelectResult'
+> {
   opened: boolean;
   onClose: () => void;
-  onSelectResult?: (value: string) => void;
-  initialValue?: string;
+  /** Turns it into a floating window, starting exactly where it is now. */
+  onPopOut: (place: Place) => void;
+  /** Off when it closes by popping out: the floating window has the keyboard then. */
+  returnFocus: boolean;
   title?: string;
 }
 
 export const CalculatorModal = ({
   opened,
   onClose,
-  onSelectResult,
-  initialValue,
+  onPopOut,
+  returnFocus,
   title,
+  ...calculator
 }: CalculatorModalProps) => {
   const isMobile = useIsMobile();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
 
-  const handleClose = () => {
+  const popOut = () => {
+    const box = contentRef.current!.closest('.mantine-Modal-content')!.getBoundingClientRect();
     setHistoryOpen(false);
-    onClose();
+    onPopOut({ x: box.left, y: box.top });
   };
 
   return (
     <Modal
       opened={opened}
-      onClose={handleClose}
+      onClose={() => {
+        setHistoryOpen(false);
+        onClose();
+      }}
+      returnFocus={returnFocus}
+      zIndex={MODAL_LAYER}
       centered
       fullScreen={isMobile}
       size={320}
@@ -40,28 +58,32 @@ export const CalculatorModal = ({
           <Text fw={700} size="lg" truncate>
             {title || t('Calculator')}
           </Text>
-          <Tooltip label={t('History')}>
-            <ActionIcon
-              size={isMobile ? 44 : 'md'}
-              variant={historyOpen ? 'light' : 'subtle'}
-              color={historyOpen ? 'brand' : 'idle'}
-              aria-label={t('History')}
-              aria-pressed={historyOpen}
+          <Group gap="3xs" wrap="nowrap">
+            <CalculatorHeaderButton
+              label={t('History')}
+              icon={<IconHistory size={18} />}
+              pressed={historyOpen}
               onClick={() => setHistoryOpen((open) => !open)}
-            >
-              <IconHistory size={18} />
-            </ActionIcon>
-          </Tooltip>
+            />
+            {!isMobile && (
+              <CalculatorHeaderButton
+                label={t('Pop out')}
+                icon={<IconPictureInPicture size={18} />}
+                onClick={popOut}
+              />
+            )}
+          </Group>
         </Group>
       }
       styles={{ title: { flex: 1, minWidth: 0 } }}
     >
-      <Calculator
-        initialValue={initialValue}
-        onSelectResult={onSelectResult}
-        historyOpen={historyOpen}
-        onHistoryClose={() => setHistoryOpen(false)}
-      />
+      <div ref={contentRef}>
+        <Calculator
+          {...calculator}
+          historyOpen={historyOpen}
+          onHistoryClose={() => setHistoryOpen(false)}
+        />
+      </div>
     </Modal>
   );
 };

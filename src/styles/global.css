@@ -931,6 +931,82 @@ th.mantine-Table-th {
   }
 }
 
+/* The calculator popped out: a window that floats over the page and is dragged by its title bar.
+   Above every window (up to 450), below its own centred form, dropdowns and toasts. */
+.calc-window {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 460;
+  width: rem(320px);
+  outline: none;
+  /* A layer of its own, so carrying it repaints neither the window nor the page under it. */
+  will-change: transform;
+}
+
+.calc-window-face {
+  position: relative;
+  /* Keeps its shadows (z-index -1) in front of the page. */
+  isolation: isolate;
+  padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
+  border: 1px solid var(--border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--shadow-md);
+}
+
+/* The deeper shadow of the active window, deeper still while it is carried: only opacity moves. */
+.calc-window-face::before,
+.calc-window-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+
+.calc-window[data-active] .calc-window-face::before,
+.calc-window[data-dragging] .calc-window-face::after {
+  opacity: 1;
+}
+
+.calc-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  height: rem(60px);
+  margin: 0 calc(var(--mantine-spacing-md) * -1);
+  padding: 0 var(--mantine-spacing-md);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.calc-titlebar > * {
+  opacity: 0.45;
+  transition: opacity 150ms ease-out;
+}
+
+.calc-window[data-active] .calc-titlebar > *,
+.calc-titlebar:hover > * {
+  opacity: 1;
+}
+
+.calc-window[data-dragging] .calc-titlebar {
+  cursor: grabbing;
+}
+
+@media print {
+  .calc-window {
+    display: none;
+  }
+}
+
 /* Settings Navigation Menu Items */
 .settings-nav-item {
   height: rem(40px) !important;
