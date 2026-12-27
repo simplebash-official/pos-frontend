@@ -19,7 +19,11 @@ export interface RepairDrawerProps {
   /** The job the panel is about; `null` while a new ticket is being made. */
   job: RepairJob | null;
   /** Saves the form: a new ticket when `job` is `null`, otherwise a change to `job`. */
-  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  onSubmit: (
+    values: RepairJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   loading: boolean;
   /** Tickets saved since the new-job form was opened. */
   savedTickets: readonly string[];

@@ -31,6 +31,7 @@ import {
   IconCalculator,
 } from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
+import { useIsAdmin } from '@/shared/hooks/usePermissions';
 import { useAllSuppliers } from '@/features/suppliers/hooks/useSuppliers';
 import { Product, CreateProductInput, UpdateProductInput, ProductSupplierIntake } from '../types';
 import { isValidManualBarcode } from '../lib/barcode';
@@ -80,7 +81,8 @@ const ProductFormContent = ({
   const isMobile = useIsMobile();
 
   const { data: validCategories } = useValidCategories();
-  const { data: suppliers } = useAllSuppliers({ enabled: !isEditing });
+  const isAdmin = useIsAdmin();
+  const { data: suppliers } = useAllSuppliers({ enabled: !isEditing && isAdmin });
 
   // Multi-supplier intake rows (Create Mode Only)
   const [supplierIntakes, setSupplierIntakes] = useState<SupplierIntakeRow[]>([]);
@@ -133,8 +135,6 @@ const ProductFormContent = ({
       setErrors((prev) => ({ ...prev, [`supplier_${id}_price`]: '' }));
     }
   };
-
-  const hasSupplierIntakes = supplierIntakes.length > 0;
 
   const { totalIntakeQuantity, totalIntakeCostCents } = useMemo(() => {
     let quantity = 0;
@@ -193,6 +193,14 @@ const ProductFormContent = ({
 
   // Serial number & warranty tracking
   const [isSerialized, setIsSerialized] = useState(productToEdit?.isSerialized ?? false);
+  // Only a new item that counts plain units can be saved with stock: a service has none, and the
+  // units of an item with serial numbers are received with their numbers.
+  const takesStartingStock = !isEditing && !isService && !isSerialized;
+  // The units already in stock have no serial numbers (or would lose them).
+  const hasStockNow = Boolean(productToEdit) && productToEdit?.stockQuantity !== 0;
+  // Supplier deliveries are receipts, which only an Admin records.
+  const takesSupplierIntakes = takesStartingStock && isAdmin;
+  const hasSupplierIntakes = takesSupplierIntakes && supplierIntakes.length > 0;
   const [warranty, setWarranty] = useState<ProductWarranty>(
     productToEdit === undefined || productToEdit === null
       ? { coverage: { kind: 'none' } }
@@ -315,7 +323,7 @@ const ProductFormContent = ({
       return Object.keys(newErrors).length === 0;
     }
 
-    const hasOpeningStock = !isEditing && !hasSupplierIntakes && Number(stockQuantity) > 0;
+    const hasOpeningStock = takesStartingStock && !hasSupplierIntakes && Number(stockQuantity) > 0;
     if (hasOpeningStock) {
       if (costPrice === '' || Number(costPrice) < 0 || isNaN(Number(costPrice))) {
         newErrors.costPrice = 'Enter a valid cost price';
@@ -323,7 +331,11 @@ const ProductFormContent = ({
       if (sellingPrice === '' || Number(sellingPrice) < 0 || isNaN(Number(sellingPrice))) {
         newErrors.sellingPrice = t('Enter the price, or 0 to give it free');
       }
-    } else if (!isEditing && !hasSupplierIntakes && (costPrice !== '' || sellingPrice !== '')) {
+    } else if (
+      takesStartingStock &&
+      !hasSupplierIntakes &&
+      (costPrice !== '' || sellingPrice !== '')
+    ) {
       // A price is saved with the stock it belongs to; with no stock it would be lost.
       newErrors.sellingPrice =
         'Add the starting stock to keep this price, or clear the prices and set them when stock arrives';
@@ -335,7 +347,7 @@ const ProductFormContent = ({
     }
 
     if (
-      !isEditing &&
+      takesStartingStock &&
       !hasSupplierIntakes &&
       (stockQuantity === '' || Number(stockQuantity) < 0 || isNaN(Number(stockQuantity)))
     ) {
@@ -343,7 +355,7 @@ const ProductFormContent = ({
     }
 
     // Validate supplier intake rows
-    if (!isEditing && hasSupplierIntakes) {
+    if (hasSupplierIntakes) {
       const seenSupplierKeys = new Set<string>();
       supplierIntakes.forEach((row) => {
         if (!row.supplierKey) {
@@ -358,7 +370,7 @@ const ProductFormContent = ({
           newErrors[`supplier_${row.id}_qty`] = 'Quantity must be at least 1';
         }
 
-        if (row.costPrice === '' || Number(row.costPrice) < 0 || isNaN(Number(row.costPrice))) {
+        if (row.costPrice === '' || !(Number(row.costPrice) > 0)) {
           newErrors[`supplier_${row.id}_cost`] = 'Enter a valid unit cost';
         }
 
@@ -420,7 +432,9 @@ const ProductFormContent = ({
           }))
         : [];
 
-      const openingQuantity = hasSupplierIntakes ? 0 : Number(stockQuantity || 0);
+      // Whatever was typed into the stock fields before a switch hid them is not sent.
+      const openingQuantity =
+        takesStartingStock && !hasSupplierIntakes ? Number(stockQuantity || 0) : 0;
 
       const payload: CreateProductInput = {
         name: name.trim(),
@@ -440,12 +454,9 @@ const ProductFormContent = ({
         warranty: toProfileInput(warranty),
       };
       if (isService) {
-        // Whatever was typed into the stock fields before the switch is not sent.
         Object.assign(payload, {
           isService: true,
           servicePriceCents: toCents(Number(sellingPrice)),
-          openingStock: undefined,
-          suppliers: undefined,
           minStockThreshold: null,
           isSerialized: false,
           warranty: { coverage: { kind: 'none' } },
@@ -618,7 +629,7 @@ const ProductFormContent = ({
         )}
 
         {/* Multi-Supplier Intake Section (Create Mode Only) */}
-        {!isEditing && !isService && (
+        {takesSupplierIntakes && (
           <Stack gap={8}>
             <Group justify="space-between" align="center">
               <Group gap="xs" align="center">
@@ -1066,12 +1077,25 @@ const ProductFormContent = ({
                           'Turn this on for electronics or appliances where each unit needs its own serial number, like a phone or a fridge. Each unit sold then gets its own warranty.'
                         )}
                       </Text>
+                      {hasStockNow && (
+                        <Text size="xs" c="dimmed" lh={1.3}>
+                          {t('This can be changed only when none of this item is in stock.')}
+                        </Text>
+                      )}
+                      {!isEditing && isSerialized && (
+                        <Text size="xs" fw={600} c="var(--text-primary)" lh={1.3}>
+                          {t(
+                            'Save this item first, then receive its units with their serial numbers.'
+                          )}
+                        </Text>
+                      )}
                     </Stack>
                   </Group>
 
                   <Switch
                     checked={isSerialized}
                     onChange={(e) => setIsSerialized(e.currentTarget.checked)}
+                    disabled={hasStockNow}
                     color="brand"
                     size="md"
                     aria-label={t('Track serial numbers for this item')}
@@ -1106,7 +1130,7 @@ const ProductFormContent = ({
         )}
 
         {/* Pricing of the stock on hand now (its opening delivery) */}
-        {!isEditing && !isService && !hasSupplierIntakes && (
+        {takesStartingStock && !hasSupplierIntakes && (
           <Stack gap={6}>
             <Text size="xs" c="dimmed">
               {t(
@@ -1263,7 +1287,7 @@ const ProductFormContent = ({
               />
             ) : (
               <Group grow align="flex-start">
-                {!isEditing && (
+                {takesStartingStock && (
                   <NumberInput
                     label={t('Starting Stock Units')}
                     placeholder="0"

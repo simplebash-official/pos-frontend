@@ -8,13 +8,13 @@ import {
   SimpleGrid,
   Stack,
   Text,
-  TextInput,
 } from '@mantine/core';
 import { IconPackage, IconTrash } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { formatMoney } from '@/shared/lib/money';
 import { priceText } from '@/features/inventory/lib/priceTiers';
+import { SerialNumberFields } from '@/features/inventory/components/SerialNumberFields';
 import type { Product } from '@/features/inventory/types';
 import { lineQuantity, type CostEntry, type LineState } from '../lib/receiptForm';
 import type { CalcReceiptLineReply } from '../types';
@@ -194,33 +194,11 @@ export const ReceiptLineCard = ({
             />
 
             {serialized && quantity > 0 ? (
-              <Stack gap={6}>
-                <Text size="sm" fw={500}>
-                  {t('Serial numbers')}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {t(
-                    'This item is tracked by serial number. Enter the serial for each unit received.'
-                  )}
-                </Text>
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-                  {Array.from({ length: quantity }).map((_, index) => (
-                    <TextInput
-                      key={index}
-                      aria-label={`${t('Serial number for unit')} ${index + 1}`}
-                      placeholder={`${t('Serial number for unit')} ${index + 1}`}
-                      value={line.serialNumbers[index]}
-                      onChange={(event) => {
-                        const value = event.currentTarget.value;
-                        const serialNumbers = [...line.serialNumbers];
-                        serialNumbers[index] = value;
-                        onChange({ ...line, serialNumbers });
-                      }}
-                      size={fieldSize}
-                    />
-                  ))}
-                </SimpleGrid>
-              </Stack>
+              <SerialNumberFields
+                serialNumbers={line.serialNumbers}
+                onChange={(serialNumbers) => onChange({ ...line, serialNumbers })}
+                size={fieldSize}
+              />
             ) : null}
 
             <Text size="xs" c="dimmed" ta="right">

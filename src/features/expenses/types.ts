@@ -107,6 +107,8 @@ export interface CreateExpenseInput {
   note?: string;
   /** A supplier payment paid on entry: the supplier's bills it pays, and how much of it each. */
   settlements?: ReceiptSettlementInput[];
+  /** Set to record a rent or bill cost for a month that is already paid. */
+  confirmDuplicate?: boolean;
 }
 
 export interface CreateExpensePaymentInput {
@@ -115,6 +117,8 @@ export interface CreateExpensePaymentInput {
   paidOn: string;
   referenceNo?: string;
   note?: string;
+  /** Set to pay a rent or bill whose month another payment already covers. */
+  confirmDuplicate?: boolean;
 }
 
 /** The edited bill. Every field is sent: one left out is cleared. */
@@ -128,6 +132,8 @@ export interface UpdateExpenseInput {
   dueDate?: string;
   referenceNo?: string;
   note?: string;
+  /** Set to move a rent or bill to a month another payment already covers. */
+  confirmDuplicate?: boolean;
 }
 
 export interface UpdateExpensePaymentInput {

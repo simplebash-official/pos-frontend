@@ -172,7 +172,7 @@ export const OverviewSection = ({
         <ChartCard
           title="Payment mix"
           loading={isLoading}
-          empty={!pm || pm.cashCents + pm.cardCents + pm.onlineCents + pm.creditCents === 0}
+          empty={!payments || payments.totalCents === 0}
         >
           <DonutWithLegend
             valueFormatter={(v) => formatMoney(v)}
@@ -182,6 +182,7 @@ export const OverviewSection = ({
               { name: t('Card'), value: pm?.cardCents ?? 0, color: SERIES.card },
               { name: t('Online'), value: pm?.onlineCents ?? 0, color: 'ok' },
               { name: t('Credit'), value: pm?.creditCents ?? 0, color: 'warn' },
+              { name: t('Advance'), value: pm?.advanceCents ?? 0, color: SERIES.advance },
             ]}
           />
         </ChartCard>

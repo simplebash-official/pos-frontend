@@ -93,6 +93,7 @@ const JOB: RepairJob = {
   ],
   priceCents: 250_000,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 
@@ -228,6 +229,25 @@ describe('billing a repair from the repair screen', () => {
         expect.objectContaining({ title: 'Could not save the repair', color: 'error' })
       );
       expect(location()).toBe('/jobs');
+    });
+
+    it('says so when a plain update fails, and keeps the window open', async () => {
+      const onClose = vi.fn();
+      const onSubmit = vi
+        .fn<(values: RepairJobInput) => Promise<void>>()
+        .mockRejectedValue(new Error('Someone else changed this job just now.'));
+      await render(<RepairFormHost opened onClose={onClose} onSubmit={onSubmit} jobToEdit={JOB} />);
+
+      await act(async () => button('Update Ticket')?.click());
+
+      await vi.waitFor(() => expect(show).toHaveBeenCalledTimes(1));
+      expect(show).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Could not save the repair',
+          message: 'Someone else changed this job just now.',
+        })
+      );
+      expect(onClose).not.toHaveBeenCalled();
     });
 
     /** Whether the edit window for `job` offers Update & bill. */

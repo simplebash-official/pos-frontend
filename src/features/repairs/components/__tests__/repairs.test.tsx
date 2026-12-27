@@ -131,6 +131,7 @@ const JOB: RepairJob = {
   ],
   priceCents: 250_000,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 
@@ -457,6 +458,19 @@ describe('repair jobs as items', () => {
     await act(async () => button('Update Ticket')?.click());
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0].items).toMatchObject([{ key: 'rit_diag', laborCents: 0 }]);
+  });
+
+  it('saves a job on the version the form was opened on', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const form = (job: RepairJob) => (
+      <RepairFormHost opened onClose={vi.fn()} onSubmit={onSubmit} jobToEdit={job} />
+    );
+    await render(form(JOB));
+    // Someone else saves the job while it is being edited here.
+    await render(form({ ...JOB, version: JOB.version + 1 }));
+    await act(async () => button('Update Ticket')?.click());
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][2]).toBe(JOB.version);
   });
 
   it('sends the whole list of work with its keys when a job is saved', async () => {

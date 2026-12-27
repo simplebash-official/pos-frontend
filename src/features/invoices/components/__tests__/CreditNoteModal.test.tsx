@@ -325,6 +325,50 @@ describe('CreditNoteModal', () => {
     expect(createCreditNote.mock.calls[0][0].input.refundBreakdown).toBeUndefined();
   });
 
+  describe('when the customer pays extra for an exchange', () => {
+    const choice = (label: string) =>
+      Array.from(document.body.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
+        (b) => b.getAttribute('aria-label') === label
+      )!;
+    const owing = reply({
+      netRefundCents: -500,
+      refundCashCents: -500,
+      isRefundDue: false,
+      isCustomerOwing: true,
+    });
+
+    it('asks how, holds the button until it is answered, and sends the answer', async () => {
+      calc.mockResolvedValue(owing);
+      await open();
+      await vi.waitFor(() => expect(text()).toContain('How does the customer pay the extra?'));
+      expect(submitButton().disabled).toBe(true);
+      await act(async () => choice('Card').click());
+      await vi.waitFor(() => expect(submitButton().disabled).toBe(false));
+      await act(async () => submitButton().click());
+      expect(createCreditNote.mock.calls[0][0].input.paymentMethod).toBe('card');
+    });
+
+    it('pauses only a cash payment while the drawer is being counted', async () => {
+      CURRENT_SESSION = { key: 'ses_1', status: 'closing' };
+      calc.mockResolvedValue(owing);
+      await open();
+      await vi.waitFor(() => expect(choice('Cash')).toBeDefined());
+      await act(async () => choice('Cash').click());
+      expect(submitButton().disabled).toBe(true);
+      await act(async () => choice('Online').click());
+      expect(submitButton().disabled).toBe(false);
+    });
+  });
+
+  it("does not ask how a refund is paid when the bill's payment says so", async () => {
+    calc.mockResolvedValue(reply({ refundLegs: [{ method: 'cash', amountCents: 333 }] }));
+    await open();
+    await vi.waitFor(() => expect(submitButton().disabled).toBe(false));
+    expect(text()).not.toContain('How is the money given back?');
+    await act(async () => submitButton().click());
+    expect(createCreditNote.mock.calls[0][0].input.paymentMethod).toBeUndefined();
+  });
+
   it('has nothing to show and keeps the button off when the server cannot answer', async () => {
     calc.mockRejectedValue({ message: 'down', statusCode: 0 });
     await open();

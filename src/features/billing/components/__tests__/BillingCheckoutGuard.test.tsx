@@ -17,6 +17,8 @@ import cartReducer, {
   completeSaleSuccess,
   setCustomer,
   setIsCredit,
+  setPaymentMethod,
+  setSplitPayments,
   setTenderedAmountCents,
 } from '@/store/slices/cartSlice';
 import settingsReducer from '@/store/slices/settingsSlice';
@@ -161,6 +163,19 @@ describe('completing a sale when the payment panel is not on screen', () => {
     expect(completeSale).toHaveBeenCalledTimes(1);
     expect(completeSale.mock.calls[0][0].payment.isCredit).toBe(true);
     expect(completeSale.mock.calls[0][0].payment.dueDate).toBeUndefined();
+  });
+
+  it('forgets a chosen split when the sale goes on credit', async () => {
+    await act(async () => {
+      store.dispatch(setPaymentMethod('split'));
+      store.dispatch(setSplitPayments([{ id: 'leg_1', method: 'cash', amountCents: 125_050 }]));
+      store.dispatch(setCustomer({ id: 'cus_1', name: 'Nimal', phone: '' }));
+      store.dispatch(setIsCredit(true));
+    });
+    await complete();
+    const { payment } = completeSale.mock.calls[0][0];
+    expect(payment).toMatchObject({ paymentMethod: 'cash', isCredit: true });
+    expect(payment.splitPayments).toBeUndefined();
   });
 
   const press = async (init: KeyboardEventInit) => {

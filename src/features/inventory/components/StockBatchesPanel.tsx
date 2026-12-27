@@ -6,6 +6,7 @@ import {
   Collapse,
   Group,
   Loader,
+  MultiSelect,
   Center,
   NumberInput,
   Paper,
@@ -31,7 +32,9 @@ import { formatMoney } from '@/shared/lib/money';
 import { formatDate } from '@/shared/lib/date';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useIsAdmin } from '@/shared/hooks/usePermissions';
+import { useProductSerials } from '../hooks/useProductSerials';
 import { useAdjustStock, useProductBatches, useUpdateStockBatch } from '../hooks/useProducts';
+import { SerialNumberFields } from './SerialNumberFields';
 import type { BatchSource, Product, StockBatch } from '../types';
 
 const SOURCE_LABELS: Record<BatchSource, string> = {
@@ -54,7 +57,8 @@ export interface StockBatchesPanelProps {
  * when each came in, how many are left (with a bar), what it cost (Admin only)
  * and what it sells for. The price of a delivery can be changed here, units can
  * be taken out of one delivery, and new stock can be added as its own delivery
- * with its own price. The forms open inline under the row they belong to.
+ * with its own price. An item that tracks serial numbers asks which units go
+ * out or come in. The forms open inline under the row they belong to.
  */
 export const StockBatchesPanel = ({
   product,
@@ -72,11 +76,16 @@ export const StockBatchesPanel = ({
   const [takeOutKey, setTakeOutKey] = useState<string | null>(null);
   const [takeOutQty, setTakeOutQty] = useState<number | string>('');
   const [takeOutReason, setTakeOutReason] = useState('');
+  const [takeOutSerials, setTakeOutSerials] = useState<string[]>([]);
+  const { data: inStockSerials } = useProductSerials(product.key, 'in_stock', {
+    enabled: product.isSerialized && takeOutKey !== null,
+  });
   const [stockInOpen, setStockInOpen] = useState(false);
   const [stockInQty, setStockInQty] = useState<number | string>('');
   const [stockInCostCents, setStockInCostCents] = useState(0);
   const [stockInPriceCents, setStockInPriceCents] = useState<number | null>(null);
   const [stockInReason, setStockInReason] = useState('');
+  const [stockInSerials, setStockInSerials] = useState<string[]>([]);
 
   const startEdit = (batch: StockBatch) => {
     setEditingKey(batch.key);
@@ -103,20 +112,41 @@ export const StockBatchesPanel = ({
     setTakeOutKey(null);
     setTakeOutQty('');
     setTakeOutReason('');
+    setTakeOutSerials([]);
   };
 
-  const takeOut = (batch: StockBatch) => {
+  const serialsIn = (batch: StockBatch): string[] =>
+    (inStockSerials ?? [])
+      .filter((serial) => serial.batchKey === batch.key)
+      .map((serial) => serial.serialNumber);
+
+  /** Each unit of a serial-tracked item is named, unless it is one that never had a number. */
+  const unitsNamed = (batch: StockBatch): boolean => {
+    if (!product.isSerialized) return true;
+    if (inStockSerials === undefined) return false;
     const quantity = Number(takeOutQty);
-    if (!quantity || quantity < 1 || quantity > batch.remainingQuantity || !takeOutReason.trim())
-      return;
+    if (takeOutSerials.length > quantity) return false;
+    const serialsLeft = serialsIn(batch).length - takeOutSerials.length;
+    return takeOutSerials.length === quantity || serialsLeft <= batch.remainingQuantity - quantity;
+  };
+
+  const canTakeOut = (batch: StockBatch): boolean =>
+    Number(takeOutQty) >= 1 &&
+    Number(takeOutQty) <= batch.remainingQuantity &&
+    takeOutReason.trim().length > 0 &&
+    unitsNamed(batch);
+
+  const takeOut = (batch: StockBatch) => {
+    if (!canTakeOut(batch)) return;
     adjustStock.mutate(
       {
         productKey: product.id,
         adjustment: {
           direction: 'out',
-          delta: quantity,
+          delta: Number(takeOutQty),
           reason: takeOutReason.trim(),
           batchKey: batch.key,
+          serialNumbers: takeOutSerials,
         },
       },
       {
@@ -134,10 +164,25 @@ export const StockBatchesPanel = ({
     setStockInCostCents(0);
     setStockInPriceCents(null);
     setStockInReason('');
+    setStockInSerials([]);
+  };
+
+  /** One serial box per unit, keeping what was typed. */
+  const changeStockInQty = (value: number | string) => {
+    setStockInQty(value);
+    if (!product.isSerialized) return;
+    setStockInSerials((typed) =>
+      Array.from({ length: Number(value) }, (_, index) =>
+        index < typed.length ? typed[index] : ''
+      )
+    );
   };
 
   const canStockIn =
-    Number(stockInQty) >= 1 && stockInPriceCents !== null && stockInReason.trim().length > 0;
+    Number(stockInQty) >= 1 &&
+    stockInPriceCents !== null &&
+    stockInReason.trim().length > 0 &&
+    stockInSerials.every((serial) => serial.trim().length > 0);
 
   const stockIn = () => {
     if (!canStockIn || stockInPriceCents === null) return;
@@ -150,6 +195,7 @@ export const StockBatchesPanel = ({
           reason: stockInReason.trim(),
           unitCostCents: stockInCostCents,
           sellingPriceCents: stockInPriceCents,
+          serialNumbers: stockInSerials.map((serial) => serial.trim()),
         },
       },
       {
@@ -289,6 +335,17 @@ export const StockBatchesPanel = ({
                     onChange={setTakeOutQty}
                     size={fieldSize}
                   />
+                  {product.isSerialized && (
+                    <MultiSelect
+                      label={t('Serial numbers taken out')}
+                      placeholder={t('Pick each unit')}
+                      data={serialsIn(batch)}
+                      value={takeOutSerials}
+                      onChange={setTakeOutSerials}
+                      searchable
+                      size={fieldSize}
+                    />
+                  )}
                   <TextInput
                     label={t('Reason')}
                     placeholder={t('e.g. Damaged, Stock count correction')}
@@ -305,11 +362,7 @@ export const StockBatchesPanel = ({
                       color="error"
                       onClick={() => takeOut(batch)}
                       loading={adjustStock.isPending}
-                      disabled={
-                        !Number(takeOutQty) ||
-                        Number(takeOutQty) > batch.remainingQuantity ||
-                        !takeOutReason.trim()
-                      }
+                      disabled={!canTakeOut(batch)}
                     >
                       {t('Take out')}
                     </Button>
@@ -329,7 +382,7 @@ export const StockBatchesPanel = ({
               min={1}
               allowDecimal={false}
               value={stockInQty}
-              onChange={setStockInQty}
+              onChange={changeStockInQty}
               size={fieldSize}
             />
             <Group gap="xs" grow align="flex-start" wrap="nowrap">
@@ -346,6 +399,13 @@ export const StockBatchesPanel = ({
                 size={fieldSize}
               />
             </Group>
+            {stockInSerials.length > 0 && (
+              <SerialNumberFields
+                serialNumbers={stockInSerials}
+                onChange={setStockInSerials}
+                size={fieldSize}
+              />
+            )}
             <TextInput
               label={t('Reason')}
               placeholder={t('e.g. Found in store room')}

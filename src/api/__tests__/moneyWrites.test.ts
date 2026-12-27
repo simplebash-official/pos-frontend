@@ -71,11 +71,17 @@ describe('money and stock entries are never saved twice', () => {
   });
 
   it('sends a stock change through patchOnce', async () => {
-    await adjustStock('p1', { direction: 'out', delta: 2, reason: 'broken', batchKey: 'b1' });
+    await adjustStock('p1', {
+      direction: 'out',
+      delta: 2,
+      reason: 'broken',
+      batchKey: 'b1',
+      serialNumbers: [],
+    });
     expect(sent.patchOnce).toHaveBeenCalledWith(
       'stock_adjustment',
       '/inventory/products/p1/stock',
-      { delta: -2, reason: 'broken', batchKey: 'b1' }
+      { delta: -2, reason: 'broken', batchKey: 'b1', serialNumbers: [] }
     );
     expect(sent.patch).not.toHaveBeenCalled();
   });

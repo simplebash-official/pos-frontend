@@ -1,5 +1,5 @@
 import { apiClient } from '@/api/client';
-import { ApiResponse } from '@/shared/types/common';
+import { ApiResponse, BulkDeleteResult } from '@/shared/types/common';
 import { Supplier, SupplierInput } from '../types';
 
 export interface SupplierListParams {
@@ -35,8 +35,11 @@ export const deleteSupplier = async (id: string): Promise<void> => {
   await apiClient.delete(`/suppliers/${id}`);
 };
 
-export const deleteSuppliers = async (ids: string[]): Promise<void> => {
-  await apiClient.delete('/suppliers/batch', { data: { ids } });
+export const deleteSuppliers = async (ids: string[]): Promise<BulkDeleteResult> => {
+  const response = await apiClient.delete<ApiResponse<BulkDeleteResult>>('/suppliers/batch', {
+    data: { ids },
+  });
+  return response.data;
 };
 
 export const fetchSupplierCategories = async (): Promise<string[]> => {

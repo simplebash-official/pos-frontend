@@ -25,6 +25,7 @@ const REPAIR: RepairJob = {
   ],
   priceCents: 500_000,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-20T05:00:00Z',
 };
 
@@ -42,6 +43,7 @@ const PRINT: PrintJob = {
   frames: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-11-21T05:00:00Z',
 };
 

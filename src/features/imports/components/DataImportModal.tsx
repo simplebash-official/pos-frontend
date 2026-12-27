@@ -38,6 +38,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/notify';
 import { queryKeys } from '@/api/queryKeys';
+import { useIsAdmin } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatMoney, toCents } from '@/shared/lib/money';
@@ -103,6 +104,8 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: catalogCategories = [] } = useCategories();
+  const isAdmin = useIsAdmin();
+  const importOptions = (config.supportedOptions ?? []).filter((opt) => isAdmin || !opt.adminOnly);
 
   // Flow steps: 'upload' | 'preview' | 'result'
   const [step, setStep] = useState<'upload' | 'preview' | 'result'>('upload');
@@ -124,7 +127,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
   // Import options
   const [options, setOptions] = useState<ImportOptions>(() => {
     const initial: ImportOptions = {};
-    config.supportedOptions?.forEach((opt) => {
+    importOptions.forEach((opt) => {
       initial[opt.key] = opt.defaultValue ?? false;
     });
     return initial;
@@ -136,6 +139,10 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
   const [showFailedDetails, setShowFailedDetails] = useState(false);
 
   const processMutation = useProcessImport();
+
+  // Only the Admin manages categories, so nobody else styles or creates them here.
+  const canStyleCategories = isAdmin && detectedCategories.length > 0;
+  const categoriesToAdd = isAdmin ? [] : detectedCategories.filter((c) => !c.isExisting);
 
   const handleReset = () => {
     setStep('upload');
@@ -314,7 +321,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
     setIsImporting(true);
     try {
       // 1. If categories were detected and customized, pre-create new categories or update modified ones
-      if (detectedCategories.length > 0) {
+      if (canStyleCategories) {
         for (const cat of detectedCategories) {
           if (!cat.isExisting) {
             try {
@@ -627,7 +634,16 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           </Paper>
 
           {/* Top navigation tabs: Data Selection vs Category Styling */}
-          {detectedCategories.length > 0 && (
+          {categoriesToAdd.length > 0 && (
+            <Alert color="warn" icon={<IconAlertTriangle size={16} />} p="xs">
+              <Text size="xs">
+                {t('Rows in these categories will not be imported until an admin adds them:')}{' '}
+                {categoriesToAdd.map((c) => c.name).join(', ')}
+              </Text>
+            </Alert>
+          )}
+
+          {canStyleCategories && (
             <SegmentedControl
               value={previewTab}
               onChange={(val) => setPreviewTab(val as 'table' | 'categories')}
@@ -672,7 +688,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
           )}
 
           {/* Tab 2: Category Styling View */}
-          {previewTab === 'categories' && detectedCategories.length > 0 && (
+          {previewTab === 'categories' && canStyleCategories && (
             <CategoryStylingView
               categories={detectedCategories}
               onChangeCategories={setDetectedCategories}
@@ -1051,7 +1067,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
               </Paper>
 
               {/* Configurable options (e.g. auto generate barcodes) */}
-              {config.supportedOptions && config.supportedOptions.length > 0 && (
+              {importOptions.length > 0 && (
                 <Paper p="sm" withBorder>
                   <Text
                     size="xs"
@@ -1064,7 +1080,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
                     {t('Import Settings')}
                   </Text>
                   <Stack gap="xs">
-                    {config.supportedOptions.map((opt) => (
+                    {importOptions.map((opt) => (
                       <Checkbox
                         key={String(opt.key)}
                         label={opt.label}
@@ -1103,7 +1119,7 @@ export function DataImportModal({ opened, onClose, config, onSuccess }: DataImpo
             </Button>
 
             <Group gap="sm">
-              {previewTab === 'table' && detectedCategories.length > 0 && (
+              {previewTab === 'table' && canStyleCategories && (
                 <Button
                   variant="light"
                   color="brand"

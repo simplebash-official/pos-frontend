@@ -607,7 +607,7 @@ export interface SessionListQuery {
   terminalId?: string;
   cashierId?: string;
   status?: string;
-  datePreset?: string;
+  /** First and last shop day (`YYYY-MM-DD`), both included. */
   from?: string;
   to?: string;
   page?: number;
@@ -621,7 +621,7 @@ export interface CashMovementListQuery {
   categoryKey?: string;
   payeeKey?: string;
   recordedLate?: boolean;
-  datePreset?: string;
+  /** First and last shop day (`YYYY-MM-DD`), both included. */
   from?: string;
   to?: string;
   page?: number;

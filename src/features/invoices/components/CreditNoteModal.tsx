@@ -1,5 +1,5 @@
 import { t } from '@/shared/i18n/t';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Modal,
@@ -19,7 +19,14 @@ import {
   Badge,
   rem,
 } from '@mantine/core';
-import { IconAlertTriangle, IconInfoCircle, IconShieldLock } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconCash,
+  IconCreditCard,
+  IconInfoCircle,
+  IconShieldLock,
+  IconWorld,
+} from '@tabler/icons-react';
 import { notify } from '@/shared/notify';
 import type {
   Invoice,
@@ -30,6 +37,7 @@ import type {
 import { formatMoney } from '@/shared/lib/money';
 import { calcItemRemainingUnits } from '@/shared/calculations';
 import { useWarranties, WarrantyStateDot, type ClaimRefund } from '@/features/warranties';
+import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { QuantityInput } from '@/shared/components/QuantityInput';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useIsAdmin } from '@/shared/hooks/usePermissions';
@@ -96,6 +104,14 @@ interface ExchangeLine {
   quantity: number;
 }
 
+type MoneyMethod = CreateCreditNoteRefundBreakdownInput['method'];
+
+const MONEY_METHODS: { method: MoneyMethod; label: () => string; icon: ReactNode }[] = [
+  { method: 'cash', label: () => t('Cash'), icon: <IconCash size={18} /> },
+  { method: 'card', label: () => t('Card'), icon: <IconCreditCard size={18} /> },
+  { method: 'online', label: () => t('Online'), icon: <IconWorld size={18} /> },
+];
+
 export const CreditNoteModal = ({
   opened,
   onClose,
@@ -125,6 +141,8 @@ export const CreditNoteModal = ({
   const [exchangeLines, setExchangeLines] = useState<ExchangeLine[]>([]);
   const [exchangeProductKey, setExchangeProductKey] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
+  /** How the money changes hands, asked only when the bill's own payments cannot say. */
+  const [chosenMethod, setChosenMethod] = useState<MoneyMethod | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [closingError, setClosingError] = useState<string | null>(null);
 
@@ -141,6 +159,7 @@ export const CreditNoteModal = ({
     setExchangeLines([]);
     setExchangeProductKey(null);
     setNotes('');
+    setChosenMethod(null);
     setClosingError(null);
   }
 
@@ -157,6 +176,7 @@ export const CreditNoteModal = ({
     setExchangeLines([]);
     setExchangeProductKey(null);
     setNotes('');
+    setChosenMethod(null);
     setClosingError(null);
   }, []);
 
@@ -385,6 +405,10 @@ export const CreditNoteModal = ({
     selectedLines.some((l) => l.state.condition === 'damaged' && !l.state.disposition) ||
     serializedLines.some((l) => l.unit.condition === 'damaged' && !l.unit.disposition);
 
+  // A customer paying extra, or paid back with no receipt: nothing on the bill says how.
+  const asksMethod =
+    answer !== undefined && (answer.isCustomerOwing || (noReceipt && answer.refundCashCents > 0));
+
   const canSubmit =
     (noReceipt
       ? !!noReceiptProduct && answer !== undefined && answer.returnSubtotalCents > 0
@@ -392,19 +416,14 @@ export const CreditNoteModal = ({
     calc.isCurrent &&
     !hasMissingDisposition &&
     unplacedRefundCents === 0 &&
+    (!asksMethod || chosenMethod !== null) &&
     (!needsOverride || (isAdmin && overrideReason.trim().length > 0));
 
-  const usesCashDrawer =
-    answer !== undefined &&
-    creditNoteUsesCashDrawer({
-      netRefundCents: answer.netRefundCents,
-      refundCashCents: answer.refundCashCents,
-      isCustomerOwing: answer.isCustomerOwing,
-      refundLegs: refundLegTargets,
-      refundBreakdown,
-      noReceipt,
-      invoicePaymentMethod: invoice?.paymentMethod,
-    });
+  const usesCashDrawer = creditNoteUsesCashDrawer({
+    chosenMethod: asksMethod ? chosenMethod : null,
+    refundLegs: refundLegTargets,
+    refundBreakdown,
+  });
   const isCashPaused = isClosingSession && usesCashDrawer;
 
   if (!invoice) return null;
@@ -487,6 +506,7 @@ export const CreditNoteModal = ({
           noReceipt: noReceipt || undefined,
           overrideReason: needsOverride ? overrideReason.trim() : undefined,
           refundBreakdown: refundBreakdownInput,
+          paymentMethod: asksMethod && chosenMethod !== null ? chosenMethod : undefined,
           warrantyClaimKey: warrantyClaim === null ? undefined : warrantyClaim.key,
         },
       });
@@ -527,10 +547,10 @@ export const CreditNoteModal = ({
     const range = sellingPriceRange(p);
     return range === null ? t('Out of stock') : formatCentsRange(range);
   };
-  const productOptions = products.map((p) => ({
-    value: p.key,
-    label: `${p.name} (${p.sku}) — ${priceLabel(p)}`,
-  }));
+  // A unit with a serial number is returned from the bill it was sold on, never without one.
+  const productOptions = products
+    .filter((p) => !p.isSerialized)
+    .map((p) => ({ value: p.key, label: `${p.name} (${p.sku}) — ${priceLabel(p)}` }));
   // A replacement is sold like a sale line (one line per product and price);
   // a serial-tracked unit can't be chosen here, so those are left out.
   const exchangeProductOptions = products
@@ -1073,6 +1093,40 @@ export const CreditNoteModal = ({
               )}
             </Stack>
           </Paper>
+        )}
+
+        {asksMethod && (
+          <Stack gap="xs">
+            <Text size="sm" fw={600}>
+              {answer.isCustomerOwing
+                ? t('How does the customer pay the extra?')
+                : t('How is the money given back?')}
+            </Text>
+            <ChoiceGroup
+              label={
+                answer.isCustomerOwing
+                  ? t('How does the customer pay the extra?')
+                  : t('How is the money given back?')
+              }
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: rem(8),
+              }}
+            >
+              {MONEY_METHODS.map((option) => (
+                <ChoiceCard
+                  key={option.method}
+                  label={option.label()}
+                  icon={option.icon}
+                  selected={chosenMethod === option.method}
+                  allowed
+                  tall={isMobile}
+                  onSelect={() => setChosenMethod(option.method)}
+                />
+              ))}
+            </ChoiceGroup>
+          </Stack>
         )}
 
         {(isCashPaused || closingError !== null) && (

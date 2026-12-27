@@ -53,8 +53,15 @@ export interface PrintJobEditorOptions {
   job: PrintJob | null;
   /** The form is on screen. It loads the job when this turns on and clears itself when it turns off. */
   active: boolean;
-  /** `advance` is taken with a new job only; it is `null` when changing one. */
-  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  /**
+   * `advance` is taken with a new job only; it is `null` when changing one. `version` is the saved
+   * version the form was opened on; `null` for a new job.
+   */
+  onSubmit: (
+    values: PrintJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   /** Called once a save went through (before the browser moves on to billing, if it does). */
   onSaved: () => void;
 }
@@ -87,6 +94,8 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   /** The frames the customer wants (photo and framing orders). */
   const [frames, setFrames] = useState<FrameDraft[]>([]);
   const [tried, setTried] = useState(false);
+  /** Kept from when the form opened: a background refresh must not hide someone else's save. */
+  const [loadedVersion, setLoadedVersion] = useState<number | null>(null);
   const [oneLine, setOneLine] = useState<OneLineDraft>(null);
   /** "Print as one line" as the form opened with it. */
   const [loadedOneLine, setLoadedOneLine] = useState(() => snapshot(null));
@@ -132,12 +141,15 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
   const jobKey = job === null ? null : job.id;
   useEffect(() => {
     if (active) {
+      // Loading the job being edited into local state when the form opens.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoadedVersion(job === null ? null : job.version);
       const values = fromPrintJob(job);
       const rows = job === null ? [] : draftsFromSaved(job.items);
       const wanted = job === null ? [] : frameDraftsFromSaved(job.frames);
       form.setValues(values);
       // Loading the job being edited into local state when the form opens.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       setDrafts(rows);
       setFrames(wanted);
       const saved = oneLineDraft(job === null ? undefined : job.oneLine);
@@ -150,6 +162,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
         note: values.note,
       });
     } else {
+      setLoadedVersion(null);
       form.reset();
       setDrafts([]);
       setFrames([]);
@@ -253,14 +266,14 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       notify.error({ title: t('Cannot save the print job'), message: advanceProblem });
       return false;
     }
-    await onSubmit(payload, advance.payment());
+    await onSubmit(payload, advance.payment(), loadedVersion);
     return true;
   };
 
   const advances = useJobAdvances(job === null ? null : job.id);
   const heldCents = advances.data === undefined ? 0 : heldTotal(advances.data.advances);
 
-  const handleSubmit = async (
+  const saveAndLeave = async (
     values: PrintJobFormValues,
     billAfterSave: string | null,
     cancelConfirmed = false
@@ -278,11 +291,12 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
     if (billAfterSave !== null) navigate(`${ROUTES.BILLING}?billPrint=${billAfterSave}`);
   };
 
-  // The Update button leaves a failed save to the page; this one must say it stayed here.
-  const billAfterSave = (values: PrintJobFormValues, jobId: string) =>
-    handleSubmit(values, jobId).catch((error: unknown) =>
+  /** Saves and leaves the form; a refused save says why and keeps what was typed. */
+  const handleSubmit = (...args: Parameters<typeof saveAndLeave>) =>
+    saveAndLeave(...args).catch((error: unknown) =>
       notify.error({ title: t('Could not save the print job'), message: getErrorMessage(error) })
     );
+  const billAfterSave = (values: PrintJobFormValues, jobId: string) => handleSubmit(values, jobId);
 
   /** Saves this order and leaves the form open, empty, for the same customer's next one. */
   const addAnother = async (values: PrintJobFormValues) => {
@@ -359,9 +373,7 @@ export const usePrintJobEditor = ({ job, active, onSubmit, onSaved }: PrintJobEd
       const values = cancelAsk;
       setCancelAsk(null);
       setNestedOpen(false);
-      handleSubmit(values, null, true).catch((error: unknown) =>
-        notify.error({ title: t('Could not save the print job'), message: getErrorMessage(error) })
-      );
+      void handleSubmit(values, null, true);
     },
     setPickerOpen,
     dirty,

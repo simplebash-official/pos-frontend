@@ -107,6 +107,8 @@ export interface PrintJob {
   /** The invoice that billed this job; absent until it is billed. Set together with the number. */
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  /** Goes up with every save; an edit names the one it was made on. */
+  version: number;
   createdAt: string;
   /** Set when the customer reads one line with one warranty instead of the items. */
   oneLine?: JobOneLine;

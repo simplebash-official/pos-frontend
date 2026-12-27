@@ -187,6 +187,7 @@ const WorkPanel = ({
   const [loaded, setLoaded] = useState(() => ({
     signature: savedSignature,
     drafts: itemsFromSaved(job.items),
+    version: job.version,
   }));
   const [drafts, setDrafts] = useState<ItemDraft[]>(loaded.drafts);
   const savedOneLine = snapshot(oneLineDraft(job.oneLine));
@@ -206,8 +207,18 @@ const WorkPanel = ({
   // The saved work changed (a save here, or in the full form) and nothing was typed: follow it.
   if (loaded.signature !== savedSignature && !itemsDirty) {
     const fresh = itemsFromSaved(job.items);
-    setLoaded({ signature: savedSignature, drafts: fresh });
+    setLoaded({ ...loaded, signature: savedSignature, drafts: fresh });
     setDrafts(fresh);
+  }
+  // A save names the version the rows on screen come from. That is the newest one while the saved
+  // work is still what was loaded; once someone else changes the work, it stays behind and the
+  // save is refused.
+  if (
+    loaded.version !== job.version &&
+    loaded.signature === savedSignature &&
+    loadedOneLine === savedOneLine
+  ) {
+    setLoaded({ ...loaded, version: job.version });
   }
 
   const framed = (count: number, body: ReactNode) =>
@@ -243,6 +254,7 @@ const WorkPanel = ({
     try {
       await update.mutateAsync({
         repairKey: job.id,
+        version: loaded.version,
         // Only what changed, so naming the line never fails because stock moved.
         input: {
           ...(itemsDirty && { items: toItemInputs(drafts, rework) }),
@@ -566,7 +578,11 @@ export const RepairDetailFooter = ({
   const moveOn = async () => {
     if (step === null) return;
     try {
-      await update.mutateAsync({ repairKey: job.id, input: { status: step } });
+      await update.mutateAsync({
+        repairKey: job.id,
+        version: job.version,
+        input: { status: step },
+      });
       notify.success({
         title: t('Repair Ticket Updated'),
         message: `${job.ticketNumber}: ${t(JOB_STATUS_LABELS[step])}`,

@@ -34,7 +34,7 @@ import {
   IconLayoutGrid,
   IconList,
 } from '@tabler/icons-react';
-import { notify } from '@/shared/notify';
+import { notify, notifyBulkDelete } from '@/shared/notify';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { DataTable, Column } from '@/shared/components/DataTable';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
@@ -399,7 +399,9 @@ export const EmployeeList = () => {
             keyExtractor={(e) => e.id}
             loading={isEmployeesLoading}
             onRowClick={(e) => setSelectedEmployeeForDrawer(e)}
-            onDeleteSelected={(ids) => deleteBatchMutation.mutateAsync({ employeeKeys: ids })}
+            onDeleteSelected={async (ids) => {
+              notifyBulkDelete(await deleteBatchMutation.mutateAsync({ employeeKeys: ids }));
+            }}
           />
         ) : isEmployeesLoading ? (
           <Grid gap="md">

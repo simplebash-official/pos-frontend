@@ -68,7 +68,21 @@ describe('validateExpense', () => {
     const blank = { ...ready, itemDescription: '   ' };
     expect(validateExpense(blank, SMALL)).toContain('what the money was spent on');
     expect(validateExpense(blank, STOCK)).toBeNull();
-    expect(validateExpense(blank, SUPPLIER)).toBeNull();
+    expect(validateExpense({ ...blank, payeeKey: 'sup_1' }, SUPPLIER)).toBeNull();
+  });
+
+  it('asks for a saved payee of the right kind for rent, staff and supplier costs', () => {
+    const typed = { ...ready, payeeName: 'Kamal' };
+    for (const [movementType, problem] of [
+      ['rent_and_bills', 'Please pick who is being paid.'],
+      ['staff_payment', 'Please pick the staff member.'],
+      ['supplier_payment', 'Please pick the supplier.'],
+    ]) {
+      const cost = category(movementType, 'operating_expense');
+      expect(validateExpense(typed, cost)).toBe(problem);
+      expect(validateExpense({ ...ready, payeeKey: 'saved_1' }, cost)).toBeNull();
+    }
+    expect(validateExpense(typed, SMALL)).toBeNull();
   });
 
   it('checks a due date only on a bill that is not paid yet', () => {
@@ -158,6 +172,12 @@ describe('editing an expense', () => {
     const form = { ...expenseToForm(saved), itemDescription: ' ' };
     expect(validateExpenseEdit(form, SMALL, 0)).not.toBeNull();
     expect(validateExpenseEdit(form, SUPPLIER, 0)).toBeNull();
+  });
+
+  it('asks for the saved payee when changed into a cost that needs one', () => {
+    const form = { ...expenseToForm(saved), payeeKey: null, payeeName: 'Kamal' };
+    const advance = category('staff_payment', 'payroll');
+    expect(validateExpenseEdit(form, advance, 0)).toBe('Please pick the staff member.');
   });
 
   it('sends a due date only while something is still owed', () => {

@@ -8,6 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { useLocation } from 'react-router-dom';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
+import { notify } from '@/shared/notify';
 import { PrintJobFormHost } from '../../testing/PrintJobFormHost';
 import { PRINT_JOB_STATUS_LABELS } from '@/constants';
 import type { PrintJob, PrintJobInput } from '../../types';
@@ -107,6 +108,7 @@ const makeJob = (overrides: Partial<PrintJob> = {}): PrintJob => ({
   frames: [],
   priceCents: 0,
   costCents: 0,
+  version: 1,
   createdAt: '2026-08-20T10:00:00.000Z',
   ...overrides,
 });
@@ -486,6 +488,22 @@ describe('the print job panel form', () => {
     expect(document.querySelector('[data-testid="address"]')?.textContent).toBe(
       '/billing?billPrint=prn_1'
     );
+  });
+
+  it('says so when a plain update fails, and keeps the window open', async () => {
+    const said = vi.spyOn(notify, 'error').mockImplementation(() => undefined as never);
+    const onSubmit = vi.fn().mockRejectedValue(new Error('Someone else changed this job.'));
+    const { onClose } = renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
+
+    await act(async () => fee()?.click());
+    await act(async () => button('Update Print Job')?.click());
+
+    expect(said).toHaveBeenCalledWith({
+      title: 'Could not save the print job',
+      message: 'Someone else changed this job.',
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    said.mockRestore();
   });
 
   it('stays on the form when the save before billing fails', async () => {

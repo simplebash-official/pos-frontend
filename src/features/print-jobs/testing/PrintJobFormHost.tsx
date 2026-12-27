@@ -7,7 +7,11 @@ export interface PrintJobFormHostProps {
   opened: boolean;
   /** Called when the panel leaves the form: closed, or back to the job after a save. */
   onClose: () => void;
-  onSubmit: (values: PrintJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  onSubmit: (
+    values: PrintJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   jobToEdit?: PrintJob | null;
   loading?: boolean;
 }

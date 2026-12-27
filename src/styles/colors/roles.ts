@@ -106,6 +106,7 @@ export const SERIES = {
   margin: 'green.7',
   net: 'green.8',
   card: 'grape.6',
+  advance: 'teal.6',
 } as const;
 
 export const DONUT_COLORS = [

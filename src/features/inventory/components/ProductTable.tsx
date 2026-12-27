@@ -20,7 +20,7 @@ import {
   IconPackage,
 } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { notify } from '@/shared/notify';
+import { notify, notifyBulkDelete } from '@/shared/notify';
 import { Product, CreateProductInput, UpdateProductInput } from '../types';
 import {
   useAllProducts,
@@ -208,11 +208,8 @@ export const ProductTable = () => {
     deleteBatchMutation.mutate(
       { productKeys: selectedProductIds },
       {
-        onSuccess: () => {
-          notify.error({
-            title: 'Products Deleted',
-            message: 'Selected inventory items removed successfully',
-          });
+        onSuccess: (result) => {
+          notifyBulkDelete(result);
           setSelectedProductIds([]);
           setConfirmDeleteOpen(false);
         },

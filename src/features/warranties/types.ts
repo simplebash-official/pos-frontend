@@ -77,7 +77,8 @@ export type WarrantyEventKind =
   | 'expired_override'
   | 'supplier_sent'
   | 'supplier_returned'
-  | 'returned_to_customer';
+  | 'returned_to_customer'
+  | 'reinstated';
 
 export interface WarrantyEvent {
   id: string;

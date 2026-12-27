@@ -51,6 +51,10 @@ export const useCreateExpense = () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.moneyReports.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.balances.all });
     },
+    // A saved name joins the payee list, and a refusal can mean the month was paid elsewhere.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.billing.cash.all });
+    },
   });
 };
 
@@ -72,6 +76,7 @@ export const useAddExpensePayment = () => {
 const useRefreshAfterChange = () => {
   const queryClient = useQueryClient();
   return () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.billing.cash.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.receipts.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.accounts.all });

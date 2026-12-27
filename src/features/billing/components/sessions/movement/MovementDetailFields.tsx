@@ -1,13 +1,14 @@
 import { useMemo, type ReactNode } from 'react';
-import { Alert, Button, Checkbox, Select, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Select, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
 import { t } from '@/shared/i18n/t';
 import { usePayees } from '../../../hooks/useCashLookups';
+import { savedPayeeType } from '../../../lib/savedPayee';
 import { useCashMovementList } from '../../../hooks/useRegisterSession';
-import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
-import type { CashMovementType, PayeeType, PeriodStatus } from '../../../types';
+import type { PeriodStatus } from '../../../types';
 import type { MovementFormState } from './movementForm';
+import { PaidMonthNotice } from './PaidMonthNotice';
 import { PayeePicker } from './PayeePicker';
 import { SupplierPicker } from './SupplierPicker';
 import { SettlementPicker } from '@/features/purchases/components/SettlementPicker';
@@ -25,12 +26,6 @@ const monthOptions = (): { value: string; label: string }[] => {
     const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     return { value, label: d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) };
   });
-};
-
-const PAYEE_TYPE_FOR: Partial<Record<CashMovementType, PayeeType>> = {
-  rent_and_bills: 'vendor',
-  staff_payment: 'staff',
-  supplier_payment: 'supplier',
 };
 
 export interface MovementDetailFieldsProps {
@@ -95,7 +90,7 @@ export const MovementDetailFields = ({
 }: MovementDetailFieldsProps) => {
   const isMobile = useIsMobile();
   const type = form.type;
-  const savedType = PAYEE_TYPE_FOR[type];
+  const savedType = savedPayeeType(type);
   const needsSavedPayee = savedType !== undefined;
   // Small expenses and shop supplies are paid the same way: a name typed once is remembered.
   const isSmallSpend = type === 'petty_expense' || type === 'shop_supplies';
@@ -207,33 +202,12 @@ export const MovementDetailFields = ({
               offeredKeys={payeeItems.map((item) => item.value)}
             />
           )}
-          {periodStatus !== undefined && periodStatus.paidCents > 0 && (
-            <Alert
-              color={periodStatus.alreadyPaid ? 'warn' : 'brand'}
-              variant="light"
-              title={
-                periodStatus.alreadyPaid
-                  ? t('This month is already paid')
-                  : t('Part of this month is paid')
-              }
-            >
-              <Stack gap="xs">
-                <Text size="sm">
-                  {periodStatus.expectedCents !== undefined
-                    ? `${formatMoney(periodStatus.paidCents)} ${t('of')} ${formatMoney(periodStatus.expectedCents)} ${t('paid')}`
-                    : `${formatMoney(periodStatus.paidCents)} ${t('already recorded')}`}
-                  {periodStatus.payments.length > 0 &&
-                    ` · ${t('last')} ${periodStatus.payments[periodStatus.payments.length - 1].number}, ${formatDate(periodStatus.payments[periodStatus.payments.length - 1].date)}`}
-                </Text>
-                {periodStatus.alreadyPaid && (
-                  <Checkbox
-                    label={t('This is another payment')}
-                    checked={form.confirmDuplicate}
-                    onChange={(e) => onChange({ confirmDuplicate: e.currentTarget.checked })}
-                  />
-                )}
-              </Stack>
-            </Alert>
+          {periodStatus !== undefined && (
+            <PaidMonthNotice
+              status={periodStatus}
+              confirmed={form.confirmDuplicate}
+              onConfirmedChange={(confirmDuplicate) => onChange({ confirmDuplicate })}
+            />
           )}
           {pair(reference(t('Agreement, meter or bill number (optional)')), note)}
           <Text size="xs" c="dimmed">

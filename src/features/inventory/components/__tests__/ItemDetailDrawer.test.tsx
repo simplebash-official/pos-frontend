@@ -63,6 +63,9 @@ vi.mock('../../hooks/useProducts', () => ({
   useAdjustStock: () => idleMutation,
   useProductMovements: () => ({ data: MOVEMENTS, isLoading: false }),
 }));
+vi.mock('../../hooks/useProductSerials', () => ({
+  useProductSerials: () => ({ data: undefined }),
+}));
 vi.mock('../../hooks/useCategories', () => ({
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined }),

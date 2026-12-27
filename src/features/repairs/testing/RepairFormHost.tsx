@@ -7,7 +7,11 @@ export interface RepairFormHostProps {
   opened: boolean;
   /** Called when the panel leaves the form: closed, or back to the job after a save. */
   onClose: () => void;
-  onSubmit: (values: RepairJobInput, advance: AdvancePaymentInput | null) => Promise<void>;
+  onSubmit: (
+    values: RepairJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => Promise<void>;
   jobToEdit?: RepairJob | null;
   loading?: boolean;
 }

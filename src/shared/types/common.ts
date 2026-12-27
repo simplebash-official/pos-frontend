@@ -19,6 +19,12 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
+/** The reply to deleting several records: what went, and why each other one stayed. */
+export interface BulkDeleteResult {
+  deletedCount: number;
+  skipped: { id: string; code: string; message: string }[];
+}
+
 export interface SelectOption<T = string> {
   value: T;
   label: string;

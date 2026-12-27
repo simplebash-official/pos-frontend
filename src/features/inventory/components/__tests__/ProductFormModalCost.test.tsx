@@ -99,7 +99,7 @@ describe('ProductFormModal cost', () => {
     container.remove();
   });
 
-  const edit = async (role: string, productToEdit: Product) => {
+  const edit = async (role: string, productToEdit: Product | null) => {
     const store = configureStore({
       reducer: {
         auth: () => ({ user: { id: 'u1', name: 'T', username: 't', role, permissions: [] } }),
@@ -137,5 +137,36 @@ describe('ProductFormModal cost', () => {
     const sent = onSubmit.mock.calls[0][0] as Record<string, unknown>;
     expect('costPriceCents' in sent).toBe(false);
     expect('sellingPriceCents' in sent).toBe(false);
+  });
+
+  const trackSerials = () =>
+    document.body.querySelector(
+      'input[aria-label="Track serial numbers for this item"]'
+    ) as HTMLInputElement;
+
+  it('changes serial tracking only while none of the item is in stock', async () => {
+    await edit('admin', product);
+    expect(trackSerials().disabled).toBe(true);
+    expect(document.body.textContent).toContain('only when none of this item is in stock');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await edit('admin', { ...product, stockQuantity: 0, priceTiers: [] });
+    expect(trackSerials().disabled).toBe(false);
+  });
+
+  it('has no starting stock for a new item with serial numbers', async () => {
+    await edit('admin', null);
+    expect(document.body.textContent).toContain('Starting Stock Units');
+    expect(document.body.textContent).toContain('Suppliers & Stock Received');
+    await act(async () => trackSerials().click());
+    expect(document.body.textContent).not.toContain('Starting Stock Units');
+    expect(document.body.textContent).not.toContain('Suppliers & Stock Received');
+    expect(document.body.textContent).toContain('then receive its units with their serial numbers');
+  });
+
+  it('offers supplier deliveries of a new item to an admin only', async () => {
+    await edit('manager', null);
+    expect(document.body.textContent).toContain('Starting Stock Units');
+    expect(document.body.textContent).not.toContain('Suppliers & Stock Received');
   });
 });

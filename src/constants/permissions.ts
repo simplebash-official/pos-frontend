@@ -4,8 +4,6 @@
  * list the backend derives once at login from the caller's fixed role
  * (Admin/Manager/Staff). There are no custom per-user permissions; a
  * permission string here always means "does the current role grant this."
- * `inventory:admin` is omitted — the backend documents it as
- * reserved/unenforced, with no frontend consumer needed.
  */
 export const PERMISSIONS = {
   USERS_MANAGE: 'users:manage',

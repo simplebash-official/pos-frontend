@@ -124,16 +124,24 @@ export interface StockBatch extends SyncedEntityFields {
 /**
  * A manual stock change. Units always live in a batch: taking stock out names
  * the batch it comes from; bringing stock in creates a new batch, which needs
- * its own cost and selling price.
+ * its own cost and selling price. `serialNumbers` names the units of an item
+ * that tracks them, and is empty for any other.
  */
 export type StockAdjustmentInput =
-  | { direction: 'out'; delta: number; reason: string; batchKey: string }
+  | {
+      direction: 'out';
+      delta: number;
+      reason: string;
+      batchKey: string;
+      serialNumbers: string[];
+    }
   | {
       direction: 'in';
       delta: number;
       reason: string;
       unitCostCents: number;
       sellingPriceCents: number;
+      serialNumbers: string[];
     };
 
 export interface UpdateStockBatchInput {
@@ -238,12 +246,7 @@ export interface StockMovement extends SyncedEntityFields {
  * transitioned on sale/return).
  */
 export type ProductSerialStatus =
-  | 'in_stock'
-  | 'sold'
-  | 'returned_resalable'
-  | 'returned_faulty'
-  | 'under_warranty_claim'
-  | 'written_off';
+  'in_stock' | 'sold' | 'returned_faulty' | 'under_warranty_claim' | 'written_off';
 
 export interface ProductSerial {
   id: string;

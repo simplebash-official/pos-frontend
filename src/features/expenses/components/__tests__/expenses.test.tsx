@@ -16,6 +16,7 @@ import { UiScaleProvider } from '@/shared/ui-scale';
 import { ExpensesPage } from '../ExpensesPage';
 import { ExpenseFormModal } from '../ExpenseFormModal';
 import { ExpensePaymentModal } from '../ExpensePaymentModal';
+import type { PeriodStatus } from '@/features/billing/types';
 import type { ExpenseDetail, ExpenseRow, RecurringBill } from '../../types';
 
 installDrawerTestEnv();
@@ -114,6 +115,17 @@ const updatePayment = { mutateAsync: vi.fn(), isPending: false };
 const deletePayment = { mutateAsync: vi.fn(), isPending: false };
 const updateRecurring = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false };
 let detail: ExpenseDetail | undefined;
+const PAYEES = [
+  { key: 'pye_ceb', payeeType: 'vendor', name: 'CEB', usageCount: 0, active: true },
+  { key: 'emp_kamal', payeeType: 'staff', name: 'Kamal', usageCount: 0, active: true },
+];
+let monthStatus: PeriodStatus | undefined;
+/** What the server answers when the month of a rent or bill is already paid. */
+const MONTH_PAID = {
+  code: 'PERIOD_ALREADY_PAID',
+  statusCode: 409,
+  message: 'Internet for 2026-10 already has Rs. 50.00 recorded (last on 2026-10-02).',
+};
 
 vi.mock('@/features/expenses/hooks/useExpenses', () => ({
   useExpenses: () => ({
@@ -159,7 +171,14 @@ vi.mock('@/features/billing/hooks/useCashLookups', () => ({
     ],
     isLoading: false,
   }),
-  usePayees: () => ({ data: [], isLoading: false }),
+  usePayees: ({ payeeType }: { payeeType?: string }) => ({
+    data: PAYEES.filter((p) => payeeType === undefined || p.payeeType === payeeType),
+    isLoading: false,
+  }),
+  useCreatePayee: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePeriodStatus: (category: string | null) => ({
+    data: category === null ? undefined : monthStatus,
+  }),
 }));
 vi.mock('@/features/expenses/hooks/useRecurring', () => ({
   useRecurringBills: () => ({ data: BILLS, isLoading: false }),
@@ -215,6 +234,7 @@ describe('Expenses', () => {
     addPayment.mutateAsync.mockReset();
     updateRecurring.mutateAsync.mockReset();
     detail = undefined;
+    monthStatus = undefined;
     BILLS = [bill({})];
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -411,6 +431,23 @@ describe('Expenses', () => {
       });
     });
 
+    it('asks before a bill moves to a month that is already paid', async () => {
+      loaded();
+      updateExpense.mutateAsync.mockReset();
+      updateExpense.mutateAsync.mockRejectedValueOnce(MONTH_PAID).mockResolvedValue(detail);
+      await render(MANAGE, <ExpensesPage />);
+      await openRow('Internet and phone');
+      await click('Edit');
+      await typeInto(field('Amount'), '1200');
+      await click('Save Changes');
+      expect(text()).toContain(MONTH_PAID.message);
+      const another = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      await act(async () => another.click());
+      await click('Save Changes');
+      expect(updateExpense.mutateAsync.mock.calls[0][0].input.confirmDuplicate).toBeUndefined();
+      expect(updateExpense.mutateAsync.mock.calls[1][0].input.confirmDuplicate).toBe(true);
+    });
+
     it('refuses an amount below what is paid without sending it', async () => {
       loaded();
       updateExpense.mutateAsync.mockClear();
@@ -509,7 +546,24 @@ describe('Expenses', () => {
     });
   });
 
+  /** Opens the search list called `label` and picks the row called `name`. */
+  const pick = async (label: string, name: string) => {
+    await act(async () => field(label).focus());
+    const option = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((o) =>
+      (o.textContent ?? '').includes(name)
+    );
+    await act(async () => option!.click());
+  };
+
   describe('add expense', () => {
+    const RENT = {
+      categoryKey: 'ccat_rent_x',
+      itemDescription: 'Rent',
+      amountCents: 100,
+      paidFrom: 'bank' as const,
+      date: '2026-10-20',
+    };
+
     it('says what is missing instead of sending an incomplete form', async () => {
       await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} />);
       await submit();
@@ -529,6 +583,7 @@ describe('Expenses', () => {
         (o) => (o.textContent ?? '').includes('Electricity')
       );
       await act(async () => option!.click());
+      await pick('Who is being paid?', 'CEB');
       await typeInto(field('What exactly was it spent on?'), 'October electricity');
       await click('Bank');
       await submit();
@@ -537,10 +592,43 @@ describe('Expenses', () => {
       expect(createExpense.mutateAsync.mock.calls[0][0]).toMatchObject({
         categoryKey: 'ccat_rent_x',
         itemDescription: 'October electricity',
+        payeeKey: 'pye_ceb',
         amountCents: 1_200_000,
         paidFrom: 'bank',
       });
       expect(onClose).toHaveBeenCalled();
+    });
+
+    it('offers only landlords and companies for a bill, and asks for one', async () => {
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} prefill={RENT} />);
+      await act(async () => field('Who is being paid?').focus());
+      const names = Array.from(document.querySelectorAll('[role="option"]'), (o) => o.textContent);
+      expect(names).toContain('CEB');
+      expect(names).not.toContain('Kamal');
+      await submit();
+      expect(text()).toContain('Please pick who is being paid.');
+      expect(createExpense.mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it('asks before a month that is already paid is paid again', async () => {
+      createExpense.mutateAsync.mockResolvedValue({ expense: ROWS[0], payments: [] });
+      monthStatus = {
+        period: '2026-10',
+        paidCents: 5_000,
+        alreadyPaid: true,
+        payments: [
+          { number: 'CSH-000007', date: '2026-10-02', amountCents: 5_000, paidFrom: 'drawer' },
+        ],
+      };
+      const prefill = { ...RENT, payeeKey: 'pye_ceb' };
+      await render(MANAGE, <ExpenseFormModal opened onClose={vi.fn()} prefill={prefill} />);
+      expect(text()).toContain('CSH-000007');
+      await submit();
+      expect(createExpense.mutateAsync).not.toHaveBeenCalled();
+      const another = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      await act(async () => another.click());
+      await submit();
+      expect(createExpense.mutateAsync.mock.calls[0][0]).toMatchObject({ confirmDuplicate: true });
     });
 
     it('asks what it was spent on, and keeps the bill number and note on their own rows', async () => {
@@ -557,7 +645,7 @@ describe('Expenses', () => {
       const labels = Array.from(document.querySelectorAll('label'), (l) => l.textContent ?? '');
       const at = (start: string) => labels.findIndex((l) => l.startsWith(start));
       expect(at('What is it for?')).toBeLessThan(at('What exactly was it spent on?'));
-      expect(at('What exactly was it spent on?')).toBeLessThan(at('Paid to'));
+      expect(at('What exactly was it spent on?')).toBeLessThan(at('Who is being paid?'));
       expect(at('Bill or receipt number')).toBeLessThan(at('Note (optional)'));
       const note = Array.from(document.querySelectorAll('label')).find((l) =>
         l.textContent?.startsWith('Note (optional)')
@@ -641,6 +729,7 @@ describe('Expenses', () => {
         (o) => (o.textContent ?? '').includes('Electricity')
       );
       await act(async () => option!.click());
+      await pick('Who is being paid?', 'CEB');
       await typeInto(field('What exactly was it spent on?'), 'Water cans');
       await click('Cash');
       const group = document.querySelector('[role="group"]')!;
@@ -750,6 +839,32 @@ describe('Expenses', () => {
         key: 'exp_1',
         input: { amountCents: 800_000, paidFrom: 'bank' },
       });
+    });
+
+    it('asks before a month that is already paid is paid again', async () => {
+      addPayment.mutateAsync.mockReset();
+      addPayment.mutateAsync
+        .mockRejectedValueOnce(MONTH_PAID)
+        .mockResolvedValue({ expense: ROWS[0], payments: [] });
+      await open();
+      await click('Pay everything that is owed');
+      await act(async () => {
+        const select = document.querySelector('input[placeholder="Choose"]') as HTMLInputElement;
+        select.focus();
+        select.click();
+      });
+      const bank = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find((o) =>
+        (o.textContent ?? '').includes('Bank')
+      );
+      await act(async () => bank!.click());
+      await submit();
+      expect(text()).toContain(MONTH_PAID.message);
+
+      const another = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      await act(async () => another.click());
+      await submit();
+      expect(addPayment.mutateAsync.mock.calls[0][0].input.confirmDuplicate).toBeUndefined();
+      expect(addPayment.mutateAsync.mock.calls[1][0].input.confirmDuplicate).toBe(true);
     });
   });
 

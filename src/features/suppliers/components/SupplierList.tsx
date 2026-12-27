@@ -32,7 +32,7 @@ import {
   IconLayoutGrid,
   IconList,
 } from '@tabler/icons-react';
-import { notify } from '@/shared/notify';
+import { notify, notifyBulkDelete } from '@/shared/notify';
 import { useQueryClient } from '@tanstack/react-query';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { DataTable, Column } from '@/shared/components/DataTable';
@@ -400,11 +400,7 @@ export const SupplierList = () => {
             loading={isLoading}
             onRowClick={(s) => setSelectedSupplierForDrawer(s)}
             onDeleteSelected={async (ids) => {
-              await deleteBatchMutation.mutateAsync({ supplierKeys: ids });
-              notify.info({
-                title: 'Suppliers Deleted',
-                message: 'Selected supplier records removed successfully',
-              });
+              notifyBulkDelete(await deleteBatchMutation.mutateAsync({ supplierKeys: ids }));
             }}
           />
         ) : isLoading ? (

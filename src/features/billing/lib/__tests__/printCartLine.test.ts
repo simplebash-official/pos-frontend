@@ -18,6 +18,7 @@ const JOB: PrintJob = {
   costCents: 1_200_000,
   assignedEmployeeId: 'emp_1',
   assignedEmployeeName: 'Kamal',
+  version: 1,
   createdAt: '2026-11-03T05:00:00Z',
 };
 

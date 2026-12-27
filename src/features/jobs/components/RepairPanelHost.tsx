@@ -36,10 +36,15 @@ export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHos
   const createMutation = useCreateRepairJob();
   const updateMutation = useUpdateRepairJob();
 
-  const handleFormSubmit = async (values: RepairJobInput, advance: AdvancePaymentInput | null) => {
-    if (panel.mode === 'edit' && openJob !== null) {
+  const handleFormSubmit = async (
+    values: RepairJobInput,
+    advance: AdvancePaymentInput | null,
+    version: number | null
+  ) => {
+    if (panel.mode === 'edit' && openJob !== null && version !== null) {
       const updatedJob = await updateMutation.mutateAsync({
         repairKey: openJob.id,
+        version,
         input: values,
       });
       notify.success({
