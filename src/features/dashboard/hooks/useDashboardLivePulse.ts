@@ -30,6 +30,7 @@ import type {
   ActivityEvent,
   CashDrawerShiftSummary,
   PulseActivity,
+  PulseReadyJob,
 } from '../types';
 
 /** What was billed today and what the open shift holds, as the server worked them out. */
@@ -95,6 +96,36 @@ const toActivity = (row: PulseActivity): ActivityEvent => {
   };
 };
 
+/** A finished job as a "Hand back" row that opens the ready jobs of its kind. */
+const toReadyItem = (
+  job: PulseReadyJob,
+  work: string,
+  kind: 'repair' | 'print'
+): UrgentActionItem => {
+  const waited =
+    job.daysWaiting > 0
+      ? `${t('Ready for')} ${job.daysWaiting} ${t(job.daysWaiting === 1 ? 'day' : 'days')}`
+      : t('Ready today');
+  return {
+    id: `ready-${job.id}`,
+    type: 'uncollected',
+    title: `${t('Hand back')} ${work} ${t('to')} ${job.customerName}`,
+    subtitle: `${job.ticketNumber} · ${waited} · ${formatMoney(job.amountCents)} ${t('to collect')}${
+      job.customerPhone === '' ? '' : ` · ${job.customerPhone}`
+    }`,
+    severity: job.severity,
+    timestamp: waited,
+    rawDate: job.createdAt,
+    referenceId: job.ticketNumber,
+    customerName: job.customerName,
+    customerPhone: job.customerPhone,
+    amountCents: job.amountCents,
+    daysWaiting: job.daysWaiting,
+    actionLabel: t('View job'),
+    linkTo: jobsLink({ kind, stage: 'ready' }),
+  };
+};
+
 /**
  * Lays the server's groupings out as the dashboard's cards: wording, colours and "time ago" only.
  * Every count, share, severity and total arrives from the server already worked out.
@@ -108,7 +139,7 @@ export const toDashboardData = (
     todayInvoicesCount: money.todayInvoicesCount,
     avgBasketCents: money.avgBasketCents,
     activeRepairsCount: pulse.activeRepairsCount,
-    readyRepairsCount: pulse.readyRepairsCount,
+    readyToHandBackCount: pulse.readyRepairsCount + pulse.readyPrintJobsCount,
     uncollectedReadyValueCents: pulse.uncollectedReadyValueCents,
     activePrintJobsCount: pulse.activePrintJobsCount,
   };
@@ -131,30 +162,12 @@ export const toDashboardData = (
     linkTo: '/inventory',
   }));
 
-  const readyItems: UrgentActionItem[] = pulse.readyRepairs.map((rep) => {
-    const waited =
-      rep.daysWaiting > 0
-        ? `${t('Ready for')} ${rep.daysWaiting} ${t(rep.daysWaiting === 1 ? 'day' : 'days')}`
-        : t('Ready today');
-    return {
-      id: `ready-${rep.id}`,
-      type: 'uncollected',
-      title: `${t('Hand back')} ${rep.deviceModel} ${t('to')} ${rep.customerName}`,
-      subtitle: `${rep.ticketNumber} · ${waited} · ${formatMoney(rep.amountCents)} ${t('to collect')}${
-        rep.customerPhone === '' ? '' : ` · ${rep.customerPhone}`
-      }`,
-      severity: rep.severity,
-      timestamp: waited,
-      rawDate: rep.createdAt,
-      referenceId: rep.ticketNumber,
-      customerName: rep.customerName,
-      customerPhone: rep.customerPhone,
-      amountCents: rep.amountCents,
-      daysWaiting: rep.daysWaiting,
-      actionLabel: t('View job'),
-      linkTo: jobsLink({ kind: 'repair', stage: 'ready' }),
-    };
-  });
+  const readyItems: UrgentActionItem[] = [
+    ...pulse.readyRepairs.map((job) => toReadyItem(job, job.deviceModel, 'repair')),
+    ...pulse.readyPrintJobs.map((job) =>
+      toReadyItem(job, `${printJobTypeName(job.jobType)} (${job.quantity} ${t('units')})`, 'print')
+    ),
+  ];
 
   const quotationItems: UrgentActionItem[] = pulse.pendingStockQuotations.map((q) => {
     const isReady = q.isReadyToFill;

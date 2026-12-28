@@ -4,7 +4,8 @@ export interface DashboardPulseKpis {
   todayInvoicesCount: number;
   avgBasketCents: number;
   activeRepairsCount: number;
-  readyRepairsCount: number;
+  /** Finished repairs and print jobs waiting for their customer. */
+  readyToHandBackCount: number;
   uncollectedReadyValueCents: number;
   activePrintJobsCount: number;
 }
@@ -136,6 +137,7 @@ export interface DashboardDayReply {
 export interface DashboardPulseReply {
   activeRepairsCount: number;
   readyRepairsCount: number;
+  readyPrintJobsCount: number;
   uncollectedReadyValueCents: number;
   activePrintJobsCount: number;
   repairPipeline: PulseStage[];
@@ -144,6 +146,7 @@ export interface DashboardPulseReply {
   fastMovers: PulseFastMover[];
   lowStock: PulseLowStock[];
   readyRepairs: PulseReadyRepair[];
+  readyPrintJobs: PulseReadyPrintJob[];
   recentActivity: PulseActivity[];
   pendingStockQuotations: PulseQuotation[];
 }
@@ -209,16 +212,25 @@ export interface PulseLowStock {
   daysSinceUpdate: number;
 }
 
-export interface PulseReadyRepair {
+/** A finished job waiting for its customer. */
+export interface PulseReadyJob {
   id: string;
   ticketNumber: string;
-  deviceModel: string;
   customerName: string;
   customerPhone: string;
   createdAt: string;
   daysWaiting: number;
   severity: 'critical' | 'warning';
   amountCents: number;
+}
+
+export interface PulseReadyRepair extends PulseReadyJob {
+  deviceModel: string;
+}
+
+export interface PulseReadyPrintJob extends PulseReadyJob {
+  jobType: PrintJobType;
+  quantity: number;
 }
 
 export interface PulseActivity {

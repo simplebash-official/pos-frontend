@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PERMISSIONS } from '@/constants/permissions';
+import { jobsLink } from '@/features/jobs/lib/jobsView';
 import {
   toDashboardData,
   toEndingSoonItem,
@@ -62,7 +63,8 @@ vi.mock('../../api/dashboardApi', () => ({
 const PULSE: DashboardPulseReply = {
   activeRepairsCount: 3,
   readyRepairsCount: 1,
-  uncollectedReadyValueCents: 13_000,
+  readyPrintJobsCount: 1,
+  uncollectedReadyValueCents: 17_000,
   activePrintJobsCount: 2,
   repairPipeline: [
     { stage: 'received', count: 1, percent: 25 },
@@ -134,6 +136,20 @@ const PULSE: DashboardPulseReply = {
       amountCents: 13_000,
     },
   ],
+  readyPrintJobs: [
+    {
+      id: 'p1',
+      ticketNumber: 'PRN-000004',
+      jobType: 'mug',
+      quantity: 10,
+      customerName: 'Kamal',
+      customerPhone: '',
+      createdAt: '2026-08-27T10:00:00Z',
+      daysWaiting: 0,
+      severity: 'warning',
+      amountCents: 4_000,
+    },
+  ],
   recentActivity: [
     {
       kind: 'sale',
@@ -191,7 +207,9 @@ describe('toDashboardData', () => {
 
   it('shows the counts and totals the server sent, the day and the open shift', () => {
     expect(data.kpis.activeRepairsCount).toBe(3);
-    expect(data.kpis.uncollectedReadyValueCents).toBe(13_000);
+    expect(data.kpis.uncollectedReadyValueCents).toBe(17_000);
+    // Finished repairs and print jobs together, so the card matches the list under it.
+    expect(data.kpis.readyToHandBackCount).toBe(2);
     expect(data.kpis.todayInvoicesCount).toBe(1);
     expect(data.day).toBe(DAY);
     expect(data.shiftSummary?.expectedDrawerCashCents).toBe(6500);
@@ -223,6 +241,15 @@ describe('toDashboardData', () => {
     expect(ready?.title).toBe('Hand back iPhone 12 to Asha');
     expect(ready?.subtitle).toContain('REP-000009');
     expect(ready?.timestamp).toBe('Ready for 7 days');
+    expect(ready?.linkTo).toBe(jobsLink({ kind: 'repair', stage: 'ready' }));
+  });
+
+  it('asks to hand back a finished print job too, opening the ready print jobs', () => {
+    const ready = data.urgentActions.find((a) => a.id === 'ready-p1');
+    expect(ready).toMatchObject({ type: 'uncollected', severity: 'warning', amountCents: 4_000 });
+    expect(ready?.title).toBe('Hand back Mug (10 units) to Kamal');
+    expect(ready?.subtitle).toBe('PRN-000004 · Ready today · Rs. 40.00 to collect');
+    expect(ready?.linkTo).toBe(jobsLink({ kind: 'print', stage: 'ready' }));
   });
 
   it('shows a technician with the server load and current job', () => {

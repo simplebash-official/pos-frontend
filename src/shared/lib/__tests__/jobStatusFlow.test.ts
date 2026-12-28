@@ -27,7 +27,7 @@ describe('stepLabel', () => {
     expect(stepLabel(JOB_STATUS.DIAGNOSING)).toBe('Start diagnosing');
     expect(stepLabel(JOB_STATUS.IN_REPAIR)).toBe('Start repair');
     expect(stepLabel(JOB_STATUS.READY)).toBe('Mark ready for pickup');
-    expect(stepLabel(JOB_STATUS.DELIVERED)).toBe('Mark handed back');
+    expect(stepLabel(JOB_STATUS.DELIVERED)).toBe('Customer collected it');
   });
 
   it('refuses a status no step leads into', () => {
@@ -76,7 +76,7 @@ describe('printJobStepLabel', () => {
   it('words each step', () => {
     expect(printJobStepLabel(PRINT_JOB_STATUS.IN_PRODUCTION)).toBe('Start production');
     expect(printJobStepLabel(PRINT_JOB_STATUS.READY)).toBe('Mark ready for pickup');
-    expect(printJobStepLabel(PRINT_JOB_STATUS.DELIVERED)).toBe('Mark handed back');
+    expect(printJobStepLabel(PRINT_JOB_STATUS.DELIVERED)).toBe('Customer collected it');
   });
 
   it('refuses a status no step leads into', () => {

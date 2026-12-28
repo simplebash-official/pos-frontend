@@ -403,7 +403,7 @@ const BillingScreen = ({ layout }: { layout: BillingLayout }) => {
       if (keptInShop.length > 0) {
         notify.info({
           title: t('Kept in the shop'),
-          message: `${keptInShop.join(', ')}: ${t('billed, not handed back yet. Mark it handed back when the customer collects it.')}`,
+          message: `${keptInShop.join(', ')}: ${t('billed, still in the shop. Press "Customer collected it" on the job when they take it.')}`,
         });
       }
 

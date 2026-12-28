@@ -87,7 +87,7 @@ export interface PrintJob {
   /** How many were ordered; it describes the order and prices nothing. */
   quantity: number;
   promisedReadyAt?: string; // "YYYY-MM-DD" — date promised to the customer
-  isOverdue?: boolean; // server-computed: promised date passed and job still open
+  isOverdue?: boolean; // server-computed: promised date passed and job still being worked on
   status: PrintJobStatus;
   /** A staff note; never printed for the customer. */
   note?: string;

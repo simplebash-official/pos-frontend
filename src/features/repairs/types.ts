@@ -78,7 +78,7 @@ export interface RepairJob {
   serialNumber?: string;
   issueDescription: string;
   promisedReadyAt?: string; // "YYYY-MM-DD" — date promised to the customer
-  isOverdue?: boolean; // server-computed: promised date passed and job still open
+  isOverdue?: boolean; // server-computed: promised date passed and job still being worked on
   status: JobStatus;
   kind: RepairKind;
   items: RepairItem[];

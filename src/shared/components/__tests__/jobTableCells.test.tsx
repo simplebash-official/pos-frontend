@@ -7,8 +7,16 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MantineProvider } from '@mantine/core';
 import { JOB_STATUS } from '@/constants';
+import { formatDate } from '@/shared/lib/date';
 import { toDateValue } from '@/shared/lib/jobDueDate';
-import { AmountCell, StatusCell, TechnicianCell } from '../jobTableCells';
+import {
+  AmountCell,
+  CreatedCell,
+  DueDateCell,
+  StatusCell,
+  TableStatusCell,
+  TicketCell,
+} from '../jobTableCells';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -33,11 +41,16 @@ afterEach(() => {
   host = null;
 });
 
-const yesterday = () => {
+const daysAhead = (days: number) => {
   const d = new Date();
-  d.setDate(d.getDate() - 1);
+  d.setDate(d.getDate() + days);
   return toDateValue(d);
 };
+const yesterday = () => daysAhead(-1);
+
+/** What the icons on screen stand for. */
+const iconLabels = () =>
+  [...document.querySelectorAll('[role="img"]')].map((icon) => icon.getAttribute('aria-label'));
 
 describe('StatusCell', () => {
   it('says Overdue under a past date while the job is open', () => {
@@ -132,14 +145,88 @@ describe('AmountCell', () => {
   });
 });
 
-describe('TechnicianCell', () => {
-  it('says Unassigned without a name', () => {
-    expect(render(<TechnicianCell />)).toBe('Unassigned');
+describe('TicketCell', () => {
+  it('shows only the number', () => {
+    expect(render(<TicketCell ticketNumber="REP-000001" terms={[]} />)).toBe('REP-000001');
+    expect(iconLabels()).toEqual([]);
   });
 
-  it('shows the name and earnings', () => {
-    const text = render(<TechnicianCell name="Asha Perera" earnedCents={50000} />);
-    expect(text).toContain('Asha Perera');
-    expect(text).toContain('500.00');
+  it('flags a warranty rework with an icon that names the first job', () => {
+    expect(render(<TicketCell ticketNumber="REP-000002" reworkOf="REP-000001" terms={[]} />)).toBe(
+      'REP-000002'
+    );
+    expect(iconLabels()).toEqual(['Rework of REP-000001']);
+  });
+});
+
+describe('CreatedCell', () => {
+  it('shows the date', () => {
+    expect(render(<CreatedCell createdAt="2026-12-14T05:00:00Z" />)).toBe('14 Dec 2026');
+  });
+});
+
+describe('DueDateCell', () => {
+  it.each([
+    ['Overdue', -1],
+    ['Due today', 0],
+    ['Due soon', 2],
+  ])('says %s, for screen readers, beside a date %i days away', (word, days) => {
+    const date = daysAhead(days);
+    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt={date} />)).toBe(
+      `${word} ${formatDate(date)}`
+    );
+  });
+
+  it('shows a date that is far away on its own', () => {
+    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt="2099-01-05" />)).toBe(
+      '05 Jan 2099'
+    );
+  });
+
+  it('says when no date was promised', () => {
+    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} />)).toBe('No due date');
+  });
+
+  it.each([JOB_STATUS.READY, JOB_STATUS.DELIVERED, JOB_STATUS.CANCELLED])(
+    'shows a dash once the job is %s, with or without a date',
+    (status) => {
+      expect(render(<DueDateCell status={status} promisedReadyAt={yesterday()} />)).toBe('—');
+      act(() => root?.unmount());
+      host?.remove();
+      expect(render(<DueDateCell status={status} />)).toBe('—');
+    }
+  );
+});
+
+describe('TableStatusCell', () => {
+  it('shows only the status', () => {
+    expect(render(<TableStatusCell status={JOB_STATUS.RECEIVED} label="Received" />)).toBe(
+      'Received'
+    );
+    expect(iconLabels()).toEqual([]);
+  });
+
+  it('flags a job that is billed but still in the shop', () => {
+    expect(
+      render(
+        <TableStatusCell
+          status={JOB_STATUS.READY}
+          label="Ready for Pickup"
+          billedInvoiceNumber="INV-000034"
+        />
+      )
+    ).toBe('Ready for Pickup');
+    expect(iconLabels()).toEqual(['Billed on INV-000034']);
+  });
+
+  it('has no billed icon once the job is handed back', () => {
+    render(
+      <TableStatusCell
+        status={JOB_STATUS.DELIVERED}
+        label="Delivered"
+        billedInvoiceNumber="INV-000034"
+      />
+    );
+    expect(iconLabels()).toEqual([]);
   });
 });

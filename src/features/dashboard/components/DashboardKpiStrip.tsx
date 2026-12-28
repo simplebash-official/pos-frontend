@@ -153,7 +153,7 @@ export const DashboardKpiStrip = ({ kpis, day, shift }: DashboardKpiStripProps) 
         accent="--dash-accent-teal"
       >
         <Figure>
-          <AnimatedNumber value={kpis.readyRepairsCount} format={String} />
+          <AnimatedNumber value={kpis.readyToHandBackCount} format={String} />
         </Figure>
         <Text size="sm" c="dimmed" mt={4}>
           {formatMoney(kpis.uncollectedReadyValueCents)} {t('to collect')}
