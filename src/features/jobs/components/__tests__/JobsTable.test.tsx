@@ -11,7 +11,7 @@ import { UiScaleProvider } from '@/shared/ui-scale';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import type { PrintJob } from '@/features/print-jobs/types';
 import type { RepairJob } from '@/features/repairs/types';
-import type { Job } from '../../types';
+import type { Job, JobSort } from '../../types';
 import { JobsTable } from '../JobsTable';
 
 installDrawerTestEnv();
@@ -58,9 +58,11 @@ describe('JobsTable', () => {
   let container: HTMLDivElement;
   let root: Root;
   const onOpen = vi.fn();
+  const onSortChange = vi.fn();
 
   beforeEach(() => {
     onOpen.mockReset();
+    onSortChange.mockReset();
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -70,7 +72,7 @@ describe('JobsTable', () => {
     container.remove();
   });
 
-  const render = (jobs: Job[]) =>
+  const render = (jobs: Job[], sort: JobSort | null = null) =>
     act(() =>
       root.render(
         <MantineProvider>
@@ -84,6 +86,8 @@ describe('JobsTable', () => {
                 pageSize={25}
                 total={jobs.length}
                 totalPages={1}
+                sort={sort}
+                onSortChange={onSortChange}
                 onPageChange={vi.fn()}
                 onPageSizeChange={vi.fn()}
                 onOpen={onOpen}
@@ -134,6 +138,47 @@ describe('JobsTable', () => {
 
     render([{ kind: 'print', job: { ...PRINT, note: 'Gift wrap' } }]);
     expect(row().querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Gift wrap');
+  });
+
+  const header = (name: string) =>
+    [...container.querySelectorAll('th')].find((th) => th.textContent === name) as HTMLElement;
+
+  it('sorts by the ticket, the customer and the two dates only', () => {
+    render([{ kind: 'repair', job: REPAIR }]);
+    const sortable = [...container.querySelectorAll('th[aria-sort]')].map((th) => th.textContent);
+    expect(sortable).toEqual(['Ticket #', 'Customer', 'Created', 'Due date']);
+  });
+
+  it('asks for ascending, then descending, then the usual order', () => {
+    const jobs: Job[] = [{ kind: 'repair', job: REPAIR }];
+    render(jobs);
+    act(() => header('Due date').querySelector('button')?.click());
+    expect(onSortChange).toHaveBeenLastCalledWith({ field: 'due', direction: 'asc' });
+
+    render(jobs, { field: 'due', direction: 'asc' });
+    expect(header('Due date').getAttribute('aria-sort')).toBe('ascending');
+    expect(header('Created').getAttribute('aria-sort')).toBe('none');
+    act(() => header('Due date').click());
+    expect(onSortChange).toHaveBeenLastCalledWith({ field: 'due', direction: 'desc' });
+
+    render(jobs, { field: 'due', direction: 'desc' });
+    act(() => header('Due date').click());
+    expect(onSortChange).toHaveBeenLastCalledWith(null);
+    expect(onSortChange).toHaveBeenCalledTimes(3);
+  });
+
+  it('leaves the rows in the order the server gave them', () => {
+    render(
+      [
+        { kind: 'repair', job: REPAIR },
+        { kind: 'print', job: PRINT },
+      ],
+      { field: 'ticket', direction: 'asc' }
+    );
+    const tickets = [...container.querySelectorAll('tbody tr')].map(
+      (tr) => tr.querySelector('td')?.textContent
+    );
+    expect(tickets).toEqual(['REP-000001', 'PRN-000001']);
   });
 
   it('opens the job when its row is clicked', () => {

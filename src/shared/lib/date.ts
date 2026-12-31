@@ -66,6 +66,12 @@ export interface DateRange {
   to: Date;
 }
 
+/** Calendar days as `YYYY-MM-DD`, first and last both included. */
+export interface DayRange {
+  from: string;
+  to: string;
+}
+
 export type RangePreset =
   | 'today'
   | 'yesterday'

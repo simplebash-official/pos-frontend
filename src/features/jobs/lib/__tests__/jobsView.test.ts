@@ -22,7 +22,9 @@ describe('parseJobsView', () => {
       stage: 'open',
       search: '',
       technicianKey: null,
-      today: false,
+      created: null,
+      due: null,
+      sort: null,
       page: 1,
       pageSize: 25,
     });
@@ -31,14 +33,16 @@ describe('parseJobsView', () => {
 
   it('reads every parameter', () => {
     const { view, openKey, create } = parse(
-      'kind=print&stage=ready&q=mug&tech=emp_1&today=1&page=3&size=50&jobKey=rep_7&new=repair'
+      'kind=print&stage=ready&q=mug&tech=emp_1&created=2026-12-01..2026-12-31&due=2026-12-05..2026-12-05&sort=due-desc&page=3&size=50&jobKey=rep_7&new=repair'
     );
     expect(view).toEqual({
       kind: 'print',
       stage: 'ready',
       search: 'mug',
       technicianKey: 'emp_1',
-      today: true,
+      created: { from: '2026-12-01', to: '2026-12-31' },
+      due: { from: '2026-12-05', to: '2026-12-05' },
+      sort: { field: 'due', direction: 'desc' },
       page: 3,
       pageSize: 50,
     });
@@ -52,16 +56,44 @@ describe('parseJobsView', () => {
 
   it('reports values it cannot read instead of mapping them', () => {
     const { view, invalid } = parse(
-      'kind=x&stage=nope&page=0&size=7&today=yes&tech=%20&jobKey=zzz&new=x'
+      'kind=x&stage=nope&page=0&size=7&created=today&due=2026-12-05&sort=due&tech=%20&jobKey=zzz&new=x'
     );
-    expect(invalid).toEqual(['kind', 'stage', 'tech', 'today', 'page', 'size', 'jobKey', 'new']);
+    expect(invalid).toEqual([
+      'kind',
+      'stage',
+      'tech',
+      'created',
+      'due',
+      'sort',
+      'page',
+      'size',
+      'jobKey',
+      'new',
+    ]);
     expect(view.kind).toBeNull();
     expect(view.stage).toBe('open');
     expect(view.page).toBe(1);
   });
 
+  it.each(['2026-12-31..2026-12-01', '2026-02-30..2026-03-01', '2026-12-01..', 'a..b..c', '..'])(
+    'refuses %s as a run of days',
+    (days) => {
+      const { view, invalid } = parse(`created=${days}`);
+      expect(invalid).toEqual(['created']);
+      expect(view.created).toBeNull();
+    }
+  );
+
+  it.each(['phone-asc', 'due-up', 'due-asc-x', '-'])('refuses %s as a sort', (sort) => {
+    const { view, invalid } = parse(`sort=${sort}`);
+    expect(invalid).toEqual(['sort']);
+    expect(view.sort).toBeNull();
+  });
+
   it('round-trips a view through its parameters', () => {
-    const view = parse('kind=repair&stage=all&q=a&today=1&page=2&size=100').view;
+    const view = parse(
+      'kind=repair&stage=all&q=a&created=2026-12-01..2026-12-31&due=2026-12-05..2026-12-05&sort=customer-asc&page=2&size=100'
+    ).view;
     expect(parse(jobsViewParams(view).toString()).view).toEqual(view);
     expect(jobsViewParams(parse('').view).toString()).toBe('');
   });
@@ -86,6 +118,9 @@ describe('job keys and links', () => {
   it('knows when a filter is on and how deep the list reaches', () => {
     expect(hasActiveFilters(parse('').view)).toBe(false);
     expect(hasActiveFilters(parse('q=x').view)).toBe(true);
+    expect(hasActiveFilters(parse('created=2026-12-01..2026-12-31').view)).toBe(true);
+    expect(hasActiveFilters(parse('due=2026-12-01..2026-12-31').view)).toBe(true);
+    expect(hasActiveFilters(parse('sort=due-asc').view)).toBe(false);
     expect(reachablePages(40, 25)).toBe(40);
     expect(reachablePages(500, 25)).toBe(40);
     expect(reachablePages(500, 100)).toBe(10);

@@ -1,5 +1,6 @@
 import { ROUTES } from '@/constants/routes';
-import type { JobKind, JobsView, JobStage } from '../types';
+import { toIsoDate, type DayRange } from '@/shared/lib/date';
+import type { JobKind, JobSort, JobSortField, JobsView, JobStage } from '../types';
 import { isJobKey, JOB_KIND_LIST } from './jobKinds';
 
 const STAGES: readonly JobStage[] = [
@@ -17,6 +18,12 @@ const STAGES: readonly JobStage[] = [
 export const isJobStage = (value: string): value is JobStage =>
   STAGES.some((stage) => stage === value);
 
+const SORT_FIELDS: readonly JobSortField[] = ['ticket', 'customer', 'created', 'due'];
+
+/** Whether the server can sort by the column named `key`. */
+export const isJobSortField = (key: string): key is JobSortField =>
+  SORT_FIELDS.some((field) => field === key);
+
 /** Rows per page the screen offers. */
 export const PAGE_SIZES: readonly number[] = [25, 50, 100];
 
@@ -26,7 +33,9 @@ const STARTING_VIEW: JobsView = {
   stage: 'open',
   search: '',
   technicianKey: null,
-  today: false,
+  created: null,
+  due: null,
+  sort: null,
   page: 1,
   pageSize: PAGE_SIZES[0],
 };
@@ -46,6 +55,23 @@ const positiveInteger = (text: string): number | null => {
   if (!/^[1-9]\d*$/.test(text)) return null;
   const value = Number(text);
   return Number.isSafeInteger(value) ? value : null;
+};
+
+const isDay = (text: string): boolean =>
+  /^[1-9]\d{3}-\d{2}-\d{2}$/.test(text) && toIsoDate(new Date(`${text}T00:00:00`)) === text;
+
+/** `2026-12-01..2026-12-31`: the first and the last day. */
+const parseDays = (text: string): DayRange | null => {
+  const [from, to, ...rest] = text.split('..');
+  if (to === undefined || rest.length > 0 || !isDay(from) || !isDay(to) || from > to) return null;
+  return { from, to };
+};
+
+/** `due-desc`: the column and the direction. */
+const parseSort = (text: string): JobSort | null => {
+  const [field, direction, ...rest] = text.split('-');
+  if (rest.length > 0 || !isJobSortField(field)) return null;
+  return direction === 'asc' || direction === 'desc' ? { field, direction } : null;
 };
 
 /**
@@ -84,10 +110,18 @@ export const parseJobsView = (params: URLSearchParams): JobsUrl => {
     else view.technicianKey = technician;
   }
 
-  const today = params.get('today');
-  if (today !== null) {
-    if (today === '1') view.today = true;
-    else invalid.push('today');
+  for (const name of ['created', 'due'] as const) {
+    const days = params.get(name);
+    if (days === null) continue;
+    const range = parseDays(days);
+    if (range === null) invalid.push(name);
+    else view[name] = range;
+  }
+
+  const sort = params.get('sort');
+  if (sort !== null) {
+    view.sort = parseSort(sort);
+    if (view.sort === null) invalid.push('sort');
   }
 
   const page = params.get('page');
@@ -128,7 +162,9 @@ export const jobsViewParams = (view: JobsView): URLSearchParams => {
   else if (view.stage !== STARTING_VIEW.stage) params.set('stage', view.stage);
   if (view.search !== '') params.set('q', view.search);
   if (view.technicianKey !== null) params.set('tech', view.technicianKey);
-  if (view.today) params.set('today', '1');
+  if (view.created !== null) params.set('created', `${view.created.from}..${view.created.to}`);
+  if (view.due !== null) params.set('due', `${view.due.from}..${view.due.to}`);
+  if (view.sort !== null) params.set('sort', `${view.sort.field}-${view.sort.direction}`);
   if (view.page !== STARTING_VIEW.page) params.set('page', String(view.page));
   if (view.pageSize !== STARTING_VIEW.pageSize) params.set('size', String(view.pageSize));
   return params;
@@ -155,7 +191,8 @@ export const hasActiveFilters = (view: JobsView): boolean =>
   view.stage !== STARTING_VIEW.stage ||
   view.search.trim() !== '' ||
   view.technicianKey !== null ||
-  view.today;
+  view.created !== null ||
+  view.due !== null;
 
 /** The deepest position the server's list reaches (`page * pageSize`). */
 export const MAX_LIST_DEPTH = 1000;

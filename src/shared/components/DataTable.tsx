@@ -36,10 +36,73 @@ export interface Column<T> {
   render: (item: T, index: number) => ReactNode;
   align: 'left' | 'center' | 'right';
   width?: string | number;
+  /**
+   * The header sorts on click: ascending, descending, then back to the list's own order. The table
+   * sorts the rows it has; when the server pages the list, pass `clientSorting={false}` with
+   * `sortBy`, `sortDirection` and `onSortChange` and let the server sort.
+   */
   sortable?: boolean;
   sortKey?: string;
   sortFn?: (a: T, b: T, direction: 'asc' | 'desc') => number;
 }
+
+type SortDirection = 'asc' | 'desc' | null;
+
+/** What a header cell itself needs to sort: the whole cell is the click target. */
+const sortCellProps = (sortable: boolean, direction: SortDirection, onSort: () => void) =>
+  sortable
+    ? {
+        className: 'data-table-sort-th',
+        onClick: onSort,
+        'aria-sort':
+          direction === 'asc'
+            ? ('ascending' as const)
+            : direction === 'desc'
+              ? ('descending' as const)
+              : ('none' as const),
+      }
+    : {};
+
+/**
+ * What a header cell shows: its name and, on a sortable column, the arrow. The name is then a real
+ * button, so a keyboard reaches it; its click bubbles to the cell, which does the sorting.
+ */
+const HeaderLabel = <T,>({
+  column,
+  direction,
+}: {
+  column: Column<T>;
+  direction: SortDirection;
+}) => {
+  const justifyContent =
+    column.align === 'right' ? 'flex-end' : column.align === 'center' ? 'center' : 'flex-start';
+  const name = (
+    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      {typeof column.header === 'string' ? t(column.header) : column.header}
+    </span>
+  );
+  if (!column.sortable) {
+    return <div style={{ display: 'flex', minWidth: 0, justifyContent }}>{name}</div>;
+  }
+  const activeStyle = { flexShrink: 0, color: 'var(--text-primary)' };
+  return (
+    <button type="button" className="data-table-sort-button" style={{ justifyContent }}>
+      {name}
+      {direction === 'asc' ? (
+        <IconChevronUp size={14} stroke={2.5} style={activeStyle} />
+      ) : direction === 'desc' ? (
+        <IconChevronDown size={14} stroke={2.5} style={activeStyle} />
+      ) : (
+        <IconSelector
+          size={14}
+          stroke={1.5}
+          className="sort-icon-inactive"
+          style={{ flexShrink: 0 }}
+        />
+      )}
+    </button>
+  );
+};
 
 /** The narrowest a virtualized table gets, in design pixels; with less room it scrolls sideways. */
 const VIRTUAL_TABLE_MIN_WIDTH = 960;
@@ -152,6 +215,10 @@ export const DataTable = <T,>({
   const sortBy = externalSortBy !== undefined ? externalSortBy : internalSortBy;
   const sortDirection =
     externalSortDirection !== undefined ? externalSortDirection : internalSortDirection;
+
+  const sortKeyOf = (col: Column<T>) => col.sortKey || col.key;
+  const directionOf = (col: Column<T>): SortDirection =>
+    sortBy === sortKeyOf(col) && sortDirection ? sortDirection : null;
 
   const handleSort = (key: string) => {
     let nextSortBy: string | null = key;
@@ -331,83 +398,14 @@ export const DataTable = <T,>({
           </Table.Th>
         )}
         {columns.map((col) => {
-          const isSortable = !!col.sortable;
-          const colSortKey = col.sortKey || col.key;
-          const isCurrentSorted = sortBy === colSortKey && sortDirection !== null;
-
+          const direction = directionOf(col);
           return (
             <Table.Th
               key={col.key}
-              className={isSortable ? 'data-table-sort-th' : undefined}
-              onClick={isSortable ? () => handleSort(colSortKey) : undefined}
-              onKeyDown={
-                isSortable
-                  ? (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        handleSort(colSortKey);
-                      }
-                    }
-                  : undefined
-              }
-              tabIndex={isSortable ? 0 : undefined}
-              role={isSortable ? 'button' : undefined}
-              aria-sort={
-                isSortable
-                  ? isCurrentSorted
-                    ? sortDirection === 'asc'
-                      ? 'ascending'
-                      : sortDirection === 'desc'
-                        ? 'descending'
-                        : 'none'
-                    : 'none'
-                  : undefined
-              }
-              style={{
-                textAlign: col.align,
-                width: rem(col.width),
-              }}
+              {...sortCellProps(!!col.sortable, direction, () => handleSort(sortKeyOf(col)))}
+              style={{ textAlign: col.align, width: rem(col.width) }}
             >
-              <Group
-                gap={4}
-                wrap="nowrap"
-                justify={
-                  col.align === 'right'
-                    ? 'flex-end'
-                    : col.align === 'center'
-                      ? 'center'
-                      : 'flex-start'
-                }
-                align="center"
-                style={{ minWidth: 0, width: '100%' }}
-              >
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {typeof col.header === 'string' ? t(col.header) : col.header}
-                </span>
-                {isSortable &&
-                  (isCurrentSorted ? (
-                    sortDirection === 'asc' ? (
-                      <IconChevronUp
-                        size={14}
-                        stroke={2.5}
-                        style={{ flexShrink: 0, color: 'var(--text-primary)' }}
-                      />
-                    ) : (
-                      <IconChevronDown
-                        size={14}
-                        stroke={2.5}
-                        style={{ flexShrink: 0, color: 'var(--text-primary)' }}
-                      />
-                    )
-                  ) : (
-                    <IconSelector
-                      size={14}
-                      stroke={1.5}
-                      className="sort-icon-inactive"
-                      style={{ flexShrink: 0 }}
-                    />
-                  ))}
-              </Group>
+              <HeaderLabel column={col} direction={direction} />
             </Table.Th>
           );
         })}
@@ -572,78 +570,15 @@ export const DataTable = <T,>({
                 </div>
               )}
               {columns.map((col) => {
-                const isSortable = !!col.sortable;
-                const colSortKey = col.sortKey || col.key;
-                const isCurrentSorted = sortBy === colSortKey && sortDirection !== null;
+                const direction = directionOf(col);
                 return (
                   <div
                     key={col.key}
                     role="columnheader"
-                    className={isSortable ? 'data-table-sort-th' : undefined}
-                    onClick={isSortable ? () => handleSort(colSortKey) : undefined}
-                    onKeyDown={
-                      isSortable
-                        ? (e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              handleSort(colSortKey);
-                            }
-                          }
-                        : undefined
-                    }
-                    tabIndex={isSortable ? 0 : undefined}
-                    aria-sort={
-                      isSortable
-                        ? isCurrentSorted
-                          ? sortDirection === 'asc'
-                            ? 'ascending'
-                            : sortDirection === 'desc'
-                              ? 'descending'
-                              : 'none'
-                          : 'none'
-                        : undefined
-                    }
-                    style={{
-                      textAlign: col.align,
-                      padding: rem('8px 12px'),
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: rem(4),
-                      minWidth: 0,
-                      justifyContent:
-                        col.align === 'right'
-                          ? 'flex-end'
-                          : col.align === 'center'
-                            ? 'center'
-                            : 'flex-start',
-                    }}
+                    {...sortCellProps(!!col.sortable, direction, () => handleSort(sortKeyOf(col)))}
+                    style={{ padding: rem('8px 12px'), minWidth: 0 }}
                   >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {col.header}
-                    </span>
-                    {isSortable &&
-                      (isCurrentSorted ? (
-                        sortDirection === 'asc' ? (
-                          <IconChevronUp
-                            size={14}
-                            stroke={2.5}
-                            style={{ flexShrink: 0, color: 'var(--text-primary)' }}
-                          />
-                        ) : (
-                          <IconChevronDown
-                            size={14}
-                            stroke={2.5}
-                            style={{ flexShrink: 0, color: 'var(--text-primary)' }}
-                          />
-                        )
-                      ) : (
-                        <IconSelector
-                          size={14}
-                          stroke={1.5}
-                          className="sort-icon-inactive"
-                          style={{ flexShrink: 0 }}
-                        />
-                      ))}
+                    <HeaderLabel column={col} direction={direction} />
                   </div>
                 );
               })}

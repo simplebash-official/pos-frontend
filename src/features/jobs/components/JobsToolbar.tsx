@@ -1,8 +1,7 @@
-import { Button, Group, Menu, Paper, Select, rem } from '@mantine/core';
+import { Group, Menu, Paper, Select, rem } from '@mantine/core';
 import {
   IconAlarm,
   IconBriefcase,
-  IconCalendar,
   IconCheck,
   IconChevronDown,
   IconCircleCheck,
@@ -14,12 +13,14 @@ import {
   IconUser,
   type Icon,
 } from '@tabler/icons-react';
+import { DateRangeFilter } from '@/shared/components/DateRangeFilter';
 import { FilterTabButton, FilterTabs, type FilterTab } from '@/shared/components/FilterTabs';
 import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
 import { useAllEmployees } from '@/features/employees/hooks/useEmployees';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { createdPresets, duePresets } from '../lib/jobDatePresets';
 import { JOB_KIND_LIST, JOB_KINDS, type JobKindSpec } from '../lib/jobKinds';
 import { moreStageOptions } from '../lib/jobPresentation';
 import type { JobKind, JobsView, JobStage, JobStats } from '../types';
@@ -89,7 +90,7 @@ const TechnicianFilter = ({
           background: 'var(--bg-app)',
         },
       }}
-      style={isMobile ? { flex: 1, minWidth: 0 } : { width: rem(200), flexShrink: 0 }}
+      style={isMobile ? { flex: '1 1 100%' } : { width: rem(200), minWidth: rem(150) }}
     />
   );
 };
@@ -235,7 +236,11 @@ export const JobsToolbar = ({
             },
           }}
         />
-        <Group gap="sm" wrap="nowrap" style={isMobile ? { width: '100%' } : undefined}>
+        <Group
+          gap="sm"
+          wrap={isMobile ? 'wrap' : 'nowrap'}
+          style={isMobile ? { width: '100%' } : { minWidth: 0 }}
+        >
           {canFilterTechnician && (
             <TechnicianFilter
               value={view.technicianKey}
@@ -244,15 +249,18 @@ export const JobsToolbar = ({
               isMobile={isMobile}
             />
           )}
-          <Button
-            variant={view.today ? 'light' : 'default'}
-            aria-pressed={view.today}
-            leftSection={<IconCalendar size={16} />}
-            onClick={() => onChange({ today: !view.today })}
-            style={{ height: rem(height), width: rem(110), flexShrink: 0 }}
-          >
-            {t('Today')}
-          </Button>
+          <DateRangeFilter
+            label={t('Created')}
+            value={view.created}
+            onChange={(created) => onChange({ created })}
+            presets={createdPresets()}
+          />
+          <DateRangeFilter
+            label={t('Due date')}
+            value={view.due}
+            onChange={(due) => onChange({ due })}
+            presets={duePresets()}
+          />
         </Group>
       </Group>
     </Paper>
