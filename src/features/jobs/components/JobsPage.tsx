@@ -295,6 +295,8 @@ export const JobsPage = () => {
           totalPages={
             page === undefined ? 1 : Math.max(reachablePages(page.totalPages, view.pageSize), 1)
           }
+          sort={view.sort}
+          onSortChange={(sort) => change({ sort })}
           onPageChange={(next) => change({ page: next })}
           onPageSizeChange={(pageSize) => change({ pageSize })}
           onOpen={openJob}

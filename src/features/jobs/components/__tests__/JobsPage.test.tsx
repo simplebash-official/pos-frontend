@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, useState, type ReactNode } from 'react';
+import dayjs from 'dayjs';
 import { createRoot, type Root } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
@@ -173,12 +174,47 @@ describe('the Jobs screen', () => {
     expect(chosen?.textContent).toBe('Cancelled');
   });
 
-  it('switches Today on and off', async () => {
-    await render();
-    await vi.waitFor(() => expect(button('Today')).toBeDefined());
+  it('filters by the created and the due days together, and clears one alone', async () => {
+    const today = dayjs().format('YYYY-MM-DD');
+    const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
+    await render('/jobs?page=2');
+    await vi.waitFor(() => expect(button('Created')).toBeDefined());
+    await act(async () => button('Created')?.click());
+    await vi.waitFor(() => expect(button('Yesterday')).toBeDefined());
     await act(async () => button('Today')?.click());
-    expect(where()).toBe('/jobs?today=1');
-    await act(async () => button('Today')?.click());
+    expect(where()).toBe(`/jobs?created=${today}..${today}`);
+    expect(button('Created: Today')).toBeDefined();
+
+    await act(async () => button('Due date')?.click());
+    await vi.waitFor(() => expect(button('Tomorrow')).toBeDefined());
+    await act(async () => button('Tomorrow')?.click());
+    await vi.waitFor(() =>
+      expect(fetchJobs).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          created: { from: today, to: today },
+          due: { from: tomorrow, to: tomorrow },
+          page: 1,
+        })
+      )
+    );
+
+    const clear = document.querySelector<HTMLElement>('[aria-label="Clear: Created"]');
+    await act(async () => clear?.click());
+    expect(where()).toBe(`/jobs?due=${tomorrow}..${tomorrow}`);
+  });
+
+  it('sorts from a column header, starting again at the first page', async () => {
+    await render('/jobs?page=2');
+    await vi.waitFor(() => expect(button('Customer')).toBeDefined());
+    await act(async () => button('Customer')?.click());
+    expect(where()).toBe('/jobs?sort=customer-asc');
+    await vi.waitFor(() =>
+      expect(fetchJobs).toHaveBeenLastCalledWith(
+        expect.objectContaining({ sort: { field: 'customer', direction: 'asc' }, page: 1 })
+      )
+    );
+    await act(async () => button('Customer')?.click());
+    await act(async () => button('Customer')?.click());
     expect(where()).toBe('/jobs');
   });
 

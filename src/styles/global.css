@@ -637,9 +637,26 @@ th.mantine-Table-th {
   background-color: var(--bg-hover) !important;
 }
 
-.data-table-sort-th:focus-visible {
+.data-table-sort-button {
+  display: flex;
+  align-items: center;
+  gap: rem(4px);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: inherit;
+  cursor: pointer;
+}
+
+.data-table-sort-button:focus-visible {
   outline: 2px solid var(--mantine-color-brand-filled);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .data-table-sort-th .sort-icon-inactive {
@@ -648,8 +665,15 @@ th.mantine-Table-th {
 }
 
 .data-table-sort-th:hover .sort-icon-inactive,
-.data-table-sort-th:focus-visible .sort-icon-inactive {
+.data-table-sort-button:focus-visible .sort-icon-inactive {
   opacity: 0.5;
+}
+
+/* A touch screen has no hover to reveal which columns sort. */
+@media (hover: none) {
+  .data-table-sort-th .sort-icon-inactive {
+    opacity: 0.5;
+  }
 }
 
 /* Ensure all table rows have uniform height and vertically centered content */

@@ -13,8 +13,8 @@ import type { SearchTerm } from '@/shared/lib/search';
 import { Group } from '@mantine/core';
 import { IconNote } from '@tabler/icons-react';
 import { jobStatusLabel, jobSummary, reworkOf } from '../lib/jobPresentation';
-import { PAGE_SIZES } from '../lib/jobsView';
-import type { Job } from '../types';
+import { isJobSortField, PAGE_SIZES } from '../lib/jobsView';
+import type { Job, JobSort } from '../types';
 import { JobKindBadge } from './JobKindBadge';
 
 interface JobsTableProps {
@@ -25,6 +25,9 @@ interface JobsTableProps {
   pageSize: number;
   total: number;
   totalPages: number;
+  /** `null` is the list's own order, newest change first. */
+  sort: JobSort | null;
+  onSortChange: (sort: JobSort | null) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
   onOpen: (job: Job) => void;
@@ -32,7 +35,7 @@ interface JobsTableProps {
   onDelete: ((keys: string[]) => void) | null;
 }
 
-/** The jobs as a table (computers and tablets). The server decides the order, so no column sorts. */
+/** The jobs as a table (computers and tablets). The server sorts: it holds the other pages. */
 export const JobsTable = ({
   jobs,
   loading,
@@ -41,6 +44,8 @@ export const JobsTable = ({
   pageSize,
   total,
   totalPages,
+  sort,
+  onSortChange,
   onPageChange,
   onPageSizeChange,
   onOpen,
@@ -49,6 +54,7 @@ export const JobsTable = ({
   const columns: Column<Job>[] = [
     {
       key: 'ticket',
+      sortable: true,
       header: t('Ticket #'),
       align: 'left',
       render: (job) => (
@@ -60,6 +66,7 @@ export const JobsTable = ({
     },
     {
       key: 'customer',
+      sortable: true,
       width: '20%',
       header: t('Customer'),
       align: 'left',
@@ -100,12 +107,14 @@ export const JobsTable = ({
     },
     {
       key: 'created',
+      sortable: true,
       header: t('Created'),
       align: 'left',
       render: ({ job }) => <CreatedCell createdAt={job.createdAt} />,
     },
     {
       key: 'due',
+      sortable: true,
       header: t('Due date'),
       align: 'left',
       render: ({ job }) => (
@@ -136,6 +145,15 @@ export const JobsTable = ({
       selectable={onDelete !== null}
       onDeleteSelected={onDelete === null ? undefined : (keys) => onDelete(keys)}
       clientSorting={false}
+      sortBy={sort === null ? null : sort.field}
+      sortDirection={sort === null ? null : sort.direction}
+      onSortChange={(field, direction) =>
+        onSortChange(
+          field !== null && direction !== null && isJobSortField(field)
+            ? { field, direction }
+            : null
+        )
+      }
       clientPagination={false}
       page={page}
       pageSize={pageSize}
