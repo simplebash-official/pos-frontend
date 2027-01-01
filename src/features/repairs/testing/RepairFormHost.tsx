@@ -26,6 +26,7 @@ export const RepairFormHost = ({
   const job = jobToEdit === undefined ? null : jobToEdit;
   return (
     <RepairDrawer
+      back={null}
       panel={{
         open: opened,
         mode: job === null ? 'create' : 'edit',

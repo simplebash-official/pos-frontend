@@ -1,4 +1,5 @@
 import { Button, Group, Paper, Text } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { IconUser } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { formatPhone } from '@/shared/lib/phone';
@@ -23,11 +24,7 @@ export const CustomerChoiceCard = ({
   <div>
     <Text size="sm" fw={500} mb={4}>
       {t('Customer')}
-      {required && (
-        <Text component="span" c="error" aria-hidden="true">
-          {' *'}
-        </Text>
-      )}
+      {required && <RequiredMark />}
     </Text>
     <Paper
       withBorder

@@ -294,6 +294,7 @@ export const RepairItemsEditor = ({
               label={t('Cost to shop')}
               lineName={draft.description}
               placeholder={t('Optional')}
+              required={false}
               value={draft.costRupees}
               invalid={problem !== null && problem.field === 'cost'}
               onChange={(value) => updateFee(draft.uid, 'costRupees', value)}
@@ -309,6 +310,7 @@ export const RepairItemsEditor = ({
           label={t('Cost to shop, each')}
           lineName={draft.description}
           placeholder="0"
+          required={!readOnly}
           value={draft.part.costRupees}
           invalid={
             problem !== null &&
@@ -345,6 +347,7 @@ export const RepairItemsEditor = ({
         <NumberInput
           {...lineMoneyProps(isMobile)}
           label={draft.kind === 'fee' ? t('Fee') : t('Price for one')}
+          required={!rework && !readOnly}
           aria-label={
             draft.kind === 'fee'
               ? `${t('Fee')} ${index + 1}`

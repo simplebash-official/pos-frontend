@@ -12,6 +12,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { notify } from '@/shared/notify';
 import { IconBuildingStore, IconPlus, IconX } from '@tabler/icons-react';
 import { getDeviceId } from '@/api/deviceId';
@@ -256,6 +257,7 @@ export const ReceiveStockModal = ({
             <Stack gap={4}>
               <Text size="sm" fw={500}>
                 {t('Who did you buy this from?')}
+                <RequiredMark />
               </Text>
               {supplier ? (
                 <Group
@@ -312,6 +314,7 @@ export const ReceiveStockModal = ({
               <TextInput
                 type="date"
                 label={t('Day received')}
+                required
                 description={t('The day the stock arrived.')}
                 value={form.date}
                 onChange={(event) => {

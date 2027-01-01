@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 
 export interface JobWarrantiesPanelProps {
   /** The repair job or print job whose warranties are shown. */
@@ -20,6 +21,7 @@ export interface JobWarrantiesPanelProps {
  */
 export const JobWarrantiesPanel = ({ job, onNestedWindowChange }: JobWarrantiesPanelProps) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const canView = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
   const warranties = useWarranties(canView ? job : null);
 
@@ -49,7 +51,9 @@ export const JobWarrantiesPanel = ({ job, onNestedWindowChange }: JobWarrantiesP
                   type="button"
                   size="sm"
                   fw={600}
-                  onClick={() => navigate(`${ROUTES.WARRANTIES}?key=${warranty.key}`)}
+                  onClick={() =>
+                    navigate(`${ROUTES.WARRANTIES}?key=${warranty.key}`, { state: from })
+                  }
                   style={{ textAlign: 'left' }}
                 >
                   {warranty.itemName}

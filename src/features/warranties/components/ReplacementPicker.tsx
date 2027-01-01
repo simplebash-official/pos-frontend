@@ -43,6 +43,7 @@ export const ReplacementPicker = ({
     return (
       <Select
         label={t('Which new unit is the customer getting?')}
+        withAsterisk
         placeholder={t('Scan or choose a serial number in stock')}
         data={serials.data.map((unit) => unit.serialNumber)}
         value={serial}
@@ -65,6 +66,7 @@ export const ReplacementPicker = ({
   return (
     <Select
       label={t('Take the new unit from stock sold at')}
+      withAsterisk
       placeholder={t('Choose a price')}
       data={product.priceTiers.map((tier) => ({
         value: String(tier.sellingPriceCents),

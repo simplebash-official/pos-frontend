@@ -197,6 +197,7 @@ export const LabelHistoryTab = ({ onPrintAgain }: LabelHistoryTabProps) => {
         data={shown}
         opened={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        back={null}
         width="narrow"
         title={{
           icon: <IconPrinter size={20} />,

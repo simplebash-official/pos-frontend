@@ -10,7 +10,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation, type InitialEntry } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { UiScaleProvider } from '@/shared/ui-scale';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
@@ -73,7 +73,7 @@ const Harness = ({
   children,
 }: {
   permissions: string[];
-  entry: string;
+  entry: InitialEntry;
   children: ReactNode;
 }) => {
   const [store] = useState(() =>
@@ -129,7 +129,10 @@ describe('the Jobs screen', () => {
     container.remove();
   });
 
-  const render = async (entry = '/jobs', permissions = ['repairs:write', 'print_jobs:write']) => {
+  const render = async (
+    entry: InitialEntry = '/jobs',
+    permissions = ['repairs:write', 'print_jobs:write']
+  ) => {
     await act(async () => {
       root.render(
         <Harness permissions={permissions} entry={entry}>
@@ -145,6 +148,36 @@ describe('the Jobs screen', () => {
     expect(fetchJobs).toHaveBeenCalledWith(
       expect.objectContaining({ kind: null, stage: 'open', page: 1, pageSize: 25 })
     );
+  });
+
+  it('leads back to the panel the job was opened from, until the job is closed', async () => {
+    const trail = [{ to: '/customers?customerKey=cus_nimal', name: 'Nimal Perera' }];
+    const back = () =>
+      document.querySelector<HTMLButtonElement>('button[aria-label="Back: Nimal Perera"]');
+    await render({
+      pathname: '/jobs',
+      search: '?stage=all&jobKey=rep_1',
+      state: { panelTrail: trail },
+    });
+    await vi.waitFor(() => expect(back()).not.toBeNull());
+    expect(where()).toBe('/jobs?stage=all');
+
+    await act(async () =>
+      document.querySelector<HTMLButtonElement>('.mantine-Drawer-close')?.click()
+    );
+    const row = [...document.querySelectorAll<HTMLElement>('tbody tr')][0];
+    await act(async () => row.click());
+    await vi.waitFor(() =>
+      expect(document.querySelector('.mantine-Drawer-content')).not.toBeNull()
+    );
+    expect(back()).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render({ pathname: '/jobs', search: '?jobKey=rep_1', state: { panelTrail: trail } });
+    await vi.waitFor(() => expect(back()).not.toBeNull());
+    await act(async () => back()?.click());
+    expect(where()).toBe('/customers?customerKey=cus_nimal');
   });
 
   it('puts a chosen stage and kind in the address and asks the server for them', async () => {

@@ -194,7 +194,13 @@ describe('CustomerDetailDrawer', () => {
     await act(async () => {
       root.render(
         <TestHarness role="staff" permissions={permissions}>
-          <CustomerDetailDrawer customerKey="cus_1" onClose={onClose} manage={manage} {...props} />
+          <CustomerDetailDrawer
+            back={null}
+            customerKey="cus_1"
+            onClose={onClose}
+            manage={manage}
+            {...props}
+          />
         </TestHarness>
       );
     });

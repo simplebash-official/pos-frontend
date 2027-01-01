@@ -26,6 +26,7 @@ export const PrintJobFormHost = ({
   const job = jobToEdit === undefined ? null : jobToEdit;
   return (
     <PrintJobDrawer
+      back={null}
       panel={{
         open: opened,
         mode: job === null ? 'create' : 'edit',

@@ -2,6 +2,7 @@ import { Group, Stack, Text, TextInput, rem } from '@mantine/core';
 import { IconCash, IconCreditCard, IconWorld } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { PaymentMethodPicker } from '@/shared/components/PaymentMethodPicker';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { t } from '@/shared/i18n/t';
 import { FadeIn } from '@/shared/motion';
 import { ADVANCE_METHODS, methodLabel, type ReceiveForm } from '../lib/advanceView';
@@ -37,6 +38,7 @@ export const AdvancePaymentFields = ({
     <>
       <MoneyInput
         label={t('How much is the customer paying now?')}
+        required
         valueCents={form.amountCents}
         onChangeCents={(amountCents) => onChange({ amountCents })}
         // `data-autofocus` serves a window that traps focus, `autoFocus` a form that does not.
@@ -58,6 +60,7 @@ export const AdvancePaymentFields = ({
       <Stack gap="xs">
         <Text size="sm" fw={500}>
           {t('How did the customer pay?')}
+          <RequiredMark />
         </Text>
         <PaymentMethodPicker
           label={t('How did the customer pay?')}
@@ -80,6 +83,7 @@ export const AdvancePaymentFields = ({
           <Group grow align="flex-start">
             <TextInput
               label={t('Last 4 numbers of the card')}
+              required
               value={form.cardLast4}
               onChange={(e) =>
                 onChange({ cardLast4: e.currentTarget.value.replace(/\D/g, '').slice(0, 4) })
@@ -102,6 +106,7 @@ export const AdvancePaymentFields = ({
         <FadeIn key="online">
           <TextInput
             label={t('Reference number of the online payment')}
+            required
             value={form.reference}
             onChange={(e) => onChange({ reference: e.currentTarget.value })}
             maxLength={60}

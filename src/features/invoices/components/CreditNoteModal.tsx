@@ -39,6 +39,7 @@ import { calcItemRemainingUnits } from '@/shared/calculations';
 import { useWarranties, WarrantyStateDot, type ClaimRefund } from '@/features/warranties';
 import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
 import { QuantityInput } from '@/shared/components/QuantityInput';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { useIsAdmin } from '@/shared/hooks/usePermissions';
 import { useAllProducts, useProductBatches } from '@/features/inventory/hooks/useProducts';
@@ -676,6 +677,7 @@ export const CreditNoteModal = ({
               </Text>
               <Select
                 label={t('Product')}
+                required
                 placeholder={t('Search for the item')}
                 searchable
                 data={productOptions}
@@ -688,6 +690,7 @@ export const CreditNoteModal = ({
               {noReceiptProduct && (
                 <Select
                   label={t('Price it was sold at')}
+                  required
                   placeholder={t('Pick the price')}
                   data={noReceiptPriceOptions}
                   value={noReceiptPriceCents}
@@ -1101,6 +1104,7 @@ export const CreditNoteModal = ({
               {answer.isCustomerOwing
                 ? t('How does the customer pay the extra?')
                 : t('How is the money given back?')}
+              <RequiredMark />
             </Text>
             <ChoiceGroup
               label={

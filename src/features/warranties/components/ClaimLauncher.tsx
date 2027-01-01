@@ -7,6 +7,7 @@ import { PERMISSIONS } from '@/constants/permissions';
 import { useCanSelfApprove, useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { canQuickReplace, canStartClaim } from '../lib/warrantyView';
 import type { Warranty, WarrantyClaim } from '../types';
 import { ClaimWizardModal } from './ClaimWizardModal';
@@ -40,6 +41,7 @@ export const ClaimLauncher = ({
   onNestedWindowChange,
 }: ClaimLauncherProps) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const isMobile = useIsMobile();
   const canRecord = useHasPermission(PERMISSIONS.WARRANTY_CLAIMS_RECORD);
   const selfApproves = useCanSelfApprove();
@@ -71,7 +73,9 @@ export const ClaimLauncher = ({
             component="button"
             type="button"
             size="sm"
-            onClick={() => navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${started.key}`)}
+            onClick={() =>
+              navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${started.key}`, { state: from })
+            }
           >
             {`${t('Open claim')} ${started.claimNumber}`}
           </Anchor>

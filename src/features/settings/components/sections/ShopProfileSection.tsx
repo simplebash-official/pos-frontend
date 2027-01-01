@@ -156,6 +156,7 @@ export const ShopProfileSection = ({ onDirtyChange }: SectionProps) => {
           <TextInput label={t('Legal Business Name')} {...form.getInputProps('legalName')} />
           <TextInput
             label={t('Trading Name / Store Name')}
+            required
             {...form.getInputProps('tradingName')}
           />
           <TextInput label={t('Address Line 1')} {...form.getInputProps('addressLine1')} />

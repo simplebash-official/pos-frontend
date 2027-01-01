@@ -43,6 +43,7 @@ export const NewCategoryDraft = ({
       <Stack gap="sm">
         <TextInput
           label={t('Name of the new category')}
+          required
           value={name}
           onChange={(e) => onNameChange(e.currentTarget.value)}
           maxLength={CATEGORY_NAME_MAX}

@@ -17,6 +17,7 @@ import type { Warranty, WarrantyClaim, WarrantyDetail } from '../../types';
 import { StartClaimModal } from '../StartClaimModal';
 import { ClaimDetailDrawer } from '../ClaimDetailDrawer';
 import { ClaimsQueue } from '../ClaimsQueue';
+import { WarrantiesPage } from '../WarrantiesPage';
 import * as claimsApi from '../../api/claimsApi';
 import * as warrantiesApi from '../../api/warrantiesApi';
 
@@ -48,6 +49,8 @@ vi.mock('../../api/warrantiesApi', () => ({
   lookupWarranties: vi.fn(),
   fetchWarranties: vi.fn(),
   fetchWarranty: vi.fn(),
+  fetchWarrantyPage: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, limit: 24 }),
+  fetchWarrantyStats: vi.fn().mockReturnValue(new Promise(() => undefined)),
   voidWarranty: vi.fn(),
   extendWarranty: vi.fn(),
 }));
@@ -137,10 +140,12 @@ const DETAIL: WarrantyDetail = {
 const Harness = ({
   permissions,
   role,
+  route,
   children,
 }: {
   permissions: string[];
   role: 'staff' | 'manager' | 'admin';
+  route: string;
   children: ReactNode;
 }) => {
   const [store] = useState(() =>
@@ -161,7 +166,7 @@ const Harness = ({
         <MantineProvider>
           <LayoutTierProvider>
             <UiScaleProvider>
-              <MemoryRouter initialEntries={['/warranties']}>{children}</MemoryRouter>
+              <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
             </UiScaleProvider>
           </LayoutTierProvider>
         </MantineProvider>
@@ -197,15 +202,34 @@ describe('warranty claim screens', () => {
     container.remove();
   });
 
-  const render = async (node: ReactNode, role: 'staff' | 'manager' | 'admin' = 'staff') => {
+  const render = async (
+    node: ReactNode,
+    role: 'staff' | 'manager' | 'admin' = 'staff',
+    route = '/warranties'
+  ) => {
     await act(async () => {
       root.render(
-        <Harness permissions={STAFF} role={role}>
+        <Harness permissions={STAFF} role={role} route={route}>
           {node}
         </Harness>
       );
     });
   };
+
+  it('leads from a claim to its warranty and back', async () => {
+    api.detail.mockResolvedValue(CLAIM);
+    api.list.mockReturnValue(new Promise(() => undefined));
+    await render(<WarrantiesPage />, 'staff', '/warranties?view=claims&claim=wcl_1');
+    const back = () =>
+      document.querySelector<HTMLButtonElement>(`button[aria-label="Back: ${CLAIM.claimNumber}"]`);
+    await vi.waitFor(() => expect(button('Warranty')).toBeDefined());
+    expect(back()).toBeNull();
+    await press('Warranty');
+    await vi.waitFor(() => expect(text()).toContain('Cover, sale and history'));
+    await act(async () => back()?.click());
+    await vi.waitFor(() => expect(text()).toContain('What came in, what was decided'));
+    await vi.waitFor(() => expect(back()).toBeNull());
+  });
 
   it('takes an item in with what is wrong and what staff can see', async () => {
     api.open.mockResolvedValue(CLAIM);
@@ -365,13 +389,15 @@ describe('warranty claim screens', () => {
       await act(async () => mark()?.focus());
       await vi.waitFor(() => expect(text()).toContain('What the shop will do about the claim'));
     };
-    await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
+    await render(
+      <ClaimDetailDrawer back={null} claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />
+    );
     await explainDecision();
     expect(text()).toContain('A manager decides');
     act(() => root.unmount());
     root = createRoot(container);
     await render(
-      <ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />,
+      <ClaimDetailDrawer back={null} claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />,
       'manager'
     );
     await explainDecision();
@@ -380,13 +406,17 @@ describe('warranty claim screens', () => {
 
   it('says who made the decision, in the Decision card', async () => {
     api.detail.mockResolvedValue({ ...CLAIM, decision: 'replace', decidedByName: 'Ruwan' });
-    await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
+    await render(
+      <ClaimDetailDrawer back={null} claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />
+    );
     await vi.waitFor(() => expect(text()).toContain('Decided byRuwan'));
   });
 
   it('shows where a claim is and offers its next step', async () => {
     api.detail.mockResolvedValue(CLAIM);
-    await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
+    await render(
+      <ClaimDetailDrawer back={null} claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />
+    );
     await vi.waitFor(() => expect(text()).toContain('WCL-000001'));
     expect(text()).toContain('Turns off after ten minutes');
     expect(text()).toContain('Liquid damage');
@@ -407,7 +437,9 @@ describe('warranty claim screens', () => {
         expectedBackOn: '2026-10-20',
       },
     });
-    await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
+    await render(
+      <ClaimDetailDrawer back={null} claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />
+    );
     await vi.waitFor(() => expect(text()).toContain('The supplier is late'));
     expect(text()).toContain('Acme Distributors');
     expect(button('Back from the supplier')).toBeDefined();

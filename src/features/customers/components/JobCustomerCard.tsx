@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-react';
 import { DrawerBoxError, DrawerCard } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { formatPhone, plainPhone } from '@/shared/lib/phone';
 import { useCustomer } from '../hooks/useCustomerLedger';
 import { customerLink } from '../lib/customerLink';
@@ -18,9 +19,9 @@ import { customerLink } from '../lib/customerLink';
 const COPIED_MS = 2000;
 
 const COPY_LOOKS = {
-  ready: { icon: <IconCopy size={20} />, label: 'Copy' },
-  copied: { icon: <IconCheck size={20} />, label: 'Copied' },
-  failed: { icon: <IconAlertTriangle size={20} />, label: 'Could not copy' },
+  ready: { icon: <IconCopy size={18} />, label: 'Copy' },
+  copied: { icon: <IconCheck size={18} />, label: 'Copied' },
+  failed: { icon: <IconAlertTriangle size={18} />, label: 'Could not copy' },
 };
 
 /** One phone number; clicking anywhere on the row copies it. */
@@ -108,20 +109,24 @@ export interface JobCustomerCardProps {
 }
 
 /** Who a repair or print job is for: their name, which opens their record, and numbers to copy. */
-export const JobCustomerCard = ({ customerKey, customerName }: JobCustomerCardProps) => (
-  <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
-    <div className="drawer-box">
-      <UnstyledButton
-        component={Link}
-        to={customerLink(customerKey)}
-        className="drawer-box-row drawer-box-button job-customer-name"
-      >
-        <Text span fw={700}>
-          {customerName}
-        </Text>
-        <IconChevronRight size={16} className="job-customer-chevron" />
-      </UnstyledButton>
-      <CustomerPhones key={customerKey} customerKey={customerKey} />
-    </div>
-  </DrawerCard>
-);
+export const JobCustomerCard = ({ customerKey, customerName }: JobCustomerCardProps) => {
+  const from = usePanelLinkState();
+  return (
+    <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
+      <div className="drawer-box">
+        <UnstyledButton
+          component={Link}
+          to={customerLink(customerKey)}
+          state={from}
+          className="drawer-box-row drawer-box-button job-customer-name"
+        >
+          <Text span fw={700}>
+            {customerName}
+          </Text>
+          <IconChevronRight size={16} className="job-customer-chevron" />
+        </UnstyledButton>
+        <CustomerPhones key={customerKey} customerKey={customerKey} />
+      </div>
+    </DrawerCard>
+  );
+};

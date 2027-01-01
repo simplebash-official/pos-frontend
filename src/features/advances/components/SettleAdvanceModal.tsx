@@ -135,6 +135,7 @@ const SettleBody = ({ advance, mode, onClose, isMobile }: BodyProps) => {
         {mode !== 'reverse' && (
           <MoneyInput
             label={mode === 'refund' ? t('How much to pay back') : t('How much the shop keeps')}
+            required
             valueCents={amountCents}
             onChangeCents={(cents) => {
               setAmountCents(cents);
@@ -144,6 +145,7 @@ const SettleBody = ({ advance, mode, onClose, isMobile }: BodyProps) => {
         )}
         <TextInput
           label={t('Why?')}
+          required
           value={reason}
           onChange={(e) => {
             setReason(e.currentTarget.value);
@@ -155,6 +157,7 @@ const SettleBody = ({ advance, mode, onClose, isMobile }: BodyProps) => {
         {mode !== 'forfeit' && needsReference && (
           <TextInput
             label={t('Reference number of the refund')}
+            required
             value={reference}
             onChange={(e) => {
               setReference(e.currentTarget.value);

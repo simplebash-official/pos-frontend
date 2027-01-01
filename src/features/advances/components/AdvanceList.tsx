@@ -113,7 +113,7 @@ const AdvanceLine = ({
         ];
 
   return (
-    <div>
+    <div className="advance-line">
       <UnstyledButton
         className="drawer-box-row drawer-box-button"
         aria-expanded={open}

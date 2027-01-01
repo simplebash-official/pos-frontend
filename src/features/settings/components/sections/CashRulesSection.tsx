@@ -90,6 +90,7 @@ const Form = ({
       <Stack gap="lg" maw={560}>
         <NumberInput
           label={t('Undo time (seconds)')}
+          required
           description={t('How long a cashier can undo their own cash entry without a manager.')}
           min={UNDO_WINDOW_RANGE.min}
           max={UNDO_WINDOW_RANGE.max}

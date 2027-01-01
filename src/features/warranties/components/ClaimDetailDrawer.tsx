@@ -36,7 +36,15 @@ import {
   RichDrawer,
 } from '@/shared/components/drawer';
 import { useCanSelfApprove, useHasPermission } from '@/shared/hooks/usePermissions';
+import { ROUTES } from '@/constants/routes';
 import { t } from '@/shared/i18n/t';
+import {
+  PanelPlaceProvider,
+  usePanelAddress,
+  usePanelPlace,
+  type PanelBack,
+  type PanelLinkState,
+} from '@/shared/panelTrail';
 import { formatDate } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useClaim } from '../hooks/useClaims';
@@ -81,8 +89,10 @@ export interface ClaimDetailDrawerProps {
   /** The `wcl_` key to show; `null` while closed. */
   claimKey: string | null;
   onClose: () => void;
+  /** Where the person came from; `null` when the claim was opened from the page. */
+  back: PanelBack | null;
   /** Shows the claimed warranty instead of this claim. */
-  onOpenWarranty: (warrantyKey: string) => void;
+  onOpenWarranty: (warrantyKey: string, from: PanelLinkState) => void;
 }
 
 /**
@@ -92,11 +102,17 @@ export interface ClaimDetailDrawerProps {
 export const ClaimDetailDrawer = ({
   claimKey,
   onClose,
+  back,
   onOpenWarranty,
 }: ClaimDetailDrawerProps) => {
   const navigate = useNavigate();
   const query = useClaim(claimKey);
   const claim = query.data;
+  const address = usePanelAddress(ROUTES.WARRANTIES);
+  const place = usePanelPlace(
+    claim === undefined ? null : { to: address('claim', claim.key), name: claim.claimNumber },
+    back
+  );
   const warranty = useWarranty(claim === undefined ? null : claim.warrantyKey);
   const canRecord = useHasPermission(PERMISSIONS.WARRANTY_CLAIMS_RECORD);
   const selfApproves = useCanSelfApprove();
@@ -117,7 +133,7 @@ export const ClaimDetailDrawer = ({
 
   const start = (action: ClaimAction, current: WarrantyClaim) => {
     if (action === 'refund') {
-      navigate(refundPath(current));
+      navigate(refundPath(current), { state: place });
       return;
     }
     setDialog(action);
@@ -141,11 +157,12 @@ export const ClaimDetailDrawer = ({
   };
 
   return (
-    <>
+    <PanelPlaceProvider value={place}>
       <RichDrawer<Loaded>
         data={data}
         opened={claimKey !== null}
         onClose={onClose}
+        back={back}
         // Escape closes the window on top (a step, the photos), never the drawer under it.
         closeOnEscape={dialog === null && !photosOpen}
         width="wide"
@@ -182,7 +199,7 @@ export const ClaimDetailDrawer = ({
               <Button
                 variant="default"
                 leftSection={<IconShieldCheck size={16} />}
-                onClick={() => onOpenWarranty(loaded.claim.warrantyKey)}
+                onClick={() => onOpenWarranty(loaded.claim.warrantyKey, place)}
               >
                 {t('Warranty')}
               </Button>
@@ -467,7 +484,7 @@ export const ClaimDetailDrawer = ({
                             type="button"
                             size="sm"
                             ff="monospace"
-                            onClick={() => navigate(jobLink(reworkRepairKey))}
+                            onClick={() => navigate(jobLink(reworkRepairKey), { state: place })}
                           >
                             {c.reworkRepairNumber}
                           </Anchor>
@@ -480,7 +497,7 @@ export const ClaimDetailDrawer = ({
                             type="button"
                             size="sm"
                             ff="monospace"
-                            onClick={() => navigate(jobLink(reworkPrintJobKey))}
+                            onClick={() => navigate(jobLink(reworkPrintJobKey), { state: place })}
                           >
                             {c.reworkPrintJobNumber}
                           </Anchor>
@@ -534,6 +551,6 @@ export const ClaimDetailDrawer = ({
           onClose={() => setPhotosOpen(false)}
         />
       )}
-    </>
+    </PanelPlaceProvider>
   );
 };

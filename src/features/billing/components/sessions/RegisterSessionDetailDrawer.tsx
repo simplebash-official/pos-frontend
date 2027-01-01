@@ -77,6 +77,7 @@ import { formatMoney } from '@/shared/lib/money';
 import { sumCashMovements, sumRegisterSales } from '@/shared/calculations';
 import { formatDateTime } from '@/shared/lib/date';
 import { t } from '@/shared/i18n/t';
+import { closesTo } from '@/shared/panelTrail';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { ReceiptsAction } from '@/features/attachments/components/ReceiptsAction';
 import { ReverseMovementModal } from './ReverseMovementModal';
@@ -319,6 +320,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
         data={session}
         opened={opened}
         onClose={onClose}
+        back={null}
         width="wide"
         title={{
           icon: <IconCashRegister size={22} />,
@@ -1528,6 +1530,7 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
       <InvoiceDetailDrawer
         opened={invoiceDrawerOpened}
         onClose={() => setInvoiceDrawerOpened(false)}
+        back={closesTo(session.sessionNumber, () => setInvoiceDrawerOpened(false))}
         invoice={selectedInvoice}
         zIndex={300}
         onRefresh={() => {

@@ -146,7 +146,7 @@ describe('the advance on a new job', () => {
   };
   const typeAmount = async (value: string) => {
     const found = [...document.querySelectorAll<HTMLInputElement>('input')].find(
-      (el) => el.labels?.[0]?.textContent === 'How much is the customer paying now?'
+      (el) => el.labels?.[0]?.textContent === 'How much is the customer paying now? *'
     );
     expect(found).toBeDefined();
     const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;

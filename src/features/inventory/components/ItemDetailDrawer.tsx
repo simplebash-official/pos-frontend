@@ -72,6 +72,7 @@ export const ItemDetailDrawer = ({
       data={product}
       opened={product !== null}
       onClose={handleClose}
+      back={null}
       width="wide"
       title={{
         icon: <IconPackage size={20} />,

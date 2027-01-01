@@ -132,6 +132,16 @@ describe('TakeAdvanceModal', () => {
     return onPrintReceipt;
   };
 
+  it('marks what must be filled in, and nothing that may be left empty', async () => {
+    await renderModal();
+    await click('Card');
+    await vi.waitFor(() => expect(text()).toContain('Last 4 numbers of the card *'));
+    expect(text()).toContain('How much is the customer paying now? *');
+    expect(text()).toContain('How did the customer pay? *');
+    expect(text()).not.toContain('Slip number (optional) *');
+    expect(text()).not.toContain('Note (optional) *');
+  });
+
   it('asks for an amount before saving', async () => {
     await renderModal();
     await click('Take Advance');

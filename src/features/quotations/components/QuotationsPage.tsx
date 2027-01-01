@@ -1,5 +1,7 @@
 import { useLoadQuotation } from '@/features/billing/hooks/useCart';
 import { t } from '@/shared/i18n/t';
+import { PanelPlaceProvider, usePanelPlace } from '@/shared/panelTrail';
+import { ROUTES } from '@/constants/routes';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -59,6 +61,7 @@ const isStatusFilter = (value: string | null): value is StatusFilter =>
 // server. Only people with the quotations permission reach this page (see the route guard), and
 // the backend refuses everyone else regardless.
 export const QuotationsPage = () => {
+  const place = usePanelPlace({ to: ROUTES.QUOTATIONS, name: t('Quotations') }, null);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { data: products } = useAllProducts();
@@ -236,138 +239,140 @@ export const QuotationsPage = () => {
   );
 
   return (
-    <>
-      <Stack gap="md">
-        <PageHeader
-          title={t('Quotations')}
-          description={t('Price offers you give to customers before they buy.')}
-          action={
-            <Button
-              h={isMobile ? 44 : undefined}
-              leftSection={<IconFilePlus size={16} />}
-              onClick={() => setFormOpen(true)}
-              data-log-id="quotations.new"
-            >
-              {t('New Quotation')}
-            </Button>
-          }
-        />
+    <PanelPlaceProvider value={place}>
+      <>
+        <Stack gap="md">
+          <PageHeader
+            title={t('Quotations')}
+            description={t('Price offers you give to customers before they buy.')}
+            action={
+              <Button
+                h={isMobile ? 44 : undefined}
+                leftSection={<IconFilePlus size={16} />}
+                onClick={() => setFormOpen(true)}
+                data-log-id="quotations.new"
+              >
+                {t('New Quotation')}
+              </Button>
+            }
+          />
 
-        <Group gap="sm" wrap={isMobile ? 'wrap' : 'nowrap'}>
-          <TextInput
-            aria-label={t('Search quotations')}
-            placeholder={t('Search by number, customer name or phone')}
-            leftSection={<IconSearch size={16} />}
-            size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
-            value={search}
-            onChange={(event) => {
-              setSearch(event.currentTarget.value);
+          <Group gap="sm" wrap={isMobile ? 'wrap' : 'nowrap'}>
+            <TextInput
+              aria-label={t('Search quotations')}
+              placeholder={t('Search by number, customer name or phone')}
+              leftSection={<IconSearch size={16} />}
+              size={isMobile ? 'md' : 'sm'}
+              styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value);
+                setPage(1);
+              }}
+              style={{ flex: 1, minWidth: 0 }}
+            />
+            <Select
+              aria-label={t('Show')}
+              size={isMobile ? 'md' : 'sm'}
+              styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
+              allowDeselect={false}
+              data={[
+                { value: 'all', label: t('All quotations') },
+                { value: 'active', label: t('Still valid') },
+                { value: 'fulfilled', label: t('Fulfilled') },
+                { value: 'expired', label: t('Expired') },
+                { value: 'cancelled', label: t('Cancelled') },
+              ]}
+              value={status}
+              onChange={(value) => {
+                if (isStatusFilter(value)) {
+                  setStatus(value);
+                  setPage(1);
+                }
+              }}
+              style={{ width: isMobile ? '100%' : rem(200), flexShrink: 0 }}
+            />
+          </Group>
+
+          {isError && (
+            <Alert
+              color="error"
+              icon={<IconAlertCircle size={18} />}
+              title={t('Could not load quotations')}
+            >
+              <Group justify="space-between" align="center" gap="sm">
+                <Text size="sm">{getErrorMessage(error)}</Text>
+                <Button
+                  variant="subtle"
+                  color="error"
+                  size="xs"
+                  leftSection={<IconRefresh size={14} />}
+                  onClick={() => void refetch()}
+                >
+                  {t('Try Again')}
+                </Button>
+              </Group>
+            </Alert>
+          )}
+
+          <DataTable<Quotation>
+            data={data?.quotations ?? []}
+            columns={columns}
+            keyExtractor={(q) => q.key}
+            loading={isLoading}
+            emptyText={
+              isError
+                ? t('Could not load quotations.')
+                : t('No quotations found. Press "New Quotation" to make one.')
+            }
+            selectable={false}
+            onRowClick={setPreviewing}
+            clientPagination={false}
+            page={page}
+            pageSize={pageSize}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            total={data?.total ?? 0}
+            totalPages={data?.totalPages ?? 1}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
               setPage(1);
             }}
-            style={{ flex: 1, minWidth: 0 }}
           />
-          <Select
-            aria-label={t('Show')}
-            size={isMobile ? 'md' : 'sm'}
-            styles={isMobile ? { input: { minHeight: rem(44) } } : undefined}
-            allowDeselect={false}
-            data={[
-              { value: 'all', label: t('All quotations') },
-              { value: 'active', label: t('Still valid') },
-              { value: 'fulfilled', label: t('Fulfilled') },
-              { value: 'expired', label: t('Expired') },
-              { value: 'cancelled', label: t('Cancelled') },
-            ]}
-            value={status}
-            onChange={(value) => {
-              if (isStatusFilter(value)) {
-                setStatus(value);
-                setPage(1);
-              }
+        </Stack>
+
+        {formOpen && (
+          <QuotationFormModal
+            opened
+            onClose={() => setFormOpen(false)}
+            initialDraft={emptyDraft()}
+            onCreated={(created) => {
+              setFormOpen(false);
+              setPreviewing(created);
             }}
-            style={{ width: isMobile ? '100%' : rem(200), flexShrink: 0 }}
           />
-        </Group>
-
-        {isError && (
-          <Alert
-            color="error"
-            icon={<IconAlertCircle size={18} />}
-            title={t('Could not load quotations')}
-          >
-            <Group justify="space-between" align="center" gap="sm">
-              <Text size="sm">{getErrorMessage(error)}</Text>
-              <Button
-                variant="subtle"
-                color="error"
-                size="xs"
-                leftSection={<IconRefresh size={14} />}
-                onClick={() => void refetch()}
-              >
-                {t('Try Again')}
-              </Button>
-            </Group>
-          </Alert>
         )}
 
-        <DataTable<Quotation>
-          data={data?.quotations ?? []}
-          columns={columns}
-          keyExtractor={(q) => q.key}
-          loading={isLoading}
-          emptyText={
-            isError
-              ? t('Could not load quotations.')
-              : t('No quotations found. Press "New Quotation" to make one.')
-          }
-          selectable={false}
-          onRowClick={setPreviewing}
-          clientPagination={false}
-          page={page}
-          pageSize={pageSize}
-          pageSizeOptions={PAGE_SIZE_OPTIONS}
-          total={data?.total ?? 0}
-          totalPages={data?.totalPages ?? 1}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
+        <QuotationPreviewModal
+          opened={previewing !== null}
+          onClose={() => setPreviewing(null)}
+          quotation={previewing}
         />
-      </Stack>
 
-      {formOpen && (
-        <QuotationFormModal
-          opened
-          onClose={() => setFormOpen(false)}
-          initialDraft={emptyDraft()}
-          onCreated={(created) => {
-            setFormOpen(false);
-            setPreviewing(created);
-          }}
-        />
-      )}
-
-      <QuotationPreviewModal
-        opened={previewing !== null}
-        onClose={() => setPreviewing(null)}
-        quotation={previewing}
-      />
-
-      <ConfirmDialog
-        opened={cancelling !== null}
-        onClose={() => setCancelling(null)}
-        onConfirm={() => void handleConfirmCancel()}
-        title={t('Cancel this quotation?')}
-        confirmLabel={t('Yes, cancel it')}
-        cancelLabel={t('No, keep it')}
-        loading={cancelMutation.isPending}
-      >
-        {t(
-          'The customer can no longer use it. You can still open and print it, marked as cancelled.'
-        )}
-      </ConfirmDialog>
-    </>
+        <ConfirmDialog
+          opened={cancelling !== null}
+          onClose={() => setCancelling(null)}
+          onConfirm={() => void handleConfirmCancel()}
+          title={t('Cancel this quotation?')}
+          confirmLabel={t('Yes, cancel it')}
+          cancelLabel={t('No, keep it')}
+          loading={cancelMutation.isPending}
+        >
+          {t(
+            'The customer can no longer use it. You can still open and print it, marked as cancelled.'
+          )}
+        </ConfirmDialog>
+      </>
+    </PanelPlaceProvider>
   );
 };

@@ -13,6 +13,7 @@ import { formatMoney } from '@/shared/lib/money';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useCashCategories } from '@/features/billing/hooks/useCashLookups';
 import {
   useCreateCashMovement,
@@ -209,6 +210,7 @@ export const PaySupplierModal = ({
           <Stack gap="xs">
             <Text size="sm" fw={500}>
               {t('Where is the money coming from?')}
+              <RequiredMark />
             </Text>
             <ChoiceGroup
               label={t('Where the money comes from')}
@@ -250,6 +252,7 @@ export const PaySupplierModal = ({
 
           <MoneyInput
             label={t('How much are you paying?')}
+            required
             valueCents={form.amountCents}
             onChangeCents={(amountCents) => patch({ amountCents })}
             size={fieldSize}
@@ -277,6 +280,7 @@ export const PaySupplierModal = ({
 
           <Select
             label={t('Filed under')}
+            required
             placeholder={t('Pick a category')}
             data={categories.map((category) => ({ value: category.key, label: category.name }))}
             value={form.categoryKey}
@@ -289,6 +293,7 @@ export const PaySupplierModal = ({
             <TextInput
               type="date"
               label={t('Day the money left the account')}
+              required
               value={form.paidOn}
               onChange={(event) => patch({ paidOn: event.currentTarget.value })}
               size={fieldSize}
@@ -300,6 +305,7 @@ export const PaySupplierModal = ({
               <Stack gap="sm">
                 <TextInput
                   label={t('Manager or owner PIN')}
+                  required
                   type="password"
                   inputMode="numeric"
                   autoComplete="off"

@@ -84,6 +84,7 @@ export const SupplierDetailDrawer = ({
       data={supplier}
       opened={opened}
       onClose={handleClose}
+      back={null}
       width="wide"
       title={{
         icon: <IconBuildingStore size={20} />,

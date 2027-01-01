@@ -55,6 +55,7 @@ const Form = ({
       <Stack gap="md" maw={420}>
         <MoneyInput
           label={t('Sales goal for each day')}
+          required
           valueCents={cents}
           onChangeCents={setCents}
         />

@@ -74,6 +74,7 @@ export const BundleDetailDrawer = ({
       data={bundle}
       opened={bundle !== null}
       onClose={onClose}
+      back={null}
       width="wide"
       slide
       closeOnEscape={closeOnEscape}

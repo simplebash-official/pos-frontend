@@ -16,6 +16,7 @@ export const ApprovalFields = ({ approval, onChange, isMobile }: ApprovalFieldsP
       <Stack gap="sm">
         <TextInput
           label={t('Manager or owner PIN')}
+          required
           type="password"
           inputMode="numeric"
           autoComplete="off"

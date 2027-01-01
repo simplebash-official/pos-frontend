@@ -55,6 +55,7 @@ export const CoverageEditor = ({ value, onChange, allowNone, disabled }: Coverag
         <Group gap="sm" grow wrap="nowrap" align="flex-start">
           <NumberInput
             label={t('How long')}
+            withAsterisk
             placeholder="12"
             min={1}
             allowDecimal={false}

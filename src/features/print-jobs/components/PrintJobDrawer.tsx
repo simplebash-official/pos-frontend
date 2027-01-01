@@ -4,6 +4,13 @@ import { IconArrowRight, IconEdit, IconPlus, IconPrinter } from '@tabler/icons-r
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { DrawerFooter, RichDrawer } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
+import {
+  PanelPlaceProvider,
+  usePanelAddress,
+  usePanelPlace,
+  type PanelBack,
+} from '@/shared/panelTrail';
+import { ROUTES } from '@/constants/routes';
 import { formatMoney } from '@/shared/lib/money';
 import { closePanel, editPanel, viewPanel, type JobPanelState } from '@/shared/lib/jobPanelState';
 import { usePrintJobEditor } from '../hooks/usePrintJobEditor';
@@ -16,6 +23,8 @@ import { PrintJobDetailFooter, PrintJobDetailView } from './PrintJobDetailView';
 export interface PrintJobDrawerProps {
   panel: JobPanelState;
   onPanelChange: (panel: JobPanelState) => void;
+  /** Where the person came from; `null` when the job was opened from the list. */
+  back: PanelBack | null;
   /** The job the panel is about; `null` while a new order is being made. */
   job: PrintJob | null;
   /** Saves the form: a new order when `job` is `null`, otherwise a change to `job`. */
@@ -45,6 +54,7 @@ export interface PrintJobDrawerProps {
 export const PrintJobDrawer = ({
   panel,
   onPanelChange,
+  back,
   job,
   onSubmit,
   loading,
@@ -58,7 +68,12 @@ export const PrintJobDrawer = ({
   const editing = panel.open && panel.mode !== 'view';
   const [viewNested, setViewNested] = useState(false);
   const [viewUnsaved, setViewUnsaved] = useState(false);
-  const [pendingLeave, setPendingLeave] = useState<JobPanelState | null>(null);
+  const [pendingLeave, setPendingLeave] = useState<{ go: () => void } | null>(null);
+  const address = usePanelAddress(ROUTES.JOBS);
+  const place = usePanelPlace(
+    job === null ? null : { to: address('jobKey', job.id), name: job.ticketNumber },
+    back
+  );
 
   const backToJob =
     panel.mode === 'edit' && panel.key !== null ? viewPanel(panel.key) : closePanel(panel);
@@ -69,11 +84,12 @@ export const PrintJobDrawer = ({
     onSaved: () => onPanelChange(backToJob),
   });
 
-  /** Leave the form or the job for `target`, asking first when something was typed. */
-  const leave = (target: JobPanelState) => {
-    if (editing ? editor.dirty : viewUnsaved) setPendingLeave(target);
-    else onPanelChange(target);
+  /** Leave the form or the job, asking first when something was typed. */
+  const leaveBy = (go: () => void) => {
+    if (editing ? editor.dirty : viewUnsaved) setPendingLeave({ go });
+    else go();
   };
+  const leave = (target: JobPanelState) => leaveBy(() => onPanelChange(target));
 
   const title =
     panel.mode === 'view'
@@ -95,11 +111,17 @@ export const PrintJobDrawer = ({
           };
 
   return (
-    <>
+    <PanelPlaceProvider value={place}>
       <RichDrawer
         data={panel}
         opened={panel.open}
         onClose={() => leave(closePanel(panel))}
+        // While the job is being changed, Cancel is the way back to it.
+        back={
+          back === null || panel.mode !== 'view'
+            ? null
+            : { ...back, onBack: () => leaveBy(back.onBack) }
+        }
         width="wide"
         closeOnEscape={closeOnEscape && !viewNested && !editor.nestedOpen && pendingLeave === null}
         title={title}
@@ -204,7 +226,7 @@ export const PrintJobDrawer = ({
         opened={pendingLeave !== null}
         onClose={() => setPendingLeave(null)}
         onConfirm={() => {
-          if (pendingLeave !== null) onPanelChange(pendingLeave);
+          if (pendingLeave !== null) pendingLeave.go();
           setPendingLeave(null);
         }}
         title={t('Discard unsaved changes?')}
@@ -214,6 +236,6 @@ export const PrintJobDrawer = ({
       >
         {t('What you typed on this order has not been saved.')}
       </ConfirmDialog>
-    </>
+    </PanelPlaceProvider>
   );
 };

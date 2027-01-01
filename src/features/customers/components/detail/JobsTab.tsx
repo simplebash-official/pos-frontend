@@ -9,6 +9,7 @@ import { ListRow } from '@/shared/components/drawer';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { buildSearchIndex, filterIndex } from '@/shared/lib/search';
 import { colorVar } from '@/styles/colors';
 import { JOB_FIELDS } from '../../lib/historySearch';
@@ -42,6 +43,7 @@ export const JobsTab = ({
   search,
 }: JobsTabProps) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const isMobile = useIsMobile();
   const [filter, setFilter] = useState<Filter>('open');
 
@@ -137,7 +139,7 @@ export const JobsTab = ({
                     <SearchHighlight text={jobPrice(job)} terms={terms} />
                   </Text>
                 }
-                onOpen={() => navigate(jobLink(job.id))}
+                onOpen={() => navigate(jobLink(job.id), { state: from })}
               />
             );
           })}

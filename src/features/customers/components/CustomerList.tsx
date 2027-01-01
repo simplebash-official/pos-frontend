@@ -1,6 +1,7 @@
 import { t } from '@/shared/i18n/t';
+import { NO_TRAIL, readTrail, usePanelBack, type PanelTrail } from '@/shared/panelTrail';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Button,
   Badge,
@@ -83,20 +84,33 @@ export const CustomerList = () => {
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [customerToEdit, setCustomerToEdit] = useState<Customer | null>(null);
   const [openCustomerKey, setOpenCustomerKey] = useState<string | null>(null);
+  // How the person got to this customer from another panel.
+  const [trail, setTrail] = useState<PanelTrail>(NO_TRAIL);
+  const back = usePanelBack(trail);
+  const openCustomer = (key: string) => {
+    setTrail(NO_TRAIL);
+    setOpenCustomerKey(key);
+  };
+  const closeCustomer = () => {
+    setTrail(NO_TRAIL);
+    setOpenCustomerKey(null);
+  };
   const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
 
   // Deep link: /customers?customerKey=<key> from a search result, a bill, a job or a quotation.
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   useEffect(() => {
     const key = searchParams.get(CUSTOMER_KEY_PARAM);
     if (key === null) return;
     // Syncing a URL param into local UI state is a legitimate effect use here.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpenCustomerKey(key);
+    setTrail(readTrail(location.state));
     const next = new URLSearchParams(searchParams);
     next.delete(CUSTOMER_KEY_PARAM);
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, location.state]);
 
   const { data: customers = [], isLoading, isFetching } = useAllCustomers();
   const availableTags = useCustomerTags();
@@ -388,7 +402,7 @@ export const CustomerList = () => {
             columns={columns}
             keyExtractor={(c) => c.id}
             loading={isLoading}
-            onRowClick={(c) => setOpenCustomerKey(c.key)}
+            onRowClick={(c) => openCustomer(c.key)}
             onDeleteSelected={handleBatchDelete}
             virtualized
             clientPagination={false}
@@ -438,13 +452,13 @@ export const CustomerList = () => {
                 <Card
                   className="entity-grid-card"
                   p="md"
-                  onClick={() => setOpenCustomerKey(cust.key)}
+                  onClick={() => openCustomer(cust.key)}
                   tabIndex={0}
                   role="button"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setOpenCustomerKey(cust.key);
+                      openCustomer(cust.key);
                     }
                   }}
                 >
@@ -501,7 +515,7 @@ export const CustomerList = () => {
                         c="var(--mantine-primary-color-filled)"
                         fw={600}
                         style={{ cursor: 'pointer' }}
-                        onClick={() => setOpenCustomerKey(cust.key)}
+                        onClick={() => openCustomer(cust.key)}
                       >
                         {t('View Customer →')}
                       </Text>
@@ -548,14 +562,15 @@ export const CustomerList = () => {
       {/* Detail Drawer */}
       <CustomerDetailDrawer
         customerKey={openCustomerKey}
-        onClose={() => setOpenCustomerKey(null)}
+        onClose={closeCustomer}
+        back={back}
         manage={{
           onEdit: (c) => {
-            setOpenCustomerKey(null);
+            closeCustomer();
             handleOpenEditModal(c);
           },
           onDelete: (c) => {
-            setOpenCustomerKey(null);
+            closeCustomer();
             setCustomerToDelete(c);
           },
         }}

@@ -7,6 +7,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { installDrawerTestEnv } from '@/shared/components/drawer/testEnv';
 import { TestHarness } from '@/shared/components/drawer/TestHarness';
+import type { PanelBack } from '@/shared/panelTrail';
 import type { Invoice } from '@/features/billing/types';
 import type { RepairItem, RepairJob } from '../../types';
 import { closePanel, editPanel, viewPanel } from '@/shared/lib/jobPanelState';
@@ -110,11 +111,17 @@ describe('RepairDrawer in view mode', () => {
     container.remove();
   });
 
-  const open = async (job: RepairJob | null, canSlip = true, canDelete = true) => {
+  const open = async (
+    job: RepairJob | null,
+    canSlip = true,
+    canDelete = true,
+    back: PanelBack | null = null
+  ) => {
     await act(async () => {
       root.render(
         <TestHarness role="admin">
           <RepairDrawer
+            back={back}
             panel={job === null ? closePanel(viewPanel('none')) : viewPanel(job.id)}
             onPanelChange={onPanelChange}
             job={job}
@@ -136,6 +143,26 @@ describe('RepairDrawer in view mode', () => {
     Array.from(document.body.querySelectorAll('button')).find((b) =>
       label === 'Edit' ? b.textContent === 'Edit' : b.textContent?.includes(label)
     ) as HTMLButtonElement | undefined;
+
+  it('goes back to where the person came from, asking first when work is unsaved', async () => {
+    const onBack = vi.fn();
+    const back = { name: 'Nimal Perera', onBack, trail: [] };
+    const backButton = () =>
+      document.querySelector<HTMLButtonElement>('button[aria-label="Back: Nimal Perera"]');
+    await open(makeJob());
+    expect(backButton()).toBeNull();
+
+    await open(makeJob(), true, true, back);
+    await act(async () => backButton()?.click());
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    await addFee('Diagnostic fee');
+    await act(async () => backButton()?.click());
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Discard unsaved changes?');
+    await act(async () => button('Discard')?.click());
+    expect(onBack).toHaveBeenCalledTimes(2);
+  });
 
   it('shows nothing until a job is chosen', async () => {
     await open(null);

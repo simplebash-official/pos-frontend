@@ -1,6 +1,7 @@
 import { t } from '@/shared/i18n/t';
+import { NO_TRAIL, readTrail, usePanelBack, type PanelTrail } from '@/shared/panelTrail';
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Paper, Stack, Group, Text, Select, Badge, Button, rem } from '@mantine/core';
 import {
   IconSearch,
@@ -82,6 +83,10 @@ export const InvoicesList = () => {
   // Deep links: /invoices?invoiceKey=<key>&action=recordPayment from the dashboard reminders, and
   // /invoices?invoiceKey=<key>&refundClaim=<claim key> from a warranty claim decided as a refund.
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  // How the person got to this invoice from another panel.
+  const [trail, setTrail] = useState<PanelTrail>(NO_TRAIL);
+  const back = usePanelBack(trail);
   useEffect(() => {
     const key = searchParams.get('invoiceKey');
     if (!key) return;
@@ -101,6 +106,7 @@ export const InvoicesList = () => {
       .then((invoice) => {
         if (isCancelled) return;
         setSelectedInvoice(invoice);
+        setTrail(readTrail(location.state));
         setOpenPaymentOnMount(searchParams.get('action') === 'recordPayment');
         const refundClaim = searchParams.get('refundClaim');
         setRefundClaimOnMount(refundClaim === null ? undefined : refundClaim);
@@ -115,7 +121,7 @@ export const InvoicesList = () => {
     return () => {
       isCancelled = true;
     };
-  }, [queryClient, searchParams, setSearchParams]);
+  }, [queryClient, searchParams, setSearchParams, location.state]);
 
   // The open invoice follows its own record, since it may not be on the page shown.
   const { data: freshInvoice } = useQuery({
@@ -126,6 +132,7 @@ export const InvoicesList = () => {
 
   const handleRowClick = (inv: Invoice) => {
     setSelectedInvoice(inv);
+    setTrail(NO_TRAIL);
     setDrawerOpened(true);
   };
 
@@ -399,9 +406,11 @@ export const InvoicesList = () => {
         opened={drawerOpened}
         onClose={() => {
           setDrawerOpened(false);
+          setTrail(NO_TRAIL);
           setOpenPaymentOnMount(false);
           setRefundClaimOnMount(undefined);
         }}
+        back={back}
         invoice={liveSelectedInvoice}
         openPaymentModalOnMount={openPaymentOnMount}
         refundClaimOnMount={refundClaimOnMount}

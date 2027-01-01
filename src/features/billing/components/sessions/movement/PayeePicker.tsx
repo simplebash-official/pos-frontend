@@ -66,6 +66,7 @@ export const PayeePicker = ({ items, loading, value, onChange, canCreate }: Paye
         <Stack gap="sm">
           <TextInput
             label={t('Name of the landlord or company')}
+            required
             value={draftName}
             onChange={(e) => {
               setDraftName(e.currentTarget.value);

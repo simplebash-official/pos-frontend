@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { Drawer, Group, Text, ThemeIcon } from '@mantine/core';
+import { ActionIcon, Button, Drawer, Group, Text, ThemeIcon, Tooltip } from '@mantine/core';
 import { useMounted } from '@mantine/hooks';
+import { IconArrowLeft } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import type { PanelBack } from '@/shared/panelTrail';
 import { DRAWER_SLIDE, HOLD_WHILE_LEAVING, useMotionPresets } from '@/shared/motion';
 import { DrawerScroll } from './DrawerLayout';
 
@@ -15,6 +17,8 @@ export interface RichDrawerProps<T> {
   data: T | null;
   opened: boolean;
   onClose: () => void;
+  /** Where the Back button leads; `null` when the panel was not opened from another one. */
+  back: PanelBack | null;
   width: RichDrawerWidth;
   title: { icon: ReactNode; text: string; subtitle: string };
   /** The scrolling content. */
@@ -29,6 +33,32 @@ export interface RichDrawerProps<T> {
   slide?: boolean;
 }
 
+/** Names the place it leads to, so it is never just an arrow to a screen reader. */
+const BackButton = ({ name, onClick }: { name: string; onClick: () => void }) => {
+  const isMobile = useIsMobile();
+  const label = `${t('Back')}: ${name}`;
+  return (
+    <Tooltip label={name}>
+      {isMobile ? (
+        <ActionIcon variant="default" size={44} aria-label={label} onClick={onClick}>
+          <IconArrowLeft size={20} />
+        </ActionIcon>
+      ) : (
+        <Button
+          variant="default"
+          size="sm"
+          leftSection={<IconArrowLeft size={16} />}
+          aria-label={label}
+          onClick={onClick}
+          style={{ flexShrink: 0 }}
+        >
+          {t('Back')}
+        </Button>
+      )}
+    </Tooltip>
+  );
+};
+
 /**
  * The shell every right-hand detail drawer shares: header with an icon, text and subtitle,
  * an app-coloured canvas that scrolls, and an optional pinned footer. See `global.css`
@@ -38,6 +68,7 @@ export const RichDrawer = <T,>({
   data,
   opened,
   onClose,
+  back,
   width,
   title,
   children,
@@ -54,8 +85,14 @@ export const RichDrawer = <T,>({
   if (data !== null && data !== cached) setCached(data);
   const item = data !== null ? data : cached;
 
+  // Kept while the drawer slides shut, like the item, so the title does not jump.
+  const backName = back === null ? null : back.name;
+  const [shownBack, setShownBack] = useState(backName);
+  if (opened && backName !== shownBack) setShownBack(backName);
+
   const heading = (
     <Group gap="xs" wrap="nowrap">
+      {shownBack !== null && <BackButton name={shownBack} onClick={() => back?.onBack()} />}
       <ThemeIcon color="brand" variant="light" size="lg" style={{ flexShrink: 0 }}>
         {title.icon}
       </ThemeIcon>

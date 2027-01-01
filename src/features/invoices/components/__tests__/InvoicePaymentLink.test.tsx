@@ -74,6 +74,7 @@ describe('taking a payment straight from a list', () => {
       root.render(
         <TestHarness role="admin">
           <InvoiceDetailDrawer
+            back={null}
             opened
             onClose={onClose}
             invoice={INVOICE}

@@ -304,6 +304,7 @@ export const StockBatchesPanel = ({
                     onChangeCents={setEditPriceCents}
                     size={fieldSize}
                     label={t('New selling price')}
+                    required
                     style={{ flex: 1 }}
                     aria-label={t('New selling price')}
                   />
@@ -328,6 +329,7 @@ export const StockBatchesPanel = ({
                 <Stack gap={6} pt="xs">
                   <NumberInput
                     label={t('How many to take out')}
+                    required
                     min={1}
                     max={batch.remainingQuantity}
                     allowDecimal={false}
@@ -338,6 +340,7 @@ export const StockBatchesPanel = ({
                   {product.isSerialized && (
                     <MultiSelect
                       label={t('Serial numbers taken out')}
+                      required
                       placeholder={t('Pick each unit')}
                       data={serialsIn(batch)}
                       value={takeOutSerials}
@@ -348,6 +351,7 @@ export const StockBatchesPanel = ({
                   )}
                   <TextInput
                     label={t('Reason')}
+                    required
                     placeholder={t('e.g. Damaged, Stock count correction')}
                     value={takeOutReason}
                     onChange={(e) => setTakeOutReason(e.currentTarget.value)}
@@ -379,6 +383,7 @@ export const StockBatchesPanel = ({
           <Stack gap={6}>
             <NumberInput
               label={t('Units to add')}
+              required
               min={1}
               allowDecimal={false}
               value={stockInQty}
@@ -394,6 +399,7 @@ export const StockBatchesPanel = ({
               />
               <PriceInput
                 label={t('Selling Price each')}
+                required
                 valueCents={stockInPriceCents}
                 onChangeCents={setStockInPriceCents}
                 size={fieldSize}
@@ -408,6 +414,7 @@ export const StockBatchesPanel = ({
             )}
             <TextInput
               label={t('Reason')}
+              required
               placeholder={t('e.g. Found in store room')}
               value={stockInReason}
               onChange={(e) => setStockInReason(e.currentTarget.value)}

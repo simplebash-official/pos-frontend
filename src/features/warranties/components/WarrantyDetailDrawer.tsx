@@ -48,7 +48,15 @@ import {
 } from '@/shared/components/drawer';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { ROUTES } from '@/constants/routes';
 import { t } from '@/shared/i18n/t';
+import {
+  PanelPlaceProvider,
+  usePanelAddress,
+  usePanelPlace,
+  type PanelBack,
+  type PanelLinkState,
+} from '@/shared/panelTrail';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatBillAmount } from '@/shared/lib/billAmount';
@@ -78,10 +86,12 @@ export interface WarrantyDetailDrawerProps {
   /** The `wty_` key to show; `null` while closed. */
   warrantyKey: string | null;
   onClose: () => void;
+  /** Where the person came from; `null` when the warranty was opened from the page. */
+  back: PanelBack | null;
   /** Opens another warranty in this drawer (the replacement chain). */
-  onOpenWarranty: (key: string) => void;
+  onOpenWarranty: (key: string, from: PanelLinkState) => void;
   /** Shows a claim (in place of this drawer). */
-  onOpenClaim: (claimKey: string) => void;
+  onOpenClaim: (claimKey: string, from: PanelLinkState) => void;
 }
 
 type Loaded = { kind: 'loading' } | { kind: 'failed'; message: string } | WarrantyDetailReady;
@@ -151,10 +161,17 @@ const WarrantyLinkRow = ({
 export const WarrantyDetailDrawer = ({
   warrantyKey,
   onClose,
+  back,
   onOpenWarranty,
   onOpenClaim,
 }: WarrantyDetailDrawerProps) => {
   const query = useWarranty(warrantyKey);
+  const address = usePanelAddress(ROUTES.WARRANTIES);
+  const open = query.data === undefined ? null : query.data.warranty;
+  const place = usePanelPlace(
+    open === null ? null : { to: address('key', open.key), name: open.itemName },
+    back
+  );
   const canRecord = useHasPermission(PERMISSIONS.WARRANTY_CLAIMS_RECORD);
   const [tab, setTab] = useState<DetailTab>('overview');
   const [action, setAction] = useState<'void' | 'extend' | null>(null);
@@ -189,11 +206,12 @@ export const WarrantyDetailDrawer = ({
       : null;
 
   return (
-    <>
+    <PanelPlaceProvider value={place}>
       <RichDrawer<Loaded>
         data={data}
         opened={warrantyKey !== null}
         onClose={onClose}
+        back={back}
         width="wide"
         closeOnEscape={!claimWindowOpen}
         title={{
@@ -258,7 +276,7 @@ export const WarrantyDetailDrawer = ({
                 key={loaded.detail.warranty.key}
                 warranty={loaded.detail.warranty}
                 compact={false}
-                onStarted={(claim) => onOpenClaim(claim.key)}
+                onStarted={(claim) => onOpenClaim(claim.key, place)}
                 onNestedWindowChange={setClaimWindowOpen}
               />
             </DrawerFooter>
@@ -490,7 +508,7 @@ export const WarrantyDetailDrawer = ({
                                   <Button
                                     variant="subtle"
                                     size="xs"
-                                    onClick={() => onOpenClaim(claim.key)}
+                                    onClick={() => onOpenClaim(claim.key, place)}
                                   >
                                     {t('Open')}
                                   </Button>
@@ -549,7 +567,7 @@ export const WarrantyDetailDrawer = ({
                             index={1}
                             label={t('Replaced')}
                             warranty={replaces}
-                            onOpen={onOpenWarranty}
+                            onOpen={(key) => onOpenWarranty(key, place)}
                           />
                         )}
                         {replacedBy !== null && (
@@ -557,7 +575,7 @@ export const WarrantyDetailDrawer = ({
                             index={2}
                             label={t('Replaced by')}
                             warranty={replacedBy}
-                            onOpen={onOpenWarranty}
+                            onOpen={(key) => onOpenWarranty(key, place)}
                           />
                         )}
                       </DrawerCard>
@@ -616,6 +634,6 @@ export const WarrantyDetailDrawer = ({
           </ManagerApprovalModal>
         </>
       )}
-    </>
+    </PanelPlaceProvider>
   );
 };

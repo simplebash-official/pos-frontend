@@ -19,6 +19,7 @@ import { ROUTES } from '@/constants';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { formatDate } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
 import { StepSwitch } from '@/shared/motion';
@@ -128,6 +129,7 @@ const Recap = ({ warranty, state }: { warranty: Warranty; state: WizardState }) 
 export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModalProps) => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const process = useProcessClaim();
   const [state, setState] = useState<WizardState>(() => emptyWizard(warranty));
   const [step, setStep] = useState<WizardStep>('item');
@@ -184,7 +186,7 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
       onSuccess: (claim) => {
         if (claim.decision === 'refund') {
           onClose();
-          navigate(refundPath(claim));
+          navigate(refundPath(claim), { state: from });
         } else {
           onDone(claim);
         }
@@ -433,7 +435,9 @@ export const ClaimWizardModal = ({ warranty, onClose, onDone }: ClaimWizardModal
                     h={touch}
                     onClick={() => {
                       onClose();
-                      navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${started.key}`);
+                      navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${started.key}`, {
+                        state: from,
+                      });
                     }}
                     data-log-id="warranties.wizard-open-claim"
                   >

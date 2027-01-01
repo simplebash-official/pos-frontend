@@ -137,6 +137,7 @@ export const PrintingSection = ({ onDirtyChange }: SectionProps) => {
 
         <NumberInput
           label={t('Receipt Copies')}
+          required
           description={t('How many thermal receipts to print per sale')}
           min={1}
           max={5}

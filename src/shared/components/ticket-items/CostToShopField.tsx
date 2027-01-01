@@ -13,6 +13,8 @@ export interface CostToShopFieldProps {
   onChange: (value: number | string) => void;
   /** What the empty box says: that the cost may be left out, or that one is expected. */
   placeholder: string;
+  /** Whether the job cannot be saved while the box is empty. */
+  required: boolean;
   invalid: boolean;
   disabled: boolean;
   /** The line's profit from the shared calculation; `null` while there is none to show. */
@@ -29,6 +31,7 @@ export const CostToShopField = ({
   value,
   onChange,
   placeholder,
+  required,
   invalid,
   disabled,
   profitCents,
@@ -40,6 +43,7 @@ export const CostToShopField = ({
       <NumberInput
         {...lineMoneyProps(isMobile)}
         label={label}
+        required={required}
         aria-label={`${label}: ${lineName}`}
         placeholder={placeholder}
         value={value}

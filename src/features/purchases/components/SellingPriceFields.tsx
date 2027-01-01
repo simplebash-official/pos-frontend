@@ -77,6 +77,7 @@ export const SellingPriceFields = ({
       {pricing.mode === 'price' ? (
         <PriceInput
           label={t('Selling price each')}
+          required
           valueCents={line.sellingPriceCents}
           onChangeCents={(sellingPriceCents) => onChange({ ...line, sellingPriceCents })}
           size={fieldSize}
@@ -86,6 +87,7 @@ export const SellingPriceFields = ({
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
             <NumberInput
               label={t('Margin I want (%)')}
+              required
               value={pricing.marginTenths === null ? '' : pricing.marginTenths / 10}
               onChange={(value) =>
                 onChange({
@@ -103,6 +105,7 @@ export const SellingPriceFields = ({
             />
             <Select
               label={t('Round the price up to')}
+              required
               placeholder={t('Pick one')}
               data={PRICE_STEPS_CENTS.map((cents) => ({
                 value: String(cents),

@@ -9,6 +9,7 @@ import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatDate } from '@/shared/lib/date';
@@ -290,10 +291,8 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
 
           <Stack gap="xs">
             <Text size="sm" fw={500} id="income-received-into">
-              {t('Where did the money go?')}{' '}
-              <Text span c="error">
-                *
-              </Text>
+              {t('Where did the money go?')}
+              <RequiredMark />
             </Text>
             {/* Cash twice as wide on the first row, then three equal buttons: no label has to wrap. */}
             <div

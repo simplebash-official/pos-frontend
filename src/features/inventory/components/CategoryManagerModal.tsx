@@ -431,6 +431,7 @@ const CategoryItem = ({
               </Text>
               <TextInput
                 label={t('Category name')}
+                required
                 size="xs"
                 value={editName}
                 onChange={(e) => {
@@ -612,7 +613,8 @@ export const CategoryManagerModal = ({ opened, onClose }: CategoryManagerModalPr
           </Text>
           <Stack gap="xs">
             <TextInput
-              placeholder={t('Category name')}
+              label={t('Category name')}
+              required
               value={newName}
               onChange={(e) => {
                 setNewName(e.currentTarget.value);

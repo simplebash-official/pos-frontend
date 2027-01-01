@@ -12,6 +12,7 @@ import {
 import { IconTrash } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import type { ChargeState } from '../lib/receiptForm';
 import type { BilledBy, ChargeAllocation, ChargeKind } from '../types';
 import { CHOICE_GRID } from './choiceGrid';
@@ -101,6 +102,7 @@ export const ChargeCard = ({
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <Select
             label={t('What is it for?')}
+            required
             placeholder={t('Pick one')}
             data={CHARGE_KINDS.map((option) => ({ value: option.kind, label: option.label() }))}
             value={charge.kind}
@@ -110,6 +112,7 @@ export const ChargeCard = ({
           />
           <MoneyInput
             label={t('Amount')}
+            required
             valueCents={charge.amountCents}
             onChangeCents={(amountCents) => onChange({ ...charge, amountCents })}
             size={fieldSize}
@@ -133,25 +136,31 @@ export const ChargeCard = ({
             {t("A discount comes off the supplier's bill and lowers the cost of the stock.")}
           </Text>
         ) : (
-          <ChoiceGroup label={t('Who asks for this money')} style={CHOICE_GRID}>
-            {WHO.map((option) => (
-              <ChoiceCard
-                key={option.billedBy}
-                label={option.label()}
-                hint={option.hint()}
-                selected={charge.billedBy === option.billedBy}
-                allowed
-                tall={isMobile}
-                onSelect={() =>
-                  onChange({
-                    ...charge,
-                    billedBy: option.billedBy,
-                    payeeKey: option.billedBy === 'supplier' ? null : charge.payeeKey,
-                  })
-                }
-              />
-            ))}
-          </ChoiceGroup>
+          <Stack gap={6}>
+            <Text size="sm" fw={500}>
+              {t('Who asks for this money?')}
+              <RequiredMark />
+            </Text>
+            <ChoiceGroup label={t('Who asks for this money?')} style={CHOICE_GRID}>
+              {WHO.map((option) => (
+                <ChoiceCard
+                  key={option.billedBy}
+                  label={option.label()}
+                  hint={option.hint()}
+                  selected={charge.billedBy === option.billedBy}
+                  allowed
+                  tall={isMobile}
+                  onSelect={() =>
+                    onChange({
+                      ...charge,
+                      billedBy: option.billedBy,
+                      payeeKey: option.billedBy === 'supplier' ? null : charge.payeeKey,
+                    })
+                  }
+                />
+              ))}
+            </ChoiceGroup>
+          </Stack>
         )}
 
         {charge.billedBy === 'third_party' ? (
@@ -165,6 +174,7 @@ export const ChargeCard = ({
           <Stack gap={6}>
             <Text size="sm" fw={500}>
               {t('How is it spread over the products?')}
+              <RequiredMark />
             </Text>
             <ChoiceGroup label={t('Spread over the products')} style={CHOICE_GRID}>
               {SPREAD.map((option) => (

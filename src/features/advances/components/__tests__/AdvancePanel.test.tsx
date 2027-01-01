@@ -97,7 +97,7 @@ describe('AdvancePanel', () => {
       (el) => el.classList.contains('drawer-box-row')
     );
   const openLine = (index: number) => act(async () => lines()[index].click());
-  const takeRow = () =>
+  const takeButton = () =>
     container.querySelector<HTMLButtonElement>('[data-log-id="advances.open-take"]');
   const openMenu = async () => {
     await act(async () => button('Actions')?.click());
@@ -113,7 +113,8 @@ describe('AdvancePanel', () => {
   it('says plainly when nothing was paid in advance', async () => {
     await show(['advances:view', 'advances:receive'], []);
     expect(lines()).toHaveLength(0);
-    expect(takeRow()?.textContent).toBe('Rs. 0.00Nothing paid yetTake advance');
+    expect(text()).toContain('Nothing paid yetRs. 0.00');
+    expect(takeButton()?.textContent).toBe('Take advance');
   });
 
   it('lists the advances oldest first with the total under them', async () => {
@@ -128,7 +129,8 @@ describe('AdvancePanel', () => {
       '15 Dec 2026, CashRs. 5,000.00',
       '17 Dec 2026, CardRs. 5,000.00',
     ]);
-    expect(takeRow()?.textContent).toBe('Rs. 10,000.00Total paidTake more');
+    expect(text()).toContain('Total paidRs. 10,000.00');
+    expect(takeButton()?.textContent).toBe('Take another advance');
   });
 
   it('opens a line in place to show the time, the number, who took it and one Actions button', async () => {
@@ -152,10 +154,10 @@ describe('AdvancePanel', () => {
     expect(has('Actions')).toBe(false);
   });
 
-  it('opens the window to take an advance from the whole total row', async () => {
+  it('opens the window to take an advance from the button under the total', async () => {
     await show(['advances:view', 'advances:receive'], []);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    await act(async () => takeRow()?.click());
+    await act(async () => takeButton()?.click());
     await act(async () => {
       await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
     });
@@ -163,11 +165,11 @@ describe('AdvancePanel', () => {
 
   it('takes nothing on a closed job or without permission, and still shows the total', async () => {
     await show(['advances:view', 'advances:receive'], [advance({})], false);
-    expect(takeRow()).toBeNull();
-    expect(text()).toContain('Rs. 5,000.00Total paid');
-    expect(text()).not.toContain('Take more');
+    expect(takeButton()).toBeNull();
+    expect(text()).toContain('Total paidRs. 5,000.00');
+    expect(text()).not.toContain('Take another advance');
     await show(['advances:view'], [advance({})]);
-    expect(takeRow()).toBeNull();
+    expect(takeButton()).toBeNull();
   });
 
   it('keeps pay back, keep and cancel for those allowed', async () => {
@@ -211,7 +213,7 @@ describe('AdvancePanel', () => {
     });
     expect(text()).toContain('Could not load the advances: No connection');
     expect(text()).not.toContain('Rs.');
-    expect(takeRow()).toBeNull();
+    expect(takeButton()).toBeNull();
     await act(async () => button('Try again')?.click());
     expect(refetch).toHaveBeenCalledTimes(1);
   });
@@ -222,7 +224,7 @@ describe('AdvancePanel', () => {
       [advance({ refundedCents: 100000, remainingCents: 400000, status: 'partly_used' })]
     );
     expect(text()).toContain(
-      'Rs. 4,000.00Held for this jobPaid Rs. 5,000.00 · Paid back Rs. 1,000.00'
+      'Held for this jobRs. 4,000.00Paid Rs. 5,000.00 · Paid back Rs. 1,000.00'
     );
     await openLine(0);
     expect(text()).toContain('Paid backRs. 1,000.00HeldRs. 4,000.00');
@@ -239,10 +241,10 @@ describe('AdvancePanel', () => {
     expect(text()).not.toContain('ADV-000001');
     // Open without a tap, so a match in the details is seen.
     expect(lines()[0].getAttribute('aria-expanded')).toBe('true');
-    expect(text()).toContain('Rs. 10,000.00Total paid');
+    expect(text()).toContain('Total paidRs. 10,000.00');
     await show(['advances:view'], both, true, 'zzz');
     expect(text()).toContain('nothing found');
-    expect(text()).toContain('Rs. 10,000.00Total paid');
+    expect(text()).toContain('Total paidRs. 10,000.00');
   });
 
   it('offers no cancel for an advance already used on a bill', async () => {

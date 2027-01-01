@@ -45,6 +45,7 @@ import { MoneyInput } from '@/shared/components/MoneyInput';
 import { PriceInput } from '@/shared/components/PriceInput';
 import { QuantityInput } from '@/shared/components/QuantityInput';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { formatBillAmount } from '@/shared/lib/billAmount';
@@ -82,9 +83,10 @@ export interface QuotationFormModalProps {
 
 const SECTION_LABEL = { letterSpacing: '0.05em' } as const;
 
-const SectionLabel = ({ children }: { children: string }) => (
+const SectionLabel = ({ children, required }: { children: string; required: boolean }) => (
   <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={SECTION_LABEL}>
     {children}
+    {required && <RequiredMark />}
   </Text>
 );
 
@@ -346,7 +348,7 @@ export const QuotationFormModal = ({
           ) : (
             <Stack gap="xs">
               <Group justify="space-between" align="center">
-                <SectionLabel>{t('Who is it for?')}</SectionLabel>
+                <SectionLabel required={false}>{t('Who is it for?')}</SectionLabel>
                 <Button
                   size="xs"
                   h={touchHeight}
@@ -388,7 +390,7 @@ export const QuotationFormModal = ({
           {/* 2. ITEMS SECTION */}
           <Stack gap="xs">
             <Group justify="space-between" align="center">
-              <SectionLabel>{t('What are you offering?')}</SectionLabel>
+              <SectionLabel required={false}>{t('What are you offering?')}</SectionLabel>
               <Badge variant="light" color="brand" size="sm">
                 {draft.lines.length} {draft.lines.length === 1 ? t('item') : t('items')}
               </Badge>
@@ -498,6 +500,7 @@ export const QuotationFormModal = ({
                             ) : (
                               <TextInput
                                 label={`${t('Item')} ${index + 1}`}
+                                required
                                 placeholder={t('Item name or service')}
                                 size="sm"
                                 value={line.name}
@@ -563,6 +566,7 @@ export const QuotationFormModal = ({
                               ) : (
                                 <PriceInput
                                   label={t('Price each')}
+                                  required
                                   size="sm"
                                   valueCents={line.unitPriceCents}
                                   onChangeCents={(cents) => {
@@ -666,7 +670,7 @@ export const QuotationFormModal = ({
               <Stack gap="xs" justify="space-between" h="100%">
                 <Stack gap="xs">
                   <Group justify="space-between" align="center">
-                    <SectionLabel>{t('Offer Validity')}</SectionLabel>
+                    <SectionLabel required>{t('Offer Validity')}</SectionLabel>
                     <Badge size="xs" variant="light" color="brand">
                       {daysFromToday > 0 ? `${daysFromToday} ${t('days')}` : t('Today')}
                     </Badge>
@@ -698,6 +702,8 @@ export const QuotationFormModal = ({
                     size="sm"
                     leftSection={<IconCalendar size={14} />}
                     min={todayString()}
+                    aria-label={t('Offer Validity')}
+                    required
                     value={draft.validUntil}
                     onChange={(e) => patch({ validUntil: e.currentTarget.value })}
                   />
@@ -774,7 +780,7 @@ export const QuotationFormModal = ({
               <Stack gap="xs" justify="space-between" h="100%">
                 <Stack gap="xs">
                   <Group justify="space-between" align="center">
-                    <SectionLabel>{t('Summary')}</SectionLabel>
+                    <SectionLabel required={false}>{t('Summary')}</SectionLabel>
                     <Badge size="xs" variant="light" color="idle">
                       {draft.lines.length} {draft.lines.length === 1 ? t('item') : t('items')}
                     </Badge>

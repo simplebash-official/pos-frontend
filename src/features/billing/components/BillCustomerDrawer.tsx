@@ -16,6 +16,6 @@ export interface BillCustomerDrawerProps {
 /** The bill's customer in full, over the bill. */
 export const BillCustomerDrawer = ({ customerKey, opened, onClose }: BillCustomerDrawerProps) => (
   <Suspense fallback={null}>
-    <CustomerDetailDrawer customerKey={opened ? customerKey : null} onClose={onClose} />
+    <CustomerDetailDrawer customerKey={opened ? customerKey : null} onClose={onClose} back={null} />
   </Suspense>
 );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Group, Pagination, Skeleton, Stack, Text, rem } from '@mantine/core';
 import {
@@ -25,6 +25,7 @@ import {
   viewPanel,
   type JobPanelState,
 } from '@/shared/lib/jobPanelState';
+import { NO_TRAIL, readTrail, usePanelBack, type PanelTrail } from '@/shared/panelTrail';
 import { tokenizeQuery } from '@/shared/lib/search';
 import { useJobs, useJobStats } from '../hooks/useJobs';
 import { JOB_KIND_LIST, JOB_KINDS, jobKindOfKey } from '../lib/jobKinds';
@@ -47,6 +48,8 @@ import { RepairPanelHost } from './RepairPanelHost';
 interface ActivePanel {
   kind: JobKind;
   panel: JobPanelState;
+  /** How the person got to this job from another panel. */
+  trail: PanelTrail;
 }
 
 const SEARCH_DELAY_MS = 300;
@@ -54,6 +57,7 @@ const SEARCH_DELAY_MS = 300;
 /** Every repair and print job in one place: the working queue first, server-paged and filtered. */
 export const JobsPage = () => {
   const [params, setParams] = useSearchParams();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const permissions = usePermissions();
@@ -68,7 +72,12 @@ export const JobsPage = () => {
   );
   const canFilterTechnician = permissions.includes(PERMISSIONS.EMPLOYEES_READ);
 
-  const [active, setActive] = useState<ActivePanel>({ kind: 'repair', panel: CLOSED_PANEL });
+  const [active, setActive] = useState<ActivePanel>({
+    kind: 'repair',
+    panel: CLOSED_PANEL,
+    trail: NO_TRAIL,
+  });
+  const back = usePanelBack(active.trail);
 
   const jobsQuery = useJobs(view);
   const stats = useJobStats(view.kind);
@@ -111,9 +120,13 @@ export const JobsPage = () => {
     if (openKey === null && create === null) return;
     if (openKey !== null) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setActive({ kind: jobKindOfKey(openKey), panel: viewPanel(openKey) });
+      setActive({
+        kind: jobKindOfKey(openKey),
+        panel: viewPanel(openKey),
+        trail: readTrail(location.state),
+      });
     } else if (create !== null && writableKinds.includes(create)) {
-      setActive({ kind: create, panel: createPanel });
+      setActive({ kind: create, panel: createPanel, trail: NO_TRAIL });
     }
     const next = new URLSearchParams(params);
     next.delete('jobKey');
@@ -129,9 +142,11 @@ export const JobsPage = () => {
     setParams(jobsViewParams({ ...view, page: Math.max(reachable, 1) }), { replace: true });
   }, [reachable, view, setParams]);
 
-  const openJob = (job: Job) => setActive({ kind: job.kind, panel: viewPanel(job.job.id) });
-  const startNew = (kind: JobKind) => setActive({ kind, panel: createPanel });
-  const setPanel = (kind: JobKind) => (panel: JobPanelState) => setActive({ kind, panel });
+  const openJob = (job: Job) =>
+    setActive({ kind: job.kind, panel: viewPanel(job.job.id), trail: NO_TRAIL });
+  const startNew = (kind: JobKind) => setActive({ kind, panel: createPanel, trail: NO_TRAIL });
+  const setPanel = (kind: JobKind) => (panel: JobPanelState) =>
+    setActive((current) => ({ kind, panel, trail: panel.open ? current.trail : NO_TRAIL }));
   const panelFor = (kind: JobKind): JobPanelState =>
     active.kind === kind ? active.panel : CLOSED_PANEL;
   const listedFor = <K extends JobKind>(kind: K) =>
@@ -310,6 +325,7 @@ export const JobsPage = () => {
       <RepairPanelHost
         panel={panelFor('repair')}
         onPanelChange={setPanel('repair')}
+        back={back}
         listed={(() => {
           const found = listedFor('repair');
           return found !== undefined && found.kind === 'repair' ? found.job : undefined;
@@ -318,6 +334,7 @@ export const JobsPage = () => {
       <PrintPanelHost
         panel={panelFor('print')}
         onPanelChange={setPanel('print')}
+        back={back}
         listed={(() => {
           const found = listedFor('print');
           return found !== undefined && found.kind === 'print' ? found.job : undefined;

@@ -117,6 +117,7 @@ export const ManagerApprovalModal = ({
               <Stack gap="sm">
                 <PasswordInput
                   label={t('Manager or owner PIN')}
+                  withAsterisk
                   inputMode="numeric"
                   autoComplete="off"
                   data-log-redact
@@ -127,6 +128,7 @@ export const ManagerApprovalModal = ({
                 />
                 <Textarea
                   label={reasonLabel}
+                  withAsterisk
                   autosize
                   minRows={2}
                   maxLength={500}

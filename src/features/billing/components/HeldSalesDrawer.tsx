@@ -63,6 +63,7 @@ export const HeldSalesDrawer = ({ opened, onClose }: HeldSalesDrawerProps) => {
         opened={opened}
         onClose={onClose}
         closeOnEscape={discarding === null}
+        back={null}
         width="narrow"
         slide
         title={{

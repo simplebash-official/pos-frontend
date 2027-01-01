@@ -129,6 +129,7 @@ export const BundleFormModal = ({
       <Stack gap="md">
         <TextInput
           label={t('Bundle name')}
+          required
           placeholder={t('For example: New shop starter pack')}
           value={name}
           maxLength={MAX_NAME}

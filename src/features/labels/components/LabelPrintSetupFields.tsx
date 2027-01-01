@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ActionIcon, Alert, Box, Group, Select, Stack, Text } from '@mantine/core';
 import { IconRefresh } from '@tabler/icons-react';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { getErrorMessage } from '@/shared/lib/error';
 import { isTauri } from '@/shared/lib/platform';
 import { listPrinters } from '@/shared/print/nativePrinters';
@@ -68,6 +69,7 @@ export const LabelPrintSetupFields = ({
     <Stack gap="md">
       <Select
         label={t('Label design')}
+        required
         description={t(
           'How your labels look. You can make your own on the Labels page, under Designs.'
         )}
@@ -82,6 +84,7 @@ export const LabelPrintSetupFields = ({
       <Box>
         <Text size="sm" fw={500} mb={4}>
           {t('When you press Print')}
+          {canPrintDirect && <RequiredMark />}
         </Text>
         {canPrintDirect ? (
           <SegmentedToggle
@@ -115,6 +118,7 @@ export const LabelPrintSetupFields = ({
             <Select
               style={{ flex: 1 }}
               label={t('Label printer')}
+              required
               placeholder={printers.isLoading ? t('Looking for printers…') : t('Choose a printer')}
               data={printers.data ?? []}
               value={draft.printerName}
@@ -143,6 +147,7 @@ export const LabelPrintSetupFields = ({
 
       <Select
         label={t('Printer detail')}
+        required
         description={t(
           'If you are not sure, keep the first one. Check your printer box or settings.'
         )}

@@ -148,6 +148,7 @@ export const PrintItemsEditor = ({
                 label={t('Cost to shop, each')}
                 lineName={draft.description}
                 placeholder={draft.kind === 'service' ? t('Optional') : '0'}
+                required={draft.kind !== 'service' && !readOnly}
                 value={draft.unitCostRupees}
                 invalid={problem !== null && problem.field === 'cost'}
                 onChange={(value) =>
@@ -228,6 +229,7 @@ export const PrintItemsEditor = ({
         <NumberInput
           {...lineMoneyProps(isMobile)}
           label={t('Price for one')}
+          required={!rework && !readOnly}
           aria-label={`${t('Price for one')}: ${draft.description}`}
           placeholder="0"
           value={rework ? 0 : draft.unitPriceRupees}

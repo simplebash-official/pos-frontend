@@ -1,6 +1,12 @@
 import { isTicketLine } from '@/features/billing/lib/handover';
 import { useInvoiceBalance } from '@/features/billing/hooks/useInvoiceBalance';
 import { t } from '@/shared/i18n/t';
+import {
+  PanelPlaceProvider,
+  usePanelAddress,
+  usePanelPlace,
+  type PanelBack,
+} from '@/shared/panelTrail';
 import { useCallback, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Group, Stack, Text } from '@mantine/core';
@@ -83,6 +89,8 @@ type InvoiceTab = 'items' | 'payments' | 'activity';
 export interface InvoiceDetailDrawerProps {
   opened: boolean;
   onClose: () => void;
+  /** Where the person came from; `null` when the invoice was opened from the list. */
+  back: PanelBack | null;
   invoice: Invoice | null;
   onRefresh?: () => void;
   /** Open the Record Payment modal as soon as the drawer shows (deep link). */
@@ -137,6 +145,7 @@ const describeInvoice = (inv: Invoice) => {
 export const InvoiceDetailDrawer = ({
   opened,
   onClose,
+  back,
   invoice,
   onRefresh,
   openPaymentModalOnMount = false,
@@ -146,6 +155,13 @@ export const InvoiceDetailDrawer = ({
 }: InvoiceDetailDrawerProps) => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
+  const address = usePanelAddress(ROUTES.INVOICES);
+  const place = usePanelPlace(
+    invoice === null
+      ? null
+      : { to: address('invoiceKey', invoice.id), name: invoice.invoiceNumber },
+    back
+  );
   const [refundClaim, setRefundClaim] = useState<ClaimRefund | null>(null);
   const [claimWindowOpen, setClaimWindowOpen] = useState(false);
 
@@ -344,11 +360,12 @@ export const InvoiceDetailDrawer = ({
     resolvingCreditNote !== null;
 
   return (
-    <>
+    <PanelPlaceProvider value={place}>
       <RichDrawer
         data={invoice}
         opened={opened}
         onClose={handleClose}
+        back={back}
         width="xwide"
         zIndex={zIndex ?? 300}
         closeOnEscape={!windowOpen}
@@ -708,7 +725,9 @@ export const InvoiceDetailDrawer = ({
                             setCreditNoteModalOpen(true);
                           }}
                           onOpen={(claimKey) =>
-                            navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${claimKey}`)
+                            navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${claimKey}`, {
+                              state: place,
+                            })
                           }
                         />
                         <InvoiceCreditNotesCard
@@ -839,6 +858,6 @@ export const InvoiceDetailDrawer = ({
         voiding={isVoiding}
         onConfirm={handleVoidInvoice}
       />
-    </>
+    </PanelPlaceProvider>
   );
 };

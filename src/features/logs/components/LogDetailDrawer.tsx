@@ -65,6 +65,7 @@ export const LogDetailDrawer = ({ record, onClose, onTraceRequest }: LogDetailDr
       data={record}
       opened={record !== null}
       onClose={onClose}
+      back={null}
       width="standard"
       title={{
         icon: <IconFileText size={20} />,

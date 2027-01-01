@@ -1662,22 +1662,16 @@ th.mantine-Table-th {
   border-color: var(--mantine-color-brand-filled);
 }
 
-/* The total under the advances: the money, what it is, and taking more. */
-.advance-total-icon,
-.advance-total-action {
-  flex-shrink: 0;
-  color: var(--mantine-color-brand-light-color);
+/* The lines are as light as the card, so the total under them (the box's own colour) stands out. */
+.advance-line {
+  background-color: var(--bg-card);
 }
 
-.advance-total-action {
-  display: inline-flex;
-  align-items: center;
-  gap: rem(4px);
-  font-size: var(--mantine-font-size-sm);
-  font-weight: 600;
+/* The amount ends where the amounts above it end, before their arrow. */
+.advance-total {
+  padding-inline-end: calc(var(--mantine-spacing-xs) * 2 + 16px);
 }
 
-/* A job's customer (`JobCustomerCard`): the name opens their record, each phone row copies its number. */
 /* The facts in a job's top card (`JobHero`): every answer starts at the same place. */
 .job-hero-facts {
   display: grid;
@@ -1705,6 +1699,7 @@ th.mantine-Table-th {
   background: currentcolor;
 }
 
+/* A job's customer (`JobCustomerCard`): the name opens their record, each phone row copies its number. */
 .job-customer-name {
   justify-content: space-between;
   overflow-wrap: anywhere;

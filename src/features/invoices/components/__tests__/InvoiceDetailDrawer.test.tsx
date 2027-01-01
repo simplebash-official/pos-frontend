@@ -130,6 +130,7 @@ describe('InvoiceDetailDrawer', () => {
       root.render(
         <TestHarness role={options.role ?? 'admin'}>
           <InvoiceDetailDrawer
+            back={null}
             opened={invoice !== null}
             onClose={onClose}
             invoice={invoice}

@@ -117,6 +117,7 @@ export const LabelElementEditor = ({
             <TextInput
               size={size}
               label={t('Your text')}
+              required
               maxLength={LABEL_LIMITS.maxCustomTextChars}
               value={element.customText ?? ''}
               onChange={(event) => setText({ customText: event.currentTarget.value })}

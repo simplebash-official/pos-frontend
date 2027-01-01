@@ -1,5 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { Button, Stack, Text, TextInput } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { IconPlus } from '@tabler/icons-react';
 import { SessionClosingAlert } from '@/features/billing/components/sessions/SessionClosingAlert';
 import {
@@ -69,6 +70,7 @@ export const ExtraChargesSection = ({
         <Stack gap="sm">
           <Text size="sm" fw={500}>
             {t('Where does the money for the extra charges come from?')}
+            <RequiredMark />
           </Text>
           <PaymentSourceChoice
             label={t('Where the money for the extra charges comes from')}
@@ -80,6 +82,7 @@ export const ExtraChargesSection = ({
             <TextInput
               type="date"
               label={t('Day the extra charges left the account')}
+              required
               value={payment.paidOn}
               onChange={(event) =>
                 onChangePayment({ ...payment, paidOn: event.currentTarget.value })

@@ -116,6 +116,7 @@ export const ItemSuppliersPanel = ({
           <Stack gap="sm">
             <Select
               label={t('Supplier')}
+              required
               placeholder={t('Select supplier')}
               data={supplierOptions}
               value={supplierKey}

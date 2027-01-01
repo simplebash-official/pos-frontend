@@ -5,6 +5,7 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
@@ -364,10 +365,8 @@ export const ExpenseFormModal: React.FC<ExpenseFormModalProps> = ({
               aria-describedby={form.paidFrom === 'cash' ? cashHintId : undefined}
             >
               <Text id={paidLabelId} size="sm" fw={500}>
-                {t('How was it paid?')}{' '}
-                <Text span c="error">
-                  *
-                </Text>
+                {t('How was it paid?')}
+                <RequiredMark />
               </Text>
               <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="xs">
                 {PAYMENT_CHOICES.map(choiceButton)}

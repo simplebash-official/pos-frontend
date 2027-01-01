@@ -119,6 +119,7 @@ export const JobOneLineField = ({ value, onChange, showProblem }: JobOneLineFiel
             <TextInput
               ref={inputRef}
               label={t('Name on the bill')}
+              required
               placeholder={t('What the customer will see')}
               maxLength={ONE_LINE_NAME_MAX_LENGTH}
               value={value.name}

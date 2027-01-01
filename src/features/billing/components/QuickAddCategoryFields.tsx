@@ -142,6 +142,7 @@ export const QuickAddCategoryFields = ({
         <>
           <SearchCombobox
             label={t('Category')}
+            required
             placeholder={t('Search or pick a category')}
             items={categoryItems}
             value={category !== null && category.kind === 'existing' ? category.key : null}
@@ -228,6 +229,7 @@ const ExistingCategorySubcategory = ({
   return (
     <SearchCombobox
       label={t('Subcategory')}
+      required
       placeholder={t('Search or pick a subcategory')}
       items={items}
       value={subcategory !== null ? subcategory.key : null}

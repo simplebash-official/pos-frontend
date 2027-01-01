@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Box, Group, Stack, Text, rem } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 
 export interface MovementStepProps {
   number: number;
@@ -33,11 +34,7 @@ export const MovementStep = ({ number, title, required, children }: MovementStep
       </Box>
       <Text fw={700} size="sm">
         {title}
-        {required && (
-          <Text span c="error" ml={4}>
-            *
-          </Text>
-        )}
+        {required && <RequiredMark />}
       </Text>
     </Group>
     {children}

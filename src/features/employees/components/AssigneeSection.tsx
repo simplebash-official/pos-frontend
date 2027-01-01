@@ -13,6 +13,7 @@ import {
 } from '@mantine/core';
 import { IconAlertTriangle, IconCoin, IconPercentage, IconUserPlus } from '@tabler/icons-react';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { t } from '@/shared/i18n/t';
 import { formatMoney, toCents } from '@/shared/lib/money';
 import { USER_ROLES } from '@/constants/roles';
@@ -114,10 +115,9 @@ export const AssigneeSection = ({
           label={
             <Group justify="space-between" wrap="nowrap" gap="xs" component="span">
               <span>
-                {label} {/* Mantine's own mark would wrap under this full-width label. */}
-                <span aria-hidden style={{ color: 'var(--mantine-color-error)' }}>
-                  *
-                </span>
+                {label}
+                {/* Mantine's own mark would wrap under this full-width label. */}
+                <RequiredMark />
               </span>
               {!chosenIsOwner && (
                 <Badge color="brand" variant="light" size="xs">

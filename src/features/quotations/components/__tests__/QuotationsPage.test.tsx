@@ -9,7 +9,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { LayoutTierProvider } from '@/shared/hooks/useResponsive';
 import { UiScaleProvider } from '@/shared/ui-scale';
 import { QuotationsPage } from '../QuotationsPage';
@@ -40,6 +40,8 @@ if (typeof (globalThis as { ResizeObserver?: unknown }).ResizeObserver === 'unde
   }
   (globalThis as { ResizeObserver?: unknown }).ResizeObserver = ResizeObserverStub;
 }
+
+const LinkProbe = () => <output data-testid="link">{JSON.stringify(useLocation())}</output>;
 
 const mockRefetch = vi.fn();
 let mockUseQuotationsResult: {
@@ -111,6 +113,7 @@ describe('QuotationsPage', () => {
               </MantineProvider>
             </QueryClientProvider>
           </Provider>
+          <LinkProbe />
         </MemoryRouter>
       );
     });
@@ -176,6 +179,7 @@ describe('QuotationsPage', () => {
             id: '672800000000000000000000',
             quotationNumber: 'QUO-0040',
             status: 'active',
+            customerKey: 'cus_nextgen',
             customerName: 'NextGen IT Academy',
             customerPhone: '0118899112',
             subtotalCents: 23747,
@@ -198,6 +202,14 @@ describe('QuotationsPage', () => {
 
     expect(container.textContent).toContain('QUO-0040');
     expect(container.textContent).toContain('NextGen IT Academy');
+
+    // The customer's panel can lead back here.
+    await act(async () => container.querySelector<HTMLAnchorElement>('.customer-link')?.click());
+    const link = container.querySelector('[data-testid="link"]')?.textContent;
+    expect(JSON.parse(link ?? '')).toMatchObject({
+      pathname: '/customers',
+      state: { panelTrail: [{ to: '/quotations', name: 'Quotations' }] },
+    });
     expect(container.textContent).toContain('011 889 9112');
     expect(container.textContent).toContain('Valid');
   });

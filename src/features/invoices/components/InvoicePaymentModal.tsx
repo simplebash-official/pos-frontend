@@ -60,6 +60,7 @@ export const InvoicePaymentModal = ({
       <Stack gap="md">
         <NumberInput
           label={t('Payment Amount (Rs.)')}
+          required
           prefix="Rs. "
           min={1}
           allowNegative={false}

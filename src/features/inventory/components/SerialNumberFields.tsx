@@ -1,5 +1,6 @@
 import { t } from '@/shared/i18n/t';
 import { SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 
 export interface SerialNumberFieldsProps {
   /** One entry per unit; each gets its own box. */
@@ -13,6 +14,7 @@ export const SerialNumberFields = ({ serialNumbers, onChange, size }: SerialNumb
   <Stack gap={6}>
     <Text size="sm" fw={500}>
       {t('Serial numbers')}
+      <RequiredMark />
     </Text>
     <Text size="xs" c="dimmed">
       {t('This item is tracked by serial number. Enter the serial for each unit received.')}

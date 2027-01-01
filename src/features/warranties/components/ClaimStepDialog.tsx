@@ -158,6 +158,7 @@ export const ClaimStepDialog = ({
           </Text>
           <Textarea
             label={t('What did you find?')}
+            required
             placeholder={t('e.g. Battery swollen, no liquid marks, seal intact')}
             autosize
             minRows={3}
@@ -235,6 +236,7 @@ export const ClaimStepDialog = ({
         >
           <Select
             label={t('Which supplier?')}
+            required
             placeholder={t('Choose a supplier')}
             data={
               suppliers.data === undefined

@@ -103,6 +103,7 @@ export const ResolveCreditNoteModal = ({ creditNote, onClose }: ResolveCreditNot
                 </Group>
                 <Select
                   label={t('Condition')}
+                  withAsterisk
                   placeholder={t('Choose one')}
                   data={DECIDED_CONDITIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
                   value={condition}
@@ -116,6 +117,7 @@ export const ResolveCreditNoteModal = ({ creditNote, onClose }: ResolveCreditNot
                 {condition === 'damaged' && (
                   <Select
                     label={t('What happens to it?')}
+                    withAsterisk
                     placeholder={t('Choose one')}
                     data={ITEM_DISPOSITION_OPTIONS.map((o) => ({
                       value: o.value,

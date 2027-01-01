@@ -13,6 +13,7 @@ import {
   Textarea,
   rem,
 } from '@mantine/core';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import {
   IconAlertTriangle,
   IconCheck,
@@ -39,11 +40,7 @@ import { colorVar } from '@/styles/colors';
 const sectionLabel = (text: string, required = false) => (
   <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
     {text}
-    {required && (
-      <span aria-hidden style={{ color: 'var(--mantine-color-error)', marginInlineStart: 4 }}>
-        *
-      </span>
-    )}
+    {required && <RequiredMark />}
   </Text>
 );
 

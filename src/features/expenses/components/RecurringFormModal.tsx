@@ -15,6 +15,7 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChosenCategoryEffect, ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
 import { SearchCombobox, type SearchComboboxItem } from '@/shared/components/SearchCombobox';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { t } from '@/shared/i18n/t';
@@ -217,10 +218,8 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
             aria-describedby={form.paidFrom === 'cash' ? cashHintId : undefined}
           >
             <Text id={paidLabelId} size="sm" fw={500}>
-              {t('Usually paid from')}{' '}
-              <Text span c="error">
-                *
-              </Text>
+              {t('Usually paid from')}
+              <RequiredMark />
             </Text>
             <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="xs">
               {PAID_FROM_CHOICES.map((choice) => (

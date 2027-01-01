@@ -150,7 +150,8 @@ export const SupplierProductsPanel = ({
         <Paper p="md" bg="var(--bg-app)">
           <Stack gap="sm">
             <Select
-              label={t('Select Product *')}
+              label={t('Select Product')}
+              required
               placeholder={t('Search product name or SKU')}
               data={productOptions}
               value={productKey}

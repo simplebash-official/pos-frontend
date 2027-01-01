@@ -22,6 +22,7 @@ import { DrawerCard, Figure, KpiStrip, KpiTile } from '@/shared/components/drawe
 import { PromisedDatePicker } from '@/shared/components/PromisedDatePicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { formatMoney } from '@/shared/lib/money';
 import type { RepairEditor } from '../hooks/useRepairEditor';
 import { countItems } from '../lib/repairItems';
@@ -42,6 +43,7 @@ export interface RepairEditFormProps {
 /** The repair form, laid out as cards on the side panel's canvas. */
 export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const isMobile = useIsMobile();
   const {
     form,
@@ -136,7 +138,9 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
                       size="sm"
                       onClick={() => {
                         if (job.kind.kind !== 'warranty_rework') return;
-                        navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`);
+                        navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`, {
+                          state: from,
+                        });
                       }}
                     >
                       {job.kind.claimNumber}

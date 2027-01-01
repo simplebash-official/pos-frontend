@@ -126,6 +126,7 @@ describe('PrintJobDrawer in view mode', () => {
       root.render(
         <TestHarness role="admin">
           <PrintJobDrawer
+            back={null}
             panel={job === null ? closePanel(viewPanel('none')) : viewPanel(job.id)}
             onPanelChange={onPanelChange}
             job={job}

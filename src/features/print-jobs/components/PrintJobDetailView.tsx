@@ -45,6 +45,7 @@ import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { JobDeletedCard } from '@/shared/components/JobDeletedCard';
 import { JobHero, JobHeroRow } from '@/shared/components/JobHero';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { jobDeleteBlock } from '@/shared/lib/jobDeleteBlock';
 import { billBlocker } from '@/shared/lib/billBlocker';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
@@ -359,6 +360,7 @@ export const PrintJobDetailView = ({
   onUnsavedChange: (unsaved: boolean) => void;
 }) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const canViewWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
   const [tab, setTab] = useState<Tab>('items');
   const rework = job.kind.kind === 'warranty_rework';
@@ -443,7 +445,9 @@ export const PrintJobDetailView = ({
                 component="button"
                 type="button"
                 inherit
-                onClick={() => navigate(`${ROUTES.INVOICES}?invoiceKey=${job.billedInvoiceKey}`)}
+                onClick={() =>
+                  navigate(`${ROUTES.INVOICES}?invoiceKey=${job.billedInvoiceKey}`, { state: from })
+                }
               >
                 {job.billedInvoiceNumber}
               </Anchor>
@@ -458,7 +462,9 @@ export const PrintJobDetailView = ({
                 inherit
                 onClick={() => {
                   if (job.kind.kind !== 'warranty_rework') return;
-                  navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`);
+                  navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`, {
+                    state: from,
+                  });
                 }}
               >
                 {job.kind.claimNumber}

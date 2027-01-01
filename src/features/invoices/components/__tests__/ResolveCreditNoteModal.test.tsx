@@ -51,7 +51,7 @@ const button = (label: string) =>
 // Mantine's Select: open it by its label, then click the option.
 const choose = async (label: string, option: string) => {
   const input = [...document.querySelectorAll('input')].find(
-    (i) => document.querySelector(`label[for="${i.id}"]`)?.textContent === label
+    (i) => document.querySelector(`label[for="${i.id}"]`)?.textContent === `${label} *`
   ) as HTMLInputElement;
   await act(async () => input.click());
   const row = [...document.querySelectorAll('[role="option"]')].find(

@@ -220,6 +220,7 @@ export const ExpenseDetailDrawer: React.FC<ExpenseDetailDrawerProps> = ({
       data={current}
       opened={expense !== null}
       onClose={onClose}
+      back={null}
       width="standard"
       closeOnEscape={closeOnEscape}
       title={{

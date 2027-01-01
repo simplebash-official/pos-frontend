@@ -154,6 +154,7 @@ export const EmployeeDetailDrawer = ({
       data={employee}
       opened={opened}
       onClose={handleClose}
+      back={null}
       width="wide"
       title={{
         icon: <IconUserCheck size={20} />,

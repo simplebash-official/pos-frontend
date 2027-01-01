@@ -32,6 +32,7 @@ import { JobWarrantiesPanel } from '@/shared/components/ticket-items/JobWarranti
 import { PromisedDatePicker } from '@/shared/components/PromisedDatePicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { formatMoney } from '@/shared/lib/money';
 import { NOTE_MAX, type PrintJobEditor } from '../hooks/usePrintJobEditor';
 import { printJobTypeLabel } from '../lib/jobTypeLabels';
@@ -64,6 +65,7 @@ export interface PrintJobEditFormProps {
 /** The print job form, laid out as cards on the side panel's canvas. */
 export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const isMobile = useIsMobile();
   const {
     form,
@@ -163,7 +165,9 @@ export const PrintJobEditForm = ({ editor, job }: PrintJobEditFormProps) => {
                       size="sm"
                       onClick={() => {
                         if (job.kind.kind !== 'warranty_rework') return;
-                        navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`);
+                        navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`, {
+                          state: from,
+                        });
                       }}
                     >
                       {job.kind.claimNumber}

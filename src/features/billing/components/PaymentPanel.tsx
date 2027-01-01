@@ -1059,7 +1059,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
                   {creditDepositMethod === 'card' && creditPaidNowCents > 0 && (
                     <TextInput
-                      placeholder={t('Card Last 4 Digits (e.g. 4321)')}
+                      label={t('Card Last 4 Digits')}
+                      required
+                      placeholder={t('e.g. 4321')}
                       size="sm"
                       leftSection={<IconCreditCard size={16} />}
                       maxLength={4}
@@ -1303,6 +1305,7 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
 
                       <TextInput
                         label={t('Card Last 4 Digits')}
+                        required
                         placeholder={t('e.g. 4321')}
                         size="sm"
                         leftSection={<IconCreditCard size={16} />}
@@ -1431,7 +1434,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
                             {sp.method === PAYMENT_METHODS.CARD && (
                               <TextInput
                                 size="xs"
-                                placeholder={t('Card Last 4 Digits (e.g. 4321)')}
+                                label={t('Card Last 4 Digits')}
+                                required
+                                placeholder={t('e.g. 4321')}
                                 leftSection={<IconCreditCard size={14} />}
                                 maxLength={4}
                                 inputMode="numeric"

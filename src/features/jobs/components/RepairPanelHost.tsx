@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants/routes';
 import { PERMISSIONS } from '@/constants/permissions';
 import { notify } from '@/shared/notify';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import type { PanelBack } from '@/shared/panelTrail';
 import { closePanel, type JobPanelState } from '@/shared/lib/jobPanelState';
 import { TicketInvoicePreview } from '@/features/billing/components/TicketInvoicePreview';
 import type { Invoice } from '@/features/billing/types';
@@ -19,6 +20,7 @@ import { DeleteJobModal } from './DeleteJobModal';
 interface RepairPanelHostProps {
   panel: JobPanelState;
   onPanelChange: (panel: JobPanelState) => void;
+  back: PanelBack | null;
   /** The repair as the list shows it, if it is on the page. */
   listed: RepairJob | undefined;
 }
@@ -27,7 +29,7 @@ interface RepairPanelHostProps {
  * Everything around the repair side panel that the Jobs list does not own: saving, the slip the
  * customer gets, the invoice preview and the hand-off to billing.
  */
-export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHostProps) => {
+export const RepairPanelHost = ({ panel, onPanelChange, back, listed }: RepairPanelHostProps) => {
   const navigate = useNavigate();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const canPrintReceipt = useHasPermission(PERMISSIONS.REPAIRS_WRITE);
@@ -73,6 +75,7 @@ export const RepairPanelHost = ({ panel, onPanelChange, listed }: RepairPanelHos
       <RepairDrawer
         panel={panel}
         onPanelChange={onPanelChange}
+        back={back}
         job={openJob}
         onSubmit={handleFormSubmit}
         loading={createMutation.isPending || updateMutation.isPending}

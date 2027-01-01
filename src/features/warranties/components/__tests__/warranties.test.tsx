@@ -372,6 +372,7 @@ describe('warranty screens', () => {
     api.voidWarranty.mockResolvedValue({ ...DETAIL, warranty: { ...WARRANTY, state: 'void' } });
     await render(
       <WarrantyDetailDrawer
+        back={null}
         warrantyKey="wty_1"
         onClose={vi.fn()}
         onOpenWarranty={vi.fn()}
@@ -502,6 +503,7 @@ describe('warranty screens', () => {
     });
     await render(
       <WarrantyDetailDrawer
+        back={null}
         warrantyKey="wty_1"
         onClose={vi.fn()}
         onOpenWarranty={vi.fn()}

@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Group, Skeleton, Text, UnstyledButton, rem } from '@mantine/core';
+import { Button, Group, Skeleton, Text, rem } from '@mantine/core';
 import { IconPlus, IconWallet } from '@tabler/icons-react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { PERMISSIONS } from '@/constants/permissions';
 import { DrawerBoxError, DrawerCard } from '@/shared/components/drawer';
 import { formatMoney } from '@/shared/calculations/currency';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { buildSearchIndex, filterIndex, type SearchTerm } from '@/shared/lib/search';
 import { ADVANCE_FIELDS } from '../lib/advanceSearch';
@@ -42,54 +43,30 @@ export interface AdvancePanelProps {
   search?: AdvanceSearch;
 }
 
-/** The total under the advances; the whole row takes another one when the person may. */
-const TotalRow = ({
-  advances,
-  heldLabel,
-  onTake,
-}: {
-  advances: readonly Advance[];
-  heldLabel: string;
-  /** `null` when no advance can be taken here. */
-  onTake: (() => void) | null;
-}) => {
+/** The total under the advances, its amount in line with theirs. */
+const TotalRow = ({ advances, heldLabel }: { advances: readonly Advance[]; heldLabel: string }) => {
   const total = advanceTotal(advances, heldLabel);
-  const content = (
-    <>
-      <IconWallet size={18} className="advance-total-icon" />
+  return (
+    <div className="drawer-box-row advance-total">
       <div style={{ flex: 1, minWidth: 0 }}>
-        {/* A very large amount leaves no room beside it on a phone: the words go under it. */}
-        <Group justify="space-between" gap={0}>
-          <div>
-            <Text
-              fw={700}
-              lh={1.3}
-              style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
-            >
-              {formatMoney(total.cents)}
-            </Text>
-            <Text size="xs">{total.label}</Text>
-          </div>
-          {onTake !== null && (
-            <span className="advance-total-action">
-              <IconPlus size={16} />
-              {advances.length === 0 ? t('Take advance') : t('Take more')}
-            </span>
-          )}
+        {/* A very large amount leaves no room beside it on a phone: it goes under the words. */}
+        <Group justify="space-between" gap="0 var(--mantine-spacing-xs)">
+          <Text size="sm" fw={700}>
+            {total.label}
+          </Text>
+          <Text
+            size="lg"
+            fw={800}
+            lh={1.3}
+            ml="auto"
+            style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+          >
+            {formatMoney(total.cents)}
+          </Text>
         </Group>
         {total.breakdown !== null && <Text size="xs">{total.breakdown}</Text>}
       </div>
-    </>
-  );
-  if (onTake === null) return <div className="drawer-box-row drawer-box-tint">{content}</div>;
-  return (
-    <UnstyledButton
-      className="drawer-box-row drawer-box-button drawer-box-tint"
-      onClick={onTake}
-      data-log-id="advances.open-take"
-    >
-      {content}
-    </UnstyledButton>
+    </div>
   );
 };
 
@@ -109,6 +86,7 @@ export const AdvancePanel = ({
 }: AdvancePanelProps) => {
   const mayView = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
   const mayReceive = useHasPermission(PERMISSIONS.ADVANCES_RECEIVE);
+  const isMobile = useIsMobile();
   const [taking, setTaking] = useState(false);
   const [receipt, setReceipt] = useState<Advance | null>(null);
   const [settling, setSettling] = useState<SettleAdvanceTarget | null>(null);
@@ -147,11 +125,7 @@ export const AdvancePanel = ({
           {query.data !== undefined ? (
             <>
               {rows(query.data.advances)}
-              <TotalRow
-                advances={query.data.advances}
-                heldLabel={heldLabel}
-                onTake={mayReceive && canTake ? () => setTaking(true) : null}
-              />
+              <TotalRow advances={query.data.advances} heldLabel={heldLabel} />
             </>
           ) : query.isError ? (
             <DrawerBoxError
@@ -166,6 +140,19 @@ export const AdvancePanel = ({
             </div>
           )}
         </div>
+        {query.data !== undefined && mayReceive && canTake && (
+          <Button
+            variant="default"
+            c="var(--mantine-color-brand-light-color)"
+            fullWidth
+            h={isMobile ? 44 : 36}
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setTaking(true)}
+            data-log-id="advances.open-take"
+          >
+            {query.data.advances.length === 0 ? t('Take advance') : t('Take another advance')}
+          </Button>
+        )}
       </DrawerCard>
       <TakeAdvanceModal
         opened={taking}

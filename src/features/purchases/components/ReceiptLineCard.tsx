@@ -147,6 +147,7 @@ export const ReceiptLineCard = ({
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
               <NumberInput
                 label={t('How many arrived')}
+                required
                 value={line.quantity}
                 onChange={(value) =>
                   onChange({ ...line, quantity: value === '' ? '' : Number(value) })
@@ -158,6 +159,7 @@ export const ReceiptLineCard = ({
               {line.cost.mode === 'unit' ? (
                 <MoneyInput
                   label={t('Cost of each unit')}
+                  required
                   valueCents={line.cost.unitCents}
                   onChangeCents={(unitCents) =>
                     onChange({ ...line, cost: { mode: 'unit', unitCents } })
@@ -167,6 +169,7 @@ export const ReceiptLineCard = ({
               ) : (
                 <MoneyInput
                   label={t('Price for the whole lot')}
+                  required
                   valueCents={line.cost.totalCents}
                   onChangeCents={(totalCents) =>
                     onChange({ ...line, cost: { mode: 'lot', totalCents } })

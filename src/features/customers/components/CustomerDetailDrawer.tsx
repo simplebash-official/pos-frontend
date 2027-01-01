@@ -20,9 +20,18 @@ import {
   RichDrawer,
 } from '@/shared/components/drawer';
 import { t } from '@/shared/i18n/t';
+import {
+  closesTo,
+  PanelPlaceProvider,
+  usePanelAddress,
+  usePanelPlace,
+  type PanelBack,
+} from '@/shared/panelTrail';
+import { ROUTES } from '@/constants/routes';
 import { getErrorMessage } from '@/shared/lib/error';
 import { notify } from '@/shared/notify';
 import { useCustomer, useLedgerSummary } from '../hooks/useCustomerLedger';
+import { CUSTOMER_KEY_PARAM } from '../lib/customerLink';
 import type { Customer } from '../types';
 import { CustomerHistory } from './detail/CustomerHistory';
 import { CustomerKpis } from './detail/CustomerKpis';
@@ -49,6 +58,8 @@ export interface CustomerDetailDrawerProps {
   /** The customer to show; `null` while closed. */
   customerKey: string | null;
   onClose: () => void;
+  /** Where the person came from; `null` when the customer was opened from a page. */
+  back: PanelBack | null;
   /** Editing and deleting, on the Customers page only. */
   manage?: { onEdit: (customer: Customer) => void; onDelete: (customer: Customer) => void };
 }
@@ -60,6 +71,7 @@ export interface CustomerDetailDrawerProps {
 export const CustomerDetailDrawer = ({
   customerKey,
   onClose,
+  back,
   manage,
 }: CustomerDetailDrawerProps) => {
   const queryClient = useQueryClient();
@@ -70,6 +82,16 @@ export const CustomerDetailDrawer = ({
   const [top, setTop] = useState<TopWindow | null>(null);
   const [advanceWindowOpen, setAdvanceWindowOpen] = useState(false);
   const closeTop = () => setTop(null);
+
+  const address = usePanelAddress(ROUTES.CUSTOMERS);
+  const place = usePanelPlace(
+    query.data === undefined
+      ? null
+      : { to: address(CUSTOMER_KEY_PARAM, query.data.key), name: query.data.name },
+    back
+  );
+  // What opens over this drawer leads back to it.
+  const backHere = closesTo(query.data === undefined ? t('Customer') : query.data.name, closeTop);
 
   const invoiceKey = top?.kind === 'bill' ? top.invoiceKey : null;
   const invoice = useQuery({
@@ -113,11 +135,12 @@ export const CustomerDetailDrawer = ({
   }
 
   return (
-    <>
+    <PanelPlaceProvider value={place}>
       <RichDrawer<Loaded>
         data={data}
         opened={customerKey !== null}
         onClose={close}
+        back={back}
         width="xwide"
         // Escape closes only the window on top.
         closeOnEscape={top === null && !advanceWindowOpen}
@@ -203,6 +226,7 @@ export const CustomerDetailDrawer = ({
       <InvoiceDetailDrawer
         opened={invoiceKey !== null}
         onClose={closeTop}
+        back={backHere}
         invoice={invoiceKey === null || invoice.data === undefined ? null : invoice.data}
         openPaymentModalOnMount={top?.kind === 'bill' && top.pay}
         hideCustomerLink
@@ -210,12 +234,14 @@ export const CustomerDetailDrawer = ({
       <WarrantyDetailDrawer
         warrantyKey={top?.kind === 'warranty' ? top.key : null}
         onClose={closeTop}
+        back={backHere}
         onOpenWarranty={(key) => setTop({ kind: 'warranty', key })}
         onOpenClaim={(key) => setTop({ kind: 'claim', key })}
       />
       <ClaimDetailDrawer
         claimKey={top?.kind === 'claim' ? top.key : null}
         onClose={closeTop}
+        back={backHere}
         onOpenWarranty={(key) => setTop({ kind: 'warranty', key })}
       />
       <QuotationPreviewModal
@@ -224,6 +250,6 @@ export const CustomerDetailDrawer = ({
         quotation={top?.kind === 'quotation' ? top.quotation : null}
       />
       <JobReceiptModal target={top?.kind === 'slip' ? top.target : null} onClose={closeTop} />
-    </>
+    </PanelPlaceProvider>
   );
 };

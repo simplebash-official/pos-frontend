@@ -7,6 +7,7 @@ import { formatMoney } from '@/shared/lib/money';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useCreateSupplierCredit, useOpenReceipts } from '../hooks/usePurchases';
 import { receiptLabel } from '../lib/settlement';
 import type { CreditReason } from '../types';
@@ -138,6 +139,7 @@ export const RecordCreditModal = ({
           />
           <MoneyInput
             label={t('How much did the supplier take off?')}
+            required
             valueCents={amountCents}
             onChangeCents={(cents) => {
               setAmountCents(cents);
@@ -148,6 +150,7 @@ export const RecordCreditModal = ({
           <Stack gap="xs">
             <Text size="sm" fw={500}>
               {t('Why?')}
+              <RequiredMark />
             </Text>
             <ChoiceGroup
               label={t('Why the supplier gave credit')}

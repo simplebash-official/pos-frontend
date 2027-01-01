@@ -93,6 +93,7 @@ export const FrameSizeModal = ({ size: listedSize, onClose }: FrameSizeModalProp
           <TextInput
             ref={sizeInput}
             label={t('Frame size')}
+            required
             placeholder={t('e.g. 8x10 or A4')}
             value={size}
             onChange={(event) => {
@@ -108,6 +109,7 @@ export const FrameSizeModal = ({ size: listedSize, onClose }: FrameSizeModalProp
           />
           <NumberInput
             label={t('Frame width (inches)')}
+            required
             placeholder={t('e.g. 0.75')}
             value={width}
             onChange={(value) => {

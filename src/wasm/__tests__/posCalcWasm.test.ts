@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  * @jest-environment jsdom
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   calc_cash_count,
   calc_checkout,
@@ -199,7 +199,13 @@ describe('pos-calc-wasm calculations and integration parity', () => {
   });
 
   describe('calc_quotation', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('computes quotation line totals and order discount', () => {
+      // The calculation compares `validUntil` with the browser's own date.
+      vi.setSystemTime(new Date(2026, 11, 1));
       const res = calc_quotation({
         customerKey: 'cust_1',
         customerName: 'Anura Kumara',

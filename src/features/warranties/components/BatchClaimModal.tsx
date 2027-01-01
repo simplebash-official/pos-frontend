@@ -18,6 +18,7 @@ import { ROUTES } from '@/constants';
 import { useCanSelfApprove } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { usePanelLinkState } from '@/shared/panelTrail';
 import { getErrorMessage } from '@/shared/lib/error';
 import { useOpenClaimsBatch } from '../hooks/useClaims';
 import {
@@ -58,6 +59,7 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
   const theme = useMantineTheme();
   const selfApproves = useCanSelfApprove();
   const navigate = useNavigate();
+  const from = usePanelLinkState();
   const send = useOpenClaimsBatch();
   const [pending, setPending] = useState<Warranty[]>(warranties);
   const [shared, setShared] = useState<Story>(emptyStory());
@@ -165,7 +167,9 @@ export const BatchClaimModal = ({ warranties, onClose, onOpened }: BatchClaimMod
                   component="button"
                   type="button"
                   size="sm"
-                  onClick={() => navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${claim.key}`)}
+                  onClick={() =>
+                    navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${claim.key}`, { state: from })
+                  }
                 >
                   {t('Open claim')}
                 </Anchor>

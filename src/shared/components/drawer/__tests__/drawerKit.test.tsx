@@ -2,6 +2,7 @@
  * @vitest-environment jsdom
  * @jest-environment jsdom
  */
+import type { PanelBack } from '@/shared/panelTrail';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -280,6 +281,7 @@ describe('drawer kit', () => {
   describe('RichDrawer', () => {
     const Drawer = ({ data, opened }: { data: string | null; opened: boolean }) => (
       <RichDrawer
+        back={null}
         data={data}
         opened={opened}
         onClose={() => undefined}
@@ -299,6 +301,33 @@ describe('drawer kit', () => {
       expect(text()).toContain('footer one');
       expect(document.body.querySelector('.rich-drawer--wide')).not.toBeNull();
     });
+
+    it.each([false, true])(
+      'leads back only when it was told where to (slide: %s)',
+      async (slide) => {
+        const onBack = vi.fn();
+        const drawer = (back: PanelBack | null) => (
+          <RichDrawer
+            back={back}
+            data="one"
+            opened
+            onClose={() => undefined}
+            width="wide"
+            slide={slide}
+            title={{ icon: <IconBox size={20} />, text: 'Things', subtitle: 'All the things' }}
+          >
+            {(item) => item}
+          </RichDrawer>
+        );
+        const button = () =>
+          document.body.querySelector<HTMLButtonElement>('button[aria-label="Back: REP-000008"]');
+        await show(drawer(null));
+        expect(button()).toBeNull();
+        await show(drawer({ name: 'REP-000008', onBack, trail: [] }));
+        await act(async () => button()?.click());
+        expect(onBack).toHaveBeenCalledTimes(1);
+      }
+    );
 
     it('keeps showing the last item while the drawer is still open without data', async () => {
       await show(<Drawer data="one" opened />);

@@ -79,7 +79,7 @@ describe('frame sizes in settings', () => {
     document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`);
   const field = (label: string) => {
     const found = [...document.querySelectorAll('label')].find(
-      (candidate) => candidate.textContent?.trim() === label
+      (candidate) => candidate.textContent === `${label} *`
     );
     return document.getElementById(found?.htmlFor ?? '') as HTMLInputElement | null;
   };

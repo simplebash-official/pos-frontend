@@ -532,6 +532,7 @@ export const LabelDesignerModal = ({
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <TextInput
             label={t('Design name')}
+            required
             placeholder={t('For example: Shelf label')}
             maxLength={LABEL_LIMITS.maxNameChars}
             value={name}

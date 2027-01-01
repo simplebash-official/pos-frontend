@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useDebouncedValue } from '@mantine/hooks';
 import { Alert, Group, Loader, Paper, SimpleGrid, Stack, Text, ThemeIcon } from '@mantine/core';
 import {
@@ -17,6 +17,7 @@ import { useAppShortcuts } from '@/shared/hooks/useShortcuts';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { readTrail, usePanelBack, type PanelLinkState } from '@/shared/panelTrail';
 import { getErrorMessage } from '@/shared/lib/error';
 import { AnimatedTabs } from '@/shared/components/drawer';
 import { LOOKUP_MIN_LENGTH, useWarrantyLookup, useWarrantyStats } from '../hooks/useWarranties';
@@ -56,6 +57,7 @@ export const WarrantiesPage = () => {
     }
   }, []);
   const [searchParams, setSearchParams] = useSearchParams();
+  const back = usePanelBack(readTrail(useLocation().state));
   const openKey = searchParams.get('key');
   const openClaimKey = searchParams.get('claim');
   const requestedView = searchParams.get('view');
@@ -77,14 +79,15 @@ export const WarrantiesPage = () => {
   }, [isMobile, openKey, view]);
 
   // One drawer at a time: opening a warranty closes a claim and the other way round.
-  const show = (param: 'key' | 'claim', value: string) => {
+  // `from` is the drawer being left, or `null` when a row of the page was clicked.
+  const show = (param: 'key' | 'claim', value: string, from: PanelLinkState) => {
     const next = new URLSearchParams(searchParams);
     next.delete(param === 'key' ? 'claim' : 'key');
     next.set(param, value);
-    setSearchParams(next);
+    setSearchParams(next, { state: from });
   };
-  const openWarranty = (key: string) => show('key', key);
-  const openClaim = (key: string) => show('claim', key);
+  const openWarranty = (key: string) => show('key', key, null);
+  const openClaim = (key: string) => show('claim', key, null);
   const close = (param: 'key' | 'claim') => {
     const next = new URLSearchParams(searchParams);
     next.delete(param);
@@ -239,13 +242,15 @@ export const WarrantiesPage = () => {
       <WarrantyDetailDrawer
         warrantyKey={openKey}
         onClose={() => close('key')}
-        onOpenWarranty={openWarranty}
-        onOpenClaim={openClaim}
+        back={back}
+        onOpenWarranty={(key, from) => show('key', key, from)}
+        onOpenClaim={(key, from) => show('claim', key, from)}
       />
       <ClaimDetailDrawer
         claimKey={openClaimKey}
         onClose={() => close('claim')}
-        onOpenWarranty={openWarranty}
+        back={back}
+        onOpenWarranty={(key, from) => show('key', key, from)}
       />
     </Stack>
   );

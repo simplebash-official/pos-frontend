@@ -3,6 +3,7 @@ import { Select, Stack, Text, TextInput } from '@mantine/core';
 import { SessionClosingAlert } from '@/features/billing/components/sessions/SessionClosingAlert';
 import { MoneyInput } from '@/shared/components/MoneyInput';
 import { ChoiceCard, ChoiceGroup } from '@/shared/components/ChoiceCard';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import type { CashCategory } from '@/features/billing/types';
 import { sourceNeedsRegister, type PaymentMode, type PaymentState } from '../lib/receiptForm';
 import { CHOICE_GRID } from './choiceGrid';
@@ -60,6 +61,7 @@ export const ReceiptPaymentSection = ({
         <Stack gap="sm">
           <Text size="sm" fw={500}>
             {t('Where is the money coming from?')}
+            <RequiredMark />
           </Text>
           <PaymentSourceChoice
             label={t('Where the money comes from')}
@@ -71,6 +73,7 @@ export const ReceiptPaymentSection = ({
           {payment.mode === 'part' ? (
             <MoneyInput
               label={t('How much are you paying now?')}
+              required
               valueCents={payment.partCents}
               onChangeCents={(partCents) => onChange({ ...payment, partCents })}
               size={fieldSize}
@@ -79,6 +82,7 @@ export const ReceiptPaymentSection = ({
 
           <Select
             label={t('Filed under')}
+            required
             placeholder={t('Pick a category')}
             data={categories.map((category) => ({ value: category.key, label: category.name }))}
             value={payment.categoryKey}
@@ -91,6 +95,7 @@ export const ReceiptPaymentSection = ({
             <TextInput
               type="date"
               label={t('Day the money left the account')}
+              required
               value={payment.paidOn}
               onChange={(event) => onChange({ ...payment, paidOn: event.currentTarget.value })}
               size={fieldSize}

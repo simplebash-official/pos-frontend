@@ -15,6 +15,7 @@ import {
 import type { CashCategory, CashMovementType } from '@/features/billing/types';
 import { validateCategoryName } from '@/features/settings/lib/categoryAdmin';
 import { ProfitEffectChip } from '@/shared/components/ProfitEffectChip';
+import { RequiredMark } from '@/shared/components/RequiredMark';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { getErrorMessage } from '@/shared/lib/error';
 import { t } from '@/shared/i18n/t';
@@ -82,6 +83,7 @@ export const NewExpenseCategory = ({
       <Stack gap={6}>
         <Text size="sm" fw={500}>
           {t('What kind of cost is it?')}
+          <RequiredMark />
         </Text>
         {kinds.isPending ? (
           <Skeleton h={132} />
