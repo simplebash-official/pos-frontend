@@ -30,7 +30,7 @@ export const ItemWarrantyButton = ({ value, onChange, readOnly }: ItemWarrantyBu
     <ItemActionButton
       label={t('Warranty')}
       value={coverageLabel(value.coverage)}
-      icon={covered ? <IconShieldCheck size={14} /> : <IconShieldOff size={14} />}
+      icon={covered ? <IconShieldCheck size={16} /> : <IconShieldOff size={16} />}
       tone={covered ? 'ok' : 'none'}
       readOnly={readOnly}
       onClick={onClick}

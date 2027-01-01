@@ -6,7 +6,7 @@ import { ItemIcon } from '@/shared/components/ticket-items/ItemIcon';
 import { ItemWarrantyButton } from '@/shared/components/ticket-items/ItemWarrantyButton';
 import { lineMoneyProps } from '@/shared/components/ticket-items/lineMoney';
 import { freePriceHint } from '@/shared/lib/billAmount';
-import { StockPartPicker, type QuickFee } from '@/shared/components/ticket-items/StockPartPicker';
+import { StockPartPicker } from '@/shared/components/ticket-items/StockPartPicker';
 import { TicketItemCard } from '@/shared/components/ticket-items/TicketItemCard';
 import { TicketTotals } from '@/shared/components/ticket-items/TicketTotals';
 import { NO_COVER } from '@/shared/components/ticket-items/warranty';
@@ -17,12 +17,9 @@ import type { ItemDiscount } from '@/wasm';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
-import { useRepairServices } from '../hooks/useRepairServices';
 import {
   blankFee,
-  DEFAULT_QUICK_FEES,
   feePriceCents,
-  itemFromService,
   negative,
   partPriceCents,
   rowDiscountProblem,
@@ -61,7 +58,6 @@ export const RepairItemsEditor = ({
   totals,
 }: RepairItemsEditorProps) => {
   const isMobile = useIsMobile();
-  const services = useRepairServices(false, !readOnly);
   const products = useAllProducts({ enabled: !readOnly });
 
   const handleSelectStockProduct = (product: Product) => {
@@ -185,19 +181,6 @@ export const RepairItemsEditor = ({
     };
     onChange([...drafts, newRow]);
   };
-
-  const quickFees: QuickFee[] = [
-    ...DEFAULT_QUICK_FEES.map((feeName) => ({
-      id: feeName,
-      label: t(feeName),
-      onAdd: () => handleAddFee(feeName),
-    })),
-    ...(services.data ?? []).map((service) => ({
-      id: service.key,
-      label: service.name,
-      onAdd: () => onChange([...drafts, itemFromService(service, rework)]),
-    })),
-  ];
 
   const updateDraftQuantity = (uid: string, nextQty: number) => {
     onChange(
@@ -480,7 +463,6 @@ export const RepairItemsEditor = ({
             onSerialUnit={handleAddSerialUnit}
             onOutsidePart={handleAddOutsidePart}
             onFee={handleAddFee}
-            quickFees={quickFees}
           />
         )}
 

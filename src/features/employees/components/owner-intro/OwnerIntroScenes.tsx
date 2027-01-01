@@ -18,6 +18,7 @@ import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatMoney } from '@/shared/lib/money';
 import { AnimatedNumber, EASE, SPRING, useMotionPresets } from '@/shared/motion';
+import { formatPhone } from '@/shared/lib/phone';
 
 const STAGE_HEIGHT = 232;
 
@@ -336,7 +337,7 @@ export const ProfileScene = ({ name, phone }: { name: string; phone: string }) =
     const timer = setTimeout(() => setJoined(true), 450);
     return () => clearTimeout(timer);
   }, [reduced]);
-  const typed = phone.trim();
+  const typed = formatPhone(phone.trim());
   const layout = reduced ? { duration: 0 } : SPRING;
 
   return (

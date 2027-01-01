@@ -1,3 +1,4 @@
+import type { JobDeletion } from '@/shared/types/jobDeletion';
 import type { AdvancePaymentInput } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import type { JobStatus } from '@/constants';
@@ -94,6 +95,8 @@ export interface RepairJob {
   /** The invoice that billed this job; absent until it is billed. Set together with the number. */
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  /** Set on a deleted job, which can only be looked at. */
+  deletion?: JobDeletion;
   /** Goes up with every save; an edit names the one it was made on. */
   version: number;
   createdAt: string;
@@ -119,27 +122,3 @@ export interface RepairJobInput {
 
 /** A new job: what was typed, and the advance taken with it (`null` when none). */
 export type NewRepairJobInput = RepairJobInput & { advance: AdvancePaymentInput | null };
-
-/** A shop's ready-made repair service. */
-export interface RepairService {
-  id: string;
-  key: string;
-  name: string;
-  laborCents: number;
-  /** What the work usually costs the shop; absent when none is saved. */
-  laborCostCents?: number;
-  warranty: ProductWarranty;
-  active: boolean;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SaveRepairServiceInput {
-  name: string;
-  laborCents: number;
-  /** Required so a save cannot forget it; `undefined` saves no cost. */
-  laborCostCents: number | undefined;
-  warranty: ProductWarranty;
-  active: boolean;
-}

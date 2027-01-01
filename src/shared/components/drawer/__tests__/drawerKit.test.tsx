@@ -11,6 +11,7 @@ import { TestHarness } from '../TestHarness';
 import { AnimatedTabs } from '../AnimatedTabs';
 import { DrawerFooter } from '../DrawerFooter';
 import { IconAction } from '../IconAction';
+import { InfoRow } from '../InfoRow';
 import { Figure, KpiStrip, KpiTile, RangeFigure } from '../KpiStrip';
 import { RichDrawer } from '../RichDrawer';
 
@@ -39,8 +40,29 @@ describe('drawer kit', () => {
   const text = () => document.body.textContent ?? '';
   const buttons = () => Array.from(document.body.querySelectorAll('button'));
 
+  describe('InfoRow', () => {
+    it.each([false, true])(
+      'draws an icon only when it is given one (stacked: %s)',
+      async (stacked) => {
+        await show(
+          <InfoRow label="Received" stacked={stacked}>
+            today
+          </InfoRow>
+        );
+        expect(text()).toContain('Received');
+        expect(container.querySelector('svg')).toBeNull();
+        await show(
+          <InfoRow icon={<IconBox size={16} />} label="Received" stacked={stacked}>
+            today
+          </InfoRow>
+        );
+        expect(container.querySelectorAll('svg')).toHaveLength(1);
+      }
+    );
+  });
+
   describe('RangeFigure', () => {
-    const props = { color: 'blue', singleHint: 'per unit', emptyHint: 'No stock' };
+    const props = { color: 'blue' };
 
     it('spells a range out as lowest and highest', async () => {
       await show(<RangeFigure range={{ min: 4_000, max: 4_800 }} {...props} />);
@@ -48,34 +70,34 @@ describe('drawer kit', () => {
       expect(text()).toContain('Rs. 40.00');
       expect(text()).toContain('Highest');
       expect(text()).toContain('Rs. 48.00');
-      expect(text()).not.toContain('per unit');
     });
 
-    it('shows one amount once, with its hint', async () => {
+    it('shows one amount once', async () => {
       await show(<RangeFigure range={{ min: 4_800, max: 4_800 }} {...props} />);
       expect(text()).toContain('Rs. 48.00');
-      expect(text()).toContain('per unit');
       expect(text()).not.toContain('Lowest');
     });
 
-    it('shows a dash and the empty hint when there is nothing', async () => {
+    it('shows a dash when there is nothing', async () => {
       await show(<RangeFigure range={null} {...props} />);
       expect(text()).toContain('—');
-      expect(text()).toContain('No stock');
     });
   });
 
   it('KpiStrip lays its tiles in the strip class', async () => {
     await show(
       <KpiStrip>
-        <KpiTile icon={<IconBox size={16} />} color="blue" label="Stock">
-          <Figure value="20 units" hint="Min 8" color="blue" />
+        <KpiTile icon={<IconBox size={16} />} color="blue" label="Stock" info="How many are left.">
+          <Figure value="20 units" color="blue" />
         </KpiTile>
       </KpiStrip>
     );
     expect(container.querySelector('.rich-drawer-kpis')).not.toBeNull();
     expect(text()).toContain('Stock');
     expect(text()).toContain('20 units');
+    // The explanation waits behind the "i" mark.
+    expect(container.querySelector('button[aria-label="About Stock"]')).not.toBeNull();
+    expect(text()).not.toContain('How many are left.');
   });
 
   it('IconAction is named by its label and calls back, unless disabled', async () => {

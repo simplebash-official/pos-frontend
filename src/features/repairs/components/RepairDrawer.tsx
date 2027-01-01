@@ -32,6 +32,8 @@ export interface RepairDrawerProps {
   /** Opens the preview of the invoice that billed the job. */
   onPrintInvoice: (invoice: Invoice) => void;
   onBill: (job: RepairJob) => void;
+  /** `null` when this person may not delete jobs. */
+  onDelete: ((job: RepairJob) => void) | null;
   /** Pass `false` while a window opened over this panel is up, so Escape closes only that window. */
   closeOnEscape: boolean;
 }
@@ -50,10 +52,12 @@ export const RepairDrawer = ({
   onJobSlip,
   onPrintInvoice,
   onBill,
+  onDelete,
   closeOnEscape,
 }: RepairDrawerProps) => {
   const editing = panel.open && panel.mode !== 'view';
   const [viewNested, setViewNested] = useState(false);
+  const [viewUnsaved, setViewUnsaved] = useState(false);
   const [pendingLeave, setPendingLeave] = useState<JobPanelState | null>(null);
 
   const backToJob =
@@ -65,9 +69,9 @@ export const RepairDrawer = ({
     onSaved: () => onPanelChange(backToJob),
   });
 
-  /** Leave the form for `target`, asking first when something was typed. */
+  /** Leave the form or the job for `target`, asking first when something was typed. */
   const leave = (target: JobPanelState) => {
-    if (editing && editor.dirty) setPendingLeave(target);
+    if (editing ? editor.dirty : viewUnsaved) setPendingLeave(target);
     else onPanelChange(target);
   };
 
@@ -102,12 +106,14 @@ export const RepairDrawer = ({
         title={title}
         footer={(shown) =>
           shown.mode === 'view' ? (
-            job === null ? null : (
+            job === null || job.deletion !== undefined ? null : (
               <RepairDetailFooter
                 job={job}
-                onEdit={(target) => onPanelChange(editPanel(target.id))}
+                unsaved={viewUnsaved}
+                onEdit={(target) => leave(editPanel(target.id))}
                 onPrintInvoice={onPrintInvoice}
                 onBill={onBill}
+                onDelete={onDelete}
               />
             )
           ) : (
@@ -180,6 +186,7 @@ export const RepairDrawer = ({
                 job={job}
                 onJobSlip={onJobSlip}
                 onNestedWindowChange={setViewNested}
+                onUnsavedChange={setViewUnsaved}
               />
             )
           ) : (

@@ -1,5 +1,8 @@
+import type { JobDeletion } from '@/shared/types/jobDeletion';
+
 /** Why a repair or print job cannot be put on a bill; the same rules the server enforces. */
 export type BillBlocker =
+  | 'deleted'
   | 'warranty_rework'
   | 'already_billed'
   | 'already_handed_back'
@@ -13,10 +16,12 @@ export interface BillableTicket {
   status: string;
   billedInvoiceNumber?: string;
   items: readonly unknown[];
+  deletion?: JobDeletion;
 }
 
 /** `null` means the job can be billed: it is ready for pickup and nothing else stops it. */
 export const billBlocker = (job: BillableTicket): BillBlocker | null => {
+  if (job.deletion !== undefined) return 'deleted';
   if (job.kind.kind === 'warranty_rework') return 'warranty_rework';
   if (job.billedInvoiceNumber !== undefined) return 'already_billed';
   if (job.status === 'delivered') return 'already_handed_back';

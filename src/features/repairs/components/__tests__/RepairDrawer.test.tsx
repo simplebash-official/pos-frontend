@@ -10,7 +10,9 @@ import { TestHarness } from '@/shared/components/drawer/TestHarness';
 import type { Invoice } from '@/features/billing/types';
 import type { RepairItem, RepairJob } from '../../types';
 import { closePanel, editPanel, viewPanel } from '@/shared/lib/jobPanelState';
+import { notify } from '@/shared/notify';
 import { RepairDrawer } from '../RepairDrawer';
+import { addFee, itemSearchBox } from '@/shared/components/ticket-items/__tests__/addFee';
 
 installDrawerTestEnv();
 
@@ -36,11 +38,12 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined, getCategoryName: () => '' }),
 }));
-vi.mock('../../hooks/useRepairServices', () => ({
-  useRepairServices: () => ({ data: [], isLoading: false }),
-}));
 vi.mock('../../hooks/useRepairs', () => ({
   useUpdateRepairJob: () => ({ mutateAsync: update, isPending: false }),
+}));
+// The customer's number has changed since the job was made.
+vi.mock('@/features/customers/api/customersApi', () => ({
+  fetchCustomerById: () => Promise.resolve({ key: 'cus_1', primaryPhone: '0760000001' }),
 }));
 vi.mock('@/shared/hooks/useJobEarnings', () => ({
   toSplit: () => ({ splitType: null, splitValue: 0 }),
@@ -89,10 +92,13 @@ describe('RepairDrawer in view mode', () => {
   const onJobSlip = vi.fn();
   const onPrintInvoice = vi.fn();
   const onBill = vi.fn();
+  const onDelete = vi.fn();
 
   beforeEach(() => {
     ticketInvoice.current = null;
-    [update, onPanelChange, onJobSlip, onPrintInvoice, onBill].forEach((fn) => fn.mockReset());
+    [update, onPanelChange, onJobSlip, onPrintInvoice, onBill, onDelete].forEach((fn) =>
+      fn.mockReset()
+    );
     update.mockResolvedValue(undefined);
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -104,7 +110,7 @@ describe('RepairDrawer in view mode', () => {
     container.remove();
   });
 
-  const open = async (job: RepairJob | null, canSlip = true) => {
+  const open = async (job: RepairJob | null, canSlip = true, canDelete = true) => {
     await act(async () => {
       root.render(
         <TestHarness role="admin">
@@ -118,6 +124,7 @@ describe('RepairDrawer in view mode', () => {
             onJobSlip={canSlip ? onJobSlip : null}
             onPrintInvoice={onPrintInvoice}
             onBill={onBill}
+            onDelete={canDelete ? onDelete : null}
             closeOnEscape
           />
         </TestHarness>
@@ -146,25 +153,62 @@ describe('RepairDrawer in view mode', () => {
     expect(text()).toContain('Rs. 600.00'); // profit from the calculator
   });
 
+  it("shows the customer's current number, not the one saved on the job", async () => {
+    await open(makeJob());
+    await act(async () => {
+      await vi.waitFor(() => expect(text()).toContain('076 000 0001'));
+    });
+    expect(text()).not.toContain('077 123 4567');
+  });
+
+  it('shows the two dates on top, who does the job, and no Details box', async () => {
+    await open(makeJob());
+    const tiles = Array.from(document.body.querySelectorAll('.kpi-tile-label')).map(
+      (label) => label.textContent
+    );
+    expect(tiles).toEqual(['Amount', 'Profit', 'Received date', 'Promised date']);
+    const cards = Array.from(document.body.querySelectorAll('p')).map((p) => p.textContent);
+    expect(cards).not.toContain('Details');
+    const facts = Array.from(document.body.querySelectorAll('dt'), (name) => name.textContent);
+    expect(facts).toEqual(['Status:', 'Problem:', 'Serial or IMEI:', 'Technician:']);
+  });
+
+  it('says so when nobody is chosen for the job', async () => {
+    await open(makeJob({ assignedEmployeeName: undefined }));
+    expect(text()).toContain('Technician:Unassigned');
+  });
+
+  it('warns beside the person when the promised day has passed, until the job is ready', async () => {
+    await open(makeJob({ promisedReadyAt: '2020-01-01', status: 'in_repair' }));
+    expect(text()).toContain('Promised date:Overdue');
+    const red = document.querySelectorAll('.kpi-tile[data-alarm]');
+    expect(Array.from(red, (tile) => tile.textContent)).toEqual(['Promised date01 Jan 2020']);
+  });
+
+  it('drops the warning once the job is ready', async () => {
+    await open(makeJob({ promisedReadyAt: '2020-01-01', status: 'ready' }));
+    expect(text()).not.toContain('Overdue');
+    expect(document.querySelector('.kpi-tile[data-alarm]')).toBeNull();
+  });
+
   it('counts the items in the Work card title, and follows an unsaved change', async () => {
     // The saved item is its labour and its part: two rows.
     await open(makeJob());
     expect(text()).toContain('Work2 items');
-    await act(async () => button('Diagnostic fee')?.click());
+    await addFee('Diagnostic fee');
     expect(text()).toContain('Work3 items');
   });
 
   it('tells a job with no work how to add it', async () => {
     await open(makeJob({ items: [], priceCents: 0, costCents: 0 }));
-    expect(text()).toContain('Pending diagnosis');
     expect(text()).toContain('Leave this empty until the device is checked.');
   });
 
   it('shows the work editor without a click and offers Save only after a change', async () => {
     await open(makeJob());
-    expect(text()).toContain('Quick fees');
+    expect(itemSearchBox()).not.toBeNull();
     expect(button('Save work')).toBeUndefined();
-    await act(async () => button('Diagnostic fee')?.click());
+    await addFee('Diagnostic fee');
     expect(button('Save work')).toBeDefined();
     await act(async () => button('Cancel')?.click());
     expect(button('Save work')).toBeUndefined();
@@ -319,6 +363,39 @@ describe('RepairDrawer in view mode', () => {
     });
   });
 
+  it('offers Delete only to someone who may, and hands over the job', async () => {
+    await open(makeJob(), true, false);
+    expect(button('Delete')).toBeUndefined();
+    await open(makeJob());
+    await act(async () => button('Delete')?.click());
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: makeJob().id }));
+  });
+
+  it('keeps Delete off for a billed or a handed-back job', async () => {
+    await open(makeJob({ billedInvoiceKey: 'inv_1', billedInvoiceNumber: 'INV-000001' }));
+    expect(button('Delete')?.disabled).toBe(true);
+    await open(makeJob({ status: 'delivered' }));
+    expect(button('Delete')?.disabled).toBe(true);
+  });
+
+  it('only shows a deleted job: why, by whom, and nothing to change', async () => {
+    await open(
+      makeJob({
+        status: 'ready',
+        deletion: {
+          reason: 'Entered twice',
+          deletedByName: 'Ruwan',
+          deletedAt: '2026-12-30T05:00:00Z',
+        },
+      })
+    );
+    expect(text()).toContain('Entered twice');
+    expect(text()).toContain('Ruwan');
+    for (const label of ['Edit', 'Delete', 'Bill', 'Job slip', 'Save', 'Take advance', 'Add']) {
+      expect(button(label), label).toBeUndefined();
+    }
+  });
+
   it('has no next step once the job is handed back, and offers no Bill', async () => {
     await open(makeJob({ status: 'delivered' }));
     expect(button('Customer collected it')).toBeUndefined();
@@ -345,5 +422,74 @@ describe('RepairDrawer in view mode', () => {
     await open(makeJob());
     await act(async () => button('Print invoice')?.click());
     expect(onPrintInvoice).toHaveBeenCalledWith(INVOICE);
+  });
+
+  describe('with work that is not saved', () => {
+    const typeSomething = () => addFee('Diagnostic fee');
+    const asksToSave = () => vi.spyOn(notify, 'warning').mockImplementation(() => 'toast');
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('does not move the job on: asks to save first and keeps what was typed', async () => {
+      const warning = asksToSave();
+      await open(makeJob({ status: 'received' }));
+      await typeSomething();
+      await act(async () => button('Start diagnosing')?.click());
+      expect(update).not.toHaveBeenCalled();
+      expect(warning).toHaveBeenCalledWith({
+        title: 'Save your changes first',
+        message: 'Press Save work or Cancel, then try again.',
+      });
+      expect(button('Save work')).toBeDefined();
+    });
+
+    it('does not bill the job without it', async () => {
+      const warning = asksToSave();
+      await open(makeJob({ status: 'ready' }));
+      await typeSomething();
+      await act(async () => button('Bill')?.click());
+      expect(onBill).not.toHaveBeenCalled();
+      expect(warning).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before Edit replaces it, and leaves only on Discard', async () => {
+      await open(makeJob());
+      await typeSomething();
+      await act(async () => button('Edit')?.click());
+      expect(onPanelChange).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(text()).toContain('Discard unsaved changes?'));
+      await act(async () => button('Discard')?.click());
+      expect(onPanelChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before the panel closes', async () => {
+      await open(makeJob());
+      await typeSomething();
+      await act(async () => {
+        document.body.querySelector<HTMLButtonElement>('.mantine-Drawer-close')?.click();
+      });
+      expect(onPanelChange).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(text()).toContain('Discard unsaved changes?'));
+    });
+
+    it('moves the job on again once it was saved or cancelled', async () => {
+      await open(
+        makeJob({ status: 'received', oneLine: { name: 'Screen work', warranty: WORK.warranty } })
+      );
+      const oneLineSwitch = document.querySelector<HTMLButtonElement>(
+        '[role="switch"][aria-label="Print as one line"]'
+      );
+      await act(async () => oneLineSwitch?.click());
+      await act(async () => button('Save work')?.click());
+      await act(async () => button('Start diagnosing')?.click());
+      expect(update.mock.calls.map(([call]) => Object.keys(call.input))).toEqual([
+        ['oneLine'],
+        ['status'],
+      ]);
+      await typeSomething();
+      await act(async () => button('Cancel')?.click());
+      await act(async () => button('Start diagnosing')?.click());
+      expect(update).toHaveBeenCalledTimes(3);
+    });
   });
 });

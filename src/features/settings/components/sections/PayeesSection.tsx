@@ -19,6 +19,7 @@ import { getErrorMessage } from '@/shared/lib/error';
 import { t } from '@/shared/i18n/t';
 import { usePayees, useUpdatePayee } from '@/features/billing/hooks/useCashLookups';
 import type { Payee } from '@/features/billing/types';
+import { formatPhone, phoneSearchDigits, plainPhone } from '@/shared/lib/phone';
 import { SectionShell } from '../SectionShell';
 import { PayeeFormModal } from './PayeeFormModal';
 
@@ -36,11 +37,14 @@ export const PayeesSection = () => {
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const digits = phoneSearchDigits(q);
     return (data ?? []).filter(
       (p) =>
         (p.payeeType === 'vendor' || p.payeeType === 'other') &&
         (showHidden || p.active) &&
-        (q === '' || p.name.toLowerCase().includes(q) || (p.phone ?? '').includes(q))
+        (q === '' ||
+          p.name.toLowerCase().includes(q) ||
+          (digits !== undefined && p.phone !== undefined && plainPhone(p.phone).includes(digits)))
     );
   }, [data, search, showHidden]);
 
@@ -121,7 +125,7 @@ export const PayeesSection = () => {
                         )}
                       </Group>
                       <Text size="xs" c="dimmed">
-                        {p.phone ? `${p.phone} · ` : ''}
+                        {p.phone ? `${formatPhone(p.phone)} · ` : ''}
                         {`${t('Used')} ${p.usageCount}`}
                       </Text>
                     </Stack>

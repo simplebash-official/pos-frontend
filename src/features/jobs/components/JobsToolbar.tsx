@@ -34,6 +34,8 @@ interface JobsToolbarProps {
   onChange: (patch: Partial<JobsView>) => void;
   /** Whether this person may read the staff list, which the technician filter needs. */
   canFilterTechnician: boolean;
+  /** Whether this person may delete jobs, and so see the deleted ones. */
+  mayDelete: boolean;
 }
 
 /** One choice of the kind filter: the kind's own icon and colour, as on its jobs. */
@@ -103,6 +105,7 @@ export const JobsToolbar = ({
   onSearchText,
   onChange,
   canFilterTechnician,
+  mayDelete,
 }: JobsToolbarProps) => {
   const isMobile = useIsMobile();
   const height = isMobile ? 44 : 36;
@@ -144,7 +147,7 @@ export const JobsToolbar = ({
     },
   ];
   const activeTab = view.stage === null ? 'all' : view.stage;
-  const moreOptions = moreStageOptions(view.kind).filter(
+  const moreOptions = moreStageOptions(view.kind, mayDelete).filter(
     (option) => !tabs.some((tab) => tab.value === option.value)
   );
   const moreStage = moreOptions.find((option) => option.value === activeTab);
@@ -177,7 +180,14 @@ export const JobsToolbar = ({
                 key={option.value}
                 aria-current={option.value === activeTab ? 'true' : undefined}
                 rightSection={option.value === activeTab ? <IconCheck size={14} /> : null}
-                onClick={() => onChange({ stage: option.value as JobStage })}
+                onClick={() =>
+                  onChange(
+                    // The deleted jobs start at the last one deleted; their list has no promised date.
+                    option.value === 'deleted'
+                      ? { stage: option.value, sort: null }
+                      : { stage: option.value }
+                  )
+                }
               >
                 {option.label}
               </Menu.Item>
@@ -256,7 +266,7 @@ export const JobsToolbar = ({
             presets={createdPresets()}
           />
           <DateRangeFilter
-            label={t('Due date')}
+            label={t('Promised date')}
             value={view.due}
             onChange={(due) => onChange({ due })}
             presets={duePresets()}

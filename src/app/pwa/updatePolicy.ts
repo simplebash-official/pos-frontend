@@ -22,9 +22,10 @@ export const BACKGROUND_POLL_INTERVAL_MS = 5 * 60 * 1000;
 export const MIN_CHECK_THROTTLE_MS = 15 * 1000;
 
 /**
- * Primary check interval alias for backwards compatibility with tests.
+ * How long a check waits for the server's answer. "Restart now" checks first, so without a limit
+ * a stalled connection would hold the restart.
  */
-export const UPDATE_CHECK_INTERVAL_MS = ACTIVE_POLL_INTERVAL_MS;
+export const CHECK_TIMEOUT_MS = 5 * 1000;
 
 /**
  * Build identity descriptor used to identify client and server versions.
@@ -71,16 +72,9 @@ export const shouldOfferUpdate = (needRefresh: boolean, cartItemsCount: number):
   needRefresh && cartItemsCount === 0;
 
 /**
- * Whether a periodic re-check is worth running at this tick. Skip it when the
- * tab is hidden (nobody is waiting on it) or the browser is offline (the
- * request just fails and the SW keeps the stale version anyway).
- */
-export const shouldPollForUpdate = (opts: { online: boolean; documentVisible: boolean }): boolean =>
-  opts.online && opts.documentVisible;
-
-/**
  * Guards whether an update check should be dispatched.
- * Skips if offline, already checking, already downloading/ready, or if called within the throttle window.
+ * Skips if offline, already checking, downloading, or if called within the throttle window.
+ * A ready update is still checked: a newer one may be published before anyone restarts.
  */
 export interface ShouldCheckForUpdateOptions {
   online: boolean;
@@ -92,7 +86,7 @@ export interface ShouldCheckForUpdateOptions {
 }
 
 export const shouldCheckForUpdate = (opts: ShouldCheckForUpdateOptions): boolean => {
-  if (!opts.online || opts.checking || opts.phase !== 'idle') {
+  if (!opts.online || opts.checking || opts.phase === 'downloading') {
     return false;
   }
   if (opts.lastCheckedAt === null) {
@@ -119,12 +113,13 @@ export const isServerVersionNewer = (server: BuildIdentity, client: BuildIdentit
 };
 
 /**
- * `ready` wins over `downloading`: once the new worker is waiting its download
- * is finished, whatever state the installing worker was last seen in.
+ * `downloading` wins over `ready`: a newer worker is about to replace the waiting one. Starting
+ * the waiting one now would need a second restart, and would clear the newer one's files from the
+ * cache they share. If the download fails, the waiting one is ready again.
  */
 export const updatePhase = (installing: boolean, needRefresh: boolean): UpdatePhase => {
-  if (needRefresh) return 'ready';
-  return installing ? 'downloading' : 'idle';
+  if (installing) return 'downloading';
+  return needRefresh ? 'ready' : 'idle';
 };
 
 /**

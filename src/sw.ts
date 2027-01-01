@@ -71,7 +71,7 @@ registerRoute(
   new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] })
 );
 
-// What `updateServiceWorker()` from vite-plugin-pwa posts to apply an update.
+// What `applyUpdate` in `PwaUpdateContext.tsx` posts to apply an update.
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
 });

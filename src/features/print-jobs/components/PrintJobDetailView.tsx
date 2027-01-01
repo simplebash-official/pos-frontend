@@ -1,20 +1,17 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core';
 import {
   IconArrowRight,
-  IconCalendarDue,
+  IconCalendarPlus,
   IconCash,
   IconChartPie,
-  IconClock,
   IconDeviceFloppy,
   IconFrame,
   IconNote,
   IconPrinter,
   IconShieldCheck,
   IconTool,
-  IconUser,
-  IconWallet,
 } from '@tabler/icons-react';
 import { PRINT_JOB_STATUS, PRINT_JOB_STATUS_LABELS, ROUTES } from '@/constants';
 import { PERMISSIONS } from '@/constants/permissions';
@@ -27,12 +24,11 @@ import {
   DrawerAfter,
   DrawerCard,
   DrawerGrid,
-  DrawerHero,
   DrawerMain,
   DrawerRail,
   Figure,
+  FooterDanger,
   FooterMain,
-  InfoRow,
   JobFooter,
   JobSlipButton,
   KpiStrip,
@@ -40,17 +36,20 @@ import {
   ListRow,
   type FooterAction,
 } from '@/shared/components/drawer';
-import { CustomerLink } from '@/features/customers/components/CustomerLink';
-import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
+import { JobCustomerCard } from '@/features/customers/components/JobCustomerCard';
 import { ItemCountBadge } from '@/shared/components/ticket-items/ItemCountBadge';
 import { JobAdvances } from '@/features/advances';
 import { JobWarrantiesPanel } from '@/shared/components/ticket-items/JobWarrantiesPanel';
 import { useJobEarnings } from '@/shared/hooks/useJobEarnings';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { JobDeletedCard } from '@/shared/components/JobDeletedCard';
+import { JobHero, JobHeroRow } from '@/shared/components/JobHero';
 import { t } from '@/shared/i18n/t';
+import { jobDeleteBlock } from '@/shared/lib/jobDeleteBlock';
 import { billBlocker } from '@/shared/lib/billBlocker';
 import { formatDate, formatDateTime } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
+import { PromisedDateTile } from '@/shared/components/PromisedDateTile';
 import { getJobDueMeta } from '@/shared/lib/jobDueDate';
 import { snapshot } from '@/shared/lib/jobPanelState';
 import { canHandBack, nextPrintJobStatus, printJobStepLabel } from '@/shared/lib/jobStatusFlow';
@@ -77,7 +76,7 @@ import {
   toOneLine,
   type OneLineDraft,
 } from '@/shared/components/ticket-items/jobOneLine';
-import { ACCENT, JOB_STATUS_COLORS } from '@/styles/colors';
+import { JOB_STATUS_COLORS } from '@/styles/colors';
 
 /** What the footer's buttons do; the panel that shows this view supplies them. */
 export interface PrintJobDetailActions {
@@ -85,6 +84,8 @@ export interface PrintJobDetailActions {
   /** Opens the preview of the invoice that billed this job. */
   onPrintInvoice: (invoice: Invoice) => void;
   onBill: (job: PrintJob) => void;
+  /** `null` when this person may not delete jobs. */
+  onDelete: ((job: PrintJob) => void) | null;
 }
 
 /** What a line sells, in one short phrase. */
@@ -179,13 +180,22 @@ const ItemList = ({ job }: { job: PrintJob }) => {
  * services, rows); saving sends only the items, so the full form shows them at once. Everyone
  * else, and a billed or handed-back job, gets the plain list.
  */
-const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
+const ItemsPanel = ({
+  job,
+  framed,
+  onUnsavedChange,
+}: {
+  job: PrintJob;
+  framed: boolean;
+  onUnsavedChange: (unsaved: boolean) => void;
+}) => {
   const canWrite = useHasPermission(PERMISSIONS.PRINT_JOBS_WRITE);
   const update = useUpdatePrintJob();
   const rework = isRework(job.kind);
   // A billed job's items are locked, whether or not it has been handed back.
   const billed = job.billedInvoiceKey !== undefined;
-  const editable = canWrite && job.status !== PRINT_JOB_STATUS.DELIVERED && !billed;
+  const editable =
+    canWrite && job.status !== PRINT_JOB_STATUS.DELIVERED && !billed && job.deletion === undefined;
   const savedSignature = snapshot(job.items);
   const [loaded, setLoaded] = useState(() => ({
     signature: savedSignature,
@@ -203,6 +213,12 @@ const ItemsPanel = ({ job, framed }: { job: PrintJob; framed: boolean }) => {
   const itemsDirty = strip(drafts) !== strip(loaded.drafts);
   const oneLineDirty = snapshot(oneLine) !== loadedOneLine;
   const dirty = itemsDirty || oneLineDirty;
+  // The panel around this card must not close, bill or move the job on over unsaved work.
+  const unsaved = editable && dirty;
+  useEffect(() => {
+    onUnsavedChange(unsaved);
+    return () => onUnsavedChange(false);
+  }, [unsaved, onUnsavedChange]);
   if (loadedOneLine !== savedOneLine && !oneLineDirty) {
     setLoadedOneLine(savedOneLine);
     setOneLine(oneLineDraft(job.oneLine));
@@ -333,11 +349,14 @@ export const PrintJobDetailView = ({
   job,
   onJobSlip,
   onNestedWindowChange,
+  onUnsavedChange,
 }: {
   job: PrintJob;
   /** `null` when this person may not print job slips. */
   onJobSlip: ((job: PrintJob) => void) | null;
   onNestedWindowChange: (open: boolean) => void;
+  /** Says whether the work on screen has changes that are not saved. */
+  onUnsavedChange: (unsaved: boolean) => void;
 }) => {
   const navigate = useNavigate();
   const canViewWarranties = useHasPermission(PERMISSIONS.WARRANTIES_VIEW);
@@ -350,99 +369,93 @@ export const PrintJobDetailView = ({
     splitType: job.splitType ?? null,
     splitValue: job.splitValue ?? 0,
   });
-  const due = getJobDueMeta(job);
+  // Nobody works to a deleted job's date any more.
+  const due = job.deletion === undefined ? getJobDueMeta(job) : null;
   const showWarranties = canViewWarranties && job.status === PRINT_JOB_STATUS.DELIVERED && !rework;
   const activeTab: Tab = showWarranties ? tab : 'items';
 
   return (
     <DrawerGrid>
       <KpiStrip>
-        <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Amount')}>
+        <KpiTile
+          icon={<IconCash size={16} />}
+          color="brand"
+          label={t('Amount')}
+          info={
+            rework
+              ? t('This is a warranty rework, so the customer pays nothing.')
+              : priced
+                ? t('What the customer pays for this job.')
+                : t('This job has no price yet. Add the work to see the amount.')
+          }
+        >
           {rework ? (
-            <Figure value={t('Free')} hint={t('Warranty rework')} color="ok" />
+            <Figure value={t('Free')} color="ok" />
           ) : priced ? (
-            <Figure value={formatMoney(job.priceCents)} hint={t('Customer pays')} color="brand" />
+            <Figure value={formatMoney(job.priceCents)} color="brand" />
           ) : (
-            <Figure value="—" hint={t('Not priced yet')} color="idle" />
+            <Figure value="—" color="idle" />
           )}
         </KpiTile>
-        <KpiTile icon={<IconChartPie size={16} />} color="ok" label={t('Profit')}>
+        <KpiTile
+          icon={<IconChartPie size={16} />}
+          color="ok"
+          label={t('Profit')}
+          info={t(
+            'The price of the job less what it cost the shop. The commission is not taken off here.'
+          )}
+        >
           {priced && earnings.data !== undefined ? (
-            <Figure
-              value={formatMoney(earnings.data.profitCents)}
-              hint={t('After costs')}
-              color="ok"
-            />
+            <Figure value={formatMoney(earnings.data.profitCents)} color="ok" />
           ) : (
-            <Figure value="—" hint={t('Not priced yet')} color="idle" />
+            <Figure value="—" color="idle" />
           )}
         </KpiTile>
         <KpiTile
-          icon={<IconWallet size={16} />}
-          color={ACCENT.earnings}
-          label={t('Operator earns')}
+          icon={<IconCalendarPlus size={16} />}
+          color="idle"
+          label={t('Received date')}
+          info={`${t('When the customer left this job with the shop:')} ${formatDateTime(job.createdAt)}`}
         >
-          {job.assignedEmployeeName === undefined ? (
-            <Figure value="—" hint={t('Unassigned')} color="idle" />
-          ) : (
-            <Figure
-              value={formatMoney(job.employeeEarningsCents ?? 0)}
-              hint={job.assignedEmployeeName}
-              color={ACCENT.earnings}
-            />
-          )}
+          <Figure value={formatDate(job.createdAt)} color="idle" />
         </KpiTile>
-        <KpiTile
-          icon={<IconCalendarDue size={16} />}
-          color={due === null ? 'idle' : due.color}
-          label={t('Promised')}
-        >
-          <Figure
-            value={job.promisedReadyAt === undefined ? '—' : formatDate(job.promisedReadyAt)}
-            hint={due === null ? t('No date flagged') : due.label}
-            color={due === null ? 'idle' : due.color}
-          />
-        </KpiTile>
+        <PromisedDateTile promisedReadyAt={job.promisedReadyAt} due={due} />
       </KpiStrip>
 
       <DrawerRail>
-        <DrawerHero
-          accent={JOB_STATUS_COLORS[job.status]}
-          icon={<IconPrinter size={32} />}
-          eyebrow={job.ticketNumber}
+        {job.deletion !== undefined && <JobDeletedCard deletion={job.deletion} />}
+        <JobHero
+          icon={<IconPrinter size={26} />}
+          title={printJobTypeLabel(job.jobType)}
+          ticketNumber={job.ticketNumber}
           status={{
             color: JOB_STATUS_COLORS[job.status],
             label: t(PRINT_JOB_STATUS_LABELS[job.status]),
           }}
-          title={printJobTypeLabel(job.jobType)}
-          subtitle={
-            <>
-              <div>{`${job.quantity} ${t('units')}`}</div>
-              {job.billedInvoiceKey !== undefined && (
-                <div>
-                  {t('Billed on')}{' '}
-                  <Anchor
-                    component="button"
-                    type="button"
-                    size="sm"
-                    onClick={() =>
-                      navigate(`${ROUTES.INVOICES}?invoiceKey=${job.billedInvoiceKey}`)
-                    }
-                  >
-                    {job.billedInvoiceNumber}
-                  </Anchor>
-                </div>
-              )}
-            </>
-          }
+          personLabel={t('Operator')}
+          personName={job.assignedEmployeeName}
+          due={due}
         >
-          {job.kind.kind === 'warranty_rework' ? (
-            <Text size="xs" c="dimmed">
+          <JobHeroRow label={t('Quantity')}>{`${job.quantity} ${t('units')}`}</JobHeroRow>
+          {job.billedInvoiceKey !== undefined && (
+            <JobHeroRow label={t('Billed on')}>
+              <Anchor
+                component="button"
+                type="button"
+                inherit
+                onClick={() => navigate(`${ROUTES.INVOICES}?invoiceKey=${job.billedInvoiceKey}`)}
+              >
+                {job.billedInvoiceNumber}
+              </Anchor>
+            </JobHeroRow>
+          )}
+          {job.kind.kind === 'warranty_rework' && (
+            <JobHeroRow label={t('Rework job')}>
               {`${t('Rework of')} ${job.kind.originalTicketNumber} · `}
               <Anchor
                 component="button"
                 type="button"
-                size="xs"
+                inherit
                 onClick={() => {
                   if (job.kind.kind !== 'warranty_rework') return;
                   navigate(`${ROUTES.WARRANTIES}?view=claims&claim=${job.kind.claimKey}`);
@@ -450,19 +463,12 @@ export const PrintJobDetailView = ({
               >
                 {job.kind.claimNumber}
               </Anchor>
-            </Text>
-          ) : null}
-        </DrawerHero>
+            </JobHeroRow>
+          )}
+        </JobHero>
 
         <DrawerAfter>
-          <DrawerCard label={t('Customer')} icon={<IconUser size={14} />}>
-            <Stack gap="xs">
-              <Text size="sm" fw={700}>
-                <CustomerLink customerKey={job.customerKey} name={job.customerName} />
-              </Text>
-              <PhoneDisplay primaryPhone={job.customerPhone} layout="stack" />
-            </Stack>
-          </DrawerCard>
+          <JobCustomerCard customerKey={job.customerKey} customerName={job.customerName} />
         </DrawerAfter>
 
         {!rework && (
@@ -476,6 +482,7 @@ export const PrintJobDetailView = ({
                 priceCents: job.priceCents,
               }}
               open={
+                job.deletion === undefined &&
                 job.billedInvoiceKey === undefined &&
                 job.status !== PRINT_JOB_STATUS.DELIVERED &&
                 job.status !== PRINT_JOB_STATUS.CANCELLED
@@ -504,22 +511,9 @@ export const PrintJobDetailView = ({
                 </Text>
               </DrawerCard>
             )}
-            <DrawerCard label={t('Details')} icon={<IconClock size={14} />}>
-              <Stack gap="xs">
-                <InfoRow icon={<IconClock size={16} />} label={t('Received')}>
-                  {formatDateTime(job.createdAt)}
-                </InfoRow>
-                <InfoRow icon={<IconCalendarDue size={16} />} label={t('Promised')}>
-                  {job.promisedReadyAt === undefined ? '—' : formatDate(job.promisedReadyAt)}
-                </InfoRow>
-                <InfoRow icon={<IconUser size={16} />} label={t('Operator')}>
-                  {job.assignedEmployeeName === undefined
-                    ? t('Unassigned')
-                    : job.assignedEmployeeName}
-                </InfoRow>
-              </Stack>
-            </DrawerCard>
-            {onJobSlip === null ? null : <JobSlipButton onClick={() => onJobSlip(job)} />}
+            {onJobSlip === null || job.deletion !== undefined ? null : (
+              <JobSlipButton onClick={() => onJobSlip(job)} />
+            )}
           </Stack>
         </DrawerAfter>
       </DrawerRail>
@@ -541,7 +535,7 @@ export const PrintJobDetailView = ({
           >
             {(value) =>
               value === 'items' ? (
-                <ItemsPanel job={job} framed={false} />
+                <ItemsPanel job={job} framed={false} onUnsavedChange={onUnsavedChange} />
               ) : (
                 <JobWarrantiesPanel
                   job={{ printJobKey: job.id }}
@@ -551,7 +545,7 @@ export const PrintJobDetailView = ({
             }
           </AnimatedTabs>
         ) : (
-          <ItemsPanel job={job} framed />
+          <ItemsPanel job={job} framed onUnsavedChange={onUnsavedChange} />
         )}
       </DrawerMain>
     </DrawerGrid>
@@ -561,11 +555,15 @@ export const PrintJobDetailView = ({
 /** The panel's pinned footer for a job: edit, invoice, bill and the next status. */
 export const PrintJobDetailFooter = ({
   job,
+  unsaved,
   onEdit,
   onPrintInvoice,
   onBill,
+  onDelete,
 }: PrintJobDetailActions & {
   job: PrintJob;
+  /** The work above has changes that are not saved: billing or moving on would leave them out. */
+  unsaved: boolean;
 }) => {
   const invoice = useTicketInvoice(job.id);
   const update = useUpdatePrintJob();
@@ -598,6 +596,18 @@ export const PrintJobDetailFooter = ({
     }
   };
 
+  /** Runs `action`, or asks for the work to be saved first. */
+  const afterSaving = (action: () => void) => {
+    if (unsaved) {
+      notify.warning({
+        title: t('Save your changes first'),
+        message: t('Press Save items or Cancel, then try again.'),
+      });
+      return;
+    }
+    action();
+  };
+
   const tools: FooterAction[] = [
     {
       id: 'edit',
@@ -623,7 +633,7 @@ export const PrintJobDetailFooter = ({
         icon={<IconArrowRight size={16} />}
         iconSide="right"
         color="brand"
-        onClick={() => onBill(job)}
+        onClick={() => afterSaving(() => onBill(job))}
         logId="print-jobs.bill"
       />
     );
@@ -636,7 +646,9 @@ export const PrintJobDetailFooter = ({
         color={JOB_STATUS_COLORS[step]}
         loading={update.isPending}
         blockedMessage={block === null ? undefined : block}
-        onClick={() => (confirmsHandBack ? setConfirmingHandBack(true) : void moveOn())}
+        onClick={() =>
+          afterSaving(() => (confirmsHandBack ? setConfirmingHandBack(true) : void moveOn()))
+        }
         logId="print-jobs.next-status"
       />
     );
@@ -644,7 +656,20 @@ export const PrintJobDetailFooter = ({
 
   return (
     <>
-      <JobFooter tools={tools} main={main} />
+      <JobFooter
+        danger={
+          onDelete === null ? null : (
+            <FooterDanger
+              label={t('Delete')}
+              blockedMessage={jobDeleteBlock(job)}
+              onClick={() => afterSaving(() => onDelete(job))}
+              logId="print-jobs.open-delete"
+            />
+          )
+        }
+        tools={tools}
+        main={main}
+      />
       <ConfirmDialog
         opened={confirmingHandBack}
         onClose={() => setConfirmingHandBack(false)}

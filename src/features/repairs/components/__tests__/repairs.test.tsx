@@ -17,12 +17,12 @@ import { formatMoney } from '@/shared/lib/money';
 import type { Warranty } from '@/features/warranties/types';
 import type { Category, Product } from '@/features/inventory/types';
 import * as warrantiesApi from '@/features/warranties/api/warrantiesApi';
-import type { RepairJob, RepairJobInput, RepairService } from '../../types';
+import type { ProductWarranty } from '@/features/warranties';
+import type { RepairJob, RepairJobInput } from '../../types';
 import { blankItem, itemFromPart, repairTotals, type ItemDraft } from '../../lib/repairItems';
 import { RepairItemsEditor } from '../RepairItemsEditor';
 import { RepairFormHost } from '../../testing/RepairFormHost';
-import { RepairServicesSection } from '../RepairServicesSection';
-import * as servicesApi from '../../api/repairServicesApi';
+import { addFee } from '@/shared/components/ticket-items/__tests__/addFee';
 
 installDrawerTestEnv();
 
@@ -45,11 +45,6 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   }),
 }));
 
-vi.mock('../../api/repairServicesApi', () => ({
-  fetchRepairServices: vi.fn(),
-  createRepairService: vi.fn(),
-  updateRepairService: vi.fn(),
-}));
 vi.mock('@/features/warranties/api/warrantiesApi', () => ({
   lookupWarranties: vi.fn(),
   fetchWarranties: vi.fn(),
@@ -90,22 +85,12 @@ if (!('fonts' in document)) {
 }
 
 const api = {
-  services: vi.mocked(servicesApi.fetchRepairServices),
-  create: vi.mocked(servicesApi.createRepairService),
-  update: vi.mocked(servicesApi.updateRepairService),
   warranties: vi.mocked(warrantiesApi.fetchWarranties),
 };
 
-const SCREEN_SERVICE: RepairService = {
-  id: '1',
-  key: 'rst_screen',
-  name: 'Screen replacement',
-  laborCents: 250_000,
-  warranty: { coverage: { kind: 'limited', value: 3, unit: 'months' }, warrantyType: 'shop' },
-  active: true,
-  version: 1,
-  createdAt: '2026-11-03T00:00:00Z',
-  updatedAt: '2026-11-03T00:00:00Z',
+const THREE_MONTHS: ProductWarranty = {
+  coverage: { kind: 'limited', value: 3, unit: 'months' },
+  warrantyType: 'shop',
 };
 
 const JOB: RepairJob = {
@@ -126,7 +111,7 @@ const JOB: RepairJob = {
       laborCents: 250_000,
       partCents: 0,
       partCostCents: 0,
-      warranty: SCREEN_SERVICE.warranty,
+      warranty: THREE_MONTHS,
     },
   ],
   priceCents: 250_000,
@@ -148,7 +133,7 @@ const WARRANTY: Warranty = {
   itemName: 'Replace screen (Galaxy A55)',
   serialNumber: 'IMEI-1',
   quantity: 1,
-  coverage: SCREEN_SERVICE.warranty.coverage,
+  coverage: THREE_MONTHS.coverage,
   warrantyType: 'shop',
   unitPriceCents: 250_000,
   startsOn: '2026-11-03',
@@ -162,12 +147,7 @@ const WARRANTY: Warranty = {
   updatedAt: '2026-11-03T05:00:00Z',
 };
 
-const PERMISSIONS = [
-  'repairs:write',
-  'repair_services:manage',
-  'warranties:view',
-  'warranty_claims:record',
-];
+const PERMISSIONS = ['repairs:write', 'warranties:view', 'warranty_claims:record'];
 
 const Harness = ({ children }: { children: ReactNode }) => {
   const [store] = useState(() =>
@@ -263,11 +243,7 @@ describe('repair jobs as items', () => {
   beforeEach(() => {
     mockProducts.length = 0;
     mockCategories.length = 0;
-    api.services.mockReset();
-    api.create.mockReset();
-    api.update.mockReset();
     api.warranties.mockReset();
-    api.services.mockResolvedValue([SCREEN_SERVICE]);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -284,25 +260,16 @@ describe('repair jobs as items', () => {
     });
   };
 
-  it('adds quick fees and ready-made services, and shows what the customer pays', async () => {
+  it('adds a typed service fee, and offers no quick fees', async () => {
     await render(<EditorHost rework={false} start={[]} />);
     expect(text()).toContain('Leave this empty until the device is checked.');
+    expect(text()).not.toContain('Quick fees');
+    expect(button('Diagnostic fee')).toBeUndefined();
 
-    // Quick fees pills exist
-    expect(button('Diagnostic fee')).toBeDefined();
-    await act(async () => button('Diagnostic fee')?.click());
-
-    expect(text()).toContain('Diagnostic fee');
+    await addFee('Replace battery');
+    expect(text()).toContain('Replace battery');
     expect(text()).toContain('Service fee');
-
-    // Ready-made service from settings appears as a quick fee pill
-    await vi.waitFor(() => expect(button('Screen replacement')).toBeDefined());
-    await act(async () => button('Screen replacement')?.click());
-
-    expect(text()).toContain('Screen replacement');
-    expect(text()).toContain('3 months');
     expect(text()).toContain('Total');
-    expect(text()).toContain(formatMoney(250_000));
   });
 
   it('renders the universal search and barcode scanner input', async () => {
@@ -342,7 +309,7 @@ describe('repair jobs as items', () => {
     await act(async () => button('Choose customer')?.click());
     await act(async () => button('pick Sunil')?.click());
     expect(text()).toContain('Sunil Silva');
-    expect(text()).toContain('0777654321');
+    expect(text()).toContain('077 765 4321');
     expect(text()).toContain('Change customer');
   });
 
@@ -486,7 +453,7 @@ describe('repair jobs as items', () => {
         description: 'Replace screen',
         laborCents: 250_000,
         part: undefined,
-        warranty: SCREEN_SERVICE.warranty,
+        warranty: THREE_MONTHS,
       },
     ]);
   });
@@ -515,7 +482,7 @@ describe('repair jobs as items', () => {
     await act(async () => button('Apply Discount')?.click());
 
     // Rs 2,500 less 10% is Rs 250 off: the server's figures, not worked out in the screen.
-    await vi.waitFor(() => expect(text()).toContain(`-10% · -${formatMoney(25_000)}`));
+    await vi.waitFor(() => expect(text()).toContain('-10% (Rs.\u00A0250.00)'));
     expect(text()).toContain('Discount');
     expect(text()).toContain(formatMoney(225_000));
   });
@@ -535,8 +502,30 @@ describe('repair jobs as items', () => {
       document.querySelectorAll('button[aria-label="Change the warranty for this work"]')
     ).toHaveLength(2);
     expect(document.querySelector('button[aria-label="Remove Replace screen"]')).not.toBeNull();
-    expect(text()).toContain('Warranty');
-    expect(text()).toContain('No warranty');
+    for (const button of document.querySelectorAll(
+      'button[aria-label="Change the warranty for this work"]'
+    )) {
+      // The title stands above the box, not inside it.
+      expect(button.textContent).toBe('No warranty');
+      expect(button.previousElementSibling?.textContent).toBe('Warranty');
+    }
+    for (const button of document.querySelectorAll('button[aria-label^="Discount for"]')) {
+      expect(button.previousElementSibling?.textContent).toBe('Discount');
+    }
+  });
+
+  it('keeps the note about the private profit behind the "i" mark', async () => {
+    await render(
+      <EditorHost
+        rework={false}
+        start={[{ ...blankItem(), description: 'Replace screen', feeRupees: 2_500 }]}
+      />
+    );
+    await vi.waitFor(() => expect(text()).toContain('Profit:'));
+    expect(text()).not.toContain('Only you see this');
+    const mark = document.querySelector<HTMLButtonElement>('button[aria-label="About Profit"]');
+    await act(async () => mark?.focus());
+    await vi.waitFor(() => expect(text()).toContain('Only you see this'));
   });
 
   it('shows the values without buttons when the job can no longer change', async () => {
@@ -700,30 +689,6 @@ describe('repair jobs as items', () => {
     expect(onSubmit.mock.calls[0][0].items).toBeUndefined();
   });
 
-  it('lists repair services in settings and hides one in a tap', async () => {
-    const hidden = { ...SCREEN_SERVICE, key: 'rst_old', name: 'Old glass fix', active: false };
-    api.services.mockResolvedValue([SCREEN_SERVICE, hidden]);
-    api.update.mockResolvedValue({ ...SCREEN_SERVICE, active: false, version: 2 });
-    await render(<RepairServicesSection />);
-    await vi.waitFor(() => expect(text()).toContain('Screen replacement'));
-    expect(api.services).toHaveBeenCalledWith(true);
-    expect(text()).not.toContain('Old glass fix');
-
-    const hide = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Hide Screen replacement"]'
-    );
-    expect(hide).not.toBeNull();
-    await act(async () => hide?.click());
-    await vi.waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith('rst_screen', 1, {
-        name: 'Screen replacement',
-        laborCents: 250_000,
-        warranty: SCREEN_SERVICE.warranty,
-        active: false,
-      })
-    );
-  });
-
   const costBox = (line: string) =>
     document.querySelector<HTMLInputElement>(`input[aria-label="Cost to shop: ${line}"]`);
   const typeInto = async (box: HTMLInputElement | null | undefined, value: string) => {
@@ -733,13 +698,6 @@ describe('repair jobs as items', () => {
       setter.call(box, value);
       box?.dispatchEvent(new Event('input', { bubbles: true }));
     });
-  };
-  /** The input under a visible field label, as in the settings window. */
-  const labelled = (label: string) => {
-    const found = [...document.querySelectorAll('label')].find(
-      (candidate) => candidate.textContent?.trim() === label
-    );
-    return document.getElementById(found?.htmlFor ?? '') as HTMLInputElement | null;
   };
   const boardRow = { ...blankItem(), description: 'Board repair', feeRupees: 5_000 };
 
@@ -764,15 +722,6 @@ describe('repair jobs as items', () => {
     await typeInto(costBox('Board repair'), '');
     expect(text()).not.toContain(`Profit ${formatMoney(500_000)}`);
     expect(text()).toContain(`Profit: ${formatMoney(500_000)}`);
-  });
-
-  it('fills the fee and the cost from a quick fee that saves both', async () => {
-    api.services.mockResolvedValue([{ ...SCREEN_SERVICE, laborCostCents: 100_000 }]);
-    await render(<EditorHost rework={false} start={[]} />);
-    await vi.waitFor(() => expect(button('Screen replacement')).toBeDefined());
-    await act(async () => button('Screen replacement')?.click());
-    expect(costBox('Screen replacement')?.value).toBe('Rs. 1,000');
-    expect(text()).toContain(`Profit ${formatMoney(150_000)}`);
   });
 
   it('leaves the cost box open on a rework, where the work still costs the shop', async () => {
@@ -809,55 +758,6 @@ describe('repair jobs as items', () => {
     await act(async () => root.render(null));
     await render(locked(90_000));
     expect(costBox('Replace screen')?.disabled).toBe(true);
-  });
-
-  it('keeps a saved cost when a repair service is hidden', async () => {
-    api.services.mockResolvedValue([{ ...SCREEN_SERVICE, laborCostCents: 100_000 }]);
-    api.update.mockResolvedValue({ ...SCREEN_SERVICE, active: false, version: 2 });
-    await render(<RepairServicesSection />);
-    await vi.waitFor(() => expect(text()).toContain(`Cost to shop ${formatMoney(100_000)}`));
-    await act(async () =>
-      document
-        .querySelector<HTMLButtonElement>('button[aria-label="Hide Screen replacement"]')
-        ?.click()
-    );
-    await vi.waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith(
-        'rst_screen',
-        1,
-        expect.objectContaining({ laborCostCents: 100_000, active: false })
-      )
-    );
-  });
-
-  it('saves, changes and forgets the usual cost of a repair service', async () => {
-    api.update.mockResolvedValue({ ...SCREEN_SERVICE, version: 2 });
-    await render(<RepairServicesSection />);
-    await vi.waitFor(() => expect(text()).toContain('Screen replacement'));
-    // No cost saved: the card says nothing about one.
-    expect(text()).not.toContain('Cost to shop');
-
-    const open = async () => {
-      await act(async () =>
-        document
-          .querySelector<HTMLButtonElement>('button[aria-label="Edit Screen replacement"]')
-          ?.click()
-      );
-      await vi.waitFor(() => expect(labelled('Usual cost to shop')).not.toBeNull());
-    };
-
-    await open();
-    await typeInto(labelled('Usual cost to shop'), '1200');
-    await act(async () => button('Save Changes')?.click());
-    await vi.waitFor(() => expect(api.update).toHaveBeenCalledTimes(1));
-    expect(api.update.mock.calls[0][2].laborCostCents).toBe(120_000);
-
-    await vi.waitFor(() => expect(labelled('Usual cost to shop')).toBeNull());
-    await open();
-    await typeInto(labelled('Usual cost to shop'), '');
-    await act(async () => button('Save Changes')?.click());
-    await vi.waitFor(() => expect(api.update).toHaveBeenCalledTimes(2));
-    expect(api.update.mock.calls[1][2].laborCostCents).toBeUndefined();
   });
 
   it('filters products by category chip in the search dropdown', async () => {

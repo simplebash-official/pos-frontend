@@ -10,7 +10,7 @@ import {
   type RepairBlockerCode,
   type RepairTotals,
 } from '@/wasm';
-import type { RepairItem, RepairItemInput, RepairKind, RepairService } from '../types';
+import type { RepairItem, RepairItemInput, RepairKind } from '../types';
 import { costBoxValue, typedCostCents } from '@/shared/components/ticket-items/costToShop';
 import { typedDiscount } from '@/shared/components/ticket-items/itemDiscount';
 import { NO_COVER } from '@/shared/components/ticket-items/warranty';
@@ -34,8 +34,6 @@ export type PartDraft =
       costCents: number | null;
     }
   | { source: 'outside'; name: string; priceRupees: number | string; costRupees: number | string };
-
-export const DEFAULT_QUICK_FEES = ['Diagnostic fee', 'Software', 'Cleaning'] as const;
 
 /** A physical part used in the repair (from inventory or outside). Has no fee/labour field. */
 export interface PartItemDraft {
@@ -77,8 +75,7 @@ const uid = (): string => {
 const rupees = (value: number | string): number => (value === '' ? 0 : toCents(Number(value)));
 
 /**
- * A fee nobody typed: a ready-made service saved without a usual fee, or a part's work row that
- * only records a cost. The box stays empty, to be typed.
+ * A fee nobody typed: a part's work row that only records a cost. The box stays empty, to be typed.
  */
 const untypedFee = (cents: number): number | string => (cents === 0 ? '' : fromCents(cents));
 
@@ -97,18 +94,6 @@ export const blankFee = (): FeeItemDraft => ({
 
 /** An empty row (defaults to a fee line). */
 export const blankItem = (): FeeItemDraft => blankFee();
-
-/** A row filled from one of the shop's ready-made services (a rework keeps it free and uncovered). */
-export const itemFromService = (service: RepairService, rework: boolean): FeeItemDraft => ({
-  uid: uid(),
-  kind: 'fee',
-  description: service.name,
-  feeRupees: rework ? '' : untypedFee(service.laborCents),
-  // A rework charges nothing, but the work still costs the shop.
-  costRupees: costBoxValue(service.laborCostCents),
-  discount: null,
-  warranty: rework ? NO_COVER : service.warranty,
-});
 
 /** A row created directly from an inventory or outside part. */
 export const itemFromPart = (

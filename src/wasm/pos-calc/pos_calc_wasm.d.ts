@@ -574,6 +574,21 @@ export function calc_shares(request: CalcSharesRequest): CalcSharesReply;
  */
 export function calc_warranty(request: CalcWarrantyRequest): CalcWarrantyReply;
 
+/**
+ * A phone number spaced for reading, never with a digit added or removed.
+ */
+export function format_phone(text: string): string;
+
+/**
+ * The digits a phone search compares, or nothing when the text cannot be a phone number.
+ */
+export function phone_search_digits(text: string): string | undefined;
+
+/**
+ * A phone number without spaces, dashes, dots or brackets, for copying.
+ */
+export function plain_phone(text: string): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -588,12 +603,16 @@ export interface InitOutput {
   readonly calc_repair: (a: any) => [number, number, number];
   readonly calc_shares: (a: any) => [number, number, number];
   readonly calc_warranty: (a: any) => [number, number, number];
+  readonly format_phone: (a: number, b: number) => [number, number];
+  readonly phone_search_digits: (a: number, b: number) => [number, number];
+  readonly plain_phone: (a: number, b: number) => [number, number];
   readonly __wbindgen_malloc: (a: number, b: number) => number;
   readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
   readonly __wbindgen_exn_store: (a: number) => void;
   readonly __externref_table_alloc: () => number;
   readonly __wbindgen_externrefs: WebAssembly.Table;
   readonly __externref_table_dealloc: (a: number) => void;
+  readonly __wbindgen_free: (a: number, b: number, c: number) => void;
   readonly __wbindgen_start: () => void;
 }
 

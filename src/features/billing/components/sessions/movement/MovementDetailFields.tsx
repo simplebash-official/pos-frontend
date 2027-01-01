@@ -13,6 +13,7 @@ import { PayeePicker } from './PayeePicker';
 import { SupplierPicker } from './SupplierPicker';
 import { SettlementPicker } from '@/features/purchases/components/SettlementPicker';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { formatPhone } from '@/shared/lib/phone';
 
 /** A name typed instead of picked; stands in for a payee in the list until it is saved. */
 const TYPED_PAYEE = '__typed__';
@@ -104,7 +105,7 @@ export const MovementDetailFields = ({
     const items: SearchComboboxItem[] = (payees ?? []).map((p) => ({
       value: p.key,
       label: p.name,
-      description: p.phone,
+      description: p.phone && formatPhone(p.phone),
     }));
     if (isSmallSpend && form.payeeName && !form.payeeKey) {
       items.unshift({ value: TYPED_PAYEE, label: form.payeeName });

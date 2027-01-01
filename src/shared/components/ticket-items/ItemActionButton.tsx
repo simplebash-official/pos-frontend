@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Text, UnstyledButton, rem } from '@mantine/core';
+import { Box, Stack, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { colorVar } from '@/styles/colors';
@@ -30,9 +30,9 @@ const TONE: Record<ItemActionTone, { bg: string; border: string; value: string }
 };
 
 export interface ItemActionButtonProps {
-  /** What the button is about ("Warranty", "Discount"), small, above the value. */
+  /** What the button is about ("Warranty", "Discount"), as a title above the box. */
   label: string;
-  /** What is set now, in bold ("3 months", "-10% · -Rs. 250.00", "Add discount"). */
+  /** What is set now, in bold ("3 months", "-10% (Rs. 250.00)", "Add discount"). */
   value: string;
   icon: ReactNode;
   tone: ItemActionTone;
@@ -45,7 +45,8 @@ export interface ItemActionButtonProps {
 
 /**
  * The one face of the two per-item buttons (warranty and discount), so they are always the same
- * size: a label above a bold value, 44px tall on a phone and 40px on a computer.
+ * size: a title above a box as tall as the money boxes beside it (`lineMoneyProps`). A value too
+ * long for one line wraps, so its meaning is never cut off.
  */
 export const ItemActionButton = ({
   label,
@@ -60,20 +61,15 @@ export const ItemActionButton = ({
   const look = TONE[tone];
   const face = (
     <>
-      <Box style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-        <Text
-          size="xs"
-          c="dimmed"
-          lh={1.2}
-          style={{ display: 'flex', alignItems: 'center', gap: rem(4) }}
-        >
-          {icon}
-          {label}
-        </Text>
-        <Text size="sm" fw={600} lh={1.3} truncate="end" style={{ color: look.value }}>
-          {value}
-        </Text>
-      </Box>
+      <span style={{ display: 'flex', flexShrink: 0, color: look.value }}>{icon}</span>
+      <Text
+        size="sm"
+        fw={600}
+        lh={1.3}
+        style={{ minWidth: 0, flex: 1, textAlign: 'left', color: look.value }}
+      >
+        {value}
+      </Text>
       {!readOnly && <IconChevronDown size={16} style={{ flexShrink: 0, opacity: 0.6 }} />}
     </>
   );
@@ -82,16 +78,24 @@ export const ItemActionButton = ({
     alignItems: 'center',
     gap: rem(8),
     width: '100%',
-    minHeight: isMobile ? rem(48) : rem(44),
-    padding: rem('6px 12px'),
+    minHeight: isMobile ? rem(44) : rem(36),
+    padding: rem('4px 12px'),
     borderRadius: 'var(--mantine-radius-default)',
     border: `1px solid ${look.border}`,
     background: look.bg,
   } as const;
-  if (readOnly) return <Box style={style}>{face}</Box>;
   return (
-    <UnstyledButton onClick={onClick} aria-label={ariaLabel} style={style}>
-      {face}
-    </UnstyledButton>
+    <Stack gap={4}>
+      <Text size="xs" fw={500} c="dimmed">
+        {label}
+      </Text>
+      {readOnly ? (
+        <Box style={style}>{face}</Box>
+      ) : (
+        <UnstyledButton onClick={onClick} aria-label={ariaLabel} style={style}>
+          {face}
+        </UnstyledButton>
+      )}
+    </Stack>
   );
 };

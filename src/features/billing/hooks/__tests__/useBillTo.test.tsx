@@ -172,4 +172,24 @@ describe('useBillTo', () => {
     expect(latest.status).toBe('ready');
     expect(cart().customerId).toBe('cus_kamal');
   });
+
+  it('holds payment, and takes no customer, when a job on the bill was deleted', async () => {
+    fetchRepairJob.mockImplementation(async (id) => {
+      const job: object = ticket(id, 'cus_kamal', 'Kamal');
+      return {
+        ...job,
+        deletion: {
+          reason: 'Entered twice',
+          deletedByName: 'Ruwan',
+          deletedAt: '2026-12-30T05:00:00Z',
+        },
+      } as never;
+    });
+    store.dispatch(addItem(line('rep_1', 'repair')));
+    await render();
+    expect(latest.status).toBe('deleted');
+    expect(latest.deletedTickets).toEqual(['REP_1']);
+    expect(latest.blocked).toBe(true);
+    expect(cart().customerId).toBeNull();
+  });
 });

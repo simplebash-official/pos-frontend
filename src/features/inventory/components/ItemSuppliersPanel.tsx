@@ -25,6 +25,7 @@ import {
   useUnlinkProduct,
   type EnrichedLinkedSupplier,
 } from '@/features/supplier-products/hooks/useSupplierProducts';
+import { formatPhone } from '@/shared/lib/phone';
 import type { Product } from '../types';
 
 export interface SupplierOption {
@@ -177,7 +178,7 @@ export const ItemSuppliersPanel = ({
                   {ls.supplier.name}
                 </Text>
                 <Text size="xs" c="dimmed" lineClamp={1}>
-                  {ls.supplier.contactPerson} · {ls.supplier.primaryPhone}
+                  {ls.supplier.contactPerson} · {formatPhone(ls.supplier.primaryPhone)}
                 </Text>
                 <Group gap={4} mt={4}>
                   {ls.costPriceCents && (

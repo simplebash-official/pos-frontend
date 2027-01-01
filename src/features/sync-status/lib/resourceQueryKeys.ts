@@ -64,8 +64,9 @@ export const RESOURCE_QUERY_ROOTS: Record<string, ReadonlyArray<readonly unknown
     queryKeys.reports.all,
     queryKeys.moneyReports.all,
   ],
-  repairServices: [queryKeys.repairServices.all],
-  printServices: [queryKeys.printServices.all],
+  // Still synced, but no screen shows them.
+  repairServices: [],
+  printServices: [],
   printFrameSizes: [queryKeys.printFrameSizes.all],
   notifications: [queryKeys.notifications.all],
   notificationReads: [queryKeys.notifications.all],

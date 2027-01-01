@@ -1,7 +1,7 @@
 import { refreshAfterChange } from '@/features/advances/hooks/useAdvances';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
-import { createPrintJobRaw, deletePrintJobsRaw, updatePrintJobRaw } from '../api/printJobsApi';
+import { createPrintJobRaw, updatePrintJobRaw } from '../api/printJobsApi';
 import type { PrintJobInput, NewPrintJobInput } from '../types';
 
 export interface UpdatePrintJobPayload {
@@ -9,9 +9,6 @@ export interface UpdatePrintJobPayload {
   /** The version of the job the change was made on. */
   version: number;
   input: Partial<PrintJobInput>;
-}
-export interface DeletePrintJobsPayload {
-  printJobKeys: string[];
 }
 
 export const useCreatePrintJob = () => {
@@ -36,17 +33,6 @@ export const useUpdatePrintJob = () => {
     onSuccess: (job) => queryClient.setQueryData(queryKeys.jobs.detail(job.id), job),
     // After a refusal too: the job on screen is then older than the saved one.
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
-    },
-  });
-};
-
-export const useDeletePrintJobs = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ printJobKeys }: DeletePrintJobsPayload) => deletePrintJobsRaw(printJobKeys),
-    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.printJobs.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
     },

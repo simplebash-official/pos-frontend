@@ -16,14 +16,12 @@ export const CustomerAdvances = ({
   onNestedWindowChange,
   search,
 }: CustomerAdvancesProps) => {
-  const advances = useCustomerAdvances(customer.key);
-  const list = advances.data === undefined ? undefined : advances.data.advances;
+  const query = useCustomerAdvances(customer.key);
   return (
     <AdvancePanel
       title={t('Advance paid')}
       heldLabel={t('Held for this customer')}
-      advances={list}
-      loading={advances.isLoading}
+      query={query}
       customer={customer}
       canTake
       onNestedWindowChange={onNestedWindowChange}

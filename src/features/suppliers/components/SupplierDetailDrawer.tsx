@@ -131,29 +131,37 @@ export const SupplierDetailDrawer = ({
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconPackage size={16} />} color="brand" label={t('Products')}>
-                <Figure value={String(linkedProducts.length)} hint={t('items')} color="brand" />
+              <KpiTile
+                icon={<IconPackage size={16} />}
+                color="brand"
+                label={t('Products')}
+                info={t('How many of your items come from this supplier.')}
+              >
+                <Figure value={String(linkedProducts.length)} color="brand" />
               </KpiTile>
-              <KpiTile icon={<IconReceipt size={16} />} color="idle" label={t('Bills')}>
-                <Figure value={String(receipts.length)} hint={t('received')} color="idle" />
+              <KpiTile
+                icon={<IconReceipt size={16} />}
+                color="idle"
+                label={t('Bills')}
+                info={t('How many stock bills you have recorded from this supplier.')}
+              >
+                <Figure value={String(receipts.length)} color="idle" />
               </KpiTile>
               <KpiTile
                 icon={<IconCoin size={16} />}
                 color={owedCents > 0 ? 'warn' : 'ok'}
                 label={t('We owe')}
+                info={t('What the shop still has to pay on the bills of this supplier.')}
               >
-                <Figure
-                  value={formatMoney(owedCents)}
-                  hint={owedCents > 0 ? t('on unpaid bills') : t('nothing owed')}
-                  color={owedCents > 0 ? 'warn' : 'ok'}
-                />
+                <Figure value={formatMoney(owedCents)} color={owedCents > 0 ? 'warn' : 'ok'} />
               </KpiTile>
-              <KpiTile icon={<IconTruckDelivery size={16} />} color="idle" label={t('Last Bill')}>
-                <Figure
-                  value={lastReceipt ? formatDate(lastReceipt.date) : '—'}
-                  hint={lastReceipt ? lastReceipt.receiptNumber : t('None yet')}
-                  color="idle"
-                />
+              <KpiTile
+                icon={<IconTruckDelivery size={16} />}
+                color="idle"
+                label={t('Last Bill')}
+                info={t('The day of the newest stock bill from this supplier.')}
+              >
+                <Figure value={lastReceipt ? formatDate(lastReceipt.date) : '—'} color="idle" />
               </KpiTile>
             </KpiStrip>
 
@@ -225,11 +233,13 @@ export const SupplierDetailDrawer = ({
                                   </Text>
                                 </Group>
                               </Group>
-                              <PhoneDisplay
-                                primaryPhone={cp.phoneNumbers[0] ?? ''}
-                                secondaryPhone={cp.phoneNumbers[1] ?? ''}
-                                layout="stack"
-                              />
+                              {cp.phoneNumbers.length > 0 && (
+                                <PhoneDisplay
+                                  primaryPhone={cp.phoneNumbers[0]}
+                                  secondaryPhone={cp.phoneNumbers[1]}
+                                  layout="stack"
+                                />
+                              )}
                             </Stack>
                           </Box>
                         ))}

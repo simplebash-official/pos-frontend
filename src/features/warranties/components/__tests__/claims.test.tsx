@@ -358,16 +358,30 @@ describe('warranty claim screens', () => {
 
   it('says who decides a claim only to Staff', async () => {
     api.detail.mockResolvedValue(CLAIM);
+    const explainDecision = async () => {
+      const mark = () =>
+        document.querySelector<HTMLButtonElement>('button[aria-label="About Decision"]');
+      await vi.waitFor(() => expect(mark()).not.toBeNull());
+      await act(async () => mark()?.focus());
+      await vi.waitFor(() => expect(text()).toContain('What the shop will do about the claim'));
+    };
     await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
-    await vi.waitFor(() => expect(text()).toContain('A manager decides'));
+    await explainDecision();
+    expect(text()).toContain('A manager decides');
     act(() => root.unmount());
     root = createRoot(container);
     await render(
       <ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />,
       'manager'
     );
-    await vi.waitFor(() => expect(text()).toContain('Waiting for a decision'));
+    await explainDecision();
     expect(text()).not.toContain('A manager decides');
+  });
+
+  it('says who made the decision, in the Decision card', async () => {
+    api.detail.mockResolvedValue({ ...CLAIM, decision: 'replace', decidedByName: 'Ruwan' });
+    await render(<ClaimDetailDrawer claimKey="wcl_1" onClose={vi.fn()} onOpenWarranty={vi.fn()} />);
+    await vi.waitFor(() => expect(text()).toContain('Decided byRuwan'));
   });
 
   it('shows where a claim is and offers its next step', async () => {

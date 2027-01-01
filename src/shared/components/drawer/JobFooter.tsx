@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button, Group, Stack, Tooltip, rem } from '@mantine/core';
+import { IconTrash } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 
 /** A small footer action: a word and what it does. */
@@ -98,7 +99,51 @@ const FooterTool = ({ label, onClick }: Omit<FooterAction, 'id'>) => {
   );
 };
 
+export interface FooterDangerProps {
+  label: string;
+  onClick: () => void;
+  /** When set the button is disabled and this says why, in a tooltip. */
+  blockedMessage: string | null;
+  logId: string;
+}
+
+/** The red action at the left of the tools; as tall as they are on a phone. */
+export const FooterDanger = ({ label, onClick, blockedMessage, logId }: FooterDangerProps) => {
+  const isMobile = useIsMobile();
+  const blocked = blockedMessage !== null;
+  return (
+    <Tooltip
+      label={blockedMessage}
+      disabled={!blocked}
+      withArrow
+      multiline
+      maw={rem(280)}
+      events={{ hover: true, focus: true, touch: true }}
+    >
+      {/* The span lets the tooltip show on a disabled button. */}
+      <span style={isMobile ? { display: 'flex' } : undefined}>
+        <Button
+          variant="light"
+          color="error"
+          size="sm"
+          mih={isMobile ? 52 : undefined}
+          px={isMobile ? 'xs' : undefined}
+          fullWidth={isMobile}
+          disabled={blocked}
+          leftSection={<IconTrash size={16} />}
+          onClick={onClick}
+          data-log-id={logId}
+        >
+          {label}
+        </Button>
+      </span>
+    </Tooltip>
+  );
+};
+
 export interface JobFooterProps {
+  /** The destructive action, a `FooterDanger`, or `null` for someone who may not use it. */
+  danger: ReactNode;
   /** Quiet actions, for example Edit and Print invoice. */
   tools: FooterAction[];
   /** The filled next step, a `FooterMain`, or `null` when there is none. */
@@ -110,18 +155,20 @@ export interface JobFooterProps {
  * at the right. Phone: the main action across the top, the tools in equal cells below. The
  * header's cross closes the panel, so there is no Close here.
  */
-export const JobFooter = ({ tools, main }: JobFooterProps) => {
+export const JobFooter = ({ danger, tools, main }: JobFooterProps) => {
   const isMobile = useIsMobile();
+  const cells = tools.length + (danger === null ? 0 : 1);
 
   if (isMobile) {
     return (
       <Stack gap="xs" className="rich-drawer-footer job-footer-phone">
         {main}
-        {tools.length > 0 && (
+        {cells > 0 && (
           <div
             className="job-footer-grid"
-            style={{ gridTemplateColumns: `repeat(${tools.length}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${cells}, minmax(0, 1fr))` }}
           >
+            {danger}
             {tools.map((tool) => (
               <FooterTool key={tool.id} label={tool.label} onClick={tool.onClick} />
             ))}
@@ -134,6 +181,7 @@ export const JobFooter = ({ tools, main }: JobFooterProps) => {
   return (
     <Group justify="space-between" gap="sm" wrap="wrap" className="rich-drawer-footer">
       <Group gap="xs" wrap="wrap">
+        {danger}
         {tools.map((tool) => (
           <FooterTool key={tool.id} label={tool.label} onClick={tool.onClick} />
         ))}

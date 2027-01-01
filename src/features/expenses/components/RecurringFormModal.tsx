@@ -21,6 +21,7 @@ import { t } from '@/shared/i18n/t';
 import { useCashCategories, usePayees } from '@/features/billing/hooks/useCashLookups';
 import { savedPayeeType } from '@/features/billing/lib/savedPayee';
 import { getTypeLabel } from '@/features/billing/components/sessions/movement/movementTypes';
+import { formatPhone } from '@/shared/lib/phone';
 import { useCreateRecurringExpense, useUpdateRecurringExpense } from '../hooks/useRecurring';
 import { cashHint, paidFromLabel, wrappingChoiceProps } from '../lib/expenseView';
 import { fromTemplate, validateRecurring, type RecurringFormState } from '../lib/recurringForm';
@@ -85,7 +86,11 @@ export const RecurringFormModal: React.FC<RecurringFormModalProps> = ({
     () =>
       payees
         .filter((p) => payeeType === undefined || p.payeeType === payeeType)
-        .map((p) => ({ value: p.key, label: p.name, description: p.phone })),
+        .map((p) => ({
+          value: p.key,
+          label: p.name,
+          description: p.phone && formatPhone(p.phone),
+        })),
     [payees, payeeType]
   );
 

@@ -1,27 +1,37 @@
-import { Fragment } from 'react';
-import { ActionIcon, Box, Button, Group, Menu, Stack, Text } from '@mantine/core';
-import { IconArrowBackUp, IconCash, IconDots, IconReceipt, IconX } from '@tabler/icons-react';
+import { useId, useState, type ReactNode } from 'react';
+import { Button, Menu, Stack, Text, UnstyledButton } from '@mantine/core';
+import {
+  IconArrowBackUp,
+  IconCash,
+  IconChevronDown,
+  IconReceipt,
+  IconX,
+} from '@tabler/icons-react';
 import { PERMISSIONS } from '@/constants/permissions';
 import { formatMoney } from '@/shared/calculations/currency';
+import { InfoRow } from '@/shared/components/drawer';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatDate, formatTime } from '@/shared/lib/date';
+import { colorVar } from '@/styles/colors';
 import type { SearchTerm } from '@/shared/lib/search';
 import { t } from '@/shared/i18n/t';
 import { FadeIn } from '@/shared/motion';
-import { colorVar } from '@/styles/colors';
-import { methodLabel, spentParts, statusLook } from '../lib/advanceView';
+import { isHeld, methodLabel, spentParts, statusLook } from '../lib/advanceView';
 import type { Advance } from '../types';
 import type { SettleAdvanceTarget } from './SettleAdvanceModal';
 
 export interface AdvanceListProps {
+  /** Newest first, as the server sends them. */
   advances: readonly Advance[];
   /** Words to mark in the rows; empty for none. */
   terms: readonly SearchTerm[];
+  /** Whether the lines show their details and actions without being tapped first. */
+  startOpen: boolean;
   onReceipt: (advance: Advance) => void;
   onSettle: (target: SettleAdvanceTarget) => void;
-  /** Told when a "more actions" menu opens or closes, so a window around it ignores Escape. */
+  /** Told when an "Actions" menu opens or closes, so a window around it ignores Escape. */
   onMenuChange: (open: boolean) => void;
 }
 
@@ -32,157 +42,203 @@ const untouched = (advance: Advance): boolean =>
   advance.forfeitedCents === 0 &&
   advance.reversedCents === 0;
 
-/** Advances newest first, each with when it was paid, how, who took it and what is left. */
-export const AdvanceList = ({
-  advances,
+/** One choice of the "Actions" menu: what it does, with a line that explains it. */
+const ActionItem = ({
+  icon,
+  label,
+  hint,
+  color,
+  onClick,
+  logId,
+}: {
+  icon: ReactNode;
+  label: string;
+  hint: string;
+  /** Left out for a choice that changes nothing. */
+  color?: 'brand' | 'warn' | 'error';
+  onClick: () => void;
+  logId: string;
+}) => {
+  // The shade that is easy to read on a card in both themes.
+  const readable = color === undefined ? undefined : colorVar(color, 'light-color');
+  return (
+    <Menu.Item
+      color={color}
+      leftSection={
+        <Text span inherit c={readable} display="inline-flex">
+          {icon}
+        </Text>
+      }
+      onClick={onClick}
+      data-log-id={logId}
+    >
+      <Text size="sm" fw={700} c={readable}>
+        {label}
+      </Text>
+      <Text size="xs" c="dimmed">
+        {hint}
+      </Text>
+    </Menu.Item>
+  );
+};
+
+type AdvanceLineProps = Omit<AdvanceListProps, 'advances'> & { advance: Advance };
+
+/** One advance: when, how and how much; opened, who took it, what became of it and what can be done. */
+const AdvanceLine = ({
+  advance,
   terms,
+  startOpen,
   onReceipt,
   onSettle,
   onMenuChange,
-}: AdvanceListProps) => {
+}: AdvanceLineProps) => {
   const isMobile = useIsMobile();
   const mayRefund = useHasPermission(PERMISSIONS.ADVANCES_REFUND);
   const mayForfeit = useHasPermission(PERMISSIONS.ADVANCES_FORFEIT);
-  const buttonHeight = isMobile ? 44 : undefined;
+  const [open, setOpen] = useState(startOpen);
+  const detailsId = useId();
+  const look = statusLook(advance.status);
+  const holds = isHeld(advance);
+  const mayPayBack = holds && mayRefund;
+  const mayKeep = holds && mayForfeit;
+  const mayCancel = mayPayBack && untouched(advance);
+  /** Where the money went, once any of it was used, paid back or kept. */
+  const parts =
+    advance.remainingCents === advance.amountCents
+      ? []
+      : [
+          ...spentParts([advance]),
+          { label: t('Held'), cents: Math.max(0, advance.remainingCents) },
+        ];
 
   return (
-    <Stack gap="xs">
-      {advances.map((advance, index) => {
-        const look = statusLook(advance.status);
-        const holds = advance.remainingCents > 0;
-        const mayKeep = holds && mayForfeit;
-        const mayCancel = holds && mayRefund && untouched(advance);
-        return (
-          <FadeIn key={advance.key} index={index}>
-            <Box
-              p="sm"
-              style={{
-                background: 'var(--bg-app)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--mantine-radius-default)',
-              }}
-            >
-              <Group justify="space-between" wrap="nowrap" gap="xs">
-                <Text fw={700} style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  <SearchHighlight text={formatMoney(advance.amountCents)} terms={terms} />
-                </Text>
-                <Group gap={6} wrap="nowrap">
-                  <Box
-                    w={8}
-                    h={8}
-                    style={{ borderRadius: '50%', background: colorVar(look.color, 'filled') }}
-                  />
-                  <Text size="xs" fw={700} c={look.color}>
-                    <SearchHighlight text={look.label} terms={terms} />
-                  </Text>
-                </Group>
-              </Group>
+    <div>
+      <UnstyledButton
+        className="drawer-box-row drawer-box-button"
+        aria-expanded={open}
+        aria-controls={open ? detailsId : undefined}
+        onClick={() => setOpen(!open)}
+        data-log-id="advances.toggle-line"
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Text size="sm">
+            <SearchHighlight
+              text={`${formatDate(advance.receivedAt)}, ${methodLabel(advance.paymentMethod)}`}
+              terms={terms}
+            />
+          </Text>
+          {advance.status !== 'held' && (
+            <Text size="xs" fw={700} c={look.color}>
+              <SearchHighlight text={look.label} terms={terms} />
+            </Text>
+          )}
+        </div>
+        <Text
+          size="sm"
+          fw={700}
+          c={holds ? 'ok' : 'dimmed'}
+          style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+        >
+          <SearchHighlight text={formatMoney(advance.amountCents)} terms={terms} />
+        </Text>
+        <IconChevronDown size={16} className="advance-row-arrow" />
+      </UnstyledButton>
 
-              <Text size="xs" mt={4}>
-                <SearchHighlight
-                  text={`${methodLabel(advance.paymentMethod)} · ${formatDate(advance.receivedAt)}`}
-                  terms={terms}
+      {open && (
+        <div id={detailsId}>
+          <FadeIn className="advance-row-details">
+            <Stack gap={4}>
+              <InfoRow label={t('Time')}>{formatTime(advance.receivedAt)}</InfoRow>
+              <InfoRow label={t('Advance no.')}>
+                <SearchHighlight text={advance.advanceNumber} terms={terms} />
+              </InfoRow>
+              <InfoRow label={t('Recorded by')}>
+                <SearchHighlight text={advance.receivedByNameSnapshot} terms={terms} />
+              </InfoRow>
+              {parts.map((part) => (
+                <InfoRow key={part.label} label={part.label}>
+                  <SearchHighlight text={formatMoney(part.cents)} terms={terms} />
+                </InfoRow>
+              ))}
+            </Stack>
+            <Menu width="target" shadow="md" withinPortal onChange={onMenuChange}>
+              <Menu.Target>
+                <Button
+                  className="advance-actions"
+                  variant="default"
+                  fullWidth
+                  h={isMobile ? 44 : 36}
+                  mt="xs"
+                  rightSection={<IconChevronDown size={16} />}
+                  data-log-id="advances.open-actions"
+                >
+                  {t('Actions')}
+                </Button>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <ActionItem
+                  icon={<IconReceipt size={18} />}
+                  label={t('Receipt')}
+                  hint={t('See or print the receipt')}
+                  onClick={() => onReceipt(advance)}
+                  logId="advances.open-receipt"
                 />
-                , {formatTime(advance.receivedAt)}
-              </Text>
-              <Text size="xs" c="dimmed">
-                <SearchHighlight
-                  text={`${advance.advanceNumber} · ${advance.receivedByNameSnapshot}`}
-                  terms={terms}
-                />
-              </Text>
-              {advance.remainingCents !== advance.amountCents && (
-                <Text size="xs" c="dimmed">
-                  {spentParts([advance]).map((part) => (
-                    <Fragment key={part.label}>
-                      <SearchHighlight
-                        text={`${part.label} ${formatMoney(part.cents)} · `}
-                        terms={terms}
-                      />
-                    </Fragment>
-                  ))}
-                  <SearchHighlight
-                    text={`${t('Held')} ${formatMoney(Math.max(0, advance.remainingCents))}`}
-                    terms={terms}
+                {mayPayBack && (
+                  <ActionItem
+                    color="brand"
+                    icon={<IconArrowBackUp size={18} />}
+                    label={t('Pay back')}
+                    hint={t('Return the money to the customer')}
+                    onClick={() => onSettle({ advance, mode: 'refund' })}
+                    logId="advances.open-refund"
                   />
-                </Text>
-              )}
-
-              <Group
-                gap={6}
-                wrap="nowrap"
-                align="flex-start"
-                mt="xs"
-                pt="xs"
-                style={{ borderTop: '1px solid var(--border)' }}
-              >
-                {/* Longer words wrap inside this group, so the menu button stays at the right. */}
-                <Group gap={6} style={{ flex: 1, minWidth: 0 }}>
-                  <Button
-                    size="compact-sm"
-                    variant="light"
-                    color="idle"
-                    h={buttonHeight}
-                    leftSection={<IconReceipt size={14} />}
-                    onClick={() => onReceipt(advance)}
-                    data-log-id="advances.open-receipt"
-                  >
-                    {t('Receipt')}
-                  </Button>
-                  {holds && mayRefund && (
-                    <Button
-                      size="compact-sm"
-                      variant="light"
-                      h={buttonHeight}
-                      leftSection={<IconArrowBackUp size={14} />}
-                      onClick={() => onSettle({ advance, mode: 'refund' })}
-                      data-log-id="advances.open-refund"
-                    >
-                      {t('Pay back')}
-                    </Button>
-                  )}
-                </Group>
-                {(mayKeep || mayCancel) && (
-                  <Menu position="bottom-end" shadow="md" withinPortal onChange={onMenuChange}>
-                    <Menu.Target>
-                      <ActionIcon
-                        variant="subtle"
-                        color="idle"
-                        size={28}
-                        w={isMobile ? 32 : undefined}
-                        h={buttonHeight}
-                        aria-label={t('More actions')}
-                      >
-                        <IconDots size={16} />
-                      </ActionIcon>
-                    </Menu.Target>
-                    <Menu.Dropdown>
-                      {mayKeep && (
-                        <Menu.Item
-                          color="warn"
-                          leftSection={<IconCash size={16} />}
-                          onClick={() => onSettle({ advance, mode: 'forfeit' })}
-                        >
-                          {t('Keep the money')}
-                        </Menu.Item>
-                      )}
-                      {mayCancel && (
-                        <Menu.Item
-                          color="error"
-                          leftSection={<IconX size={16} />}
-                          onClick={() => onSettle({ advance, mode: 'reverse' })}
-                        >
-                          {t('Cancel this advance')}
-                        </Menu.Item>
-                      )}
-                    </Menu.Dropdown>
-                  </Menu>
                 )}
-              </Group>
-            </Box>
+                {(mayKeep || mayCancel) && <Menu.Divider />}
+                {mayKeep && (
+                  <ActionItem
+                    color="warn"
+                    icon={<IconCash size={18} />}
+                    label={t('Keep the money')}
+                    hint={t('The customer does not get it back')}
+                    onClick={() => onSettle({ advance, mode: 'forfeit' })}
+                    logId="advances.open-forfeit"
+                  />
+                )}
+                {mayCancel && (
+                  <ActionItem
+                    color="error"
+                    icon={<IconX size={18} />}
+                    label={t('Cancel this advance')}
+                    hint={t('Use this if it was added by mistake')}
+                    onClick={() => onSettle({ advance, mode: 'reverse' })}
+                    logId="advances.open-reverse"
+                  />
+                )}
+              </Menu.Dropdown>
+            </Menu>
           </FadeIn>
-        );
-      })}
-    </Stack>
+        </div>
+      )}
+    </div>
   );
+};
+
+/**
+ * Advances oldest first, as the rows of a `.drawer-box`. While something is being looked for every
+ * line is open, so that a match in its details is seen.
+ */
+export const AdvanceList = ({ advances, terms, startOpen, ...actions }: AdvanceListProps) => {
+  const searching = terms.length > 0;
+  return [...advances]
+    .reverse()
+    .map((advance) => (
+      <AdvanceLine
+        key={`${advance.key}-${searching}`}
+        advance={advance}
+        terms={terms}
+        startOpen={startOpen || searching}
+        {...actions}
+      />
+    ));
 };

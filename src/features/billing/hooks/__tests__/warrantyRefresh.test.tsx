@@ -25,7 +25,7 @@ vi.mock('../../api/creditNotesApi', () => ({
 }));
 vi.mock('@/features/repairs/api/repairsApi', () => ({
   createRepairJobRaw: vi.fn(),
-  deleteRepairsRaw: vi.fn(),
+  deleteRepairJobRaw: vi.fn(),
   fetchRepairs: vi.fn(),
   updateRepairJobRaw: vi.fn().mockResolvedValue({}),
 }));

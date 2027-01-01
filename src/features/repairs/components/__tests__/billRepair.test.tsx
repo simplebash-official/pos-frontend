@@ -25,7 +25,7 @@ vi.mock('../../api/repairsApi', () => ({
   fetchRepairJob: vi.fn(),
   createRepairJobRaw: vi.fn(),
   updateRepairJobRaw: vi.fn(),
-  deleteRepairsRaw: vi.fn(),
+  deleteRepairJobRaw: vi.fn(),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 vi.mock('@/features/jobs/api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));
@@ -49,11 +49,6 @@ vi.mock('@/features/warranties/api/warrantiesApi', () => ({
   fetchWarranty: vi.fn(),
   voidWarranty: vi.fn(),
   extendWarranty: vi.fn(),
-}));
-vi.mock('../../api/repairServicesApi', () => ({
-  fetchRepairServices: vi.fn().mockResolvedValue([]),
-  createRepairService: vi.fn(),
-  updateRepairService: vi.fn(),
 }));
 vi.mock('@/features/employees/hooks/useEmployees', () => ({
   useAllEmployees: () => ({ data: [] }),

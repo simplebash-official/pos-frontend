@@ -3,11 +3,11 @@ import { notify } from '@/shared/notify';
 import { formatDate } from '@/shared/lib/date';
 import { formatMoney } from '@/shared/lib/money';
 import { t } from '@/shared/i18n/t';
+import { RemoveWithReasonModal } from '@/shared/components/RemoveWithReasonModal';
 import { ReverseMovementModal } from '@/features/billing/components/sessions/ReverseMovementModal';
 import { useCashMovement } from '@/features/billing/hooks/useRegisterSession';
 import { useDeleteExpense, useDeleteExpensePayment, useExpenseDetail } from '../hooks/useExpenses';
 import type { ExpensePayment, ExpenseRow } from '../types';
-import { RemoveWithReasonModal } from './RemoveWithReasonModal';
 
 export interface DeleteExpenseProps {
   expense: ExpenseRow;
@@ -41,6 +41,9 @@ export const DeleteExpenseModal: React.FC<DeleteExpenseProps> = ({
             )
       }
       confirmLabel={t('Delete Expense')}
+      canConfirm
+      closeOnEscape
+      zIndex={400}
       onClose={onClose}
       onConfirm={async (reason) => {
         if (detail === undefined) throw new Error(t('Still loading. Please try again.'));
@@ -76,6 +79,9 @@ export const DeletePaymentModal: React.FC<DeletePaymentProps> = ({ expense, paym
         'The payment leaves every report and account balance, and the bill is owed again by this amount. Who deleted it, when and why are kept.'
       )}
       confirmLabel={t('Delete Payment')}
+      canConfirm
+      closeOnEscape
+      zIndex={400}
       onClose={onClose}
       onConfirm={async (reason) => {
         if (fresh === undefined) throw new Error(t('Still loading. Please try again.'));

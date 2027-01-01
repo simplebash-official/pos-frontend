@@ -25,6 +25,7 @@ describe('getJobDueMeta', () => {
     expect(getJobDueMeta({ promisedReadyAt: iso(-1), status: 'in_repair' })).toEqual({
       color: 'error',
       label: 'Overdue',
+      overdue: true,
     });
   });
 

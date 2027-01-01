@@ -25,7 +25,7 @@ export interface ItemDiscountButtonProps {
 }
 
 /**
- * The discount button on one line of a job ("Add discount", "-12.5% · -Rs. 1,500").
+ * The discount button on one line of a job ("Add discount", "-12.5% (Rs. 1,500.00)").
  * Tapping it opens the same small window the billing counter uses. The amount is the server's,
  * never worked out here.
  */
@@ -42,22 +42,25 @@ export const ItemDiscountButton = ({
 
   const percent =
     discount !== null && discount.type === 'percentage' ? discount.basisPoints / 100 : null;
-  const amount = amountCents === null ? '' : `-${formatMoney(amountCents)}`;
+  // No-break spaces, so a value on two lines never splits the amount itself.
+  const amount = amountCents === null ? null : formatMoney(amountCents).replaceAll(' ', '\u00A0');
   const value =
     discount === null
       ? t('Add discount')
       : percent === null
-        ? amount
-        : amount === ''
+        ? amount === null
+          ? ''
+          : `-${amount}`
+        : amount === null
           ? `-${percent}%`
-          : `-${percent}% · ${amount}`;
+          : `-${percent}% (${amount})`;
   const tone = problem !== null ? 'error' : discount === null ? 'none' : 'warn';
 
   const face = (onClick?: () => void) => (
     <ItemActionButton
       label={t('Discount')}
       value={value}
-      icon={<IconDiscount2 size={14} />}
+      icon={<IconDiscount2 size={16} />}
       tone={tone}
       readOnly={readOnly}
       onClick={onClick}

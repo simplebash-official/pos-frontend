@@ -9,14 +9,13 @@ import { useRegisterSW } from '../pwaRegisterStub';
  * TS). Lock the contract here.
  */
 describe('pwaRegisterStub useRegisterSW', () => {
-  it('returns the vite-plugin-pwa result shape with a no-op updater', async () => {
+  it('returns the parts of the vite-plugin-pwa result that the app reads', () => {
     const result = useRegisterSW({ onRegisteredSW: () => {} });
 
     expect(result.needRefresh[0]).toBe(false);
     expect(result.offlineReady[0]).toBe(false);
     expect(typeof result.needRefresh[1]).toBe('function');
     expect(typeof result.offlineReady[1]).toBe('function');
-    await expect(result.updateServiceWorker(true)).resolves.toBeUndefined();
   });
 
   it('accepts being called with no arguments', () => {

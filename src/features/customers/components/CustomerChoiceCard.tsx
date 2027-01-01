@@ -1,6 +1,7 @@
 import { Button, Group, Paper, Text } from '@mantine/core';
 import { IconUser } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
+import { formatPhone } from '@/shared/lib/phone';
 
 export interface CustomerChoiceCardProps {
   /** The chosen customer, or `null` until one is chosen. */
@@ -42,7 +43,7 @@ export const CustomerChoiceCard = ({
             </Text>
             {customer !== null && (
               <Text size="xs" c="dimmed">
-                {customer.phone}
+                {formatPhone(customer.phone)}
               </Text>
             )}
           </div>

@@ -128,7 +128,7 @@ describe('print item rows', () => {
   });
 
   it('names the first thing missing on a row', () => {
-    const service = serviceDraft('Design', null, undefined, NONE, false);
+    const service = serviceDraft('Design');
     expect(rowProblem({ ...service, description: ' ' }, false)?.field).toBe('description');
     expect(rowProblem({ ...service, quantity: '' }, false)?.field).toBe('quantity');
     expect(rowProblem(service, false)?.field).toBe('price');
@@ -149,9 +149,10 @@ describe('print item rows', () => {
       'Add the items before marking this job ready or delivered.'
     );
     expect(itemsProblem([], REWORK, 'delivered', empty)).toBeNull();
-    const many: PrintDraft[] = Array.from({ length: 51 }, () =>
-      serviceDraft('Design', 100, undefined, NONE, false)
-    );
+    const many: PrintDraft[] = Array.from({ length: 51 }, () => ({
+      ...serviceDraft('Design'),
+      unitPriceRupees: 1,
+    }));
     expect(itemsProblem(many, STANDARD, 'received', empty)).toBe(
       'A print job can have at most 50 items.'
     );
@@ -210,20 +211,8 @@ describe('what a service line costs the shop', () => {
     }
   });
 
-  it('fills the cost from a quick fee, on a rework too', () => {
-    expect(serviceDraft('Design', 100_000, 40_000, NONE, false)).toMatchObject({
-      unitPriceRupees: 1_000,
-      unitCostRupees: 400,
-    });
-    expect(serviceDraft('Design', 100_000, 40_000, NONE, true)).toMatchObject({
-      unitPriceRupees: '',
-      unitCostRupees: 400,
-    });
-    expect(serviceDraft('Design', null, undefined, NONE, false).unitCostRupees).toBe('');
-  });
-
   it('refuses a cost below zero, on a rework too', () => {
-    const line = { ...serviceDraft('Design', 100_000, undefined, NONE, false), unitCostRupees: -1 };
+    const line = { ...serviceDraft('Design'), unitPriceRupees: 1_000, unitCostRupees: -1 };
     for (const rework of [false, true]) {
       expect(rowProblem(line, rework)).toEqual({
         field: 'cost',
@@ -234,8 +223,8 @@ describe('what a service line costs the shop', () => {
 
   it('multiplies the cost by the quantity through the shared calculation', () => {
     const drafts = [
-      { ...serviceDraft('Design', 100_000, 40_000, NONE, false), quantity: 3 },
-      serviceDraft('Setup', 5_000, undefined, NONE, false),
+      { ...serviceDraft('Design'), unitPriceRupees: 1_000, unitCostRupees: 400, quantity: 3 },
+      { ...serviceDraft('Setup'), unitPriceRupees: 50 },
     ];
     const live = printTotals(drafts, false);
     expect(live.totals.costCents).toBe(120_000);

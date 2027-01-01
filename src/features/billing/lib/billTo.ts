@@ -1,11 +1,15 @@
 import type { BillToConfirmation } from '@/store/slices/cartSlice';
 
+import type { JobDeletion } from '@/shared/types/jobDeletion';
+
 /** Whose job a ticket is. */
 export interface TicketOwner {
   customerKey: string;
   customerName: string;
   customerPhone: string;
   ticketNumber: string;
+  /** Set when the job was deleted after it went on the bill. */
+  deletion?: JobDeletion;
 }
 
 /** A customer who owns one or more of the jobs on the bill. */

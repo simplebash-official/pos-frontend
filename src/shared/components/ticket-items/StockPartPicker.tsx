@@ -19,7 +19,6 @@ import {
 import {
   IconLayoutGrid,
   IconPackage,
-  IconPlus,
   IconScan,
   IconSearch,
   IconShoppingBag,
@@ -43,13 +42,6 @@ import { ACCENT } from '@/styles/colors';
 
 const PAGE_CHUNK_SIZE = 20;
 
-/** A one-tap fee under the search box. */
-export interface QuickFee {
-  id: string;
-  label: string;
-  onAdd: () => void;
-}
-
 export interface StockPartPickerProps {
   /** A product with units in stock was chosen. */
   onStockProduct: (product: Product) => void;
@@ -59,19 +51,17 @@ export interface StockPartPickerProps {
   onOutsidePart: (name: string) => void;
   /** Typed text added as a service fee. */
   onFee: (name: string) => void;
-  quickFees: QuickFee[];
 }
 
 /**
  * The one search box of a job's items: type or scan a product, a barcode or a serial number, or
- * add what was typed as an outside part or a service fee. Quick fees sit under it.
+ * add what was typed as an outside part or a service fee.
  */
 export const StockPartPicker = ({
   onStockProduct,
   onSerialUnit,
   onOutsidePart,
   onFee,
-  quickFees,
 }: StockPartPickerProps) => {
   const isMobile = useIsMobile();
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -515,29 +505,6 @@ export const StockPartPicker = ({
           </Box>
         </Popover.Dropdown>
       </Popover>
-
-      {quickFees.length > 0 && (
-        <Group gap="xs" align="center" mt="xs" wrap="wrap">
-          <Text size="xs" c="dimmed" fw={500}>
-            {t('Quick fees')}
-          </Text>
-          {quickFees.map((fee) => (
-            <Button
-              key={fee.id}
-              variant="default"
-              size="xs"
-              radius="xl"
-              leftSection={<IconPlus size={12} />}
-              onClick={() => {
-                fee.onAdd();
-                closeSearch();
-              }}
-            >
-              {fee.label}
-            </Button>
-          ))}
-        </Group>
-      )}
     </Box>
   );
 };

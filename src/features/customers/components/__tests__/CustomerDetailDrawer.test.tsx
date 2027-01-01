@@ -232,6 +232,12 @@ describe('CustomerDetailDrawer', () => {
     expect(text()).not.toContain('cus_1');
   });
 
+  it('says so in the card when the balance could not be loaded', async () => {
+    vi.mocked(ledger.fetchLedgerSummary).mockRejectedValue(new Error('offline'));
+    await open();
+    await until(() => expect(text()).toContain('Balance dueCould not load'));
+  });
+
   it('lists what happened with the balance after each', async () => {
     await open();
     await until(() => expect(text()).toContain('Bill #INV-1'));

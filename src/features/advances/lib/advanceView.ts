@@ -1,3 +1,4 @@
+import { formatMoney } from '@/shared/calculations/currency';
 import { t } from '@/shared/i18n/t';
 import { getErrorMessage } from '@/shared/lib/error';
 import type { ApiError } from '@/shared/types/common';
@@ -170,6 +171,32 @@ export const spentParts = (advances: readonly Advance[]): { label: string; cents
     { label: t('Kept by the shop'), cents: sum((a) => a.forfeitedCents) },
     { label: t('Cancelled'), cents: sum((a) => a.reversedCents) },
   ].filter((part) => part.cents !== 0);
+};
+
+export interface AdvanceTotal {
+  cents: number;
+  /** What the figure is. */
+  label: string;
+  /** How the figure came about; `null` while nothing was used or paid back. */
+  breakdown: string | null;
+}
+
+/** The total row of the "Advance paid" card: everything paid, or what is left of it. */
+export const advanceTotal = (advances: readonly Advance[], heldLabel: string): AdvanceTotal => {
+  const paid = advances.reduce((sum, advance) => sum + advance.amountCents, 0);
+  const spent = spentParts(advances);
+  if (spent.length === 0) {
+    const label = advances.length === 0 ? t('Nothing paid yet') : t('Total paid');
+    return { cents: paid, label, breakdown: null };
+  }
+  return {
+    cents: heldTotal(advances),
+    label: heldLabel,
+    breakdown: [{ label: t('Paid'), cents: paid }, ...spent]
+      // A line breaks between the parts, never inside one.
+      .map((part) => `${part.label} ${formatMoney(part.cents)}`.replaceAll(' ', '\u00a0'))
+      .join(' · '),
+  };
 };
 
 /** The most one advance can pay on a bill: what it holds, and what the bill still asks for. */

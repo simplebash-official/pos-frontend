@@ -43,9 +43,47 @@ describe('tokenizeQuery', () => {
 
   it('splits on whitespace and carries a digits form', () => {
     expect(tokenizeQuery('sam 077')).toEqual([
-      { text: 'sam', digits: '' },
-      { text: '077', digits: '077' },
+      { text: 'sam', digits: '', phone: '' },
+      { text: '077', digits: '077', phone: '077' },
     ]);
+  });
+});
+
+describe('phone numbers', () => {
+  const PHONE: SearchField<Row>[] = [{ get: (r) => r.phone, weight: 1, kind: 'phone' }];
+  const rows: Row[] = [
+    { name: 'Local', sku: 'A1', phone: '0766665142' },
+    { name: 'Country code', sku: 'A2', phone: '+94 76 666 5142' },
+    { name: 'Someone else', sku: 'A3', phone: '0771234567' },
+  ];
+  const found = (query: string) =>
+    searchIndex(buildSearchIndex(rows, PHONE), tokenizeQuery(query), null)
+      .map((row) => row.sku)
+      .sort();
+
+  it.each(['0766665142', '076 666 5142', '766665142', '+94766665142', '+94 76 666 5142'])(
+    'finds a whole number typed as %s however it was saved',
+    (query) => {
+      expect(found(query)).toEqual(['A1', 'A2']);
+    }
+  );
+
+  it('finds a part of a number with or without a space', () => {
+    expect(found('6665142')).toEqual(['A1', 'A2']);
+    expect(found('666 5142')).toEqual(['A1', 'A2']);
+    expect(found('123')).toEqual(['A3']);
+  });
+
+  it.each([
+    ['0766665142', '076 666 5142'],
+    ['076 666 5142', '076 666 5142'],
+    ['+94766665142', '76 666 5142'],
+    ['6665', '666 5'],
+  ])('marks %s across the spaces it is shown with', (query, marked) => {
+    const text = 'Asha · 076 666 5142';
+    expect(
+      getMatchRanges(text, tokenizeQuery(query)).map(([start, end]) => text.slice(start, end))
+    ).toEqual([marked]);
   });
 });
 

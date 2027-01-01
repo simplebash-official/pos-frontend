@@ -2,6 +2,7 @@ import { Box, Button, Group, Loader, Radio, Stack, Text, rem } from '@mantine/co
 import { IconAlertTriangle, IconRefresh, IconUser, IconUserPlus } from '@tabler/icons-react';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { formatPhone } from '@/shared/lib/phone';
 import type { BillTo } from '../hooks/useBillTo';
 import { useCartCustomer } from '../hooks/useCart';
 import type { JobOwner } from '../lib/billTo';
@@ -116,6 +117,19 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: Bil
         </Stack>
       )}
 
+      {status === 'deleted' && (
+        <Group gap="xs" wrap="nowrap" align="flex-start" role="alert">
+          <IconAlertTriangle
+            size={16}
+            color="var(--mantine-color-error-text)"
+            style={{ flexShrink: 0, marginTop: 1 }}
+          />
+          <Text size="sm">
+            {`${t('Deleted, so it cannot be billed. Remove it from the bill')}: ${billTo.deletedTickets.join(', ')}`}
+          </Text>
+        </Group>
+      )}
+
       {status === 'ready' && (
         <Stack gap={6}>
           {asking && (
@@ -149,7 +163,7 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: Bil
                   [
                     owners.length === 1 ? t('Same as the job') : t('Job’s customer'),
                     shortTickets(owner),
-                    owner.phone,
+                    formatPhone(owner.phone),
                   ].join(' · '),
                   owner.key === customerId
                 )
@@ -158,7 +172,9 @@ export const BillToCard = ({ billTo, onOpenCustomerPicker, onViewCustomer }: Bil
                 option(
                   CURRENT,
                   customerName ?? t('Walk-in customer'),
-                  [t('Paying for this bill'), customerPhone].filter(Boolean).join(' · '),
+                  [t('Paying for this bill'), customerPhone && formatPhone(customerPhone)]
+                    .filter(Boolean)
+                    .join(' · '),
                   true
                 )}
             </Stack>

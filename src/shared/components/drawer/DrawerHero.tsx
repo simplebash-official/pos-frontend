@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Box, Group, Paper, Text, ThemeIcon } from '@mantine/core';
+import { Box, Group, Paper, Text, ThemeIcon, rem } from '@mantine/core';
 import { colorVar } from '@/styles/colors';
 
 /** A filled, softly glowing icon tile in a theme colour. */
@@ -62,27 +62,23 @@ export const DrawerHero = ({
 
       <Box style={{ flex: 1, minWidth: 0 }}>
         {(eyebrow !== undefined || status !== undefined) && (
-          <Group justify="space-between" wrap="nowrap" gap="xs" mb={4}>
+          // A status too long to sit beside the id goes on its own line below it.
+          <Group justify="space-between" gap={`${rem(4)} var(--mantine-spacing-xs)`} mb={4}>
             <Text size="xs" fw={600} c="dimmed" ff="monospace" style={{ letterSpacing: '0.04em' }}>
               {eyebrow}
             </Text>
             {status !== undefined && (
-              <Group gap={6} wrap="nowrap" style={{ flexShrink: 0 }}>
+              <Group gap={6} wrap="nowrap">
                 <Box
                   w={8}
                   h={8}
                   style={{
+                    flexShrink: 0,
                     borderRadius: '50%',
                     background: colorVar(status.color, 'filled'),
                   }}
                 />
-                <Text
-                  size="xs"
-                  fw={700}
-                  c={status.color}
-                  tt="uppercase"
-                  style={{ whiteSpace: 'nowrap' }}
-                >
+                <Text size="xs" fw={700} c={status.color} tt="uppercase">
                   {status.label}
                 </Text>
               </Group>

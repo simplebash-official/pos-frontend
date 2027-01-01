@@ -6,12 +6,10 @@ import {
   DESKTOP_CHECK_INTERVAL_MS,
   DESKTOP_FIRST_CHECK_MS,
   MIN_CHECK_THROTTLE_MS,
-  UPDATE_CHECK_INTERVAL_MS,
   isServerVersionNewer,
   parseUpdateProgress,
   shouldCheckForUpdate,
   shouldOfferUpdate,
-  shouldPollForUpdate,
   updatePhase,
   updateSteps,
 } from '../updatePolicy';
@@ -32,24 +30,11 @@ describe('shouldOfferUpdate', () => {
   });
 });
 
-describe('shouldPollForUpdate', () => {
-  it('polls only when online and the tab is visible', () => {
-    expect(shouldPollForUpdate({ online: true, documentVisible: true })).toBe(true);
-  });
-
-  it('skips the check when offline or backgrounded', () => {
-    expect(shouldPollForUpdate({ online: false, documentVisible: true })).toBe(false);
-    expect(shouldPollForUpdate({ online: true, documentVisible: false })).toBe(false);
-    expect(shouldPollForUpdate({ online: false, documentVisible: false })).toBe(false);
-  });
-});
-
 describe('polling intervals and throttle constants', () => {
   it('has sensible polling intervals and minimum throttle', () => {
     expect(ACTIVE_POLL_INTERVAL_MS).toBe(60_000);
     expect(BACKGROUND_POLL_INTERVAL_MS).toBe(300_000);
     expect(MIN_CHECK_THROTTLE_MS).toBe(15_000);
-    expect(UPDATE_CHECK_INTERVAL_MS).toBe(ACTIVE_POLL_INTERVAL_MS);
   });
 });
 
@@ -93,7 +78,7 @@ describe('shouldCheckForUpdate', () => {
     ).toBe(false);
   });
 
-  it('blocks checking when offline, already checking, or already downloading/ready', () => {
+  it('blocks checking when offline, already checking, or downloading', () => {
     expect(
       shouldCheckForUpdate({
         online: false,
@@ -126,17 +111,19 @@ describe('shouldCheckForUpdate', () => {
         minIntervalMs: 15_000,
       })
     ).toBe(false);
+  });
 
+  it('keeps checking while an update is ready, because a newer one may be published', () => {
     expect(
       shouldCheckForUpdate({
         online: true,
         checking: false,
         phase: 'ready',
-        lastCheckedAt: null,
+        lastCheckedAt: 80_000,
         now: 100_000,
         minIntervalMs: 15_000,
       })
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -181,9 +168,12 @@ describe('updatePhase', () => {
     expect(updatePhase(true, false)).toBe('downloading');
   });
 
-  it('is ready once a worker is waiting, even if install was last seen in progress', () => {
+  it('is ready once a worker is waiting', () => {
     expect(updatePhase(false, true)).toBe('ready');
-    expect(updatePhase(true, true)).toBe('ready');
+  });
+
+  it('is downloading again while a newer worker replaces the waiting one', () => {
+    expect(updatePhase(true, true)).toBe('downloading');
   });
 });
 

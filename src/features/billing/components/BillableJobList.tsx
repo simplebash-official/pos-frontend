@@ -30,6 +30,7 @@ import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import type { SearchField } from '@/shared/lib/search';
 import { formatMoney } from '@/shared/lib/money';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { formatPhone } from '@/shared/lib/phone';
 import { useCartItems, useCartSound } from '../hooks/useCart';
 import { useBillableJobs, type CombinedServiceJob } from '../hooks/useBillableJobs';
 import { playScanSuccessSound } from '../lib/audio';
@@ -42,7 +43,7 @@ import { getCategoryIconInfo } from '../lib/categoryIcons';
 const SERVICE_JOB_SEARCH_FIELDS: readonly SearchField<CombinedServiceJob>[] = [
   { get: (j) => j.ticketNumber, weight: 3, kind: 'text' },
   { get: (j) => j.customerName, weight: 3, kind: 'text' },
-  { get: (j) => j.customerPhone, weight: 2, kind: 'digits' },
+  { get: (j) => j.customerPhone, weight: 2, kind: 'phone' },
   { get: (j) => j.title, weight: 2, kind: 'text' },
   { get: (j) => j.description, weight: 1, kind: 'text' },
 ];
@@ -232,7 +233,7 @@ export function BillableJobList({ autoFocusSearch }: BillableJobListProps) {
               const isRepair = job.type === 'repair';
               const jobColor = isRepair ? 'warn' : 'ok';
 
-              const metaText = [job.description, job.customerName, job.customerPhone]
+              const metaText = [job.description, job.customerName, formatPhone(job.customerPhone)]
                 .filter(Boolean)
                 .join(' · ');
 

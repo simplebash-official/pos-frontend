@@ -2,6 +2,7 @@ import { Alert, Button, Group, Paper, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconPhone } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { formatPhone } from '@/shared/lib/phone';
 import type { Customer } from '../types';
 
 export interface CustomerMatchPanelProps {
@@ -27,7 +28,7 @@ export const CustomerMatchPanel = ({ phoneMatch, nameMatches, onUse }: CustomerM
                 {t('This number is already saved for')} {phoneMatch.name}
               </Text>
               <Text size="xs" c="dimmed">
-                {phoneMatch.primaryPhone}
+                {formatPhone(phoneMatch.primaryPhone)}
               </Text>
             </div>
             <Button
@@ -63,7 +64,7 @@ export const CustomerMatchPanel = ({ phoneMatch, nameMatches, onUse }: CustomerM
                   <Group gap={4}>
                     <IconPhone size={12} style={{ opacity: 0.6 }} />
                     <Text size="xs" c="dimmed">
-                      {customer.primaryPhone}
+                      {formatPhone(customer.primaryPhone)}
                     </Text>
                   </Group>
                 </div>

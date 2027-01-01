@@ -24,13 +24,10 @@ vi.mock('../../api/printJobsApi', () => ({
   fetchPrintJob: vi.fn(),
   createPrintJobRaw: vi.fn(),
   updatePrintJobRaw: vi.fn(),
-  deletePrintJobsRaw: vi.fn(),
+  deletePrintJobRaw: vi.fn(),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 // The panel's item editor loads these; the editor has its own tests.
-vi.mock('../../hooks/usePrintServices', () => ({
-  usePrintServices: () => ({ data: [], isLoading: false }),
-}));
 vi.mock('@/features/inventory/hooks/useProducts', () => ({
   useAllProducts: () => ({ data: [], isLoading: false }),
 }));

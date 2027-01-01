@@ -25,7 +25,6 @@ interface RegisterSWOptions {
 interface RegisterSWResult {
   needRefresh: [boolean, SetState<boolean>];
   offlineReady: [boolean, SetState<boolean>];
-  updateServiceWorker: (reloadPage?: boolean) => Promise<void>;
 }
 
 const noop: SetState<boolean> = () => {};
@@ -34,6 +33,5 @@ export function useRegisterSW(_options?: RegisterSWOptions): RegisterSWResult {
   return {
     needRefresh: [false, noop],
     offlineReady: [false, noop],
-    updateServiceWorker: async () => {},
   };
 }

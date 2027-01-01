@@ -17,6 +17,7 @@ import { downloadPercent } from '@/features/settings/lib/updateView';
 import {
   ACTIVE_POLL_INTERVAL_MS,
   BACKGROUND_POLL_INTERVAL_MS,
+  CHECK_TIMEOUT_MS,
   MIN_CHECK_THROTTLE_MS,
   isServerVersionNewer,
   parseUpdateProgress,
@@ -39,7 +40,7 @@ import { fetchServerVersion } from './versionProbe';
  * - Probes `/version.json` immediately on tab visibility, focus, and network reconnect
  * - Adaptive background polling (60s while active, 5m when hidden)
  * - Triggers immediate background precaching upon detecting a new release
- * - Guaranteed clean client claim and page reload on update application
+ * - Restarts only into the newest version: a newer one replaces a ready one
  *
  * Under the Tauri desktop build `virtual:pwa-register/react` is aliased to a
  * no-op stub (see `pwaRegisterStub.ts`), so everything here degrades to
@@ -65,7 +66,10 @@ interface PwaUpdateContextValue {
   lastCheckedAt: number | null;
   /** Ask the browser to re-check for a new service worker right now. */
   checkForUpdate: () => Promise<void>;
-  /** Activate the waiting service worker and reload the page. */
+  /**
+   * Activate the waiting service worker and reload the page. When the server has a newer version,
+   * that one starts downloading instead and nothing restarts.
+   */
   applyUpdate: () => Promise<void>;
 }
 
@@ -97,7 +101,6 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
   const {
     needRefresh: [needRefresh],
     offlineReady: [offlineReady],
-    updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW: (_swUrl, registration) => {
       registrationRef.current = registration;
@@ -150,14 +153,10 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
     if (!registration) return;
 
     try {
-      const controller = new AbortController();
-      const serverVersion = await fetchServerVersion(controller.signal);
+      const serverVersion = await fetchServerVersion(AbortSignal.timeout(CHECK_TIMEOUT_MS));
 
-      const hasUpdate =
-        serverVersion !== null ? isServerVersionNewer(serverVersion, clientBuildIdentity) : true;
-
-      if (hasUpdate) {
-        if (serverVersion !== null) setNextVersion(serverVersion.version);
+      if (serverVersion !== null && isServerVersionNewer(serverVersion, clientBuildIdentity)) {
+        setNextVersion(serverVersion.version);
         await registration.update();
         if (registration.waiting && navigator.serviceWorker.controller) {
           setHasWaitingWorker(true);
@@ -231,38 +230,28 @@ export const PwaUpdateProvider = ({ children }: { children: ReactNode }) => {
   }, [checkForUpdate, checking, currentPhase, lastCheckedAt]);
 
   const applyUpdate = useCallback(async () => {
-    const controllerChangePromise = new Promise<void>((resolve) => {
-      if (typeof navigator === 'undefined' || !navigator.serviceWorker) {
-        resolve();
-        return;
-      }
-      const handler = () => {
-        navigator.serviceWorker.removeEventListener('controllerchange', handler);
-        resolve();
-      };
-      navigator.serviceWorker.addEventListener('controllerchange', handler);
-    });
-
     const registration = registrationRef.current;
-    if (registration?.waiting) {
+    if (!registration) throw new Error('An update cannot be ready without a service worker');
+
+    // Once this resolves, a newer version on the server is already in `installing`. It takes the
+    // place of the waiting one, so restarting now would only mean restarting again.
+    await runCheck();
+    if (registration.installing) return;
+
+    // Nothing is waiting when another tab has already started the update: only the reload is left.
+    if (registration.waiting) {
+      const takenOver = new Promise<void>((resolve) => {
+        navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {
+          once: true,
+        });
+      });
       registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      await takenOver;
     }
-
-    try {
-      await updateServiceWorker(true);
-    } catch {
-      // updateServiceWorker failure handled by controller change race
-    }
-
-    // Wait for controllerchange or safety timeout
-    await Promise.race([
-      controllerChangePromise,
-      new Promise<void>((resolve) => setTimeout(resolve, 800)),
-    ]);
 
     await fadeOutForRestart();
     window.location.reload();
-  }, [updateServiceWorker]);
+  }, [runCheck]);
 
   const value = useMemo<PwaUpdateContextValue>(
     () => ({

@@ -11,6 +11,7 @@ import { CopyIconButton, IconTile } from '@/shared/components/drawer';
 import { FadeIn } from '@/shared/motion';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
+import { formatPhone } from '@/shared/lib/phone';
 import { daysLeftLabel, periodUsedPercent, stateLook, validUntil } from '../lib/warrantyView';
 import type { Warranty, WarrantyGroup, WarrantySourceType } from '../types';
 import { WarrantyStateDot } from './WarrantyStateDot';
@@ -96,7 +97,12 @@ const WarrantyLine = ({
           </Text>
           {(warranty.customerName || warranty.customerPhone) && (
             <Text size="xs" c="dimmed">
-              {[warranty.customerName, warranty.customerPhone].filter(Boolean).join(' · ')}
+              {[
+                warranty.customerName,
+                warranty.customerPhone && formatPhone(warranty.customerPhone),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
           )}
         </Stack>
@@ -163,7 +169,7 @@ export const WarrantyGroupCard = ({
             )}
             {(group.customerName !== undefined || group.customerPhone !== undefined) && (
               <Text size="xs" c="dimmed">
-                {[group.customerName, group.customerPhone]
+                {[group.customerName, group.customerPhone && formatPhone(group.customerPhone)]
                   .filter((part): part is string => part !== undefined)
                   .join(' · ')}
               </Text>

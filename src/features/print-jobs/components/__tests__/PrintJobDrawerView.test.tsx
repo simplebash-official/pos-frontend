@@ -10,7 +10,12 @@ import { TestHarness } from '@/shared/components/drawer/TestHarness';
 import type { Invoice } from '@/features/billing/types';
 import type { PrintJob, PrintJobItem } from '../../types';
 import { closePanel, editPanel, viewPanel } from '@/shared/lib/jobPanelState';
+import { notify } from '@/shared/notify';
 import { PrintJobDrawer } from '../PrintJobDrawer';
+import {
+  addPricedPrintFee,
+  itemSearchBox,
+} from '@/shared/components/ticket-items/__tests__/addFee';
 
 installDrawerTestEnv();
 
@@ -36,22 +41,12 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined, getCategoryName: () => '' }),
 }));
-vi.mock('../../hooks/usePrintServices', () => ({
-  usePrintServices: () => ({
-    data: [
-      {
-        key: 'pst_1',
-        name: 'Design fee',
-        unitPriceCents: 50_000,
-        warranty: { coverage: { kind: 'none' }, warrantyType: 'shop' },
-        active: true,
-      },
-    ],
-    isLoading: false,
-  }),
-}));
 vi.mock('../../hooks/usePrintJobs', () => ({
   useUpdatePrintJob: () => ({ mutateAsync: update, isPending: false }),
+}));
+// The customer's number has changed since the job was made.
+vi.mock('@/features/customers/api/customersApi', () => ({
+  fetchCustomerById: () => Promise.resolve({ key: 'cus_1', primaryPhone: '0760000001' }),
 }));
 vi.mock('@/shared/hooks/useJobEarnings', () => ({
   toSplit: () => ({ splitType: null, splitValue: 0 }),
@@ -108,10 +103,13 @@ describe('PrintJobDrawer in view mode', () => {
   const onJobSlip = vi.fn();
   const onPrintInvoice = vi.fn();
   const onBill = vi.fn();
+  const onDelete = vi.fn();
 
   beforeEach(() => {
     ticketInvoice.current = null;
-    [update, onPanelChange, onJobSlip, onPrintInvoice, onBill].forEach((fn) => fn.mockReset());
+    [update, onPanelChange, onJobSlip, onPrintInvoice, onBill, onDelete].forEach((fn) =>
+      fn.mockReset()
+    );
     update.mockResolvedValue(undefined);
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -123,7 +121,7 @@ describe('PrintJobDrawer in view mode', () => {
     container.remove();
   });
 
-  const open = async (job: PrintJob | null, canSlip = true) => {
+  const open = async (job: PrintJob | null, canSlip = true, canDelete = true) => {
     await act(async () => {
       root.render(
         <TestHarness role="admin">
@@ -137,6 +135,7 @@ describe('PrintJobDrawer in view mode', () => {
             onJobSlip={canSlip ? onJobSlip : null}
             onPrintInvoice={onPrintInvoice}
             onBill={onBill}
+            onDelete={canDelete ? onDelete : null}
             closeOnEscape
           />
         </TestHarness>
@@ -154,6 +153,77 @@ describe('PrintJobDrawer in view mode', () => {
     expect(text()).not.toContain('PRN-000003');
   });
 
+  it('offers Delete only to someone who may, and hands over the job', async () => {
+    await open(makeJob(), true, false);
+    expect(button('Delete')).toBeUndefined();
+    await open(makeJob());
+    await act(async () => button('Delete')?.click());
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: makeJob().id }));
+  });
+
+  it('keeps Delete off for a billed or a handed-back job', async () => {
+    await open(makeJob({ billedInvoiceKey: 'inv_1', billedInvoiceNumber: 'INV-000001' }));
+    expect(button('Delete')?.disabled).toBe(true);
+    await open(makeJob({ status: 'delivered' }));
+    expect(button('Delete')?.disabled).toBe(true);
+  });
+
+  it('only shows a deleted job: why, by whom, and nothing to change', async () => {
+    await open(
+      makeJob({
+        status: 'ready',
+        deletion: {
+          reason: 'Entered twice',
+          deletedByName: 'Ruwan',
+          deletedAt: '2026-12-30T05:00:00Z',
+        },
+      })
+    );
+    expect(text()).toContain('Entered twice');
+    expect(text()).toContain('Ruwan');
+    for (const label of ['Edit', 'Delete', 'Bill', 'Job slip', 'Save', 'Take advance', 'Add']) {
+      expect(button(label), label).toBeUndefined();
+    }
+  });
+
+  it("shows the customer's current number, not the one saved on the job", async () => {
+    await open(makeJob());
+    await act(async () => {
+      await vi.waitFor(() => expect(text()).toContain('076 000 0001'));
+    });
+    expect(text()).not.toContain('071 234 5678');
+  });
+
+  it('shows the two dates on top, who does the job, and no Details box', async () => {
+    await open(makeJob());
+    const tiles = Array.from(document.body.querySelectorAll('.kpi-tile-label')).map(
+      (label) => label.textContent
+    );
+    expect(tiles).toEqual(['Amount', 'Profit', 'Received date', 'Promised date']);
+    const cards = Array.from(document.body.querySelectorAll('p')).map((p) => p.textContent);
+    expect(cards).not.toContain('Details');
+    const facts = Array.from(document.body.querySelectorAll('dt'), (name) => name.textContent);
+    expect(facts).toEqual(['Status:', 'Quantity:', 'Operator:']);
+  });
+
+  it('says so when nobody is chosen for the job', async () => {
+    await open(makeJob({ assignedEmployeeName: undefined }));
+    expect(text()).toContain('Operator:Unassigned');
+  });
+
+  it('warns beside the person when the promised day has passed, until the job is ready', async () => {
+    await open(makeJob({ promisedReadyAt: '2020-01-01', status: 'in_repair' }));
+    expect(text()).toContain('Promised date:Overdue');
+    const red = document.querySelectorAll('.kpi-tile[data-alarm]');
+    expect(Array.from(red, (tile) => tile.textContent)).toEqual(['Promised date01 Jan 2020']);
+  });
+
+  it('drops the warning once the job is ready', async () => {
+    await open(makeJob({ promisedReadyAt: '2020-01-01', status: 'ready' }));
+    expect(text()).not.toContain('Overdue');
+    expect(document.querySelector('.kpi-tile[data-alarm]')).toBeNull();
+  });
+
   it('shows what was ordered, the customer, the items, the note and the money', async () => {
     await open(makeJob({ note: 'Logo on both sides' }));
     expect(text()).toContain('PRN-000003');
@@ -168,14 +238,13 @@ describe('PrintJobDrawer in view mode', () => {
 
   it('says a job with no items is not priced yet', async () => {
     await open(makeJob({ items: [], priceCents: 0, costCents: 0 }));
-    expect(text()).toContain('Not priced yet');
     expect(text()).toContain('Leave this empty until the order is priced.');
   });
 
   it('shows the item editor without a click and saves only the items', async () => {
     await open(makeJob());
     expect(button('Save items')).toBeUndefined();
-    await act(async () => button('Design fee')?.click());
+    await addPricedPrintFee('Design fee', '500');
     await act(async () => button('Save items')?.click());
     expect(update).toHaveBeenCalledTimes(1);
     const sent = update.mock.calls[0][0];
@@ -189,6 +258,18 @@ describe('PrintJobDrawer in view mode', () => {
 
   const oneLineSwitch = () =>
     document.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Print as one line"]');
+
+  it('explains one line behind an "i" that does not switch it on', async () => {
+    await open(makeJob());
+    expect(text()).not.toContain('One name and one warranty');
+    const mark = document.querySelector<HTMLButtonElement>(
+      'button[aria-label="About Print as one line"]'
+    );
+    await act(async () => mark?.focus());
+    await vi.waitFor(() => expect(text()).toContain('One name and one warranty'));
+    await act(async () => mark?.click());
+    expect(oneLineSwitch()?.getAttribute('aria-checked')).toBe('false');
+  });
 
   it('starts a one-line job at No warranty, so only the name is needed', async () => {
     await open(makeJob());
@@ -243,7 +324,7 @@ describe('PrintJobDrawer in view mode', () => {
 
   it('takes back an unsaved item with Cancel', async () => {
     await open(makeJob());
-    await act(async () => button('Design fee')?.click());
+    await addPricedPrintFee('Design fee', '500');
     expect(button('Save items')).toBeDefined();
     await act(async () => button('Cancel')?.click());
     expect(button('Save items')).toBeUndefined();
@@ -252,7 +333,7 @@ describe('PrintJobDrawer in view mode', () => {
   it('saves the work on the version it was loaded from', async () => {
     const job = makeJob();
     await open(job);
-    await act(async () => button('Design fee')?.click());
+    await addPricedPrintFee('Design fee', '500');
     // Someone else moves the job on: the work is still what was loaded.
     await open({ ...job, version: 2 });
     // Then someone else changes the work, under what is being typed here.
@@ -326,7 +407,7 @@ describe('PrintJobDrawer in view mode', () => {
     );
     expect(text()).toContain('INV-000034');
     expect(text()).toContain('Its items are locked');
-    expect(button('Design fee')).toBeUndefined();
+    expect(itemSearchBox()).toBeNull();
     expect(button('Bill')).toBeUndefined();
 
     await act(async () => button('Customer collected it')?.click());
@@ -366,7 +447,7 @@ describe('PrintJobDrawer in view mode', () => {
     );
     expect(text()).toContain('Rework of PRN-000001');
     expect(text()).toContain('WCL-000001');
-    expect(text()).toContain('Warranty rework');
+    expect(text()).toContain('AmountFree');
     expect(text()).toContain('Covered by the original warranty');
     expect(text()).toContain('Total (warranty)');
     expect(button('Bill')).toBeUndefined();
@@ -398,7 +479,7 @@ describe('PrintJobDrawer in view mode', () => {
     await open(makeJob({ status: 'delivered' }));
     expect(button('Customer collected it')).toBeUndefined();
     expect(button('Bill')).toBeUndefined();
-    expect(button('Design fee')).toBeUndefined();
+    expect(itemSearchBox()).toBeNull();
   });
 
   it('opens Edit and the job slip, and hides the slip without permission', async () => {
@@ -420,5 +501,69 @@ describe('PrintJobDrawer in view mode', () => {
     await open(makeJob());
     await act(async () => button('Print invoice')?.click());
     expect(onPrintInvoice).toHaveBeenCalledWith(INVOICE);
+  });
+
+  describe('with work that is not saved', () => {
+    const typeSomething = () => addPricedPrintFee('Design fee', '500');
+    const asksToSave = () => vi.spyOn(notify, 'warning').mockImplementation(() => 'toast');
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('does not move the job on: asks to save first and keeps what was typed', async () => {
+      const warning = asksToSave();
+      await open(makeJob({ status: 'in_repair' }));
+      await typeSomething();
+      await act(async () => button('Mark ready for pickup')?.click());
+      expect(update).not.toHaveBeenCalled();
+      expect(warning).toHaveBeenCalledWith({
+        title: 'Save your changes first',
+        message: 'Press Save items or Cancel, then try again.',
+      });
+      expect(button('Save items')).toBeDefined();
+    });
+
+    it('does not bill the job without it', async () => {
+      const warning = asksToSave();
+      await open(makeJob({ status: 'ready' }));
+      await typeSomething();
+      await act(async () => button('Bill')?.click());
+      expect(onBill).not.toHaveBeenCalled();
+      expect(warning).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before Edit replaces it, and leaves only on Discard', async () => {
+      await open(makeJob());
+      await typeSomething();
+      await act(async () => button('Edit')?.click());
+      expect(onPanelChange).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(text()).toContain('Discard unsaved changes?'));
+      await act(async () => button('Discard')?.click());
+      expect(onPanelChange).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before the panel closes', async () => {
+      await open(makeJob());
+      await typeSomething();
+      await act(async () => {
+        document.body.querySelector<HTMLButtonElement>('.mantine-Drawer-close')?.click();
+      });
+      expect(onPanelChange).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(text()).toContain('Discard unsaved changes?'));
+    });
+
+    it('moves the job on again once it was saved or cancelled', async () => {
+      await open(makeJob({ status: 'in_repair' }));
+      await typeSomething();
+      await act(async () => button('Save items')?.click());
+      await act(async () => button('Mark ready for pickup')?.click());
+      expect(update.mock.calls.map(([call]) => Object.keys(call.input))).toEqual([
+        ['items'],
+        ['status'],
+      ]);
+      await typeSomething();
+      await act(async () => button('Cancel')?.click());
+      await act(async () => button('Mark ready for pickup')?.click());
+      expect(update).toHaveBeenCalledTimes(3);
+    });
   });
 });

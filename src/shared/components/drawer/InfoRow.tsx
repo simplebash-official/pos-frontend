@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Group, Stack, Text, rem } from '@mantine/core';
 
 export interface InfoRowProps {
-  icon: ReactNode;
+  icon?: ReactNode;
   label: string;
   /** Plain text, or something richer such as a value with a copy button. */
   children: ReactNode;
@@ -12,12 +12,12 @@ export interface InfoRowProps {
   stacked?: boolean;
 }
 
-/** One line in a card: icon and label on the left, the value on the right. */
+/** One line in a card: the label (and its icon, if any) on the left, the value on the right. */
 export const InfoRow = ({ icon, label, children, mono, stacked }: InfoRowProps) =>
   stacked ? (
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
-        <span style={{ opacity: 0.6, display: 'inline-flex' }}>{icon}</span>
+        {icon !== undefined && <span style={{ opacity: 0.6, display: 'inline-flex' }}>{icon}</span>}
         <Text size="xs" c="dimmed">
           {label}
         </Text>
@@ -27,7 +27,7 @@ export const InfoRow = ({ icon, label, children, mono, stacked }: InfoRowProps) 
         size="xs"
         fw={700}
         ff={mono ? 'monospace' : undefined}
-        style={{ overflowWrap: 'anywhere', paddingLeft: rem(26) }}
+        style={{ overflowWrap: 'anywhere', paddingLeft: icon === undefined ? undefined : rem(26) }}
       >
         {children}
       </Text>
@@ -35,7 +35,7 @@ export const InfoRow = ({ icon, label, children, mono, stacked }: InfoRowProps) 
   ) : (
     <Group justify="space-between" wrap="nowrap" gap="sm" align="flex-start">
       <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-        <span style={{ opacity: 0.6, display: 'inline-flex' }}>{icon}</span>
+        {icon !== undefined && <span style={{ opacity: 0.6, display: 'inline-flex' }}>{icon}</span>}
         <Text size="xs" c="dimmed">
           {label}
         </Text>

@@ -39,6 +39,7 @@ import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { CUSTOMER_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
+import { formatPhone } from '@/shared/lib/phone';
 import { findNameMatches, findPhoneMatch } from '../lib/customerMatch';
 import { CustomerMatchPanel } from './CustomerMatchPanel';
 
@@ -137,7 +138,7 @@ export const CustomerPickerModal = ({
       onSelectCustomer(created);
       notify.info({
         title: 'Customer Added',
-        message: `Attached ${created.name} (${created.primaryPhone}) to current sale.`,
+        message: `Attached ${created.name} (${formatPhone(created.primaryPhone)}) to current sale.`,
       });
 
       setNewName('');
@@ -439,7 +440,10 @@ export const CustomerPickerModal = ({
                               <Group gap={4}>
                                 <IconPhone size={13} style={{ opacity: 0.6 }} />
                                 <Text size="xs" fw={600} c="dimmed">
-                                  {cust.primaryPhone}
+                                  <SearchHighlight
+                                    text={formatPhone(cust.primaryPhone)}
+                                    terms={searchTerms}
+                                  />
                                 </Text>
                               </Group>
                               {cust.email && (

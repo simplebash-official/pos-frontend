@@ -15,6 +15,19 @@ const STYLE_ATTRIBUTE = 'JSXAttribute[name.name=/[sS]tyle/]';
 const UNSCALED_SIZE_MESSAGE =
   "A bare number in a style is pixels and does not follow the interface scale. Use rem(N) from '@mantine/core'.";
 
+// A stored phone number is shown through `formatPhone`, so all of them are spaced alike. These are
+// the ways a screen shows a value as it is: as text, as the text after `&&`, or as a list item's
+// description.
+const RAW_PHONE_MESSAGE =
+  "Show a phone number with `formatPhone` (and copy it with `plainPhone`) from '@/shared/lib/phone'.";
+const PHONE_VALUE =
+  ':matches(MemberExpression[property.name=/phone$/i], Identifier[name=/phone$/i])';
+const RAW_PHONE_SELECTORS = [
+  `JSXElement > JSXExpressionContainer > ${PHONE_VALUE}`,
+  `JSXElement > JSXExpressionContainer > LogicalExpression > ${PHONE_VALUE}.right`,
+  `Property[key.name='description'] > ${PHONE_VALUE}.value`,
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -64,6 +77,7 @@ export default tseslint.config(
           selector: `${STYLE_ATTRIBUTE} Property[key.name='borderRadius'] > Literal[value>2][value<100]`,
           message: UNSCALED_SIZE_MESSAGE,
         },
+        ...RAW_PHONE_SELECTORS.map((selector) => ({ selector, message: RAW_PHONE_MESSAGE })),
       ],
       // Every toast goes through `notify` (`@/shared/notify`) so all of them look and read alike.
       'no-restricted-imports': [

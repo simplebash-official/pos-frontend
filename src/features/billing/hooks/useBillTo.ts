@@ -20,8 +20,11 @@ import { jobOwners, ownerState, type JobOwner, type TicketOwner } from '../lib/b
 import { isTicketLine } from '../lib/handover';
 import { useCartCustomer } from './useCart';
 
-/** `none`: no job is on the bill. `loading` and `error` hold payment: the owners are unknown. */
-export type BillToStatus = 'none' | 'loading' | 'error' | 'ready';
+/**
+ * `none`: no job is on the bill. `loading` and `error` hold payment: the owners are unknown.
+ * `deleted` holds it too: a job on the bill was deleted.
+ */
+export type BillToStatus = 'none' | 'loading' | 'error' | 'deleted' | 'ready';
 
 const ticketQuery = (line: CartItem) =>
   line.sourceType === 'repair'
@@ -64,11 +67,18 @@ export const useBillTo = () => {
 
   const loaded = tickets.flatMap((query) => (query.data === undefined ? [] : [query.data]));
   const allLoaded = loaded.length === lines.length;
+  const deletedTickets = loaded
+    .filter((ticket) => ticket.deletion !== undefined)
+    .map((ticket) => ticket.ticketNumber);
   const owners = allLoaded ? jobOwners(loaded) : [];
 
   const walkInChosen = confirmation !== undefined && confirmation.billCustomerKey === null;
   const takesFirstOwner =
-    owners.length > 0 && customerId === null && customerName === null && !walkInChosen;
+    owners.length > 0 &&
+    deletedTickets.length === 0 &&
+    customerId === null &&
+    customerName === null &&
+    !walkInChosen;
   const firstOwner = useQuery({
     ...customerQuery(takesFirstOwner ? owners[0].key : ''),
     enabled: takesFirstOwner,
@@ -77,6 +87,7 @@ export const useBillTo = () => {
   const failed = tickets.some((query) => query.isError) || (takesFirstOwner && firstOwner.isError);
   let status: BillToStatus = 'ready';
   if (lines.length === 0) status = 'none';
+  else if (deletedTickets.length > 0) status = 'deleted';
   else if (failed) status = 'error';
   else if (!allLoaded || takesFirstOwner) status = 'loading';
 
@@ -126,8 +137,11 @@ export const useBillTo = () => {
     status,
     owners,
     unanswered,
+    /** Jobs on the bill that were deleted; they have to come off it. */
+    deletedTickets,
     /** True while payment must wait for the bill-to question. */
-    blocked: status === 'loading' || status === 'error' || unanswered.length > 0,
+    blocked:
+      status === 'loading' || status === 'error' || status === 'deleted' || unanswered.length > 0,
     stateOf,
     ownerOfLine,
     confirmedKeyOfLine,

@@ -61,7 +61,9 @@ describe('CancelWithAdvanceModal', () => {
     advances = [held];
     const { onCancelJob } = mount('rep_1');
     await vi.waitFor(() => expect(button('advances.cancel-job')).not.toBeNull());
+    // The line is open already: its number and actions show without a tap.
     expect(document.body.textContent).toContain('ADV-000001');
+    expect(button('advances.open-actions')).not.toBeNull();
     expect(document.body.textContent).toContain('Keep Money Held');
     expect(onCancelJob).not.toHaveBeenCalled();
     act(() => button('advances.cancel-job')?.click());

@@ -56,6 +56,7 @@ import type { WarrantyClaim } from '../types';
 import { ClaimStepDialog, type DialogAction } from './ClaimStepDialog';
 import { ClaimTimeline } from './ClaimTimeline';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 const ACTION_LABEL: Record<ClaimAction, string> = {
   inspect: 'Inspect',
@@ -228,34 +229,41 @@ export const ClaimDetailDrawer = ({
                   icon={<IconClockHour4 size={16} />}
                   color={slow ? 'warn' : 'brand'}
                   label={t('Waiting')}
+                  info={t(
+                    'How long ago the item came in. It turns orange when it is taking too long.'
+                  )}
+                >
+                  <Figure value={ageLabel(c.ageDays)} color={slow ? 'warn' : 'brand'} />
+                </KpiTile>
+                <KpiTile
+                  icon={<IconGavel size={16} />}
+                  color={ACCENT.claim}
+                  label={t('Decision')}
+                  info={
+                    c.decision === undefined && !selfApproves
+                      ? t('What the shop will do about the claim. A manager decides.')
+                      : t(
+                          'What the shop will do about the claim: repair, replace, refund or reject.'
+                        )
+                  }
                 >
                   <Figure
-                    value={ageLabel(c.ageDays)}
-                    hint={`${t('Since')} ${formatDate(c.receivedOn)}`}
-                    color={slow ? 'warn' : 'brand'}
-                  />
-                </KpiTile>
-                <KpiTile icon={<IconGavel size={16} />} color={ACCENT.claim} label={t('Decision')}>
-                  <Figure
                     value={c.decision === undefined ? t('Not yet') : decisionLabel(c.decision)}
-                    hint={
-                      c.decidedByName === undefined
-                        ? selfApproves
-                          ? t('Waiting for a decision')
-                          : t('A manager decides')
-                        : `${t('By')} ${c.decidedByName}`
-                    }
                     color={ACCENT.claim}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconTool size={16} />} color="ok" label={t('Technician')}>
+                <KpiTile
+                  icon={<IconTool size={16} />}
+                  color="ok"
+                  label={t('Technician')}
+                  info={t('Who is looking at the item.')}
+                >
                   <Figure
                     value={
                       c.assignedEmployeeName === undefined
                         ? t('Nobody yet')
                         : c.assignedEmployeeName
                     }
-                    hint={t('Looking at it')}
                     color="ok"
                   />
                 </KpiTile>
@@ -301,7 +309,7 @@ export const ClaimDetailDrawer = ({
                     </InfoRow>
                     {c.customerPhone !== undefined && (
                       <InfoRow icon={<IconPhone size={14} />} label={t('Phone')}>
-                        {c.customerPhone}
+                        {formatPhone(c.customerPhone)}
                       </InfoRow>
                     )}
                   </DrawerCard>
@@ -375,6 +383,11 @@ export const ClaimDetailDrawer = ({
                       {c.decision !== undefined && (
                         <InfoRow icon={<IconGavel size={14} />} label={t('Decided')}>
                           {decisionLabel(c.decision)}
+                        </InfoRow>
+                      )}
+                      {c.decidedByName !== undefined && (
+                        <InfoRow icon={<IconUser size={14} />} label={t('Decided by')}>
+                          {c.decidedByName}
                         </InfoRow>
                       )}
                       {c.decisionReason !== undefined && (

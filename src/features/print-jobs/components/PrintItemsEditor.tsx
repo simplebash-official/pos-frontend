@@ -9,7 +9,7 @@ import { ItemIcon } from '@/shared/components/ticket-items/ItemIcon';
 import { ItemWarrantyButton } from '@/shared/components/ticket-items/ItemWarrantyButton';
 import { lineMoneyProps } from '@/shared/components/ticket-items/lineMoney';
 import { freePriceHint } from '@/shared/lib/billAmount';
-import { StockPartPicker, type QuickFee } from '@/shared/components/ticket-items/StockPartPicker';
+import { StockPartPicker } from '@/shared/components/ticket-items/StockPartPicker';
 import { TicketItemCard } from '@/shared/components/ticket-items/TicketItemCard';
 import { TicketTotals } from '@/shared/components/ticket-items/TicketTotals';
 import { NO_COVER } from '@/shared/components/ticket-items/warranty';
@@ -18,7 +18,6 @@ import { t } from '@/shared/i18n/t';
 import { randomUuid } from '@/shared/lib/id';
 import { formatMoney } from '@/shared/lib/money';
 import { notify } from '@/shared/notify';
-import { usePrintServices } from '../hooks/usePrintServices';
 import {
   draftUnitPriceCents,
   lineQuantity,
@@ -45,7 +44,7 @@ export interface PrintItemsEditorProps {
   orderQuantity: number | null;
 }
 
-/** A job's lines: the stock search and print services above, one card per line, and the totals. */
+/** A job's lines: the search box above, one card per line, and the totals. */
 export const PrintItemsEditor = ({
   drafts,
   onChange,
@@ -56,7 +55,6 @@ export const PrintItemsEditor = ({
   orderQuantity,
 }: PrintItemsEditorProps) => {
   const isMobile = useIsMobile();
-  const services = usePrintServices(false, !readOnly);
   const products = useAllProducts({ enabled: !readOnly });
 
   const update = (uid: string, change: (draft: PrintDraft) => PrintDraft) =>
@@ -127,25 +125,6 @@ export const PrintItemsEditor = ({
       warranty: rework ? NO_COVER : found.product.warranty,
     });
   };
-
-  // None are offered until the shop's list has loaded.
-  const quickFees: QuickFee[] =
-    services.data === undefined
-      ? []
-      : services.data.map((service) => ({
-          id: service.key,
-          label: service.name,
-          onAdd: () =>
-            add(
-              serviceDraft(
-                service.name,
-                service.unitPriceCents,
-                service.unitCostCents,
-                service.warranty,
-                rework
-              )
-            ),
-        }));
 
   const renderCard = (draft: PrintDraft, index: number) => {
     const problem = showProblems ? rowProblem(draft, rework) : null;
@@ -376,8 +355,7 @@ export const PrintItemsEditor = ({
             onStockProduct={addStockProduct}
             onSerialUnit={addSerialUnit}
             onOutsidePart={(name) => add(outsideDraft(name))}
-            onFee={(name) => add(serviceDraft(name, null, undefined, NO_COVER, rework))}
-            quickFees={quickFees}
+            onFee={(name) => add(serviceDraft(name))}
           />
         )}
 

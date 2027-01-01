@@ -93,7 +93,7 @@ describe('PayeesSection', () => {
     await render();
     expect(usePayees).toHaveBeenCalledWith({ includeHidden: true }, true);
     expect(text()).toContain('Mr. Landlord');
-    expect(text()).toContain('0771234567');
+    expect(text()).toContain('077 123 4567');
     expect(text()).toContain('Used 5');
     expect(text()).toContain('Corner shop');
     expect(text()).toContain('Typed on a payment');
@@ -112,15 +112,18 @@ describe('PayeesSection', () => {
     expect(text()).toContain('Hidden');
   });
 
-  it('filters by name or phone', async () => {
-    await render();
-    await typeInto(
-      document.querySelector('input[aria-label="Search by name or phone"]') as HTMLInputElement,
-      '0771'
-    );
-    expect(text()).toContain('Mr. Landlord');
-    expect(text()).not.toContain('Corner shop');
-  });
+  it.each(['0771', '077 123 4567', '+94 77 123 4567'])(
+    'finds a payee by phone %s',
+    async (typed) => {
+      await render();
+      await typeInto(
+        document.querySelector('input[aria-label="Search by name or phone"]') as HTMLInputElement,
+        typed
+      );
+      expect(text()).toContain('Mr. Landlord');
+      expect(text()).not.toContain('Corner shop');
+    }
+  );
 
   it('shows a plain message when there is nobody to list', async () => {
     usePayees.mockReturnValue({ data: [], isLoading: false });

@@ -12,6 +12,7 @@ import { notify } from '@/shared/notify';
 import { PrintJobFormHost } from '../../testing/PrintJobFormHost';
 import { PRINT_JOB_STATUS_LABELS } from '@/constants';
 import type { PrintJob, PrintJobInput } from '../../types';
+import { addPricedPrintFee } from '@/shared/components/ticket-items/__tests__/addFee';
 
 installDrawerTestEnv();
 
@@ -71,20 +72,6 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   useCategories: () => ({ data: [], isLoading: false }),
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined, getCategoryName: () => '' }),
-}));
-vi.mock('../../hooks/usePrintServices', () => ({
-  usePrintServices: () => ({
-    data: [
-      {
-        key: 'pst_1',
-        name: 'Design fee',
-        unitPriceCents: 50_000,
-        warranty: { coverage: { kind: 'none' }, warrantyType: 'shop' },
-        active: true,
-      },
-    ],
-    isLoading: false,
-  }),
 }));
 vi.mock('@/shared/hooks/useJobEarnings', () => ({
   useJobEarnings: () => ({ data: undefined }),
@@ -172,7 +159,6 @@ describe('the print job panel form', () => {
   };
 
   const buttons = () => [...document.querySelectorAll('button')];
-  const fee = () => buttons().find((b) => b.textContent?.includes('Design fee'));
   const button = (label: string) => buttons().find((b) => b.textContent?.trim() === label);
   const typeNote = async (value: string) => {
     const note = document.querySelector<HTMLTextAreaElement>('textarea');
@@ -275,7 +261,7 @@ describe('the print job panel form', () => {
     await act(async () => button('Choose customer')?.click());
     await act(async () => button('pick Sunil')?.click());
     expect(document.body.textContent).toContain('Sunil Silva');
-    expect(document.body.textContent).toContain('0777654321');
+    expect(document.body.textContent).toContain('077 765 4321');
     expect(document.body.textContent).toContain('Change customer');
   });
 
@@ -352,7 +338,7 @@ describe('the print job panel form', () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderModal({ onSubmit, jobToEdit: makeJob() });
 
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     await typeNote('  Deliver in two boxes  ');
     await submitForm();
 
@@ -370,7 +356,7 @@ describe('the print job panel form', () => {
   it('saves the optional cost of a service line, and leaves it out when empty', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderModal({ onSubmit, jobToEdit: makeJob() });
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     const box = () =>
       document.querySelector<HTMLInputElement>(
         'input[aria-label="Cost to shop, each: Design fee"]'
@@ -397,7 +383,7 @@ describe('the print job panel form', () => {
 
   it('says a price of zero will be free', async () => {
     renderModal({ onSubmit: vi.fn().mockResolvedValue(undefined), jobToEdit: makeJob() });
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     expect(document.body.textContent).not.toContain('This will be free');
 
     await act(async () => {
@@ -471,7 +457,7 @@ describe('the print job panel form', () => {
 
   it('offers Update & bill only once the saved order is ready', async () => {
     renderModal({ onSubmit: vi.fn(), jobToEdit: makeJob({ status: 'in_repair' }) });
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     expect(button('Update & bill')).toBeUndefined();
   });
 
@@ -481,7 +467,7 @@ describe('the print job panel form', () => {
     // Nothing to bill until it has an item.
     expect(button('Update & bill')).toBeUndefined();
 
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     await act(async () => button('Update & bill')?.click());
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -495,7 +481,7 @@ describe('the print job panel form', () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Someone else changed this job.'));
     const { onClose } = renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
 
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     await act(async () => button('Update Print Job')?.click());
 
     expect(said).toHaveBeenCalledWith({
@@ -510,7 +496,7 @@ describe('the print job panel form', () => {
     const onSubmit = vi.fn().mockRejectedValue(new Error('Not enough stock'));
     renderModal({ onSubmit, jobToEdit: makeJob({ status: 'ready' }) });
 
-    await act(async () => fee()?.click());
+    await addPricedPrintFee('Design fee', '500');
     await act(async () => button('Update & bill')?.click());
 
     expect(onSubmit).toHaveBeenCalledTimes(1);

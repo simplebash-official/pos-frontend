@@ -10,6 +10,7 @@ import { BillToCard } from './BillToCard';
 import { OwesBadge } from './OwesBadge';
 import { getActionShortcut } from '@/shared/lib/shortcuts';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
+import { formatPhone } from '@/shared/lib/phone';
 import { focusBarcodeScanner } from '../lib/focusScanner';
 
 export interface CustomerStripProps {
@@ -98,7 +99,7 @@ export function CustomerStrip({ onOpenCustomerPicker, billActions }: CustomerStr
                   <Group gap="2px var(--mantine-spacing-xs)" align="center">
                     {customerPhone && (
                       <Text size="xs" c="dimmed" lineClamp={1}>
-                        {customerPhone}
+                        {formatPhone(customerPhone)}
                       </Text>
                     )}
                     <HeldAdvanceChip customerKey={customerId} />

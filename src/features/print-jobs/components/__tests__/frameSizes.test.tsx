@@ -39,9 +39,6 @@ vi.mock('@/features/inventory/hooks/useCategories', () => ({
   useCategoryIcons: () => null,
   useCategoryLookup: () => ({ getCategory: () => undefined, getCategoryName: () => '' }),
 }));
-vi.mock('../../hooks/usePrintServices', () => ({
-  usePrintServices: () => ({ data: [], isLoading: false }),
-}));
 vi.mock('@/shared/hooks/useJobEarnings', () => ({
   useJobEarnings: () => ({ data: undefined }),
   toSplit: () => ({ splitType: null, splitValue: 0 }),

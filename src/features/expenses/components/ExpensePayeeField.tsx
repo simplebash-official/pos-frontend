@@ -7,6 +7,7 @@ import { PayeePicker } from '@/features/billing/components/sessions/movement/Pay
 import { usePayees } from '@/features/billing/hooks/useCashLookups';
 import { savedPayeeType } from '@/features/billing/lib/savedPayee';
 import type { CashMovementType } from '@/features/billing/types';
+import { formatPhone } from '@/shared/lib/phone';
 
 /** A name typed instead of picked; stands in for a payee in the list until it is saved. */
 const TYPED_PAYEE = '__typed__';
@@ -42,7 +43,7 @@ export const ExpensePayeeField = ({
     const saved = (payees ?? []).map((p) => ({
       value: p.key,
       label: p.name,
-      description: p.phone,
+      description: p.phone && formatPhone(p.phone),
     }));
     return payeeType === undefined && payeeName && !payeeKey
       ? [{ value: TYPED_PAYEE, label: payeeName }, ...saved]

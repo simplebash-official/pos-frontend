@@ -123,26 +123,29 @@ export const BundleDetailDrawer = ({
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconPackage size={16} />} color="brand" label={t('Items')}>
-                <Figure
-                  value={String(row.items.length)}
-                  hint={t('different items')}
-                  color="brand"
-                />
+              <KpiTile
+                icon={<IconPackage size={16} />}
+                color="brand"
+                label={t('Items')}
+                info={t('How many different items are in this bundle.')}
+              >
+                <Figure value={String(row.items.length)} color="brand" />
               </KpiTile>
-              <KpiTile icon={<IconStack2 size={16} />} color={ACCENT.units} label={t('Units')}>
-                <Figure value={String(units)} hint={t('in total')} color={ACCENT.units} />
+              <KpiTile
+                icon={<IconStack2 size={16} />}
+                color={ACCENT.units}
+                label={t('Units')}
+                info={t('How many pieces are in this bundle, counting every item.')}
+              >
+                <Figure value={String(units)} color={ACCENT.units} />
               </KpiTile>
               <KpiTile
                 icon={<IconCheck size={16} />}
                 color={status.color}
                 label={t('In stock now')}
+                info={t('How many of the items have enough stock to sell this bundle now.')}
               >
-                <Figure
-                  value={`${ready} / ${row.items.length}`}
-                  hint={t('items with enough stock')}
-                  color={status.color}
-                />
+                <Figure value={`${ready} / ${row.items.length}`} color={status.color} />
               </KpiTile>
             </KpiStrip>
 
