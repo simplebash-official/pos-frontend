@@ -1,4 +1,5 @@
-import { Box, Divider, Group, Stack, Text, rem } from '@mantine/core';
+import { Box, Divider, Group, Stack, Text } from '@mantine/core';
+import { InfoHint } from '@/shared/components/InfoHint';
 import { AnimatedNumber } from '@/shared/motion';
 import { t } from '@/shared/i18n/t';
 import { formatMoney } from '@/shared/lib/money';
@@ -24,7 +25,7 @@ const Row = ({ label, value, color }: { label: string; value: string; color?: st
   </Group>
 );
 
-/** Under a job's lines: the private profit on the left, the breakdown and total on the right. */
+/** Under a job's lines: the private profit, then the breakdown and the total. */
 export const TicketTotals = ({
   partsCents,
   servicesCents,
@@ -34,21 +35,20 @@ export const TicketTotals = ({
   profit,
 }: TicketTotalsProps) => (
   <Box pt="md" mt="md" style={{ borderTop: '1px solid var(--border)' }}>
-    <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
-      <Stack gap={2}>
-        {profit !== null && (
-          <>
-            <Text size="sm" fw={700} c="ok">
-              {profit.label} {profit.value}
-            </Text>
-            <Text size="xs" c="dimmed">
-              {t('Only you see this. The customer’s bill shows prices only.')}
-            </Text>
-          </>
-        )}
-      </Stack>
+    <Stack gap="md">
+      {profit !== null && (
+        <Group gap={4} wrap="nowrap">
+          <Text size="sm" fw={700} c="ok">
+            {profit.label} {profit.value}
+          </Text>
+          <InfoHint
+            label={t('Profit')}
+            text={t('Only you see this. The customer’s bill shows prices only.')}
+          />
+        </Group>
+      )}
 
-      <Stack gap={4} align="flex-end" style={{ flex: '1 1 220px', minWidth: rem(220) }}>
+      <Stack gap={4}>
         <Row label={t('Parts')} value={formatMoney(partsCents)} />
         <Row label={t('Service fees')} value={formatMoney(servicesCents)} />
         {discountCents > 0 && (
@@ -64,6 +64,6 @@ export const TicketTotals = ({
           </Text>
         </Group>
       </Stack>
-    </Group>
+    </Stack>
   </Box>
 );

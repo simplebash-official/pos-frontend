@@ -12,7 +12,7 @@ import {
   reachablePages,
 } from '../jobsView';
 
-const parse = (query: string) => parseJobsView(new URLSearchParams(query));
+const parse = (query: string) => parseJobsView(new URLSearchParams(query), true);
 
 describe('parseJobsView', () => {
   it('starts on the open jobs, 25 to a page', () => {
@@ -48,6 +48,13 @@ describe('parseJobsView', () => {
     });
     expect(openKey).toBe('rep_7');
     expect(create).toBe('repair');
+  });
+
+  it('reads the deleted stage only for someone who may delete jobs', () => {
+    expect(parse('stage=deleted').view.stage).toBe('deleted');
+    const staff = parseJobsView(new URLSearchParams('stage=deleted'), false);
+    expect(staff.view.stage).toBe('open');
+    expect(staff.invalid).toEqual(['stage']);
   });
 
   it('reads stage=all as every stage', () => {

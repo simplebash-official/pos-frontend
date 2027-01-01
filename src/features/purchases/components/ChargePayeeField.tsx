@@ -7,6 +7,7 @@ import { notify } from '@/shared/notify';
 import { t } from '@/shared/i18n/t';
 import { useCreatePayee, usePayees } from '@/features/billing/hooks/useCashLookups';
 import { cleanPayeeName, payeeNameError } from '@/features/billing/lib/payeeName';
+import { formatPhone } from '@/shared/lib/phone';
 
 export interface ChargePayeeFieldProps {
   /** The chosen payee's key. */
@@ -28,7 +29,11 @@ export const ChargePayeeField = ({ value, onChange }: ChargePayeeFieldProps) => 
     () =>
       (payees === undefined ? [] : payees)
         .filter((payee) => payee.payeeType === 'vendor' || payee.payeeType === 'other')
-        .map((payee) => ({ value: payee.key, label: payee.name, description: payee.phone })),
+        .map((payee) => ({
+          value: payee.key,
+          label: payee.name,
+          description: payee.phone && formatPhone(payee.phone),
+        })),
     [payees]
   );
 

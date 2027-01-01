@@ -171,6 +171,7 @@ describe('CustomerPickerModal', () => {
     await open();
     await typeInto(SEARCH, 'nimal');
     expect(document.body.textContent).toContain('Nimal Perera');
+    expect(document.body.textContent).toContain('077 123 4567');
     expect(button('Not one of these? Add a new customer')).toBeDefined();
   });
 

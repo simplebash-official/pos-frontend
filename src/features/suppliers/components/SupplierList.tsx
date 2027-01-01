@@ -61,6 +61,7 @@ import { useBackendFilteredList } from '@/shared/hooks/useBackendFilteredList';
 import { SUPPLIER_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import { queryKeys } from '@/api/queryKeys';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 interface SupplierFilters {
   search: string;
@@ -218,7 +219,9 @@ export const SupplierList = () => {
 
         const tooltipContent = s.contactPersons
           ?.slice(1)
-          .map((cp) => `${cp.name} (${cp.phoneNumbers.join(', ')})`)
+          .map(
+            (cp) => `${cp.name} (${cp.phoneNumbers.map((phone) => formatPhone(phone)).join(', ')})`
+          )
           .join('\n');
 
         return (
@@ -245,7 +248,7 @@ export const SupplierList = () => {
       sortable: true,
       render: (s) => (
         <Center>
-          <PhoneDisplay primaryPhone={s.primaryPhone} secondaryPhone={s.secondaryPhone ?? ''} />
+          <PhoneDisplay primaryPhone={s.primaryPhone} secondaryPhone={s.secondaryPhone} />
         </Center>
       ),
     },
@@ -505,7 +508,7 @@ export const SupplierList = () => {
                       <Box pt="xs" style={{ borderTop: '1px solid var(--border)' }}>
                         <PhoneDisplay
                           primaryPhone={s.primaryPhone}
-                          secondaryPhone={s.secondaryPhone ?? ''}
+                          secondaryPhone={s.secondaryPhone}
                         />
                       </Box>
                     </div>

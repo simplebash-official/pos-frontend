@@ -26,8 +26,6 @@ import {
   type JobPanelState,
 } from '@/shared/lib/jobPanelState';
 import { tokenizeQuery } from '@/shared/lib/search';
-import { notify } from '@/shared/notify';
-import { useDeleteJobs } from '../hooks/useDeleteJobs';
 import { useJobs, useJobStats } from '../hooks/useJobs';
 import { JOB_KIND_LIST, JOB_KINDS, jobKindOfKey } from '../lib/jobKinds';
 import {
@@ -59,7 +57,11 @@ export const JobsPage = () => {
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const permissions = usePermissions();
-  const { view, openKey, create, invalid } = useMemo(() => parseJobsView(params), [params]);
+  const mayDelete = permissions.includes(PERMISSIONS.JOBS_DELETE);
+  const { view, openKey, create, invalid } = useMemo(
+    () => parseJobsView(params, mayDelete),
+    [params, mayDelete]
+  );
 
   const writableKinds = JOB_KIND_LIST.filter((kind) =>
     permissions.includes(JOB_KINDS[kind].writePermission)
@@ -67,7 +69,6 @@ export const JobsPage = () => {
   const canFilterTechnician = permissions.includes(PERMISSIONS.EMPLOYEES_READ);
 
   const [active, setActive] = useState<ActivePanel>({ kind: 'repair', panel: CLOSED_PANEL });
-  const { deleteJobs } = useDeleteJobs();
 
   const jobsQuery = useJobs(view);
   const stats = useJobStats(view.kind);
@@ -136,11 +137,6 @@ export const JobsPage = () => {
   const listedFor = <K extends JobKind>(kind: K) =>
     jobs.find((job) => job.kind === kind && job.job.id === panelFor(kind).key);
 
-  const handleDelete = async (keys: string[]) => {
-    await deleteJobs(keys);
-    notify.warning({ title: 'Jobs Deleted', message: 'Selected jobs removed' });
-  };
-
   const refresh = () => void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
 
   const openCount = stats.data?.openJobCount;
@@ -188,7 +184,6 @@ export const JobsPage = () => {
     setParams(new URLSearchParams(), { replace: false });
   };
 
-  const deletable = writableKinds.length > 0 ? handleDelete : null;
   const showFirstLoad = jobsQuery.isPending;
   const empty = page !== undefined && page.jobs.length === 0;
   const truncated =
@@ -224,6 +219,7 @@ export const JobsPage = () => {
         onSearchText={setSearchText}
         onChange={change}
         canFilterTechnician={canFilterTechnician}
+        mayDelete={mayDelete}
       />
 
       {jobsQuery.isError && (
@@ -300,7 +296,7 @@ export const JobsPage = () => {
           onPageChange={(next) => change({ page: next })}
           onPageSizeChange={(pageSize) => change({ pageSize })}
           onOpen={openJob}
-          onDelete={deletable === null ? null : (keys) => void deletable(keys)}
+          deleted={view.stage === 'deleted'}
         />
       )}
 

@@ -55,6 +55,12 @@ describe('billBlocker', () => {
     expect(billBlocker({ ...JOB, items: [] })).toBe('no_work');
   });
 
+  it('blocks a deleted job before any other reason, and says so', () => {
+    const deletion = { reason: 'Twice', deletedByName: 'Ruwan', deletedAt: '2026-12-30T05:00:00Z' };
+    expect(billBlocker({ ...JOB, deletion, kind: REWORK_KIND })).toBe('deleted');
+    expect(billBlockerNotice('deleted', JOB).title).toBe('Job deleted');
+  });
+
   it('names the first reason when several apply', () => {
     expect(billBlocker({ ...JOB, kind: REWORK_KIND, status: 'delivered', items: [] })).toBe(
       'warranty_rework'

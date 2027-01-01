@@ -28,6 +28,7 @@ import { SearchHistoryInput } from '@/shared/components/SearchHistoryInput';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
 import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { SUPPLIER_SEARCH_FIELDS } from '@/shared/lib/searchFields';
+import { formatPhone } from '@/shared/lib/phone';
 
 /** How many rows the picker draws at once. Beyond this the user should keep typing. */
 const VISIBLE_RESULT_LIMIT = 50;
@@ -204,7 +205,7 @@ export const SupplierPickerModal = ({
                           <Group gap={4}>
                             <IconPhone size={13} style={{ opacity: 0.6 }} />
                             <Text size="xs" fw={600} c="dimmed">
-                              {s.primaryPhone}
+                              {formatPhone(s.primaryPhone)}
                             </Text>
                           </Group>
                         </Group>

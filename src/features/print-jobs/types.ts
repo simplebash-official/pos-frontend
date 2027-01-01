@@ -1,3 +1,4 @@
+import type { JobDeletion } from '@/shared/types/jobDeletion';
 import type { AdvancePaymentInput } from '@/features/advances/types';
 import type { JobOneLine } from '@/shared/components/ticket-items/jobOneLine';
 import type { PrintJobStatus } from '@/constants';
@@ -107,6 +108,8 @@ export interface PrintJob {
   /** The invoice that billed this job; absent until it is billed. Set together with the number. */
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  /** Set on a deleted job, which can only be looked at. */
+  deletion?: JobDeletion;
   /** Goes up with every save; an edit names the one it was made on. */
   version: number;
   createdAt: string;
@@ -135,31 +138,6 @@ export interface PrintJobInput {
 
 /** A new job: what was typed, and the advance taken with it (`null` when none). */
 export type NewPrintJobInput = PrintJobInput & { advance: AdvancePaymentInput | null };
-
-/** A shop's ready-made print service. */
-export interface PrintService {
-  id: string;
-  key: string;
-  name: string;
-  /** The usual price of one. */
-  unitPriceCents: number;
-  /** What one usually costs the shop; absent when none is saved. */
-  unitCostCents?: number;
-  warranty: ProductWarranty;
-  active: boolean;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SavePrintServiceInput {
-  name: string;
-  unitPriceCents: number;
-  /** Required so a save cannot forget it; `undefined` saves no cost. */
-  unitCostCents: number | undefined;
-  warranty: ProductWarranty;
-  active: boolean;
-}
 
 /** A frame the shop makes: a size with a frame width. It has no price. */
 export interface PrintFrameSize {

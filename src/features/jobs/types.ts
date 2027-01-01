@@ -10,7 +10,8 @@ export type Job = { kind: 'repair'; job: RepairJob } | { kind: 'print'; job: Pri
 
 /**
  * Stages the server filters by. `open` is every job still being worked on (received, diagnosing,
- * in repair) and `overdue` the late ones among them; a job that is ready is in neither.
+ * in repair) and `overdue` the late ones among them; a job that is ready is in neither. `deleted`
+ * is the deleted jobs, which no other stage lists; it needs `jobs:delete`.
  */
 export type JobStage =
   | 'open'
@@ -20,7 +21,8 @@ export type JobStage =
   | 'in_repair'
   | 'ready'
   | 'delivered'
-  | 'cancelled';
+  | 'cancelled'
+  | 'deleted';
 
 /** The columns the server can sort by. */
 export type JobSortField = 'ticket' | 'customer' | 'created' | 'due';
@@ -41,7 +43,7 @@ export interface JobsView {
   technicianKey: string | null;
   /** Only jobs created on these days; `null` for any day. */
   created: DayRange | null;
-  /** Only jobs promised on these days; `null` for any day, also jobs without a due date. */
+  /** Only jobs promised on these days; `null` for any day, also jobs without a promised date. */
   due: DayRange | null;
   /** `null` is newest change first. */
   sort: JobSort | null;

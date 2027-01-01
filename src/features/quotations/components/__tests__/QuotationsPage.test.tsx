@@ -198,6 +198,7 @@ describe('QuotationsPage', () => {
 
     expect(container.textContent).toContain('QUO-0040');
     expect(container.textContent).toContain('NextGen IT Academy');
+    expect(container.textContent).toContain('011 889 9112');
     expect(container.textContent).toContain('Valid');
   });
 });

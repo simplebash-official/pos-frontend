@@ -21,7 +21,6 @@ import {
   IconPrinter,
   IconInfoCircle,
   IconBuildingCommunity,
-  IconTool,
 } from '@tabler/icons-react';
 import { PERMISSIONS, type Permission } from '@/constants/permissions';
 
@@ -34,8 +33,6 @@ export type SettingsSectionId =
   | 'cash-rules'
   | 'cash-categories'
   | 'payees'
-  | 'repair-services'
-  | 'print-services'
   | 'frame-sizes'
   | 'branding'
   | 'bank-details'
@@ -131,22 +128,6 @@ export const SETTINGS_SECTIONS: SettingsSectionMeta[] = [
     description: 'Who you pay rent and bills to: add, rename and hide',
     icon: IconBuildingCommunity,
     permission: PERMISSIONS.PAYEES_MANAGE,
-  },
-  {
-    id: 'repair-services',
-    label: 'Repair Services',
-    shortLabel: 'Repairs',
-    description: 'The repairs you do often, with their usual labour and warranty',
-    icon: IconTool,
-    permission: PERMISSIONS.REPAIR_SERVICES_MANAGE,
-  },
-  {
-    id: 'print-services',
-    label: 'Print Services',
-    shortLabel: 'Printing work',
-    description: 'The print work you do often, with its price for one and warranty',
-    icon: IconPrinter,
-    permission: PERMISSIONS.PRINT_SERVICES_MANAGE,
   },
   {
     id: 'frame-sizes',

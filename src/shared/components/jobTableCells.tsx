@@ -7,6 +7,7 @@ import { formatDate } from '@/shared/lib/date';
 import { getJobDueMeta, isJobFinished } from '@/shared/lib/jobDueDate';
 import { formatMoney } from '@/shared/lib/money';
 import type { SearchTerm } from '@/shared/lib/search';
+import type { JobDeletion } from '@/shared/types/jobDeletion';
 import { SearchHighlight } from './SearchHighlight';
 import { JOB_STATUS_COLORS, colorVar } from '@/styles/colors';
 
@@ -79,7 +80,7 @@ export const CreatedCell = ({ createdAt }: { createdAt: string }) => (
   </Text>
 );
 
-interface DueDateCellProps {
+interface PromisedDateCellProps {
   status: JobStatus;
   promisedReadyAt?: string;
 }
@@ -88,11 +89,11 @@ interface DueDateCellProps {
  * The promised date, coloured when it is near or past; the word for the colour shows on hover.
  * From Ready on the shop no longer works to the date, so there is only a dash.
  */
-export const DueDateCell = ({ status, promisedReadyAt }: DueDateCellProps) => {
+export const PromisedDateCell = ({ status, promisedReadyAt }: PromisedDateCellProps) => {
   if (isJobFinished(status) || promisedReadyAt === undefined) {
     return (
       <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-        {isJobFinished(status) ? '—' : t('No due date')}
+        {isJobFinished(status) ? '—' : t('No promised date')}
       </Text>
     );
   }
@@ -121,6 +122,25 @@ export const DueDateCell = ({ status, promisedReadyAt }: DueDateCellProps) => {
     </Tooltip>
   );
 };
+
+/** When a job was deleted, and by whom. */
+export const DeletedCell = ({ deletion }: { deletion: JobDeletion }) => (
+  <Stack gap={0}>
+    <Text size="sm" style={{ ...TABULAR, whiteSpace: 'nowrap' }}>
+      {formatDate(deletion.deletedAt)}
+    </Text>
+    <Text size="xs" c="dimmed" truncate maw={rem(160)} title={deletion.deletedByName}>
+      {deletion.deletedByName}
+    </Text>
+  </Stack>
+);
+
+/** Why a job was deleted, on one line. */
+export const DeleteReason = ({ reason }: { reason: string }) => (
+  <Text size="xs" c="error" truncate style={flexible(100)} title={reason}>
+    {`${t('Reason')}: ${reason}`}
+  </Text>
+);
 
 interface StatusLineProps {
   /** For the dot's colour; the words come from `label`. */
@@ -169,29 +189,36 @@ interface StatusCellProps extends StatusLineProps {
   promisedReadyAt?: string;
   /** The invoice that billed the job. While the job is still open it is shown under the status. */
   billedInvoiceNumber?: string;
+  deletion?: JobDeletion;
 }
 
 /**
- * The status of a phone card. While the job is open the due date sits under it, and a
+ * The status of a phone card. While the job is open the promised date sits under it, and a
  * date that is near or past turns into "Due today", "Due soon" or "Overdue" in colour. From Ready
- * on there is no due line.
+ * on there is no date line. A deleted job has the day it was deleted instead.
  */
 export const StatusCell = ({
   status,
   label,
   promisedReadyAt,
   billedInvoiceNumber,
+  deletion,
 }: StatusCellProps) => {
   const due = promisedReadyAt ? getJobDueMeta({ promisedReadyAt, status }) : null;
   const dueLine = promisedReadyAt
     ? due
       ? `${due.label} · ${formatDate(promisedReadyAt)}`
-      : `${t('Due')} ${formatDate(promisedReadyAt)}`
-    : t('No due date');
+      : `${t('Promised')} ${formatDate(promisedReadyAt)}`
+    : t('No promised date');
   return (
     <Stack gap={2} style={{ whiteSpace: 'nowrap' }}>
       <StatusLine status={status} label={label} />
-      {!isJobFinished(status) && (
+      {deletion !== undefined && (
+        <Text size="xs" c="dimmed" style={{ ...TABULAR, paddingLeft: rem(16) }}>
+          {`${t('Deleted')} ${formatDate(deletion.deletedAt)}`}
+        </Text>
+      )}
+      {deletion === undefined && !isJobFinished(status) && (
         <Text
           size="xs"
           c={due ? due.color : 'dimmed'}

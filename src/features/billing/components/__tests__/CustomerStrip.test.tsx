@@ -175,6 +175,7 @@ describe('the customer strip with the bill actions inside it', () => {
     await render(null);
     await attachNimal();
     await settle();
+    expect(text()).toContain('077 123 4567');
     expect(ledgerApi.fetchLedgerSummary).toHaveBeenCalledWith('cus_nimal');
     expect(text()).toMatch(/Owes Rs\.\s?6,000\.00/);
   });

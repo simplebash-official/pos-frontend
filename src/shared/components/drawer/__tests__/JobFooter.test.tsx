@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { IconArrowRight } from '@tabler/icons-react';
 import { installDrawerTestEnv } from '../testEnv';
 import { TestHarness } from '../TestHarness';
-import { FooterMain, JobFooter, type FooterAction } from '../JobFooter';
+import { FooterDanger, FooterMain, JobFooter, type FooterAction } from '../JobFooter';
 
 installDrawerTestEnv();
 
@@ -61,8 +61,9 @@ describe('JobFooter', () => {
     })) as typeof window.matchMedia;
   };
 
-  const footer = (props: { main?: ReactNode } = {}) => (
+  const footer = (props: { main?: ReactNode; danger?: ReactNode } = {}) => (
     <JobFooter
+      danger={props.danger === undefined ? null : props.danger}
       tools={[action('edit', 'Edit', onEdit), action('print-invoice', 'Print invoice', onPrint)]}
       main={
         props.main === undefined ? (
@@ -138,9 +139,41 @@ describe('JobFooter', () => {
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
 
+  const onDanger = vi.fn();
+  const danger = (blockedMessage: string | null) => (
+    <FooterDanger
+      label="Delete"
+      blockedMessage={blockedMessage}
+      onClick={onDanger}
+      logId="repairs.open-delete"
+    />
+  );
+
+  it('puts the red action first', async () => {
+    await show(footer({ danger: danger(null) }));
+    expect(labels()).toEqual(['Delete', 'Edit', 'Print invoice', 'Mark ready for pickup']);
+    await act(async () => find('Delete')?.click());
+    expect(onDanger).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the red action a cell of its own on a phone', async () => {
+    phone();
+    await show(footer({ danger: danger(null) }));
+    const grid = document.body.querySelector<HTMLElement>('.job-footer-grid');
+    expect(grid?.style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))');
+    expect(grid?.textContent).toContain('Delete');
+  });
+
+  it('keeps a blocked red action visible, but off', async () => {
+    await show(footer({ danger: danger('Void that bill first.') }));
+    expect(find('Delete')?.disabled).toBe(true);
+    await act(async () => find('Delete')?.click());
+    expect(onDanger).not.toHaveBeenCalled();
+  });
+
   it('on a phone drops the grid when there are no cells', async () => {
     phone();
-    await show(<JobFooter tools={[]} main={null} />);
+    await show(<JobFooter danger={null} tools={[]} main={null} />);
     expect(document.body.querySelector('.job-footer-grid')).toBeNull();
   });
 });

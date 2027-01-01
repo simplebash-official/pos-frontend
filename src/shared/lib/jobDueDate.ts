@@ -15,6 +15,8 @@ import { t } from '@/shared/i18n/t';
 export interface JobDueMeta {
   color: string;
   label: string;
+  /** The promised day has passed. */
+  overdue: boolean;
 }
 
 const FINISHED_JOB_STATUSES: readonly JobStatus[] = [
@@ -42,13 +44,13 @@ export function getJobDueMeta(
   const days = Math.round((due.getTime() - today.getTime()) / 86_400_000);
 
   if (days < 0) {
-    return { color: 'error', label: t('Overdue') };
+    return { color: 'error', label: t('Overdue'), overdue: true };
   }
   if (days === 0) {
-    return { color: 'warn', label: t('Due today') };
+    return { color: 'warn', label: t('Due today'), overdue: false };
   }
   if (days <= dueSoonDays) {
-    return { color: 'warn', label: t('Due soon') };
+    return { color: 'warn', label: t('Due soon'), overdue: false };
   }
   return null;
 }

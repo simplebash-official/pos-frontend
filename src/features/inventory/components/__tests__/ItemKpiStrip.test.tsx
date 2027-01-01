@@ -95,10 +95,9 @@ describe('ItemKpiStrip', () => {
     expect(text).toContain('20 units');
   });
 
-  it('shows a single price once, per unit', async () => {
+  it('shows a single price once', async () => {
     const text = await show('admin', product([tier(4_800, 2_500)]));
     expect(text).toContain('Rs. 48.00');
-    expect(text).toContain('per unit');
     expect(text).not.toContain('Lowest');
     expect(text).not.toContain('Highest');
   });
@@ -110,27 +109,15 @@ describe('ItemKpiStrip', () => {
     expect(text).not.toContain('Profit per unit');
   });
 
-  it('shows the alert level when the item has one', async () => {
-    const text = await show('admin', product([tier(4_800, 2_500)], 20, 8));
-    expect(text).toContain('Min Threshold: 8');
-    expect(text).not.toContain('No alert set');
-  });
-
-  it('says there is no alert, never "null", when the item has none', async () => {
-    const text = await show('admin', product([tier(4_800, 2_500)], 20, null));
-    expect(text).toContain('No alert set');
-    expect(text).not.toContain('null');
-    expect(text).not.toContain('Min Threshold');
-  });
-
   it('shows the last delivery of an out-of-stock item, labelled as the last', async () => {
     const text = await show('admin', {
       ...product([], 0),
       lastDelivery: { sellingPriceCents: 4_999, unitCostCents: 2_200 },
     });
     for (const shown of ['Rs. 49.99', 'Rs. 22.00', 'Rs. 27.99']) expect(text).toContain(shown);
-    for (const hint of ['Last price', 'Last cost', 'At last price']) expect(text).toContain(hint);
-    expect(text).not.toContain('No stock');
+    for (const label of ['Last selling price', 'Last cost', 'Last profit per unit']) {
+      expect(text).toContain(label);
+    }
   });
 
   it('shows a last delivery that sold below cost as a loss', async () => {
@@ -146,14 +133,14 @@ describe('ItemKpiStrip', () => {
       ...product([], 0),
       lastDelivery: { sellingPriceCents: 4_999 },
     });
-    expect(text).toContain('Last price');
+    expect(text).toContain('Last selling price');
     expect(text).not.toContain('Last cost');
-    expect(text).not.toContain('At last price');
+    expect(text).not.toContain('Last profit per unit');
   });
 
   it('says so when nothing is in stock', async () => {
     const text = await show('admin', product([], 0));
     expect(text).toContain('0 units');
-    expect(text).toContain('No stock');
+    expect(text).toContain('—');
   });
 });

@@ -2,7 +2,11 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Update } from '@tauri-apps/plugin-updater';
 import { cloudPing } from '@/features/account';
 import { downloadPercent } from '@/features/settings/lib/updateView';
-import { DESKTOP_CHECK_INTERVAL_MS, DESKTOP_FIRST_CHECK_MS } from '@/app/pwa/updatePolicy';
+import {
+  CHECK_TIMEOUT_MS,
+  DESKTOP_CHECK_INTERVAL_MS,
+  DESKTOP_FIRST_CHECK_MS,
+} from '@/app/pwa/updatePolicy';
 import { t } from '@/shared/i18n/t';
 import { logger } from '@/shared/logging';
 import { notify } from '@/shared/notify';
@@ -22,53 +26,80 @@ const availableFrom = (update: Update): DesktopUpdateState => ({
 
 /**
  * The desktop app's updates: look on GitHub (by itself after start and every few hours, or when
- * asked), download the installer when asked, then swap the app and relaunch. Local data (sales,
+ * asked), download the installer when asked, then swap the app and relaunch. A newer version takes
+ * the place of one that is not installed yet, so one restart is always enough. Local data (sales,
  * settings) lives outside the app and is untouched.
  */
 export const useDesktopUpdater = () => {
   const [state, setState] = useState<DesktopUpdateState>({ kind: 'idle' });
   const [checking, setChecking] = useState(false);
   const [lastResult, setLastResult] = useState<'uptodate' | null>(null);
+  /** The newest version found. */
   const updateRef = useRef<Update | null>(null);
+  /** The same update once its file is here: the only one that can be installed. */
+  const downloadedRef = useRef<Update | null>(null);
+  /** A download or a restart is using the update, so a check must not replace it. */
+  const busyRef = useRef(false);
 
-  /** `manual`: someone pressed the button, so a failure is shown; a background check stays quiet. */
-  const check = useCallback(async (manual: boolean) => {
-    setChecking(true);
-    setLastResult(null);
-    logger.info('updater', 'check.start', { manual });
-    try {
-      const { check: runCheck } = await import('@tauri-apps/plugin-updater');
-      const update = await runCheck();
-      void cloudPing(); // opt-out usage ping; silent on any failure
-      if (!update) {
-        logger.info('updater', 'check.up_to_date', undefined, 'No update available');
-        setLastResult('uptodate');
-        return;
-      }
-      logger.info(
-        'updater',
-        'check.available',
-        { version: update.version, currentVersion: update.currentVersion, notes: update.body },
-        `Update ${update.version} available`
-      );
-      updateRef.current = update;
-      setState(availableFrom(update));
-    } catch (err) {
-      logger.error('updater', 'check.error', err, { manual });
-      if (manual) {
-        notify.error({
-          title: t('Could not check for updates'),
-          message: t('Please check your internet connection and try again.'),
-        });
-      }
-    } finally {
-      setChecking(false);
+  /** Holds what GitHub answered; an update that is still the newest keeps its downloaded file. */
+  const adopt = useCallback(async (found: Update | null) => {
+    const held = updateRef.current;
+    if (found !== null && held !== null && found.version === held.version) {
+      await found.close();
+      return;
     }
+    updateRef.current = found;
+    downloadedRef.current = null;
+    setState(found === null ? { kind: 'idle' } : availableFrom(found));
+    await held?.close(); // frees the downloaded file
   }, []);
 
-  // Only while nothing is found yet, and not offline (the request would just fail).
+  /** `manual`: someone pressed the button, so a failure is shown; a background check stays quiet. */
+  const check = useCallback(
+    async (manual: boolean) => {
+      setChecking(true);
+      setLastResult(null);
+      logger.info('updater', 'check.start', { manual });
+      try {
+        const { check: runCheck } = await import('@tauri-apps/plugin-updater');
+        const update = await runCheck();
+        void cloudPing(); // opt-out usage ping; silent on any failure
+        if (busyRef.current) {
+          await update?.close();
+          return;
+        }
+        if (!update) {
+          logger.info('updater', 'check.up_to_date', undefined, 'No update available');
+          setLastResult('uptodate');
+          await adopt(null);
+          return;
+        }
+        logger.info(
+          'updater',
+          'check.available',
+          { version: update.version, currentVersion: update.currentVersion, notes: update.body },
+          `Update ${update.version} available`
+        );
+        await adopt(update);
+      } catch (err) {
+        logger.error('updater', 'check.error', err, { manual });
+        if (manual) {
+          notify.error({
+            title: t('Could not check for updates'),
+            message: t('Please check your internet connection and try again.'),
+          });
+        }
+      } finally {
+        setChecking(false);
+      }
+    },
+    [adopt]
+  );
+
+  // Also while an update is waiting, because a newer one may be published before the restart. Not
+  // while offline (the request would just fail).
   const checkInBackground = useEffectEvent(() => {
-    if (state.kind === 'idle' && !checking && navigator.onLine) void check(false);
+    if (state.kind !== 'downloading' && !checking && navigator.onLine) void check(false);
   });
   useEffect(() => {
     const first = setTimeout(checkInBackground, DESKTOP_FIRST_CHECK_MS);
@@ -82,6 +113,7 @@ export const useDesktopUpdater = () => {
   const download = useCallback(async () => {
     const update = updateRef.current;
     if (!update) return;
+    busyRef.current = true;
     const version = update.version;
     let downloaded = 0;
     let total = 0;
@@ -102,8 +134,6 @@ export const useDesktopUpdater = () => {
             logger.info('updater', 'download.progress', { version, percent, downloaded, total });
           }
           setState({ kind: 'downloading', version, percent });
-        } else if (event.event === 'Finished') {
-          setState({ kind: 'ready', version });
         }
       });
       logger.info(
@@ -112,6 +142,7 @@ export const useDesktopUpdater = () => {
         { version, downloaded },
         `Update ${version} downloaded`
       );
+      downloadedRef.current = update;
       setState({ kind: 'ready', version });
     } catch (err) {
       logger.error('updater', 'download.error', err, { version, downloaded, total });
@@ -120,13 +151,29 @@ export const useDesktopUpdater = () => {
         message: t('Nothing on this computer was changed. Please try again later.'),
       });
       setState(availableFrom(update));
+    } finally {
+      busyRef.current = false;
     }
   }, []);
 
+  /** Installs the downloaded update and relaunches, unless a newer one is found: that is offered. */
   const restart = useCallback(async () => {
-    const update = updateRef.current;
+    const update = downloadedRef.current;
     if (!update) return;
+    busyRef.current = true;
     const version = update.version;
+    try {
+      const { check: runCheck } = await import('@tauri-apps/plugin-updater');
+      await adopt(await runCheck({ timeout: CHECK_TIMEOUT_MS }));
+    } catch (err) {
+      // No answer from GitHub: the downloaded version is complete and can be installed.
+      logger.error('updater', 'restart.check_error', err, { version });
+    }
+    if (downloadedRef.current !== update) {
+      logger.info('updater', 'restart.replaced', { version }, `Update ${version} was replaced`);
+      busyRef.current = false;
+      return;
+    }
     logger.info('updater', 'install.start', { version }, `Installing update ${version}`);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
@@ -147,13 +194,16 @@ export const useDesktopUpdater = () => {
     } catch (err) {
       logger.error('updater', 'install.error', err, { version });
       cancelRestartFade();
+      downloadedRef.current = null;
       notify.error({
         title: t('The update could not be installed'),
         message: t('Nothing on this computer was changed. Please try again later.'),
       });
       setState(availableFrom(update));
+    } finally {
+      busyRef.current = false;
     }
-  }, []);
+  }, [adopt]);
 
   return { state, checking, lastResult, check, download, restart };
 };

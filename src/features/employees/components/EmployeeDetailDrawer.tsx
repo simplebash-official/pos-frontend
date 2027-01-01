@@ -62,6 +62,7 @@ import {
 } from '@/shared/components/drawer';
 import { PhoneDisplay } from '@/shared/components/PhoneDisplay';
 import { colorVar } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 type EmployeeTab = 'history' | 'rules' | 'login';
 
@@ -195,41 +196,59 @@ export const EmployeeDetailDrawer = ({
         return (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Commission')}>
+              <KpiTile
+                icon={<IconCoin size={16} />}
+                color="brand"
+                label={t('Commission')}
+                info={t(
+                  'All the commission this person has earned from the work in their history.'
+                )}
+              >
                 {isEarningsLoading ? (
                   loading
                 ) : (
-                  <Figure value={formatMoney(totalEarnedCents)} hint={t('Earned')} color="brand" />
+                  <Figure value={formatMoney(totalEarnedCents)} color="brand" />
                 )}
               </KpiTile>
-              <KpiTile icon={<IconHammer size={16} />} color="idle" label={t('Work Done')}>
+              <KpiTile
+                icon={<IconHammer size={16} />}
+                color="idle"
+                label={t('Work Done')}
+                info={t('How many jobs are in the history of this person.')}
+              >
                 {isEarningsLoading ? (
                   loading
                 ) : (
-                  <Figure value={String(totalJobsCompleted)} hint={t('jobs')} color="idle" />
+                  <Figure value={String(totalJobsCompleted)} color="idle" />
                 )}
               </KpiTile>
-              <KpiTile icon={<IconTrendingUp size={16} />} color="ok" label={t('Revenue')}>
+              <KpiTile
+                icon={<IconTrendingUp size={16} />}
+                color="ok"
+                label={t('Revenue')}
+                info={t('What customers paid for the jobs this person did.')}
+              >
                 {isEarningsLoading ? (
                   loading
                 ) : (
-                  <Figure
-                    value={formatMoney(totalRevenueGeneratedCents)}
-                    hint={t('Brought in')}
-                    color="ok"
-                  />
+                  <Figure value={formatMoney(totalRevenueGeneratedCents)} color="ok" />
                 )}
               </KpiTile>
               <KpiTile
                 icon={percentage ? <IconPercentage size={16} /> : <IconCoin size={16} />}
                 color={percentage ? 'brand' : 'ok'}
                 label={t('Default Commission Rule')}
+                info={
+                  percentage
+                    ? t(
+                        'The share of the job profit this person gets, unless the job has its own rule.'
+                      )
+                    : t(
+                        'The amount this person gets for each job, unless the job has its own rule.'
+                      )
+                }
               >
-                <Figure
-                  value={ruleText}
-                  hint={percentage ? t('of job profit') : t('per job')}
-                  color={percentage ? 'brand' : 'ok'}
-                />
+                <Figure value={ruleText} color={percentage ? 'brand' : 'ok'} />
               </KpiTile>
             </KpiStrip>
 
@@ -250,7 +269,7 @@ export const EmployeeDetailDrawer = ({
                     {emp.phone ? (
                       <Group gap={6} wrap="nowrap">
                         <IconPhone size={14} style={{ flexShrink: 0 }} />
-                        {emp.phone}
+                        {formatPhone(emp.phone)}
                       </Group>
                     ) : null}
                     {emp.nicOrId ? (

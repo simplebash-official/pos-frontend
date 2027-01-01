@@ -140,6 +140,22 @@ describe('UpdateSpotlight', () => {
     expect(document.querySelector('[aria-label="Close"]')).not.toBeNull();
   });
 
+  it('unlocks and shows the download when the restart finds a newer version', async () => {
+    mockUpdate = { phase: 'ready', version: '1.39.0', restart: vi.fn(async () => {}) };
+    await render();
+    await vi.waitFor(() => expect(button('Restart now')?.disabled).toBe(false));
+    await act(async () => button('Restart now')?.click());
+    mockUpdate = { phase: 'downloading', version: '1.40.0', percent: null };
+    await render();
+    await vi.waitFor(() => expect(button('Keep working')).toBeDefined());
+    expect(document.querySelector('[aria-label="Close"]')).not.toBeNull();
+    // The newer one arrives: the window is ready again, not still "Restarting".
+    mockUpdate = { phase: 'ready', version: '1.40.0', restart: vi.fn(async () => {}) };
+    await render();
+    await vi.waitFor(() => expect(text()).toContain('Ready to update'));
+    expect(text()).not.toContain('Restarting…');
+  });
+
   it('closes itself when the update drops back to nothing', async () => {
     mockUpdate = { phase: 'available', version: '1.39.0', notes: '', download: vi.fn() };
     await render();

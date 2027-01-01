@@ -7,6 +7,7 @@ import { ApiResponse } from '@/shared/types/common';
 import { calc_earnings } from '@/wasm';
 import { NewRepairJobInput, RepairItem, RepairJob, RepairJobInput, RepairKind } from '../types';
 import type { BillJobRow } from '@/shared/types/billJobRow';
+import type { DeleteJobInput, JobDeletion } from '@/shared/types/jobDeletion';
 
 // Shape returned by the backend's `Repair` domain type — no
 // `employeeEarningsCents` (that's a client-side computed value via
@@ -36,6 +37,7 @@ export interface BackendRepair {
   splitValue?: number;
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  deletion?: JobDeletion;
   version: number;
   createdAt: string;
 }
@@ -77,6 +79,7 @@ export const toRepairJob = (repair: BackendRepair): RepairJob => ({
   splitValue: repair.splitValue,
   billedInvoiceKey: repair.billedInvoiceKey,
   billedInvoiceNumber: repair.billedInvoiceNumber,
+  deletion: repair.deletion,
   employeeEarningsCents: calc_earnings({
     // A job with no work on it has no price yet, so no commission either.
     priceCents: repair.items.length === 0 ? undefined : repair.priceCents,
@@ -164,13 +167,17 @@ export const updateRepairJobRaw = async (
   return toRepairJob(response.data);
 };
 
-/**
- * There is no `/repairs/batch` route, so a bulk delete is N separate
- * requests — each gets its own auto-generated `Idempotency-Key` from
- * `apiClient`'s request interceptor, so a retry of one never replays another.
- */
-export const deleteRepairsRaw = async (ids: string[]): Promise<void> => {
-  await Promise.all(ids.map((id) => apiClient.delete(`/repairs/${id}`)));
+/** Deletes `version` of the job, keeping why; answers the job with its `deletion`. */
+export const deleteRepairJobRaw = async (
+  id: string,
+  version: number,
+  input: DeleteJobInput
+): Promise<RepairJob> => {
+  const response = await apiClient.delete<ApiResponse<BackendRepair>>(`/repairs/${id}`, {
+    data: input,
+    headers: { [HEADER_IF_MATCH]: String(version) },
+  });
+  return toRepairJob(response.data);
 };
 
 export const fetchRepairJob = async (id: string): Promise<RepairJob> => {

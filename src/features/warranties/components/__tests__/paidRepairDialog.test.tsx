@@ -123,7 +123,7 @@ describe('ClaimStepDialog: paid repair', () => {
     await click('Choose customer');
     await click('pick Sunil');
     expect(document.body.textContent).toContain('Sunil Silva');
-    expect(document.body.textContent).toContain('0777654321');
+    expect(document.body.textContent).toContain('077 765 4321');
     expect(submit().disabled).toBe(false);
     await act(async () => submit().click());
     await vi.waitFor(() =>

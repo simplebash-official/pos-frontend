@@ -17,54 +17,71 @@ const single = (cents: number) => ({ min: cents, max: cents });
 export const ItemKpiStrip = ({ product }: { product: Product }) => {
   const isAdmin = useIsAdmin();
   const status = stockStatus(product.stockQuantity, product.minStockThreshold);
-  const range = { singleHint: t('per unit'), emptyHint: t('No stock') };
 
   // A service has one price and nothing else to count: no stock, cost or profit.
   if (product.isService) {
     return (
       <KpiStrip>
-        <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Selling')}>
-          <RangeFigure range={sellingPriceRange(product)} color="brand" {...range} />
+        <KpiTile
+          icon={<IconCoin size={16} />}
+          color="brand"
+          label={t('Selling')}
+          info={t('What the customer pays for this service.')}
+        >
+          <RangeFigure range={sellingPriceRange(product)} color="brand" />
         </KpiTile>
       </KpiStrip>
     );
   }
 
+  const isLastPrice = product.lastDelivery !== null;
   const last = isAdmin ? shopLastDelivery(product) : null;
+  const lastInfo = t('Nothing is in stock now, so this is from the last delivery.');
 
   return (
     <KpiStrip>
-      <KpiTile icon={<IconBoxSeam size={16} />} color={STATUS_COLOR[status]} label={t('Stock')}>
-        <Figure
-          value={`${product.stockQuantity} ${t('units')}`}
-          hint={
-            product.minStockThreshold === null
-              ? t('No alert set')
-              : `${t('Min Threshold:')} ${product.minStockThreshold}`
-          }
-          color={STATUS_COLOR[status]}
-        />
+      <KpiTile
+        icon={<IconBoxSeam size={16} />}
+        color={STATUS_COLOR[status]}
+        label={t('Stock')}
+        info={t(
+          'How many are in the shop now. It turns orange when stock is low and red when there is none.'
+        )}
+      >
+        <Figure value={`${product.stockQuantity} ${t('units')}`} color={STATUS_COLOR[status]} />
       </KpiTile>
-      <KpiTile icon={<IconCoin size={16} />} color="brand" label={t('Selling')}>
-        <RangeFigure
-          range={sellingPriceRange(product)}
-          color="brand"
-          {...range}
-          singleHint={product.lastDelivery === null ? t('per unit') : t('Last price')}
-        />
+      <KpiTile
+        icon={<IconCoin size={16} />}
+        color="brand"
+        label={isLastPrice ? t('Last selling price') : t('Selling')}
+        info={isLastPrice ? lastInfo : t('What the customer pays for one.')}
+      >
+        <RangeFigure range={sellingPriceRange(product)} color="brand" />
       </KpiTile>
       {isAdmin && (
-        <KpiTile icon={<IconReceipt2 size={16} />} color="idle" label={t('Cost')}>
+        <KpiTile
+          icon={<IconReceipt2 size={16} />}
+          color="idle"
+          label={last === null ? t('Cost') : t('Last cost')}
+          info={last === null ? t('What the shop paid for one.') : lastInfo}
+        >
           <RangeFigure
             range={last === null ? shopCostRange(product) : single(last.unitCostCents)}
             color="idle"
-            {...range}
-            singleHint={last === null ? t('per unit') : t('Last cost')}
           />
         </KpiTile>
       )}
       {isAdmin && (
-        <KpiTile icon={<IconTrendingUp size={16} />} color="ok" label={t('Profit per unit')}>
+        <KpiTile
+          icon={<IconTrendingUp size={16} />}
+          color="ok"
+          label={last === null ? t('Profit per unit') : t('Last profit per unit')}
+          info={
+            last === null
+              ? t('What the shop earns on one: the selling price less the cost.')
+              : lastInfo
+          }
+        >
           <RangeFigure
             range={
               last === null
@@ -72,8 +89,6 @@ export const ItemKpiStrip = ({ product }: { product: Product }) => {
                 : single(last.sellingPriceCents - last.unitCostCents)
             }
             color="ok"
-            {...range}
-            singleHint={last === null ? t('per unit') : t('At last price')}
           />
         </KpiTile>
       )}

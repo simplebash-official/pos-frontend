@@ -12,6 +12,7 @@ const STAGES: readonly JobStage[] = [
   'ready',
   'delivered',
   'cancelled',
+  'deleted',
 ];
 
 /** Whether `value` is a stage the server filters by. */
@@ -77,9 +78,10 @@ const parseSort = (text: string): JobSort | null => {
 /**
  * Reads the Jobs screen's state from the address. This is the one place its starting values
  * live: an absent parameter means the starting value, and a value that cannot be read is
- * reported in `invalid` (never silently turned into another one).
+ * reported in `invalid` (never silently turned into another one). Someone who may not see the
+ * deleted jobs (`mayDelete`) cannot read that stage either.
  */
-export const parseJobsView = (params: URLSearchParams): JobsUrl => {
+export const parseJobsView = (params: URLSearchParams, mayDelete: boolean): JobsUrl => {
   const view: JobsView = { ...STARTING_VIEW };
   const invalid: string[] = [];
   let openKey: string | null = null;
@@ -97,7 +99,7 @@ export const parseJobsView = (params: URLSearchParams): JobsUrl => {
     view.stage = null;
   } else if (stage !== null) {
     const found = STAGES.find((candidate) => candidate === stage);
-    if (found === undefined) invalid.push('stage');
+    if (found === undefined || (found === 'deleted' && !mayDelete)) invalid.push('stage');
     else view.stage = found;
   }
 

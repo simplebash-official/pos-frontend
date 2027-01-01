@@ -70,6 +70,7 @@ import { ManagerApprovalModal } from './ManagerApprovalModal';
 import { WarrantyCardModal } from './WarrantyCardModal';
 import { ClaimStatusDot, WarrantyStateDot } from './WarrantyStateDot';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 type DetailTab = 'overview' | 'claims' | 'activity' | 'linked';
 
@@ -290,12 +291,9 @@ export const WarrantyDetailDrawer = ({
                     icon={<IconShieldCheck size={16} />}
                     color={look.color}
                     label={t('Coverage')}
+                    info={t('This warranty has no end date.')}
                   >
-                    <Figure
-                      value={t('Lifetime')}
-                      hint={typeLabel(warranty.warrantyType)}
-                      color={look.color}
-                    />
+                    <Figure value={t('Lifetime')} color={look.color} />
                   </KpiTile>
                 ) : (
                   <>
@@ -303,14 +301,14 @@ export const WarrantyDetailDrawer = ({
                       icon={<IconClockHour4 size={16} />}
                       color={look.color}
                       label={t('Cover left')}
+                      info={t('How long the item is still covered.')}
                     >
                       <Figure
                         value={
                           warranty.daysRemaining === undefined
                             ? t('For life')
-                            : `${warranty.daysRemaining}`
+                            : daysLeftLabel(warranty)
                         }
-                        hint={daysLeftLabel(warranty)}
                         color={look.color}
                       />
                     </KpiTile>
@@ -318,34 +316,32 @@ export const WarrantyDetailDrawer = ({
                       icon={<IconCalendarDue size={16} />}
                       color="brand"
                       label={t('Valid until')}
+                      info={t('The last day the customer can claim on this warranty.')}
                     >
-                      <Figure
-                        value={formatDate(warranty.endsOn)}
-                        hint={coverageLabel(warranty.coverage)}
-                        color="brand"
-                      />
+                      <Figure value={formatDate(warranty.endsOn)} color="brand" />
                     </KpiTile>
                   </>
                 )}
                 {warranty.quantity > 1 && (
-                  <KpiTile icon={<IconBox size={16} />} color="ok" label={t('Units')}>
+                  <KpiTile
+                    icon={<IconBox size={16} />}
+                    color="ok"
+                    label={t('Units')}
+                    info={t('How many units were claimed, out of how many are covered.')}
+                  >
                     <Figure
                       value={`${warranty.claimedQuantity ?? 0} / ${warranty.quantity}`}
-                      hint={
-                        (warranty.claimedQuantity ?? 0) > 0
-                          ? `${warranty.claimedQuantity ?? 0} of ${warranty.quantity} ${t('claimed')}`
-                          : `${warranty.quantity} ${t('units covered')}`
-                      }
                       color="ok"
                     />
                   </KpiTile>
                 )}
-                <KpiTile icon={<IconActivity size={16} />} color={ACCENT.claim} label={t('Claims')}>
-                  <Figure
-                    value={String(warranty.claimCount)}
-                    hint={warranty.claimCount === 0 ? t('None so far') : t('Opened on it')}
-                    color={ACCENT.claim}
-                  />
+                <KpiTile
+                  icon={<IconActivity size={16} />}
+                  color={ACCENT.claim}
+                  label={t('Claims')}
+                  info={t('How many times something was claimed on this warranty.')}
+                >
+                  <Figure value={String(warranty.claimCount)} color={ACCENT.claim} />
                 </KpiTile>
               </KpiStrip>
 
@@ -395,7 +391,7 @@ export const WarrantyDetailDrawer = ({
                     </InfoRow>
                     {warranty.customerPhone !== undefined && (
                       <InfoRow icon={<IconPhone size={14} />} label={t('Phone')}>
-                        {warranty.customerPhone}
+                        {formatPhone(warranty.customerPhone)}
                       </InfoRow>
                     )}
                   </DrawerCard>

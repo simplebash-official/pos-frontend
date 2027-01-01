@@ -6,6 +6,7 @@ import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { formatDate } from '@/shared/lib/date';
 import { getErrorMessage } from '@/shared/lib/error';
+import { formatPhone } from '@/shared/lib/phone';
 import { useEndingSoonWarranties } from '../hooks/useWarranties';
 import { daysLeftLabel, validUntil } from '../lib/warrantyView';
 import type { Warranty } from '../types';
@@ -13,7 +14,9 @@ import type { Warranty } from '../types';
 /** Who to call about it: the customer's name and phone, or that it was a walk-in sale. */
 const whoBought = (warranty: Warranty): string => {
   const name = warranty.customerName === undefined ? t('Walk-in customer') : warranty.customerName;
-  return warranty.customerPhone === undefined ? name : `${name} · ${warranty.customerPhone}`;
+  return warranty.customerPhone === undefined
+    ? name
+    : `${name} · ${formatPhone(warranty.customerPhone)}`;
 };
 
 /**

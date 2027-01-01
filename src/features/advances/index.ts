@@ -7,6 +7,7 @@ export { CustomerAdvances } from './components/CustomerAdvances';
 export { HeldAdvanceChip } from './components/HeldAdvanceChip';
 export { AdvancePanel } from './components/AdvancePanel';
 export { CancelWithAdvanceModal } from './components/CancelWithAdvanceModal';
+export { HeldAdvances } from './components/HeldAdvances';
 export { JobAdvances } from './components/JobAdvances';
 export { JobAdvanceSection } from './components/JobAdvanceSection';
 export { SettleAdvanceModal } from './components/SettleAdvanceModal';

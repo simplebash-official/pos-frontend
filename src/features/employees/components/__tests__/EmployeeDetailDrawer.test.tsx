@@ -150,11 +150,14 @@ describe('EmployeeDetailDrawer', () => {
     expect(text()).toContain('Sunil Fernando');
     expect(text()).toContain('Active');
     expect(text()).toContain('Repair Technician');
+    expect(text()).toContain('077 111 2222');
     expect(text()).toContain('901234567V');
     expect(text()).toContain('Rs. 750.00'); // 600.00 + 150.00 earned
     expect(text()).toContain('Rs. 12,000.00'); // revenue
     expect(text()).toContain('10%'); // default rule
-    expect(text()).toContain('of job profit');
+    expect(
+      document.querySelector('button[aria-label="About Default Commission Rule"]')
+    ).not.toBeNull();
   });
 
   it('marks an inactive employee', async () => {

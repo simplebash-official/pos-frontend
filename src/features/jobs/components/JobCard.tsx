@@ -1,6 +1,7 @@
 import { Group, Paper, Stack, Text, UnstyledButton, rem } from '@mantine/core';
-import { AmountCell, StatusCell } from '@/shared/components/jobTableCells';
+import { AmountCell, DeleteReason, StatusCell } from '@/shared/components/jobTableCells';
 import { SearchHighlight } from '@/shared/components/SearchHighlight';
+import { t } from '@/shared/i18n/t';
 import { FadeIn } from '@/shared/motion';
 import type { SearchTerm } from '@/shared/lib/search';
 import { JOB_KINDS } from '../lib/jobKinds';
@@ -52,6 +53,7 @@ export const JobCard = ({ job, index, terms, onOpen }: JobCardProps) => {
                 label={jobStatusLabel(job)}
                 promisedReadyAt={row.promisedReadyAt}
                 billedInvoiceNumber={row.billedInvoiceNumber}
+                deletion={row.deletion}
               />
             </Group>
             <Text size="sm" fw={600} lineClamp={1}>
@@ -61,6 +63,14 @@ export const JobCard = ({ job, index, terms, onOpen }: JobCardProps) => {
                 {summary.detail}
               </Text>
             </Text>
+            {row.deletion !== undefined && (
+              <div>
+                <DeleteReason reason={row.deletion.reason} />
+                <Text size="xs" c="dimmed">
+                  {`${t('Deleted by')} ${row.deletion.deletedByName}`}
+                </Text>
+              </div>
+            )}
             <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-end">
               <Text size="xs" c="dimmed" lineClamp={1} style={{ minWidth: 0 }}>
                 <SearchHighlight text={row.customerName} terms={terms} />

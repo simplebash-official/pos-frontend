@@ -23,6 +23,7 @@ import { handleSessionClosingError } from '@/features/billing/lib/sessionClosing
 import { ITEM_DESCRIPTION_MAX } from '@/features/expenses/lib/itemDescription';
 import { wrappingChoiceProps } from '@/features/expenses/lib/expenseView';
 import { ExpenseNoteField } from '@/features/expenses/components/ExpenseTextFields';
+import { formatPhone } from '@/shared/lib/phone';
 import { useCreateIncome } from '../hooks/useIncome';
 import {
   emptyIncomeForm,
@@ -98,7 +99,7 @@ export const IncomeFormModal: React.FC<IncomeFormModalProps> = ({ opened, onClos
     const items: SearchComboboxItem[] = payees.map((p) => ({
       value: p.key,
       label: p.name,
-      description: p.phone,
+      description: p.phone && formatPhone(p.phone),
     }));
     if (form.payeeName && !form.payeeKey) {
       items.unshift({ value: TYPED_PAYEE, label: form.payeeName });

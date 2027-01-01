@@ -195,7 +195,7 @@ describe('SupplierDetailDrawer', () => {
     expect(text()).toContain('Phone Parts · Batteries');
     expect(text()).toContain('We owe');
     expect(text()).toContain('Rs. 400.00'); // what the unpaid bill still owes
-    expect(text()).toContain('0771234567');
+    expect(text()).toContain('077 123 4567');
     expect(text()).toContain('45 First Cross Street');
     expect(text()).toContain('sales@colombo.example');
     expect(text()).toContain('Delivers on Tuesdays.');
@@ -303,7 +303,7 @@ describe('SupplierDetailDrawer', () => {
     expect(text()).toContain('Ranjith Silva');
     expect(text()).toContain('+1 more');
     expect(text()).toContain('Kamal Perera');
-    expect(text()).toContain('0719876543');
+    expect(text()).toContain('071 987 6543');
     expect(text()).toContain('Primary');
   });
 });

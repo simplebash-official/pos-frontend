@@ -165,6 +165,7 @@ describe('the till’s bill-to card and other jobs', () => {
     await render();
     expect(text()).toContain('Bill to');
     expect(text()).toContain('From job REP-1');
+    expect(text()).toContain('077 123 4567');
     expect(text()).toContain('Same as the job');
     expect(radios()).toHaveLength(1);
     expect(radios()[0].checked).toBe(true);

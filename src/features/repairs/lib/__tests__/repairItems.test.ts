@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RepairItem, RepairService } from '../../types';
+import type { RepairItem } from '../../types';
 import {
   blankFee,
   countItems,
@@ -7,7 +7,6 @@ import {
   itemFromPart,
   itemFromSaved,
   itemsFromSaved,
-  itemFromService,
   itemsProblem,
   repairTotals,
   rowDiscountProblem,
@@ -126,29 +125,6 @@ describe('repair parts and other fees', () => {
     expect(drafts[0].kind).toBe('part');
     expect(drafts[1].kind).toBe('fee');
     expect((drafts[1] as FeeItemDraft).feeRupees).toBe(2000);
-  });
-
-  it('fills a fee row from a ready-made service, free and uncovered on a rework', () => {
-    const service: RepairService = {
-      id: '1',
-      key: 'rst_1',
-      name: 'Software flashing',
-      laborCents: 150_000,
-      warranty: THREE_MONTHS,
-      active: true,
-      version: 1,
-      createdAt: '2026-11-03T00:00:00Z',
-      updatedAt: '2026-11-03T00:00:00Z',
-    };
-    const paid = itemFromService(service, false);
-    expect(paid.kind).toBe('fee');
-    expect(paid.description).toBe('Software flashing');
-    expect(paid.feeRupees).toBe(1500);
-    expect(paid.warranty).toEqual(THREE_MONTHS);
-
-    const free = itemFromService(service, true);
-    expect(free.feeRupees).toBe('');
-    expect(free.warranty).toEqual({ coverage: { kind: 'none' } });
   });
 
   it('fills a row directly from a stock or outside part with zero fee', () => {
@@ -444,19 +420,6 @@ describe('countItems', () => {
 });
 
 describe('what the work cost the shop', () => {
-  const service: RepairService = {
-    id: '1',
-    key: 'rst_1',
-    name: 'Board repair',
-    laborCents: 500_000,
-    laborCostCents: 150_000,
-    warranty: THREE_MONTHS,
-    active: true,
-    version: 1,
-    createdAt: '2026-11-03T00:00:00Z',
-    updatedAt: '2026-11-03T00:00:00Z',
-  };
-
   it('tells a recorded zero from no cost, both ways', () => {
     const none = itemFromSaved(SAVED_SERVICE) as FeeItemDraft;
     expect(none.costRupees).toBe('');
@@ -511,16 +474,6 @@ describe('what the work cost the shop', () => {
     const drafts = itemsFromSaved([SAVED_SCREEN, second]);
     expect(drafts.map((draft) => draft.kind)).toEqual(['part', 'part', 'fee']);
     expect(drafts[2]).toMatchObject({ costRupees: 700 });
-  });
-
-  it('fills the cost from a quick fee, on a rework too', () => {
-    expect(itemFromService(service, false)).toMatchObject({
-      feeRupees: 5_000,
-      costRupees: 1_500,
-    });
-    expect(itemFromService(service, true)).toMatchObject({ feeRupees: '', costRupees: 1_500 });
-    expect(itemFromService({ ...service, laborCostCents: undefined }, false).costRupees).toBe('');
-    expect(blankFee().costRupees).toBe('');
   });
 
   it('refuses a cost below zero, on a rework too', () => {

@@ -67,25 +67,16 @@ export const lineQuantity = (quantity: number | ''): number | null =>
     ? quantity
     : null;
 
-/** A new service line, from typed text or one of the shop's ready-made services. */
-export const serviceDraft = (
-  description: string,
-  unitPriceCents: number | null,
-  unitCostCents: number | undefined,
-  warranty: ProductWarranty,
-  rework: boolean
-): ServiceDraft => ({
+/** A new service line, from typed text. */
+export const serviceDraft = (description: string): ServiceDraft => ({
   uid: randomUuid(),
   kind: 'service',
   description,
   quantity: 1,
-  // A ready-made service saved without a usual price leaves the box empty, to be typed.
-  unitPriceRupees:
-    rework || unitPriceCents === null || unitPriceCents === 0 ? '' : fromCents(unitPriceCents),
-  // A rework charges nothing, but the work still costs the shop.
-  unitCostRupees: costBoxValue(unitCostCents),
+  unitPriceRupees: '',
+  unitCostRupees: '',
   discount: null,
-  warranty: rework ? NO_COVER : warranty,
+  warranty: NO_COVER,
 });
 
 /** A new line for something bought in. */

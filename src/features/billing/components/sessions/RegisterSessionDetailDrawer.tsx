@@ -375,37 +375,41 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
         {(s) => (
           <DrawerGrid>
             <KpiStrip>
-              <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Total Gross Sales')}>
-                <Figure
-                  value={formatMoney(totalSales)}
-                  hint={t('All payment methods')}
-                  color="brand"
-                />
+              <KpiTile
+                icon={<IconCash size={16} />}
+                color="brand"
+                label={t('Total Gross Sales')}
+                info={t('All sales of this shift, however they were paid.')}
+              >
+                <Figure value={formatMoney(totalSales)} color="brand" />
               </KpiTile>
 
-              <KpiTile icon={<IconBuildingBank size={16} />} color="ok" label={t('Opening Float')}>
-                <Figure
-                  value={formatMoney(s.openingFloatCents)}
-                  hint={t('Starting drawer balance')}
-                  color="ok"
-                />
+              <KpiTile
+                icon={<IconBuildingBank size={16} />}
+                color="ok"
+                label={t('Opening Float')}
+                info={t('The cash that was in the drawer when the shift opened.')}
+              >
+                <Figure value={formatMoney(s.openingFloatCents)} color="ok" />
               </KpiTile>
 
               <KpiTile
                 icon={<IconWallet size={16} />}
                 color={ACCENT.sharedShift}
                 label={s.status === 'closed' ? t('Counted Cash') : t('Expected Cash')}
+                info={
+                  s.status === 'closed'
+                    ? t('The cash counted in the drawer when the shift closed.')
+                    : t(
+                        'The cash that should be in the drawer now, from the sales and cash movements.'
+                      )
+                }
               >
                 <Figure
                   value={
                     s.status === 'closed' && countedCash != null
                       ? formatMoney(countedCash)
                       : formatMoney(expectedCash)
-                  }
-                  hint={
-                    s.status === 'closed'
-                      ? `${t('Expected')}: ${formatMoney(expectedCash)}`
-                      : t('Ledger balance')
                   }
                   color={ACCENT.sharedShift}
                 />
@@ -415,6 +419,15 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                 icon={<IconScale size={16} />}
                 color={variance === 0 || variance == null ? 'ok' : variance < 0 ? 'error' : 'warn'}
                 label={t('Cash Variance')}
+                info={
+                  variance == null
+                    ? t(
+                        'The difference between the counted and the expected cash. It is worked out when the shift closes.'
+                      )
+                    : t(
+                        'The difference between the counted and the expected cash. A minus means cash is missing, a plus means there is extra.'
+                      )
+                }
               >
                 <Figure
                   value={
@@ -423,15 +436,6 @@ export const RegisterSessionDetailDrawer: React.FC<RegisterSessionDetailDrawerPr
                       : variance === 0
                         ? t('Balanced')
                         : `${variance > 0 ? '+' : ''}${formatMoney(variance)}`
-                  }
-                  hint={
-                    variance == null
-                      ? t('Active shift')
-                      : variance === 0
-                        ? t('Exact match')
-                        : variance < 0
-                          ? t('Shortage')
-                          : t('Overage')
                   }
                   color={
                     variance === 0 || variance == null ? 'ok' : variance < 0 ? 'error' : 'warn'

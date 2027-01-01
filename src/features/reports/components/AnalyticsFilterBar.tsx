@@ -1,10 +1,10 @@
 import { Group, Paper, Stack, Switch, Text } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
-import { IconCalendar, IconInfoCircle } from '@tabler/icons-react';
+import { IconCalendar } from '@tabler/icons-react';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { SegmentedToggle } from '@/shared/components/SegmentedToggle';
-import { InteractiveTooltip } from '@/shared/components/InteractiveTooltip';
+import { InfoHint } from '@/shared/components/InfoHint';
 import { formatRangeLabel, type Granularity, type RangePreset } from '@/shared/lib/date';
 import { useAnalyticsFilters } from '../hooks/useAnalyticsFilters';
 
@@ -90,13 +90,7 @@ export const AnalyticsFilterBar = ({ controller }: Props) => {
             <Text size="xs" fw={700} c="dimmed" tt="uppercase" style={{ letterSpacing: '0.05em' }}>
               {t('Period')}
             </Text>
-            <InteractiveTooltip
-              title={t('About the dates')}
-              description={t('Periods use Sri Lanka time (UTC+05:30).')}
-              icon={<IconInfoCircle size={16} />}
-            >
-              <IconInfoCircle size={14} style={{ color: 'var(--mantine-color-dimmed)' }} />
-            </InteractiveTooltip>
+            <InfoHint label={t('Period')} text={t('Periods use Sri Lanka time (UTC+05:30).')} />
           </Group>
           <Text size="xs" c="dimmed">
             {formatRangeLabel(range)}

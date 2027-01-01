@@ -72,7 +72,7 @@ describe('JobsTable', () => {
     container.remove();
   });
 
-  const render = (jobs: Job[], sort: JobSort | null = null) =>
+  const render = (jobs: Job[], sort: JobSort | null = null, deleted = false) =>
     act(() =>
       root.render(
         <MantineProvider>
@@ -91,7 +91,7 @@ describe('JobsTable', () => {
                 onPageChange={vi.fn()}
                 onPageSizeChange={vi.fn()}
                 onOpen={onOpen}
-                onDelete={null}
+                deleted={deleted}
               />
             </UiScaleProvider>
           </LayoutTierProvider>
@@ -111,7 +111,7 @@ describe('JobsTable', () => {
       'Job',
       'Details',
       'Created',
-      'Due date',
+      'Promised date',
       'Status',
       '',
     ]);
@@ -133,7 +133,7 @@ describe('JobsTable', () => {
 
   it('shows the quantity of a print job, and a note icon only when it has a note', () => {
     render([{ kind: 'print', job: PRINT }]);
-    expect(cells().slice(2, 6)).toEqual(['Mug', '10 units', '04 Nov 2026', 'No due date']);
+    expect(cells().slice(2, 6)).toEqual(['Mug', '10 units', '04 Nov 2026', 'No promised date']);
     expect(row().querySelector('[role="img"]')).toBeNull();
 
     render([{ kind: 'print', job: { ...PRINT, note: 'Gift wrap' } }]);
@@ -146,23 +146,23 @@ describe('JobsTable', () => {
   it('sorts by the ticket, the customer and the two dates only', () => {
     render([{ kind: 'repair', job: REPAIR }]);
     const sortable = [...container.querySelectorAll('th[aria-sort]')].map((th) => th.textContent);
-    expect(sortable).toEqual(['Ticket #', 'Customer', 'Created', 'Due date']);
+    expect(sortable).toEqual(['Ticket #', 'Customer', 'Created', 'Promised date']);
   });
 
   it('asks for ascending, then descending, then the usual order', () => {
     const jobs: Job[] = [{ kind: 'repair', job: REPAIR }];
     render(jobs);
-    act(() => header('Due date').querySelector('button')?.click());
+    act(() => header('Promised date').querySelector('button')?.click());
     expect(onSortChange).toHaveBeenLastCalledWith({ field: 'due', direction: 'asc' });
 
     render(jobs, { field: 'due', direction: 'asc' });
-    expect(header('Due date').getAttribute('aria-sort')).toBe('ascending');
+    expect(header('Promised date').getAttribute('aria-sort')).toBe('ascending');
     expect(header('Created').getAttribute('aria-sort')).toBe('none');
-    act(() => header('Due date').click());
+    act(() => header('Promised date').click());
     expect(onSortChange).toHaveBeenLastCalledWith({ field: 'due', direction: 'desc' });
 
     render(jobs, { field: 'due', direction: 'desc' });
-    act(() => header('Due date').click());
+    act(() => header('Promised date').click());
     expect(onSortChange).toHaveBeenLastCalledWith(null);
     expect(onSortChange).toHaveBeenCalledTimes(3);
   });
@@ -179,6 +179,24 @@ describe('JobsTable', () => {
       (tr) => tr.querySelector('td')?.textContent
     );
     expect(tickets).toEqual(['REP-000001', 'PRN-000001']);
+  });
+
+  it('shows when, by whom and why in the deleted list, instead of the promised date', () => {
+    const deletion = {
+      reason: 'Entered twice',
+      deletedByName: 'Ruwan',
+      deletedAt: '2026-12-30T05:00:00Z',
+    };
+    render([{ kind: 'repair', job: { ...REPAIR, deletion } }], null, true);
+    expect([...container.querySelectorAll('th')].map((th) => th.textContent)).toContain('Deleted');
+    expect(header('Promised date')).toBeUndefined();
+    expect(cells()[3]).toContain('Reason: Entered twice');
+    expect(cells()[5]).toBe('30 Dec 2026Ruwan');
+  });
+
+  it('has no tick boxes: jobs are deleted one at a time from their panel', () => {
+    render([{ kind: 'repair', job: REPAIR }]);
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
   });
 
   it('opens the job when its row is clicked', () => {

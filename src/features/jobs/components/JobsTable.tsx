@@ -1,7 +1,9 @@
 import { DataTable, type Column } from '@/shared/components/DataTable';
 import {
   CreatedCell,
-  DueDateCell,
+  DeletedCell,
+  DeleteReason,
+  PromisedDateCell,
   HintIcon,
   LineCell,
   TableStatusCell,
@@ -31,8 +33,8 @@ interface JobsTableProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
   onOpen: (job: Job) => void;
-  /** `null` when this person may delete no kind of job. */
-  onDelete: ((keys: string[]) => void) | null;
+  /** The deleted jobs are listed: when and by whom, instead of the promised date. */
+  deleted: boolean;
 }
 
 /** The jobs as a table (computers and tablets). The server sorts: it holds the other pages. */
@@ -49,8 +51,23 @@ export const JobsTable = ({
   onPageChange,
   onPageSizeChange,
   onOpen,
-  onDelete,
+  deleted,
 }: JobsTableProps) => {
+  const promisedColumn: Column<Job> = {
+    key: 'due',
+    sortable: true,
+    header: t('Promised date'),
+    align: 'left',
+    render: ({ job }) => (
+      <PromisedDateCell status={job.status} promisedReadyAt={job.promisedReadyAt} />
+    ),
+  };
+  const deletedColumn: Column<Job> = {
+    key: 'deleted',
+    header: t('Deleted'),
+    align: 'left',
+    render: ({ job }) => job.deletion !== undefined && <DeletedCell deletion={job.deletion} />,
+  };
   const columns: Column<Job>[] = [
     {
       key: 'ticket',
@@ -98,10 +115,13 @@ export const JobsTable = ({
       render: (job) => {
         const { detail, note } = jobSummary(job);
         return (
-          <Group gap={6} wrap="nowrap">
-            <LineCell title={detail}>{detail}</LineCell>
-            {note !== undefined && <HintIcon icon={<IconNote size={16} />} label={note} />}
-          </Group>
+          <>
+            <Group gap={6} wrap="nowrap">
+              <LineCell title={detail}>{detail}</LineCell>
+              {note !== undefined && <HintIcon icon={<IconNote size={16} />} label={note} />}
+            </Group>
+            {job.job.deletion !== undefined && <DeleteReason reason={job.job.deletion.reason} />}
+          </>
         );
       },
     },
@@ -112,15 +132,7 @@ export const JobsTable = ({
       align: 'left',
       render: ({ job }) => <CreatedCell createdAt={job.createdAt} />,
     },
-    {
-      key: 'due',
-      sortable: true,
-      header: t('Due date'),
-      align: 'left',
-      render: ({ job }) => (
-        <DueDateCell status={job.status} promisedReadyAt={job.promisedReadyAt} />
-      ),
-    },
+    deleted ? deletedColumn : promisedColumn,
     {
       key: 'status',
       header: t('Status'),
@@ -142,8 +154,7 @@ export const JobsTable = ({
       loading={loading}
       keyExtractor={(job) => job.job.id}
       onRowClick={onOpen}
-      selectable={onDelete !== null}
-      onDeleteSelected={onDelete === null ? undefined : (keys) => onDelete(keys)}
+      selectable={false}
       clientSorting={false}
       sortBy={sort === null ? null : sort.field}
       sortDirection={sort === null ? null : sort.direction}

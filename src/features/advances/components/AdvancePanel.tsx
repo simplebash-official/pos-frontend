@@ -1,16 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Box, Button, Skeleton, Text, rem } from '@mantine/core';
+import { Group, Skeleton, Text, UnstyledButton, rem } from '@mantine/core';
 import { IconPlus, IconWallet } from '@tabler/icons-react';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { PERMISSIONS } from '@/constants/permissions';
-import { DrawerCard } from '@/shared/components/drawer/DrawerCard';
+import { DrawerBoxError, DrawerCard } from '@/shared/components/drawer';
 import { formatMoney } from '@/shared/calculations/currency';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
-import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { t } from '@/shared/i18n/t';
 import { buildSearchIndex, filterIndex, type SearchTerm } from '@/shared/lib/search';
 import { ADVANCE_FIELDS } from '../lib/advanceSearch';
-import { heldTotal, spentParts } from '../lib/advanceView';
-import type { Advance, AdvanceJob } from '../types';
+import { advanceTotal } from '../lib/advanceView';
+import type { Advance, AdvanceJob, AdvanceListResponse } from '../types';
 import { AdvanceList } from './AdvanceList';
 import { AdvanceReceiptModal } from './AdvanceReceiptModal';
 import { SettleAdvanceModal, type SettleAdvanceTarget } from './SettleAdvanceModal';
@@ -24,14 +24,17 @@ export interface AdvanceSearch {
 
 export interface AdvancePanelProps {
   title: string;
-  advances: readonly Advance[] | undefined;
-  loading: boolean;
+  /** The read of the advances; a failed one is shown as failed, never as nothing paid. */
+  query: Pick<
+    UseQueryResult<AdvanceListResponse>,
+    'data' | 'isError' | 'error' | 'isFetching' | 'refetch'
+  >;
   customer: AdvanceCustomer;
   /** The job a new advance is for; omitted on the customer's own page. */
   job?: AdvanceJob;
   /** False once nothing more can be taken, e.g. a billed or cancelled job. */
   canTake: boolean;
-  /** Names the large figure: what the shop holds for this job or this customer. */
+  /** Names the total once some of it was used: what is held for this job or this customer. */
   heldLabel: string;
   /** Told when one of this card's windows opens or closes (a drawer around it ignores Escape). */
   onNestedWindowChange?: (open: boolean) => void;
@@ -39,14 +42,64 @@ export interface AdvancePanelProps {
   search?: AdvanceSearch;
 }
 
+/** The total under the advances; the whole row takes another one when the person may. */
+const TotalRow = ({
+  advances,
+  heldLabel,
+  onTake,
+}: {
+  advances: readonly Advance[];
+  heldLabel: string;
+  /** `null` when no advance can be taken here. */
+  onTake: (() => void) | null;
+}) => {
+  const total = advanceTotal(advances, heldLabel);
+  const content = (
+    <>
+      <IconWallet size={18} className="advance-total-icon" />
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {/* A very large amount leaves no room beside it on a phone: the words go under it. */}
+        <Group justify="space-between" gap={0}>
+          <div>
+            <Text
+              fw={700}
+              lh={1.3}
+              style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
+            >
+              {formatMoney(total.cents)}
+            </Text>
+            <Text size="xs">{total.label}</Text>
+          </div>
+          {onTake !== null && (
+            <span className="advance-total-action">
+              <IconPlus size={16} />
+              {advances.length === 0 ? t('Take advance') : t('Take more')}
+            </span>
+          )}
+        </Group>
+        {total.breakdown !== null && <Text size="xs">{total.breakdown}</Text>}
+      </div>
+    </>
+  );
+  if (onTake === null) return <div className="drawer-box-row drawer-box-tint">{content}</div>;
+  return (
+    <UnstyledButton
+      className="drawer-box-row drawer-box-button drawer-box-tint"
+      onClick={onTake}
+      data-log-id="advances.open-take"
+    >
+      {content}
+    </UnstyledButton>
+  );
+};
+
 /**
- * Advances paid by a customer: received, used and held, each one timed, with the buttons the
- * person may use. Used on a job and on the customer's page.
+ * Advances paid by a customer, one line each, with the total under them. Used on a job and on the
+ * customer's page.
  */
 export const AdvancePanel = ({
   title,
-  advances,
-  loading,
+  query,
   customer,
   job,
   canTake,
@@ -54,7 +107,6 @@ export const AdvancePanel = ({
   onNestedWindowChange,
   search,
 }: AdvancePanelProps) => {
-  const isMobile = useIsMobile();
   const mayView = useHasPermission(PERMISSIONS.ADVANCES_VIEW);
   const mayReceive = useHasPermission(PERMISSIONS.ADVANCES_RECEIVE);
   const [taking, setTaking] = useState(false);
@@ -70,77 +122,50 @@ export const AdvancePanel = ({
 
   if (!mayView) return null;
 
-  const list = advances === undefined ? [] : advances;
   const terms = search === undefined ? [] : search.terms;
-  const shown = filterIndex(buildSearchIndex(list, ADVANCE_FIELDS), terms);
-  const received = list.reduce((sum, a) => sum + a.amountCents, 0);
+  const rows = (advances: readonly Advance[]) => {
+    const shown = filterIndex(buildSearchIndex(advances, ADVANCE_FIELDS), terms);
+    if (search !== undefined && advances.length > 0 && shown.length === 0) {
+      return <div className="drawer-box-row">{search.nothingFound}</div>;
+    }
+    return (
+      <AdvanceList
+        advances={shown}
+        terms={terms}
+        startOpen={false}
+        onReceipt={setReceipt}
+        onSettle={setSettling}
+        onMenuChange={setMenuOpen}
+      />
+    );
+  };
 
   return (
     <>
-      <DrawerCard
-        label={title}
-        icon={<IconWallet size={14} />}
-        action={
-          mayReceive && canTake ? (
-            <Button
-              size="compact-sm"
-              variant="light"
-              h={isMobile ? 44 : undefined}
-              leftSection={<IconPlus size={14} />}
-              onClick={() => setTaking(true)}
-              data-log-id="advances.open-take"
-            >
-              {t('Take advance')}
-            </Button>
-          ) : undefined
-        }
-      >
-        {loading ? (
-          <Skeleton height={48} />
-        ) : list.length === 0 ? (
-          <Text size="sm" c="dimmed">
-            {t('No money has been paid in advance yet.')}
-          </Text>
-        ) : (
-          <>
-            <Box>
-              <Text
-                size="xs"
-                fw={700}
-                c="dimmed"
-                tt="uppercase"
-                style={{ letterSpacing: '0.05em' }}
-              >
-                {heldLabel}
-              </Text>
-              <Text
-                fz={rem(28)}
-                fw={800}
-                lh={1.2}
-                c="brand"
-                style={{ fontVariantNumeric: 'tabular-nums' }}
-              >
-                {formatMoney(heldTotal(list))}
-              </Text>
-              <Text size="xs" c="dimmed">
-                {[{ label: t('Received'), cents: received }, ...spentParts(list)]
-                  .map((part) => `${part.label} ${formatMoney(part.cents)}`)
-                  .join(' · ')}
-              </Text>
-            </Box>
-            {search !== undefined && shown.length === 0 ? (
-              search.nothingFound
-            ) : (
-              <AdvanceList
-                advances={shown}
-                terms={terms}
-                onReceipt={setReceipt}
-                onSettle={setSettling}
-                onMenuChange={setMenuOpen}
+      <DrawerCard label={title} icon={<IconWallet size={14} />}>
+        <div className="drawer-box">
+          {query.data !== undefined ? (
+            <>
+              {rows(query.data.advances)}
+              <TotalRow
+                advances={query.data.advances}
+                heldLabel={heldLabel}
+                onTake={mayReceive && canTake ? () => setTaking(true) : null}
               />
-            )}
-          </>
-        )}
+            </>
+          ) : query.isError ? (
+            <DrawerBoxError
+              message={t('Could not load the advances')}
+              error={query.error}
+              retrying={query.isFetching}
+              onRetry={() => void query.refetch()}
+            />
+          ) : (
+            <div className="drawer-box-row" aria-busy="true">
+              <Skeleton h={rem(36)} />
+            </div>
+          )}
+        </div>
       </DrawerCard>
       <TakeAdvanceModal
         opened={taking}

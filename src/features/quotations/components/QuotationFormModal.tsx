@@ -53,6 +53,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuthUser } from '@/store/slices/authSlice';
 import { useCreateQuotation } from '../hooks/useQuotations';
 import { useCalc } from '@/shared/hooks/useCalc';
+import { formatPhone } from '@/shared/lib/phone';
 import { calcQuotation } from '../api/quotationsApi';
 import { quotationBlockerMessage } from '../lib/blockerText';
 import {
@@ -309,7 +310,7 @@ export const QuotationFormModal = ({
                     <Group gap="xs" wrap="nowrap">
                       {draft.customerPhone && (
                         <Text size="xs" c="dimmed">
-                          {draft.customerPhone}
+                          {formatPhone(draft.customerPhone)}
                         </Text>
                       )}
                       {draft.customerAddress && (

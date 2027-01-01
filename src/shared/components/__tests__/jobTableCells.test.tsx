@@ -12,7 +12,7 @@ import { toDateValue } from '@/shared/lib/jobDueDate';
 import {
   AmountCell,
   CreatedCell,
-  DueDateCell,
+  PromisedDateCell,
   StatusCell,
   TableStatusCell,
   TicketCell,
@@ -61,12 +61,12 @@ describe('StatusCell', () => {
     ).toContain('Overdue');
   });
 
-  it('shows the date, or "No due date", while the job is open', () => {
+  it('shows the date, or "No promised date", while the job is open', () => {
     expect(
       render(
         <StatusCell promisedReadyAt="2099-01-05" status={JOB_STATUS.RECEIVED} label="Received" />
       )
-    ).toContain('Due');
+    ).toContain('Promised 05 Jan 2099');
   });
 
   it.each([
@@ -87,13 +87,13 @@ describe('StatusCell', () => {
     ['delivered', JOB_STATUS.DELIVERED, 'Delivered'],
     ['cancelled', JOB_STATUS.CANCELLED, 'Cancelled'],
   ] as const)(
-    'shows no "No due date" once the job is %s and has no date',
+    'shows no "No promised date" once the job is %s and has no date',
     (_name, status, label) => {
       expect(render(<StatusCell status={status} label={label} />)).toBe(label);
     }
   );
 
-  it('tags a job that is billed but still in the shop, with no due line', () => {
+  it('tags a job that is billed but still in the shop, with no date line', () => {
     const shown = render(
       <StatusCell
         promisedReadyAt={yesterday()}
@@ -104,7 +104,7 @@ describe('StatusCell', () => {
     );
     expect(shown).toContain('Billed on INV-000034');
     expect(shown).not.toContain('Overdue');
-    expect(shown).not.toContain('Due');
+    expect(shown).not.toContain('Promised');
   });
 
   it('has no Billed tag on an unbilled job, nor on one already handed back', () => {
@@ -124,7 +124,7 @@ describe('StatusCell', () => {
 
   it('shows only the status when no date was promised', () => {
     expect(render(<StatusCell status={JOB_STATUS.RECEIVED} label="Received" />)).toContain(
-      'No due date'
+      'No promised date'
     );
   });
 
@@ -165,35 +165,35 @@ describe('CreatedCell', () => {
   });
 });
 
-describe('DueDateCell', () => {
+describe('PromisedDateCell', () => {
   it.each([
     ['Overdue', -1],
     ['Due today', 0],
     ['Due soon', 2],
   ])('says %s, for screen readers, beside a date %i days away', (word, days) => {
     const date = daysAhead(days);
-    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt={date} />)).toBe(
+    expect(render(<PromisedDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt={date} />)).toBe(
       `${word} ${formatDate(date)}`
     );
   });
 
   it('shows a date that is far away on its own', () => {
-    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt="2099-01-05" />)).toBe(
-      '05 Jan 2099'
-    );
+    expect(
+      render(<PromisedDateCell status={JOB_STATUS.RECEIVED} promisedReadyAt="2099-01-05" />)
+    ).toBe('05 Jan 2099');
   });
 
   it('says when no date was promised', () => {
-    expect(render(<DueDateCell status={JOB_STATUS.RECEIVED} />)).toBe('No due date');
+    expect(render(<PromisedDateCell status={JOB_STATUS.RECEIVED} />)).toBe('No promised date');
   });
 
   it.each([JOB_STATUS.READY, JOB_STATUS.DELIVERED, JOB_STATUS.CANCELLED])(
     'shows a dash once the job is %s, with or without a date',
     (status) => {
-      expect(render(<DueDateCell status={status} promisedReadyAt={yesterday()} />)).toBe('—');
+      expect(render(<PromisedDateCell status={status} promisedReadyAt={yesterday()} />)).toBe('—');
       act(() => root?.unmount());
       host?.remove();
-      expect(render(<DueDateCell status={status} />)).toBe('—');
+      expect(render(<PromisedDateCell status={status} />)).toBe('—');
     }
   );
 });

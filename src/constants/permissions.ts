@@ -33,9 +33,9 @@ export const PERMISSIONS = {
   CUSTOMERS_WRITE: 'customers:write',
   BILLING_WRITE: 'billing:write',
   REPAIRS_WRITE: 'repairs:write',
-  REPAIR_SERVICES_MANAGE: 'repair_services:manage',
   PRINT_JOBS_WRITE: 'print_jobs:write',
-  PRINT_SERVICES_MANAGE: 'print_services:manage',
+  /** Delete a repair or print job, and see the deleted ones. */
+  JOBS_DELETE: 'jobs:delete',
   PRINT_FRAME_SIZES_MANAGE: 'print_frame_sizes:manage',
   QUOTATIONS_MANAGE: 'quotations:manage',
   BUNDLES_USE: 'bundles:use',

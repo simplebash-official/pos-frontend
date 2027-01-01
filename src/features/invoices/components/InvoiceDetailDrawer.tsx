@@ -7,6 +7,7 @@ import { Badge, Button, Group, Stack, Text } from '@mantine/core';
 import {
   IconActivity,
   IconBan,
+  IconCalendarDue,
   IconCalendarPlus,
   IconCash,
   IconClock,
@@ -64,6 +65,7 @@ import { InvoicePaymentsPanel } from './InvoicePaymentsPanel';
 import { InvoiceVoidModal } from './InvoiceVoidModal';
 import { ResolveCreditNoteModal } from './ResolveCreditNoteModal';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 const SaleDocumentPreviewModal = lazy(() =>
   import('@/features/billing/components/SaleDocumentPreviewModal').then((m) => ({
@@ -471,12 +473,13 @@ export const InvoiceDetailDrawer = ({
           return (
             <DrawerGrid>
               <KpiStrip>
-                <KpiTile icon={<IconCash size={16} />} color="brand" label={t('Grand Total')}>
-                  <Figure
-                    value={formatBillAmount(inv.totalCents)}
-                    hint={`${inv.items.length} ${t('Items')}`}
-                    color="brand"
-                  />
+                <KpiTile
+                  icon={<IconCash size={16} />}
+                  color="brand"
+                  label={t('Grand Total')}
+                  info={t('The full amount of this bill, after discounts.')}
+                >
+                  <Figure value={formatBillAmount(inv.totalCents)} color="brand" />
                 </KpiTile>
                 <KpiTile
                   icon={<IconWallet size={16} />}
@@ -487,6 +490,13 @@ export const InvoiceDetailDrawer = ({
                       : inv.changeDueCents
                         ? t('Change Due')
                         : t('Payment')
+                  }
+                  info={
+                    d.isCreditPending
+                      ? t('What the customer still has to pay on this bill.')
+                      : inv.changeDueCents
+                        ? t('The change given back to the customer.')
+                        : t('How the customer paid this bill.')
                   }
                 >
                   <Figure
@@ -501,24 +511,16 @@ export const InvoiceDetailDrawer = ({
                             ? t('Free')
                             : inv.paymentMethod.toUpperCase()
                     }
-                    hint={
-                      d.isCreditPending && inv.dueDate
-                        ? `${t('Due')} ${formatDate(inv.dueDate)}`
-                        : t(d.statusMeta.label)
-                    }
                     color={d.isCreditPending ? 'error' : inv.changeDueCents ? 'ok' : 'idle'}
                   />
                 </KpiTile>
-                <KpiTile icon={<IconPackage size={16} />} color="ok" label={t('Items')}>
-                  <Figure
-                    value={String(inv.items.length)}
-                    hint={
-                      d.totalReturnedUnits > 0
-                        ? `${d.totalReturnedUnits} ${t('returned')}`
-                        : t('none returned')
-                    }
-                    color="ok"
-                  />
+                <KpiTile
+                  icon={<IconPackage size={16} />}
+                  color="ok"
+                  label={t('Items')}
+                  info={t('How many different items are on this bill.')}
+                >
+                  <Figure value={String(inv.items.length)} color="ok" />
                 </KpiTile>
               </KpiStrip>
 
@@ -540,7 +542,7 @@ export const InvoiceDetailDrawer = ({
                   }
                   subtitle={
                     <>
-                      {inv.customerPhone ? <div>{inv.customerPhone}</div> : null}
+                      {inv.customerPhone ? <div>{formatPhone(inv.customerPhone)}</div> : null}
                       {inv.customerAddress ? <div>{inv.customerAddress}</div> : null}
                       {inv.hasCreditNotes || claimCount > 0 ? (
                         <Group gap={6} mt={4} wrap="wrap">
@@ -612,6 +614,11 @@ export const InvoiceDetailDrawer = ({
                                 {formatMoney(sp.amountCents)}
                               </InfoRow>
                             ))}
+                          {d.isCreditPending && inv.dueDate !== undefined && (
+                            <InfoRow icon={<IconCalendarDue size={16} />} label={t('Due date')}>
+                              {formatDate(inv.dueDate)}
+                            </InfoRow>
+                          )}
                           {inv.amountReceivedCents ? (
                             <InfoRow icon={<IconWallet size={16} />} label={t('Amount Received')}>
                               {formatMoney(inv.amountReceivedCents)}

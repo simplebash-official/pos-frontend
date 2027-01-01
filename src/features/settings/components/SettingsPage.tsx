@@ -21,8 +21,7 @@ import { LabelsSection } from '@/features/labels/components/LabelsSection';
 import { CashCategoriesSection } from './sections/CashCategoriesSection';
 import { PayeesSection } from './sections/PayeesSection';
 import { BillingScreenSection } from './sections/BillingScreenSection';
-import { FrameSizesSection, PrintServicesSection } from '@/features/print-jobs';
-import { RepairServicesSection } from '@/features/repairs';
+import { FrameSizesSection } from '@/features/print-jobs';
 import { NotificationHistorySection } from '@/features/notifications';
 import { CashRulesSection } from './sections/CashRulesSection';
 import { DailyGoalSection } from './sections/DailyGoalSection';
@@ -91,10 +90,6 @@ const renderSection = (
       return <PayeesSection />;
     case 'notifications':
       return <NotificationHistorySection />;
-    case 'repair-services':
-      return <RepairServicesSection />;
-    case 'print-services':
-      return <PrintServicesSection />;
     case 'frame-sizes':
       return <FrameSizesSection />;
     case 'branding':

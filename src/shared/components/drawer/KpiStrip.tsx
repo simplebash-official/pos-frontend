@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 import { Group, Paper, Stack, Text, ThemeIcon } from '@mantine/core';
+import { InfoHint } from '@/shared/components/InfoHint';
 import { t } from '@/shared/i18n/t';
 import { useIsMobile } from '@/shared/hooks/useResponsive';
 import { formatMoney } from '@/shared/lib/money';
@@ -78,6 +79,10 @@ export interface KpiTileProps {
   icon: ReactNode;
   color: string;
   label: string;
+  /** What the figure means, in a sentence or two; the "i" mark beside the label shows it. */
+  info: string;
+  /** Fills the whole tile red, for something that needs the person now. */
+  alarm?: boolean;
   children: ReactNode;
 }
 
@@ -87,43 +92,48 @@ export interface KpiTileProps {
  * under the icon and label instead, so a long amount keeps the whole width (`.kpi-tile` in
  * `global.css`).
  */
-export const KpiTile = ({ icon, color, label, children }: KpiTileProps) => (
-  <Paper className="kpi-tile" px="sm" py="xs" bg="var(--bg-card)" shadow="xs">
+export const KpiTile = ({ icon, color, label, info, alarm, children }: KpiTileProps) => (
+  <Paper
+    className="kpi-tile"
+    data-alarm={alarm || undefined}
+    px="sm"
+    py="xs"
+    bg={alarm ? 'var(--alarm-bg)' : 'var(--bg-card)'}
+    shadow="xs"
+  >
     <div className="kpi-tile-body">
       <ThemeIcon className="kpi-tile-icon" variant="light" color={color} size="lg">
         {icon}
       </ThemeIcon>
-      <Text
-        className="kpi-tile-label"
-        size="xs"
-        fw={700}
-        c="dimmed"
-        tt="uppercase"
-        style={{ letterSpacing: '0.05em' }}
-      >
-        {label}
-      </Text>
+      <div className="kpi-tile-label">
+        <Text
+          span
+          size="xs"
+          fw={700}
+          c={alarm ? 'inherit' : 'dimmed'}
+          tt="uppercase"
+          style={{ letterSpacing: '0.05em' }}
+        >
+          {label}
+        </Text>
+        <InfoHint label={label} text={info} />
+      </div>
       <div className="kpi-tile-value">{children}</div>
     </div>
   </Paper>
 );
 
-/** One figure with a small line under it. A long amount is set smaller so its tile never cuts it. */
-export const Figure = ({ value, hint, color }: { value: string; hint: string; color: string }) => (
-  <>
-    <Text
-      className="kpi-tile-figure"
-      fw={800}
-      c={color}
-      lh={1.15}
-      style={{ '--figure-characters': value.length }}
-    >
-      {value}
-    </Text>
-    <Text size="xs" c="dimmed" lh={1.3} lineClamp={2}>
-      {hint}
-    </Text>
-  </>
+/** One figure. A long amount is set smaller so its tile never cuts it. */
+export const Figure = ({ value, color }: { value: string; color: string }) => (
+  <Text
+    className="kpi-tile-figure"
+    fw={800}
+    c={color}
+    lh={1.15}
+    style={{ '--figure-characters': value.length }}
+  >
+    {value}
+  </Text>
 );
 
 /** The lowest and highest of a set of amounts, in cents. `null` means there is nothing to show. */
@@ -135,10 +145,6 @@ export interface AmountRange {
 export interface RangeFigureProps {
   range: AmountRange | null;
   color: string;
-  /** The line under a single amount, for example "per unit". */
-  singleHint: string;
-  /** The line when there is no range at all, for example "No stock". */
-  emptyHint: string;
 }
 
 /**
@@ -146,11 +152,11 @@ export interface RangeFigureProps {
  * lines, so more than one price can never be mistaken for a single one. A single
  * amount shows as one figure; no range shows a dash.
  */
-export const RangeFigure = ({ range, color, singleHint, emptyHint }: RangeFigureProps) => {
+export const RangeFigure = ({ range, color }: RangeFigureProps) => {
   const isMobile = useIsMobile();
-  if (range === null) return <Figure value="—" hint={emptyHint} color={color} />;
+  if (range === null) return <Figure value="—" color={color} />;
   if (range.min === range.max) {
-    return <Figure value={formatMoney(range.min)} hint={singleHint} color={color} />;
+    return <Figure value={formatMoney(range.min)} color={color} />;
   }
   return (
     <Stack gap={2}>

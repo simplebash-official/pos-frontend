@@ -180,6 +180,7 @@ describe('InvoiceDetailDrawer', () => {
     await open(makeInvoice());
     expect(text()).toContain('Invoice #INV-000001');
     expect(text()).toContain('Nimal Perera');
+    expect(text()).toContain('077 123 4567');
     expect(text()).toContain('#INV-000001');
     expect(text()).toContain('Paid');
     expect(text()).toContain('Rs. 1,000.00');
@@ -202,6 +203,11 @@ describe('InvoiceDetailDrawer', () => {
     expect(text()).toContain('Balance Due');
     expect(text()).toContain('Rs. 700.00');
     expect(button('Record Payment')).toBeDefined();
+  });
+
+  it('shows the due date of an unpaid bill in the Payment card', async () => {
+    await open(credit({ dueDate: '2026-11-15' }));
+    expect(text()).toContain('Due date15 Nov 2026');
   });
 
   it('marks an overdue invoice', async () => {

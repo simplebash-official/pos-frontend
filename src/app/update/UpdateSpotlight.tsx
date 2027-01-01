@@ -31,8 +31,8 @@ export const UpdateSpotlight = () => {
   // The last real update, so the window keeps its content while it leaves.
   const [shown, setShown] = useState<ShownUpdate | null>(update.phase === 'idle' ? null : update);
   if (update.phase !== 'idle' && update !== shown) setShown(update);
-  // Restarting ends only when it failed, which puts the update back to an earlier step. A restart
-  // that works resolves before the page is gone, so that must not end it.
+  // Restarting ends only when it failed or found a newer version, which puts the update back to an
+  // earlier step. A restart that works resolves before the page is gone, so that must not end it.
   if (restarting && update.phase !== 'ready') setRestarting(false);
 
   // A failed check or download drops back to idle: there is nothing left to show.

@@ -5,7 +5,7 @@ import { ROUTES } from '@/constants/routes';
 import { PERMISSIONS } from '@/constants/permissions';
 import { notify } from '@/shared/notify';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
-import type { JobPanelState } from '@/shared/lib/jobPanelState';
+import { closePanel, type JobPanelState } from '@/shared/lib/jobPanelState';
 import { TicketInvoicePreview } from '@/features/billing/components/TicketInvoicePreview';
 import type { Invoice } from '@/features/billing/types';
 import { JobReceiptModal, useJobSlips } from '@/features/job-receipts';
@@ -14,6 +14,7 @@ import { PrintJobDrawer } from '@/features/print-jobs/components/PrintJobDrawer'
 import { useCreatePrintJob, useUpdatePrintJob } from '@/features/print-jobs/hooks/usePrintJobs';
 import type { PrintJob, PrintJobInput } from '@/features/print-jobs/types';
 import { useJobDetail } from '../hooks/useJobDetail';
+import { DeleteJobModal } from './DeleteJobModal';
 
 interface PrintPanelHostProps {
   panel: JobPanelState;
@@ -30,6 +31,8 @@ export const PrintPanelHost = ({ panel, onPanelChange, listed }: PrintPanelHostP
   const navigate = useNavigate();
   const [invoiceToPrint, setInvoiceToPrint] = useState<Invoice | null>(null);
   const canPrintReceipt = useHasPermission(PERMISSIONS.PRINT_JOBS_WRITE);
+  const canDelete = useHasPermission(PERMISSIONS.JOBS_DELETE);
+  const [deleting, setDeleting] = useState(false);
   const slips = useJobSlips(panel.open && panel.mode === 'create', canPrintReceipt);
   const openJob = useJobDetail(panel.key, fetchPrintJob, listed);
 
@@ -77,8 +80,16 @@ export const PrintPanelHost = ({ panel, onPanelChange, listed }: PrintPanelHostP
         onJobSlip={canPrintReceipt ? (job) => slips.print(job) : null}
         onPrintInvoice={setInvoiceToPrint}
         onBill={(job) => navigate(`${ROUTES.BILLING}?billPrint=${job.id}`)}
-        closeOnEscape={slips.target === null && invoiceToPrint === null}
+        onDelete={canDelete ? () => setDeleting(true) : null}
+        closeOnEscape={slips.target === null && invoiceToPrint === null && !deleting}
       />
+      {deleting && openJob !== null && (
+        <DeleteJobModal
+          job={{ kind: 'print', job: openJob }}
+          onClose={() => setDeleting(false)}
+          onDeleted={() => onPanelChange(closePanel(panel))}
+        />
+      )}
       <JobReceiptModal target={slips.target} onClose={slips.close} />
       <TicketInvoicePreview invoice={invoiceToPrint} onClose={() => setInvoiceToPrint(null)} />
     </>

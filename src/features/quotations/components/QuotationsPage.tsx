@@ -41,6 +41,7 @@ import type { Quotation, QuotationListStatus } from '../types';
 import { QuotationFormModal } from './QuotationFormModal';
 import { QuotationPreviewModal } from './QuotationPreviewModal';
 import { useAllProducts } from '@/features/inventory/hooks/useProducts';
+import { formatPhone } from '@/shared/lib/phone';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
 const SEARCH_DEBOUNCE_MS = 300;
@@ -138,8 +139,8 @@ export const QuotationsPage = () => {
               <CustomerLink customerKey={q.customerKey} name={q.customerName} />
             </Text>
             {q.customerPhone && (
-              <Text size="xs" c="dimmed">
-                {q.customerPhone}
+              <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+                {formatPhone(q.customerPhone)}
               </Text>
             )}
           </Stack>

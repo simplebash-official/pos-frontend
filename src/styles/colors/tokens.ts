@@ -124,6 +124,8 @@ export const lightTokens = {
   '--splash-back-bg': 'rgba(15, 23, 42, 0.45)',
   '--splash-back-bg-active': 'rgba(15, 23, 42, 0.65)',
   '--on-accent': PAPER.sheet,
+  // Behind white writing on a card that needs the person now; the same deep red in both themes.
+  '--alarm-bg': 'var(--mantine-color-error-8)',
   // Text on a pale filled colour (lime, yellow, amber).
   '--on-accent-dark': '#141414',
   '--mask-solid': PAPER.ink,
@@ -247,6 +249,7 @@ export const darkTokens: Record<keyof typeof lightTokens, string> = {
   '--splash-back-bg': 'rgba(0, 0, 0, 0.55)',
   '--splash-back-bg-active': 'rgba(0, 0, 0, 0.55)',
   '--on-accent': PAPER.sheet,
+  '--alarm-bg': 'var(--mantine-color-error-8)',
   '--on-accent-dark': '#141414',
   '--mask-solid': PAPER.ink,
   '--paper': PAPER.sheet,

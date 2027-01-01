@@ -9,6 +9,11 @@ export const printBillBlockerNotice = (
 ): { title: string; message: string } => {
   const ticketNumber = job.ticketNumber;
   switch (blocker) {
+    case 'deleted':
+      return {
+        title: t('Job deleted'),
+        message: `${ticketNumber}: ${t('this job was deleted, so it cannot be billed.')}`,
+      };
     case 'warranty_rework':
       return {
         title: t('Warranty rework'),

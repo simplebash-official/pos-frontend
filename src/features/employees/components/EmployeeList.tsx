@@ -62,6 +62,7 @@ import { useEntitySearch } from '@/shared/hooks/useEntitySearch';
 import { EMPLOYEE_SEARCH_FIELDS } from '@/shared/lib/searchFields';
 import type { ApiError } from '@/shared/types/common';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 export const EmployeeList = () => {
   const queryClient = useQueryClient();
@@ -184,9 +185,11 @@ export const EmployeeList = () => {
       width: '20%',
       sortable: true,
       render: (e) => (
-        <Group gap={4}>
-          <IconPhone size={14} style={{ opacity: 0.6 }} />
-          <Text size="xs">{e.phone}</Text>
+        <Group gap={4} wrap="nowrap">
+          <IconPhone size={14} style={{ opacity: 0.6, flexShrink: 0 }} />
+          <Text size="xs" style={{ whiteSpace: 'nowrap' }}>
+            {formatPhone(e.phone)}
+          </Text>
         </Group>
       ),
     },

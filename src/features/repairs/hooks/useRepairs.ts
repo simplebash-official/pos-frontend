@@ -1,7 +1,7 @@
 import { refreshAfterChange } from '@/features/advances/hooks/useAdvances';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/api/queryKeys';
-import { createRepairJobRaw, deleteRepairsRaw, updateRepairJobRaw } from '../api/repairsApi';
+import { createRepairJobRaw, updateRepairJobRaw } from '../api/repairsApi';
 import type { RepairJobInput, NewRepairJobInput } from '../types';
 
 export interface UpdateRepairPayload {
@@ -9,9 +9,6 @@ export interface UpdateRepairPayload {
   /** The version of the job the change was made on. */
   version: number;
   input: Partial<RepairJobInput>;
-}
-export interface DeleteRepairsPayload {
-  repairKeys: string[];
 }
 
 export const useCreateRepairJob = () => {
@@ -43,17 +40,6 @@ export const useUpdateRepairJob = () => {
       // Handing a job back issues its work warranties, and a rework's parts are this month's
       // warranty cost on the warranty desk.
       void queryClient.invalidateQueries({ queryKey: queryKeys.warranties.all });
-    },
-  });
-};
-
-export const useDeleteRepairs = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ repairKeys }: DeleteRepairsPayload) => deleteRepairsRaw(repairKeys),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.repairs.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
     },
   });
 };

@@ -366,7 +366,9 @@ const PaymentPanelBody = forwardRef<PaymentPanelHandle, PaymentPanelBodyProps>(
         ? t('Checking job customers…')
         : billTo.status === 'error'
           ? t('Retry under Bill to to continue')
-          : t('Choose who to bill to continue');
+          : billTo.status === 'deleted'
+            ? t('Remove the deleted job to continue')
+            : t('Choose who to bill to continue');
 
     // Print document options based on mode (No print first; Credit has only No print and Unpaid invoice)
     const printOptions = useMemo(() => {

@@ -77,30 +77,42 @@ export const RepairEditForm = ({ editor, job }: RepairEditFormProps) => {
         <Stack gap="md">
           {!isMobile && (
             <KpiStrip>
-              <KpiTile icon={<IconCash size={18} />} color="brand" label={t('Total')}>
+              <KpiTile
+                icon={<IconCash size={18} />}
+                color="brand"
+                label={t('Total')}
+                info={
+                  priced
+                    ? t('What the customer pays for this job.')
+                    : t('This job has no price yet. Add the work to see the amount.')
+                }
+              >
                 <Figure
                   value={totals === null ? '—' : formatMoney(totals.totals.priceCents)}
-                  hint={priced ? t('Customer pays') : (priceHint ?? t('Not priced yet'))}
                   color="brand"
                 />
               </KpiTile>
-              <KpiTile icon={<IconWallet size={18} />} color="ok" label={t('Profit')}>
-                <Figure
-                  value={priced ? formatMoney(profitCents) : '—'}
-                  hint={t('Only you see this')}
-                  color="ok"
-                />
+              <KpiTile
+                icon={<IconWallet size={18} />}
+                color="ok"
+                label={t('Profit')}
+                info={t(
+                  'The price of the job less what it cost the shop. The commission is not taken off here.'
+                )}
+              >
+                <Figure value={priced ? formatMoney(profitCents) : '—'} color="ok" />
               </KpiTile>
               <KpiTile
                 icon={<IconUsers size={18} />}
                 color={ACCENT.earnings}
                 label={t('Technician earns')}
+                info={
+                  capped
+                    ? t('The commission for this job, limited to its profit.')
+                    : t('The commission this person gets for the job.')
+                }
               >
-                <Figure
-                  value={priced ? formatMoney(payoutCents) : '—'}
-                  hint={capped ? t('Capped at the profit') : t('Commission')}
-                  color={ACCENT.earnings}
-                />
+                <Figure value={priced ? formatMoney(payoutCents) : '—'} color={ACCENT.earnings} />
               </KpiTile>
             </KpiStrip>
           )}

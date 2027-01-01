@@ -147,14 +147,6 @@ export const queryKeys = {
     summary: () => ['notifications', 'summary'] as const,
     history: (filters: Record<string, unknown>) => ['notifications', 'history', filters] as const,
   },
-  repairServices: {
-    all: ['repairServices'] as const,
-    list: (includeHidden: boolean) => ['repairServices', 'list', includeHidden] as const,
-  },
-  printServices: {
-    all: ['printServices'] as const,
-    list: (includeHidden: boolean) => ['printServices', 'list', includeHidden] as const,
-  },
   printFrameSizes: {
     all: ['printFrameSizes'] as const,
     list: (includeHidden: boolean) => ['printFrameSizes', 'list', includeHidden] as const,

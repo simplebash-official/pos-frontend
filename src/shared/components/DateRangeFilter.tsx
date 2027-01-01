@@ -13,7 +13,7 @@ export interface DayRangePreset {
 }
 
 export interface DateRangeFilterProps {
-  /** What the days are about ("Created", "Due date"); always shown, so two filters stay apart. */
+  /** What the days are about ("Created", "Promised date"); always shown, so two filters stay apart. */
   label: string;
   /** `null` when any day will do. */
   value: DayRange | null;
@@ -80,7 +80,7 @@ export const DateRangeFilter = ({ label, value, onChange, presets }: DateRangeFi
         if (firstDay !== null) return `${label}: ${shortRange({ from: firstDay, to: firstDay })} –`;
         return value === null ? '' : describe(value);
       }}
-      style={isMobile ? { flex: '1 1 100%' } : { width: rem(220), flexShrink: 0 }}
+      style={isMobile ? { flex: '1 1 100%' } : { width: rem(290), flexShrink: 0 }}
       styles={{
         input: {
           height,

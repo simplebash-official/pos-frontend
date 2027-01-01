@@ -24,7 +24,7 @@ vi.mock('../../api/repairsApi', () => ({
   fetchRepairJob: vi.fn(),
   createRepairJobRaw: vi.fn(),
   updateRepairJobRaw: vi.fn(),
-  deleteRepairsRaw: vi.fn(),
+  deleteRepairJobRaw: vi.fn(),
 }));
 vi.mock('@mantine/notifications', () => ({ notifications: { show: vi.fn() } }));
 vi.mock('@/features/jobs/api/jobsApi', () => ({ fetchJobs: vi.fn(), fetchJobStats: vi.fn() }));

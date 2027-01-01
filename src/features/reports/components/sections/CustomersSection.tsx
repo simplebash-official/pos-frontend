@@ -19,6 +19,7 @@ import type { OutstandingInvoiceEntry } from '../../types';
 import { ChartCard } from '../ChartCard';
 import { ReportTable } from '../ReportTable';
 import { SERIES } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 export const CustomersSection = ({
   params,
@@ -169,7 +170,15 @@ export const CustomersSection = ({
         emptyText="No long-overdue balances"
         columns={[
           { header: 'Customer', cell: (r) => r.customerName },
-          { header: 'Phone', cell: (r) => r.customerPhone ?? '—' },
+          {
+            header: 'Phone',
+            cell: (r) => (
+              <span style={{ whiteSpace: 'nowrap' }}>
+                {r.customerPhone ? formatPhone(r.customerPhone) : '—'}
+              </span>
+            ),
+            csv: (r) => (r.customerPhone ? formatPhone(r.customerPhone) : '—'),
+          },
           {
             header: 'Owes you',
             align: 'right',

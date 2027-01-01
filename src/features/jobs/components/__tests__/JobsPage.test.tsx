@@ -174,6 +174,29 @@ describe('the Jobs screen', () => {
     expect(chosen?.textContent).toBe('Cancelled');
   });
 
+  it('lists the deleted jobs under More, only for someone who may delete', async () => {
+    await render('/jobs', ['repairs:write']);
+    await vi.waitFor(() => expect(button('More')).toBeDefined());
+    await act(async () => button('More')?.click());
+    await vi.waitFor(() => expect(button('Cancelled')).toBeDefined());
+    expect(button('Deleted')).toBeUndefined();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render('/jobs?sort=due-asc', ['repairs:write', 'jobs:delete']);
+    await vi.waitFor(() => expect(button('More')).toBeDefined());
+    await act(async () => button('More')?.click());
+    await vi.waitFor(() => expect(button('Deleted')).toBeDefined());
+    await act(async () => button('Deleted')?.click());
+    expect(where()).toBe('/jobs?stage=deleted');
+  });
+
+  it('drops the deleted stage from the address of someone who may not see it', async () => {
+    await render('/jobs?stage=deleted', ['repairs:write']);
+    await vi.waitFor(() => expect(where()).toBe('/jobs'));
+    expect(fetchJobs).not.toHaveBeenCalledWith(expect.objectContaining({ stage: 'deleted' }));
+  });
+
   it('filters by the created and the due days together, and clears one alone', async () => {
     const today = dayjs().format('YYYY-MM-DD');
     const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD');
@@ -185,7 +208,7 @@ describe('the Jobs screen', () => {
     expect(where()).toBe(`/jobs?created=${today}..${today}`);
     expect(button('Created: Today')).toBeDefined();
 
-    await act(async () => button('Due date')?.click());
+    await act(async () => button('Promised date')?.click());
     await vi.waitFor(() => expect(button('Tomorrow')).toBeDefined());
     await act(async () => button('Tomorrow')?.click());
     await vi.waitFor(() =>

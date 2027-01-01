@@ -355,6 +355,7 @@ describe('warranty screens', () => {
     expect(api.lookup).toHaveBeenCalledWith('356789012345678');
     expect(document.body.textContent).toContain('Found by serial or IMEI');
     expect(document.body.textContent).toContain('365 days left');
+    expect(document.body.textContent).toContain('077 123 4567');
     expect(document.body.textContent).toContain('WTY-000001');
   });
 

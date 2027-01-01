@@ -123,6 +123,7 @@ describe('the till’s job list', () => {
 
     expect(text()).toContain('REP-000001');
     expect(text()).toContain('PRN-000001');
+    expect(text()).toContain('077 123 4567');
     for (const hidden of ['REP-000002', 'REP-000003', 'REP-000004', 'REP-000005', 'PRN-000002']) {
       expect(text()).not.toContain(hidden);
     }

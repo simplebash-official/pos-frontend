@@ -51,6 +51,7 @@ import {
   REPAIR_JOB_SEARCH_FIELDS,
 } from '@/shared/lib/searchFields';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 /** Most rows the palette ever shows. */
 const MAX_RESULTS = 15;
@@ -183,7 +184,7 @@ export const GlobalQuickSearchModal = () => {
     const customerRows: QuickSearchResult[] = customerHits.results.map((c) => ({
       id: c.id,
       title: c.name,
-      subtitle: `${c.primaryPhone}${c.email ? ` · ${c.email}` : ''}`,
+      subtitle: `${formatPhone(c.primaryPhone)}${c.email ? ` · ${c.email}` : ''}`,
       category: 'Customer',
       icon: IconUser,
       color: ACCENT.units,
@@ -193,7 +194,7 @@ export const GlobalQuickSearchModal = () => {
     const repairRows: QuickSearchResult[] = repairHits.results.map((r) => ({
       id: r.id,
       title: `${r.ticketNumber}: ${r.deviceModel}`,
-      subtitle: `${r.customerName} · ${r.customerPhone} · ${r.items.length > 0 ? formatMoney(r.priceCents) : t('Pending diagnosis')}`,
+      subtitle: `${r.customerName} · ${formatPhone(r.customerPhone)} · ${r.items.length > 0 ? formatMoney(r.priceCents) : t('Pending diagnosis')}`,
       category: 'Repair',
       icon: IconHammer,
       color: 'warn',
@@ -203,7 +204,7 @@ export const GlobalQuickSearchModal = () => {
     const printJobRows: QuickSearchResult[] = printJobHits.results.map((p) => ({
       id: p.id,
       title: `${p.ticketNumber}: ${printJobTypeName(p.jobType)} (${p.quantity} units)`,
-      subtitle: `${p.customerName} · ${p.customerPhone} · ${p.items.length > 0 ? formatMoney(p.priceCents) : t('Not priced yet')}`,
+      subtitle: `${p.customerName} · ${formatPhone(p.customerPhone)} · ${p.items.length > 0 ? formatMoney(p.priceCents) : t('Not priced yet')}`,
       category: 'Print Job',
       icon: IconPrinter,
       color: 'ok',

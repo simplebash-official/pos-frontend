@@ -16,10 +16,10 @@ installDrawerTestEnv();
 
 const strip = (
   <KpiStrip>
-    <KpiTile icon={<IconBox size={16} />} color="blue" label="Amount">
+    <KpiTile icon={<IconBox size={16} />} color="blue" label="Amount" info="What is paid.">
       Rs. 5.00
     </KpiTile>
-    <KpiTile icon={<IconBox size={16} />} color="green" label="Profit">
+    <KpiTile icon={<IconBox size={16} />} color="green" label="Profit" info="What is kept.">
       Rs. 2.00
     </KpiTile>
   </KpiStrip>

@@ -1,7 +1,7 @@
 import { JOB_STATUS_LABELS, PRINT_JOB_STATUS_LABELS } from '@/constants/jobs';
 import { printJobTypeName } from '@/features/print-jobs/lib/jobTypeLabels';
 import { t } from '@/shared/i18n/t';
-import type { Job } from '../types';
+import type { Job, JobStage } from '../types';
 
 /** What a job is, in two lines for a list row or a card. */
 export interface JobSummary {
@@ -40,8 +40,9 @@ export const reworkOf = ({ job }: Job): string | undefined =>
 
 /** The stages the "more stages" list offers, named for the kind being shown. */
 export const moreStageOptions = (
-  kind: 'repair' | 'print' | null
-): { value: string; label: string }[] => {
+  kind: 'repair' | 'print' | null,
+  mayDelete: boolean
+): { value: JobStage; label: string }[] => {
   const repair = kind !== 'print';
   const inProgress =
     kind === null
@@ -51,8 +52,9 @@ export const moreStageOptions = (
         : t(PRINT_JOB_STATUS_LABELS['in_repair']);
   return [
     { value: 'received', label: t('Received') },
-    ...(repair ? [{ value: 'diagnosing', label: t('Diagnosing') }] : []),
+    ...(repair ? [{ value: 'diagnosing' as const, label: t('Diagnosing') }] : []),
     { value: 'in_repair', label: inProgress },
     { value: 'cancelled', label: t('Cancelled') },
+    ...(mayDelete ? [{ value: 'deleted' as const, label: t('Deleted') }] : []),
   ];
 };

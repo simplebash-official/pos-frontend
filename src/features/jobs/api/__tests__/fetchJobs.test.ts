@@ -7,7 +7,7 @@ vi.mock('@/api/client', () => ({ apiClient: { get: vi.fn() } }));
 const get = vi.mocked(apiClient.get);
 
 const sentFor = async (address: string) => {
-  await fetchJobs(parseJobsView(new URLSearchParams(address)).view);
+  await fetchJobs(parseJobsView(new URLSearchParams(address), true).view);
   return get.mock.lastCall?.[1]?.params;
 };
 

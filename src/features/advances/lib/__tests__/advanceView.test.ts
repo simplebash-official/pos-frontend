@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Advance } from '../../types';
 import {
   advanceErrorMessage,
+  advanceTotal,
   applicableCents,
   emptyReceiveForm,
   forfeitProblem,
@@ -81,6 +82,50 @@ describe('refund and forfeit', () => {
     expect(
       forfeitProblem({ amountCents: 1000, reason: 'No show' }, { remainingCents: 1000 })
     ).toBeNull();
+  });
+});
+
+describe('advanceTotal', () => {
+  const total = (...advances: Advance[]) => advanceTotal(advances, 'Held for this job');
+
+  it('says nothing was paid', () => {
+    expect(total()).toEqual({ cents: 0, label: 'Nothing paid yet', breakdown: null });
+  });
+
+  it('is everything paid while none of it was used', () => {
+    expect(total(advance({}), advance({ amountCents: 100000, remainingCents: 100000 }))).toEqual({
+      cents: 600000,
+      label: 'Total paid',
+      breakdown: null,
+    });
+  });
+
+  it('is what is still held once some was used, paid back or cancelled', () => {
+    expect(
+      total(
+        advance({ appliedCents: 200000, remainingCents: 300000 }),
+        advance({ amountCents: 100000, refundedCents: 100000, remainingCents: 0 }),
+        advance({ amountCents: 50000, reversedCents: 50000, remainingCents: 0 })
+      )
+    ).toEqual({
+      cents: 300000,
+      label: 'Held for this job',
+      breakdown: [
+        'Paid Rs. 6,500.00',
+        'Used Rs. 2,000.00',
+        'Paid back Rs. 1,000.00',
+        'Cancelled Rs. 500.00',
+      ]
+        .map((part) => part.replaceAll(' ', '\u00a0'))
+        .join(' · '),
+    });
+  });
+
+  it('holds nothing when it was all paid back', () => {
+    expect(total(advance({ refundedCents: 500000, remainingCents: 0 }))).toMatchObject({
+      cents: 0,
+      label: 'Held for this job',
+    });
   });
 });
 

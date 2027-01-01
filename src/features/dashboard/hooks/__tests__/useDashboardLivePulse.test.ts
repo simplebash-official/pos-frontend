@@ -240,6 +240,7 @@ describe('toDashboardData', () => {
     expect(ready).toMatchObject({ severity: 'critical', amountCents: 13_000, daysWaiting: 7 });
     expect(ready?.title).toBe('Hand back iPhone 12 to Asha');
     expect(ready?.subtitle).toContain('REP-000009');
+    expect(ready?.subtitle).toContain('077 123 4567');
     expect(ready?.timestamp).toBe('Ready for 7 days');
     expect(ready?.linkTo).toBe(jobsLink({ kind: 'repair', stage: 'ready' }));
   });

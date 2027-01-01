@@ -41,6 +41,7 @@ export const PrintJobFormHost = ({
       onJobSlip={null}
       onPrintInvoice={() => undefined}
       onBill={() => undefined}
+      onDelete={null}
       closeOnEscape
     />
   );

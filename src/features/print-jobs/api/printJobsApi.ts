@@ -15,6 +15,7 @@ import {
   PrintJobType,
 } from '../types';
 import type { BillJobRow } from '@/shared/types/billJobRow';
+import type { DeleteJobInput, JobDeletion } from '@/shared/types/jobDeletion';
 
 // Client-side computed employee earnings via `calc_earnings` from WASM.
 export interface BackendPrintJob {
@@ -43,6 +44,7 @@ export interface BackendPrintJob {
   splitValue?: number;
   billedInvoiceKey?: string;
   billedInvoiceNumber?: string;
+  deletion?: JobDeletion;
   version: number;
   createdAt: string;
 }
@@ -81,6 +83,7 @@ export const toPrintJob = (job: BackendPrintJob): PrintJob => ({
   splitValue: job.splitValue,
   billedInvoiceKey: job.billedInvoiceKey,
   billedInvoiceNumber: job.billedInvoiceNumber,
+  deletion: job.deletion,
   employeeEarningsCents: calc_earnings({
     // A job with no items has no price yet, so no commission either.
     priceCents: job.items.length === 0 ? undefined : job.priceCents,
@@ -172,11 +175,15 @@ export const fetchPrintJob = async (id: string): Promise<PrintJob> => {
   return toPrintJob(response.data);
 };
 
-/**
- * There is no `/print-jobs/batch` route, so a bulk delete is N separate
- * requests — each gets its own auto-generated `Idempotency-Key` from
- * `apiClient`'s request interceptor, so a retry of one never replays another.
- */
-export const deletePrintJobsRaw = async (ids: string[]): Promise<void> => {
-  await Promise.all(ids.map((id) => apiClient.delete(`/print-jobs/${id}`)));
+/** Deletes `version` of the job, keeping why; answers the job with its `deletion`. */
+export const deletePrintJobRaw = async (
+  id: string,
+  version: number,
+  input: DeleteJobInput
+): Promise<PrintJob> => {
+  const response = await apiClient.delete<ApiResponse<BackendPrintJob>>(`/print-jobs/${id}`, {
+    data: input,
+    headers: { [HEADER_IF_MATCH]: String(version) },
+  });
+  return toPrintJob(response.data);
 };

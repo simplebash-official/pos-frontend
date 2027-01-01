@@ -44,8 +44,8 @@ export const PRODUCT_SEARCH_FIELDS: readonly SearchField<Product>[] = [
 
 export const CUSTOMER_SEARCH_FIELDS: readonly SearchField<Customer>[] = [
   { get: (c) => c.name, weight: 3, kind: 'text' },
-  { get: (c) => c.primaryPhone, weight: 3, kind: 'digits' },
-  { get: (c) => c.secondaryPhone, weight: 2, kind: 'digits' },
+  { get: (c) => c.primaryPhone, weight: 3, kind: 'phone' },
+  { get: (c) => c.secondaryPhone, weight: 2, kind: 'phone' },
   { get: (c) => c.email, weight: 2, kind: 'text' },
   { get: (c) => c.contactPerson, weight: 1, kind: 'text' },
   { get: (c) => c.address, weight: 1, kind: 'text' },
@@ -59,14 +59,14 @@ export const SUPPLIER_SEARCH_FIELDS: readonly SearchField<Supplier>[] = [
     weight: 2,
     kind: 'text',
   },
-  { get: (s) => s.primaryPhone, weight: 2, kind: 'digits' },
+  { get: (s) => s.primaryPhone, weight: 2, kind: 'phone' },
   {
     get: (s) =>
       s.contactPersons ? s.contactPersons.flatMap((cp) => cp.phoneNumbers).join(' ') : '',
     weight: 2,
-    kind: 'digits',
+    kind: 'phone',
   },
-  { get: (s) => s.secondaryPhone, weight: 1, kind: 'digits' },
+  { get: (s) => s.secondaryPhone, weight: 1, kind: 'phone' },
   { get: (s) => s.email, weight: 1, kind: 'text' },
   { get: (s) => s.suppliedCategories.join(' '), weight: 1, kind: 'text' },
   { get: (s) => s.address, weight: 1, kind: 'text' },
@@ -74,14 +74,14 @@ export const SUPPLIER_SEARCH_FIELDS: readonly SearchField<Supplier>[] = [
 
 export const EMPLOYEE_SEARCH_FIELDS: readonly SearchField<Employee>[] = [
   { get: (e) => e.name, weight: 3, kind: 'text' },
-  { get: (e) => e.phone, weight: 3, kind: 'digits' },
+  { get: (e) => e.phone, weight: 3, kind: 'phone' },
   { get: (e) => e.nicOrId, weight: 2, kind: 'text' },
 ];
 
 export const REPAIR_JOB_SEARCH_FIELDS: readonly SearchField<RepairJob>[] = [
   { get: (r) => r.ticketNumber, weight: 3, kind: 'sequence' },
   { get: (r) => r.customerName, weight: 3, kind: 'text' },
-  { get: (r) => r.customerPhone, weight: 2, kind: 'digits' },
+  { get: (r) => r.customerPhone, weight: 2, kind: 'phone' },
   { get: (r) => r.deviceModel, weight: 2, kind: 'text' },
   { get: (r) => r.serialNumber, weight: 2, kind: 'text' },
   { get: (r) => r.issueDescription, weight: 1, kind: 'text' },
@@ -90,7 +90,7 @@ export const REPAIR_JOB_SEARCH_FIELDS: readonly SearchField<RepairJob>[] = [
 export const PRINT_JOB_SEARCH_FIELDS: readonly SearchField<PrintJob>[] = [
   { get: (p) => p.ticketNumber, weight: 3, kind: 'sequence' },
   { get: (p) => p.customerName, weight: 3, kind: 'text' },
-  { get: (p) => p.customerPhone, weight: 2, kind: 'digits' },
+  { get: (p) => p.customerPhone, weight: 2, kind: 'phone' },
   // The name the shop reads, as the server searches it.
   { get: (p) => printJobTypeName(p.jobType), weight: 2, kind: 'text' },
 ];

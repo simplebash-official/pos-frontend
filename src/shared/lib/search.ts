@@ -1,3 +1,5 @@
+import { phoneSearchDigits } from './phone';
+
 /**
  * The app's shared text-search engine.
  *
@@ -7,7 +9,7 @@
  * the till. See the "Offline & sync" section of CLAUDE.md.
  *
  * Matching rules:
- *   - the query is split into terms on whitespace;
+ *   - the query is split into terms on whitespace, except a whole phone number, which is one term;
  *   - a row matches only if **every** term hits **at least one** field (AND across
  *     terms, OR across fields), so "sam blue" finds "Blue Samsung Case";
  *   - each term scores the best tier it achieves on any field, weighted by that
@@ -17,10 +19,10 @@
 /**
  * How a field's text is prepared before matching.
  *
- * `digits` strips everything but 0-9 on both sides, so a phone typed as
- * "077 123" or "077-123" still finds the number stored as "0771234567".
+ * `digits` strips everything but 0-9 on both sides. `phone` does too, and a whole number is found
+ * with or without its 0, 94 or +94, as the server finds it.
  */
-export type SearchFieldKind = 'text' | 'digits' | 'sequence';
+export type SearchFieldKind = 'text' | 'digits' | 'phone' | 'sequence';
 
 /**
  * One searchable field on an entity.
@@ -44,6 +46,8 @@ export interface SearchTerm {
   readonly text: string;
   /** Digits-only form. Empty string when the term contains no digits at all. */
   readonly digits: string;
+  /** What a phone field is searched for. Empty string when the term cannot be a phone number. */
+  readonly phone: string;
 }
 
 interface IndexedField {
@@ -77,6 +81,9 @@ const TIER_WORD_START = 250;
 const TIER_SUBSTRING = 100;
 
 const DIACRITIC_MARKS = /[̀-ͯ]/g;
+/** From this many digits on, typed text is a whole phone number. */
+const WHOLE_PHONE_DIGITS = 9;
+
 const NON_DIGITS = /[^0-9]/g;
 const WHITESPACE_RUN = /\s+/g;
 
@@ -106,8 +113,23 @@ export function tokenizeQuery(query: string): readonly SearchTerm[] {
   const normalized = normalizeText(query);
   if (!normalized) return [];
 
-  return normalized.split(' ').map((text) => ({ text, digits: normalizeDigits(text) }));
+  // "076 666 5142" is one number, not three words.
+  const isWholePhone = phoneSearchDigits(normalized)?.length === WHOLE_PHONE_DIGITS;
+  const words = isWholePhone ? [normalized] : normalized.split(' ');
+
+  return words.map((text) => ({
+    text,
+    digits: normalizeDigits(text),
+    phone: phoneSearchDigits(text) ?? '',
+  }));
 }
+
+/** The form of a term each kind of field is matched with. */
+const NEEDLE = {
+  text: (term: SearchTerm) => term.text,
+  digits: (term: SearchTerm) => term.digits,
+  phone: (term: SearchTerm) => term.phone,
+};
 
 /** True for characters that continue a word, so we can spot word starts. */
 function isWordChar(code: number): boolean {
@@ -201,7 +223,7 @@ export function buildSearchIndex<T>(
       let value: string;
       let unpaddedNumbers: string[] | undefined;
 
-      if (field.kind === 'digits') {
+      if (field.kind === 'digits' || field.kind === 'phone') {
         value = normalizeDigits(raw);
       } else if (field.kind === 'sequence') {
         value = normalizeText(raw);
@@ -242,7 +264,7 @@ export function scoreEntry<T>(entry: SearchEntry<T>, terms: readonly SearchTerm[
         if (score > best) best = score;
       } else {
         // A term with no digits can never match a digits-only field.
-        const needle = field.kind === 'digits' ? term.digits : term.text;
+        const needle = NEEDLE[field.kind](term);
         if (!needle) continue;
 
         const score = matchTier(field.value, needle) * field.weight;
@@ -296,12 +318,34 @@ export function filterIndex<T>(index: SearchIndex<T>, terms: readonly SearchTerm
 }
 
 const THOUSANDS_COMMA = /(\d),(?=\d{3}(?!\d))/g;
+const SPACE_IN_NUMBER = /(\d) (?=\d)/g;
+
+/**
+ * Where `needle` occurs in `text` once the characters `dropped` finds are taken out, as offsets
+ * into `text` itself. `dropped` matches the digit before the character it takes out.
+ */
+function rangesWithout(text: string, dropped: RegExp, needle: string): Array<[number, number]> {
+  const gaps = [...text.matchAll(dropped)].map((match) => match.index + 1);
+  if (gaps.length === 0) return [];
+
+  const joined = text.replace(dropped, '$1');
+  const toTextIndex = (at: number) =>
+    gaps.reduce((index, gap) => (gap <= index ? index + 1 : index), at);
+
+  const ranges: Array<[number, number]> = [];
+  let at = joined.indexOf(needle);
+  while (at !== -1) {
+    ranges.push([toTextIndex(at), toTextIndex(at + needle.length - 1) + 1]);
+    at = joined.indexOf(needle, at + needle.length);
+  }
+  return ranges;
+}
 
 /**
  * Where each term occurs in `text`, merged and in order, for highlighting.
  *
  * An amount typed without its commas is found too, and marked with them: "1707"
- * marks "1,707" in "Rs. 1,707.50".
+ * marks "1,707" in "Rs. 1,707.50". So is a phone number typed without its spaces.
  *
  * This matches against a plain lowercase copy rather than `normalizeText`, so
  * the offsets still line up with the original string. The trade-off is that a
@@ -314,12 +358,6 @@ export function getMatchRanges(text: string, terms: readonly SearchTerm[]): read
   const haystack = text.toLowerCase();
   const found: Array<[number, number]> = [];
 
-  const commas = [...haystack.matchAll(THOUSANDS_COMMA)].map((match) => match.index + 1);
-  const withoutCommas = haystack.replace(THOUSANDS_COMMA, '$1');
-  // Where a character of `withoutCommas` sits in `text`.
-  const toTextIndex = (at: number) =>
-    commas.reduce((index, comma) => (comma <= index ? index + 1 : index), at);
-
   for (const term of terms) {
     if (!term.text) continue;
     const { length } = term.text;
@@ -330,11 +368,12 @@ export function getMatchRanges(text: string, terms: readonly SearchTerm[]): read
       at = haystack.indexOf(term.text, at + length);
     }
 
-    if (commas.length === 0) continue;
-    at = withoutCommas.indexOf(term.text);
-    while (at !== -1) {
-      found.push([toTextIndex(at), toTextIndex(at + length - 1) + 1]);
-      at = withoutCommas.indexOf(term.text, at + length);
+    found.push(...rangesWithout(haystack, THOUSANDS_COMMA, term.text));
+    if (term.phone) {
+      found.push(
+        ...rangesWithout(haystack, SPACE_IN_NUMBER, term.digits),
+        ...rangesWithout(haystack, SPACE_IN_NUMBER, term.phone)
+      );
     }
   }
 

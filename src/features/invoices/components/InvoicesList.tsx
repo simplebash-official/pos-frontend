@@ -29,6 +29,7 @@ import { MetricCardRow } from '@/shared/components/MetricCard';
 import { InvoiceDetailDrawer } from './InvoiceDetailDrawer';
 import { getInvoiceStatusMeta, getOverdueMeta } from '../lib/invoiceStatus';
 import { ACCENT } from '@/styles/colors';
+import { formatPhone } from '@/shared/lib/phone';
 
 const NO_INVOICES: Invoice[] = [];
 const SEARCH_DEBOUNCE_MS = 300;
@@ -169,7 +170,7 @@ export const InvoicesList = () => {
             </Text>
             {inv.customerPhone && (
               <Text size="3xs" c="dimmed">
-                {inv.customerPhone}
+                {formatPhone(inv.customerPhone)}
               </Text>
             )}
           </div>

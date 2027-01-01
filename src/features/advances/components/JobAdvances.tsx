@@ -15,13 +15,12 @@ export interface JobAdvancesProps {
 
 /** The "Advance paid" card of a repair or print job, read from the advances ledger. */
 export const JobAdvances = ({ customer, job, open, onNestedWindowChange }: JobAdvancesProps) => {
-  const advances = useJobAdvances(job.key);
+  const query = useJobAdvances(job.key);
   return (
     <AdvancePanel
       title={t('Advance paid')}
       heldLabel={t('Held for this job')}
-      advances={advances.data === undefined ? undefined : advances.data.advances}
-      loading={advances.isLoading}
+      query={query}
       customer={customer}
       job={job}
       canTake={open}

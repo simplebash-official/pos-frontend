@@ -62,3 +62,12 @@ describe('a message is readable on its own tint', () => {
     expect(hard).toEqual([]);
   });
 });
+
+describe('the title of a drawer card is readable on the card', () => {
+  it.each(['light', 'dark'] as const)('in the %s theme', (scheme) => {
+    const title = parse(tintVariables(scheme)['--mantine-color-brand-light-color']).rgb;
+    for (const surface of SURFACES[scheme]) {
+      expect(contrast(title, parse(surface).rgb), surface).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

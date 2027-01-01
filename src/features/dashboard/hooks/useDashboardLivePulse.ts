@@ -17,6 +17,7 @@ import { jobsLink } from '@/features/jobs/lib/jobsView';
 import { PERMISSIONS } from '@/constants/permissions';
 import { useHasPermission } from '@/shared/hooks/usePermissions';
 import { fetchWarrantyStats, type WarrantyStats } from '@/features/warranties';
+import { formatPhone } from '@/shared/lib/phone';
 import { fetchDashboardDay, fetchDashboardPulse } from '../api/dashboardApi';
 import type {
   DashboardData,
@@ -111,7 +112,7 @@ const toReadyItem = (
     type: 'uncollected',
     title: `${t('Hand back')} ${work} ${t('to')} ${job.customerName}`,
     subtitle: `${job.ticketNumber} · ${waited} · ${formatMoney(job.amountCents)} ${t('to collect')}${
-      job.customerPhone === '' ? '' : ` · ${job.customerPhone}`
+      job.customerPhone === '' ? '' : ` · ${formatPhone(job.customerPhone)}`
     }`,
     severity: job.severity,
     timestamp: waited,
@@ -178,7 +179,7 @@ export const toDashboardData = (
       title: isReady
         ? `${t('Fill quotation')} ${q.quotationNumber} ${t('for')} ${q.customerName}`
         : `${t('Get stock for quotation')} ${q.quotationNumber}`,
-      subtitle: `${q.customerName}${q.customerPhone ? ` (${q.customerPhone})` : ''} · ${formatMoney(q.totalCents)} · Items: ${itemsSummary}`,
+      subtitle: `${q.customerName}${q.customerPhone ? ` (${formatPhone(q.customerPhone)})` : ''} · ${formatMoney(q.totalCents)} · Items: ${itemsSummary}`,
       severity: isReady ? 'info' : 'warning',
       timestamp: formatRelativeTime(q.createdAt),
       rawDate: q.createdAt,
